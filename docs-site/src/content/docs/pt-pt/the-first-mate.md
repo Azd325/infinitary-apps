@@ -63,6 +63,7 @@ Ele para em poucos segundos e não desfaz nada do que já fez, e o que estava a 
 A sua mensagem passa a dizer **Interrompida**, com **Tentar novamente** ao lado, que a entrega ao seu imediato mais uma vez.
 Quando o seu imediato está há 3 minutos sem dizer nada, uma linha por baixo da caixa de mensagem avisa disso, com um botão **Interromper**.
 As apps para iPhone, iPad e Android têm o mesmo botão, a mesma linha e **Tentar novamente**.
+Enquanto o telemóvel mostra um cartão, toque na caixa de mensagem para ver o botão.
 
 ### Adicionar imagens e ficheiros {#add-pictures-and-files}
 
@@ -114,12 +115,12 @@ A lista mostra todos os fornecedores através dos quais o Infinitary pode manter
 
 - **Grok**: o Grok Voice, com uma subscrição do Grok. Uma chave de API do Grok não o inclui.
 - **Google**: os modelos em direto do Gemini, com uma chave do Gemini que adiciona aí. Fica separada da chave do Gemini para as Decisões.
-- **OpenAI**: o GPT-Live e o GPT-Realtime, com uma [API personalizada](/pt-pt/subscriptions-and-quota/#custom-api) que usa a sua chave da OpenAI em `https://api.openai.com/v1`. Uma subscrição do Codex não os inclui.
+- **OpenAI**: o GPT-Live e o GPT-Realtime, com uma chave de API da OpenAI que adiciona aí ou com uma [API personalizada](/pt-pt/subscriptions-and-quota/#custom-api) que usa a sua chave da OpenAI em `https://api.openai.com/v1`. Uma subscrição do Codex não os inclui.
 - **Amazon Bedrock**: o Nova 2.5 Sonic e o Nova 2 Sonic, com um início de sessão do Amazon Bedrock que use um perfil da AWS numa região onde o Nova Sonic esteja disponível.
 - **OpenRouter**: o Grok Voice através do OpenRouter, com um início de sessão do OpenRouter.
 
 Cada voz que pode escolher diz o que consegue fazer numa chamada e quem a paga.
-Um fornecedor que ainda não pode usar diz do que precisa e porque é que um início de sessão que já tem não conta. Tem também um botão que começa o passo: um início de sessão em Inteligência, a chave do Gemini ou o formulário de API personalizada já preenchido para a OpenAI.
+Um fornecedor que ainda não pode usar diz do que precisa e porque é que um início de sessão que já tem não conta. Tem também um botão que começa o passo: um início de sessão em Inteligência, ou a chave de que a Google ou a OpenAI precisa.
 As vozes dele aparecem assim que esse passo estiver concluído.
 A primeira vez que escolhe cada fornecedor, vê o que lhe é enviado e quem cobra a chamada.
 Cada escolha faz depois uma breve chamada de teste, e o modelo só fica se essa chamada funcionar; se não ficar, a linha por baixo diz porquê.
@@ -152,6 +153,8 @@ Prima **Terminar chamada**, ou ⌥⌘C outra vez, para desligar; Esc nunca termi
 Se uma chamada cair ou não conseguir começar, uma linha por baixo da caixa de mensagem diz porquê, com um botão para o que fazer a seguir.
 Prima **Fechar** para retirar a linha.
 Com **Mostrar cartões sobre outras apps** ativado em Definições → Teclado, também pode ligar a partir da caixa de mensagem por baixo dos cartões, mesmo sobre um jogo em ecrã inteiro. Essa chamada termina quando os cartões desaparecem. Uma chamada feita na janela do Infinitary continua, e um pequeno indicador no topo do ecrã mostra-a enquanto outra app está à frente. Durante uma chamada, ⌃⇧M (Ctrl+Shift+M no Windows) silencia e reativa o microfone a partir de qualquer app.
+Enquanto uma chamada está em curso, todos os outros computadores, telemóveis e navegadores que usam este imediato dizem em que dispositivo decorre, como “Studio está numa chamada”. Prima aí **Terminar chamada** para a terminar e fechar o microfone desse dispositivo.
+Também pode pedir ao seu imediato que termine a chamada.
 As apps para iPhone, iPad e Android ligam ao seu imediato da mesma forma, através do seu computador ([iPhone e iPad](/pt-pt/iphone-and-ipad/#talk-to-your-first-mate)).
 O que uma chamada envia, e para quem, está em [O que sai do seu computador](/pt-pt/what-leaves-your-computer/#calls-with-your-first-mate).
 

@@ -55,6 +55,8 @@
   "keptReview": "À espera de revisão: o merge está à espera da aprovação de {who}. O seu merge fica guardado e é feito assim que houver aprovação.",
   "keptReviewChanges": "Alterações pedidas por {who}: o merge está à espera de uma nova revisão. O seu merge fica guardado e é feito assim que houver aprovação.",
   "keptReviewChangesUnnamed": "Alterações pedidas: um revisor pediu alterações, e o merge está à espera da revisão dele. O seu merge fica guardado e é feito assim que houver aprovação.",
+  "keptReviewProject": "À espera de revisão: os merges deste projeto precisam de uma revisão, e ainda ninguém aprovou este. O seu merge fica guardado e é feito assim que alguém o aprovar.",
+  "keptReviewProjectUnread": "À espera de revisão: os merges deste projeto precisam de uma revisão, e {place} não disse quem aprovou este. O seu merge fica guardado e é feito assim que a app ler uma aprovação.",
   "keptReviewUnnamed": "À espera de revisão: o {place} mantém o merge suspenso por falta de uma aprovação obrigatória. O seu merge fica guardado e é feito assim que houver aprovação.",
   "keptSignIn": "Ainda não é possível fazer merge: a app precisa do início de sessão do {place}. O seu merge fica guardado e é feito assim que iniciar sessão novamente.",
   "keptUnclear": "Ainda não é possível fazer merge: o {place} não deu uma resposta clara. O seu merge fica guardado e a app volta a tentar daqui a pouco."

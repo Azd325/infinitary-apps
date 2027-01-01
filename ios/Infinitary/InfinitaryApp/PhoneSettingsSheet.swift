@@ -18,6 +18,8 @@ struct PhoneSettingsSheet: View {
     let leave: (ReadOnlySession) -> Void
     let forget: (String) -> Void
     let add: (PhoneAddWay) -> Void
+    /// Opens a task's record once this sheet is away.
+    let openTask: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(PhoneSecrets.self) private var secrets: PhoneSecrets?
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
@@ -151,7 +153,7 @@ struct PhoneSettingsSheet: View {
         .task { await session.follow { await google?.refresh() } }
         .task(id: watch) { await follow() }
         // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
-        .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) }, initial: true) { settings?.community.build() }
+        .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) + [settings.community.itemsReach] }, initial: true) { settings?.community.build() }
         // A page the computer stopped answering leaves the list, and the sheet with it.
         .onChange(of: shown) { _, shown in
             if let section, !shown.contains(section), !waiting(section) { path = []; settings?.closeRule(); self.section = nil }
@@ -167,7 +169,8 @@ struct PhoneSettingsSheet: View {
         if let section {
             if section == .community {
                 if let community = settings?.community, let page = community.page {
-                    PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() }, back: back)
+                    PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() },
+                                       openTask: { id in openTask(id); dismiss() }, back: back)
                 }
             } else if section.live == nil {
                 page { own(section) }
@@ -201,7 +204,7 @@ struct PhoneSettingsSheet: View {
         case .about:
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                 Text("Infinitary").font(PhoneFont.headline)
-                Text(PhoneMessages.phoneSettingsVersion(version: Self.version)).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted)
+                Text(PhoneMessages.phoneSettingsVersion(version: Self.version)).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     .accessibilityIdentifier("app-version")
                 if let privacy = URL(string: PhoneContract.privacyPolicyPage),
                    let store = URL(string: PhoneContract.appStorePage) {
@@ -328,13 +331,20 @@ struct PhoneSettingsSheet: View {
     /// long one wraps; between Back and the close button the bar would cut it short.
     private var title: String {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
-        return detail == nil ? section.title : ""
+        return detail == nil && sharedParent == nil ? section.title : ""
+    }
+
+    /// Where Back goes from a shared item's page or a file of it: the side it was opened from, or the item.
+    private var sharedParent: String? {
+        guard section == .community, let community = settings?.community, let item = community.page?.item else { return nil }
+        return community.file == nil ? item.back : item.name
     }
 
     /// Where Back goes, as the top bar names it: Settings or the section. From a page under a page it names
     /// nothing, and the bar reads plain Back.
     private var parent: String? {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
+        if let sharedParent { return sharedParent }
         guard let detail, let index = path.lastIndex(of: detail) else {
             return PhoneMessages.phoneCommonSettings()
         }
@@ -343,12 +353,16 @@ struct PhoneSettingsSheet: View {
 
     /// Back's spoken name: where it goes, or plain Back from a page under a page.
     private var backLabel: String {
-        guard detail != nil else { return PhoneMessages.phoneSettingsBack() }
+        guard detail != nil || sharedParent != nil else { return PhoneMessages.phoneSettingsBack() }
         return parent.map { PhoneMessages.phoneSettingsBackTo(place: $0) } ?? PhoneMessages.shellTopBarBack()
     }
 
     private func back() {
         settings?.problem = nil
+        if sharedParent != nil {
+            settings?.community.back()
+            return
+        }
         if let detail, let index = path.lastIndex(of: detail) {
             path.removeSubrange(index...)
         } else if !path.isEmpty {

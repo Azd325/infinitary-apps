@@ -17,6 +17,20 @@ Com o Amazon Bedrock enviado através do endereço da sua organização, tudo va
 
 Os seus inícios de sessão ficam no seu computador.
 
+## O que o Claude Code envia por si próprio {#what-claude-code-sends-on-its-own}
+
+No trabalho feito com o Claude, o próprio Claude Code também envia relatórios sobre como funciona, a menos que os desative: métricas de utilização para a Anthropic e para serviços de registo de outras empresas, e relatórios de erros para o serviço de deteção de erros de outra empresa.
+Antes de o Claude ler uma página web, também envia à Anthropic o nome do site, para o comparar com uma lista de sites não seguros.
+O que desativou no Claude Code continua desativado no Infinitary, quer o diga o seu ficheiro de definições, `~/.claude/settings.json`, quer a sua shell: `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` e os outros interruptores que [a página do Claude Code sobre a utilização de dados](https://code.claude.com/docs/en/data-usage) lista.
+Essa verificação de sites fica desativada quando o ficheiro define `skipWebFetchPreflight` como `true`.
+Uma alteração no ficheiro aplica-se da próxima vez que o Claude iniciar, e uma na sua shell, da próxima vez que o Infinitary iniciar.
+O ficheiro é o lugar mais seguro para um interruptor: o Infinitary pergunta à sua shell uma só vez, ao iniciar, e uma shell que demore mais de três segundos a responder pode deixar os interruptores dela de fora.
+Cada computador que executa trabalho segue a escolha feita nesse computador.
+O Infinitary continua a mostrar quanto custa o trabalho do Claude: o Claude Code comunica-o ao Infinitary no mesmo computador, e a mais lado nenhum.
+Com `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` definido, o Claude Code também diz menos ao Infinitary: um modelo que a Anthropic só oferece à sua conta pode faltar nos seus modelos, e o seu plafond do Claude pode ficar por ler enquanto ninguém estiver no Mac.
+
+Com o Antigravity, os seus tripulantes seguem a escolha de **Enable Telemetry** guardada com a sua conta Google.
+
 ## Pesquisas na web que a sua tripulação faz {#web-searches-your-crew-makes}
 
 Quando um tripulante pesquisa na web, as palavras que pesquisa saem para uma fonte que permite em **Pesquisa na web**, em Definições → **Inteligência**. Com elas vai a sua chave de API, quando essa fonte é um serviço que adicionou.
@@ -40,6 +54,13 @@ Nada mais do seu projeto vai com eles.
 Desative **Geração de vídeos** em Definições → **Inteligência**, e nada sai.
 Veja [Geração de vídeos](/pt-pt/subscriptions-and-quota/#video-generation).
 
+## Código numa sandbox na nuvem {#code-in-a-cloud-sandbox}
+
+Quando deixa as tarefas de um projeto, ou uma delas, serem executadas numa sandbox na nuvem, o código do projeto, os ficheiros da tarefa e os comandos vão para o fornecedor que permitiu: a E2B, a boat.dev ou a Agent37.
+Vão para a sua própria conta lá, e só depois de o permitir para esse projeto.
+Os seus inícios de sessão ficam no seu computador, e um segredo só entra numa sandbox para uma execução que permita.
+Veja [Sandboxes na nuvem](/pt-pt/projects/#cloud-sandboxes).
+
 ## Os seus projetos vão para onde estão {#your-projects-go-where-they-live}
 
 Um tripulante trabalha numa cópia de trabalho do seu projeto no seu computador.
@@ -52,7 +73,8 @@ Quando um tripulante prepara uma cópia de trabalho ou faz a tarefa, pode ir bus
 
 Os computadores e telemóveis que adiciona comunicam com o computador onde está o seu imediato.
 Definições → **Dispositivos** diz como eles o encontram.
-**Pela Internet** diz “Nunca. O Infinitary não abre este computador à Internet.”
+**Pela Internet** diz que o Infinitary só abre este computador à Internet enquanto **Permitir que qualquer dispositivo abra o seu endereço web** estiver ativado.
+Está desativado até o ativar; enquanto estiver ativado, estranhos podem chegar a essa página, mas só entra um navegador que ligue com um código de utilização única.
 
 Quando ativa as notificações num navegador emparelhado, o seu computador envia o título e as primeiras palavras de cada cartão novo ao serviço de notificações desse navegador, gerido pela Google, pela Mozilla, pela Microsoft ou pela Apple.
 São encriptadas de ponta a ponta, por isso só esse navegador as consegue ler: o serviço sabe que chegou uma, mas nunca o que diz.
@@ -167,7 +189,7 @@ Cada computador tem a sua própria tecla de ditado, o seu interruptor e o seu mo
 
 ## Um cartão que usa a sua câmara ou o seu microfone {#a-card-that-uses-your-camera-or-microphone}
 
-O que um cartão vê ou ouve através de uma câmara ou de um microfone que permitiu fica nesse computador até premir algo no cartão.
+O que um cartão vê ou ouve através de uma câmara ou de um microfone que permitiu fica nesse computador ou telemóvel até premir algo no cartão.
 Ao premir, pode enviar um pouco disso como parte da sua resposta, como uma pontuação, um movimento ou um instante de som.
 Vai para o seu imediato ou para o tripulante que escreveu o cartão e, portanto, para o fornecedor através do qual pensam.
 Veja [Um cartão que usa a sua câmara ou o seu microfone](/pt-pt/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
@@ -184,6 +206,7 @@ Uma chamada a partir do seu telemóvel ou tablet envia a sua voz para o seu comp
 O Infinitary guarda como texto, no seu computador, as palavras ouvidas e ditas, e nunca guarda o som.
 Nas versões alfa, guarda também, durante uma semana, uma nota sobre os primeiros 20 segundos de cada chamada, para descobrir porque é que uma chamada começa cortada. A nota diz o volume de cada décimo de segundo, quando falou cada lado e com quantas palavras, mas nunca as palavras nem o som.
 Uma chave do Gemini fica no seu computador, em [Segredos](/pt-pt/secrets/), e o Infinitary só a envia à Google, para listar os modelos em direto e abrir cada chamada.
+Uma chave da OpenAI que adicione em Voz em direto também fica lá, e só vai para a OpenAI, para a verificar e para abrir cada chamada.
 
 ## Diagnóstico, o único interruptor que nos envia algo {#diagnostics-the-one-switch-that-sends-to-us}
 
@@ -202,7 +225,7 @@ O Diagnóstico envia eventos de utilização anónimos:
 - um cartão que partilha com **Criar link**, sem nada do cartão nem do link,
 - e, a partir de um iPhone, iPad ou telemóvel Android que adicionou, a abertura da app, a sua configuração, uma mensagem enviada e um cartão respondido.
 
-Um telemóvel Android também envia o nível de qualidade em que a cena da tripulação estabilizou: completo, leve ou mínimo.
+Um telemóvel Android também envia a versão do Android, como terminou a última execução da app, por exemplo normalmente ou com uma falha, e o nível de qualidade em que a cena da tripulação estabilizou: completo, leve ou mínimo.
 Cada evento leva a versão da app e um ID de instalação aleatório.
 O ID não está associado a nada sobre si nem sobre o seu computador, e é substituído sempre que o Diagnóstico é desativado e ativado novamente.
 Nenhum texto escrito por si, nenhum nome e nenhum caminho são enviados: nunca uma conversa, código ou um cartão.

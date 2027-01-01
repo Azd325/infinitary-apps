@@ -25,6 +25,7 @@
   "updateDownloadUnreachable": "Infinitary no pudo acceder a la descarga. Comprueba tu conexión e inténtalo de nuevo.",
   "updateDownloading": "Descargando {version}",
   "updateDownloadingButton": "Descargando…",
+  "updateEndsTerminals": "Un terminal termina cuando su computadora se actualiza o se reinicia. Abiertos ahora: {names}.",
   "updateFromTerminal": "Esta instalación se actualiza desde la terminal.",
   "updateInstallAsksPassword": "«Instalar» pide tu contraseña y después Infinitary se inicia de nuevo.",
   "updateInstallReplaces": "«Instalar» reemplaza esta copia y después Infinitary se inicia de nuevo.",
@@ -108,6 +109,7 @@
   "updateUpToDate": "Al día en el canal «{channel}».",
   "updateUpdatingButton": "Actualizando…",
   "updateViewRelease": "Ver la versión",
+  "updateWaitingButton": "En espera…",
   "updateWindowsChannelNotPutBack": "Infinitary no pudo restaurar el canal de actualizaciones que seguía antes; revisa el canal en Configuración → General.",
   "updateWindowsInstallFailed": "El instalador se detuvo antes de terminar, así que se conservó esta copia.",
   "updateWindowsNoCopy": "Infinitary no pudo volver a abrirse después de actualizarse. Descarga el instalador desde {page} y ejecútalo; tus tareas y ajustes se conservan.",
@@ -120,5 +122,6 @@
   },
   "updateWorkSaving": "Guardando el trabajo antes de la actualización. El trabajo en curso termina primero, así que no se pierde nada.",
   "updateWorkUpdating": "Actualizando. Infinitary comprueba la nueva copia y se reinicia.",
-  "updateWorkWaitingFor": "Esperando a que «{task}» termine lo que está ejecutando."
+  "updateWorkWaitingFor": "Esperando a que «{task}» termine lo que está ejecutando.",
+  "updateWorkWaitingWords": "La actualización espera a que el mensaje o la respuesta que estás escribiendo o dictando se envíe o se borre."
 }

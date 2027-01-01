@@ -21,8 +21,9 @@ Quando o seu imediato está num Mac, a linha por baixo da lista diz, nesse Mac: 
 Num computador que o controla, a linha indica antes o nome desse Mac, por exemplo: “Guardados em Mac mini, onde está o seu imediato. A sua tripulação usa-os, mas nunca os vê.”
 No Linux e no Windows, diz que a sua tripulação só os usa com a sua aprovação, mas que qualquer programa que execute pode aceder-lhes enquanto o armazenamento de segredos do seu sistema estiver desbloqueado.
 
-No Linux sem ecrã, ou após um arranque com o porta-chaves bloqueado, o Infinitary usa o TPM do computador, se puder, assim que desbloquear o porta-chaves.
-Sem um armazenamento de segredos, um computador que usa o TPM não guarda nenhuma cópia no porta-chaves.
+No Linux sem ecrã, ou após um arranque com o porta-chaves bloqueado, o Infinitary usa o TPM do computador, se puder.
+Se o porta-chaves estiver bloqueado, desbloqueie-o antes uma vez.
+Sem um armazenamento de segredos ou um porta-chaves, um computador que usa o TPM não guarda nenhuma cópia no porta-chaves.
 O TPM abre os Segredos no arranque.
 A partir daí, os programas executados na sua conta podem lê-los.
 Encripte o disco para os proteger caso alguém leve o computador.
@@ -93,13 +94,15 @@ Peça-lhe um e ele traz-lhe um cartão, como “Abrir Publicação do site nos S
 
 ## Permitir um uso {#allow-a-use}
 
-Quando um tripulante quer usar um segredo, o Infinitary mostra um cartão, como “Dar a chave do App Store Connect a python3?”, com a tarefa que pediu por cima do título.
+Quando um tripulante quer usar um segredo, o Infinitary mostra um cartão cujo título indica a tarefa que pede, como “Permitir que “Publicar a compilação” use a chave do App Store Connect?”.
 O cartão diz exatamente o que o receberia:
 
+- **Porque pergunta**: o motivo de lhe perguntar agora, como ser a primeira vez que esta tarefa usa o segredo.
 - **Segredo**: cada segredo, e o nome com que o programa o recebe.
 - **Executa**: o comando exato.
 - **Executa dentro de**: o contentor ou a máquina virtual da própria tarefa, quando os comandos dela [são executados aí](/pt-pt/projects/#working-copies).
   O programa inicia-se aí e, enquanto estiver em execução, o segredo não fica protegido dos outros programas que lá estejam.
+  Numa [sandbox na nuvem](/pt-pt/projects/#cloud-sandboxes), o segredo sai dos seus computadores, por isso o Infinitary pergunta sempre, seja o que for que tenha permitido antes.
 - **Motivo do tripulante**: o motivo do tripulante, nas palavras dele.
 
 **Tudo o que foi verificado** lista o que o Infinitary verificou sobre o programa, e o que não conseguiu verificar.
@@ -111,11 +114,15 @@ Depois escolha:
   Só é oferecido para a tarefa de um tripulante, e nunca para um segredo configurado para perguntar sempre.
   Também o pode escolher num telemóvel, Mac ou PC com Windows que aprova usos de segredos, para que uma série de execuções de uma tarefa lhe pergunte só uma vez.
   Quando o programa é executado noutro computador que executa trabalho, abrange só as execuções dessa tarefa nesse computador, e a linha ao lado do botão indica o nome do computador.
-- **Permitir sempre** dá o segredo a esta execução e põe todos os segredos do cartão em [Sempre permitido](#always-allowed): qualquer programa, qualquer tarefa, qualquer um dos seus computadores, até o desativar nas Definições.
+- **Permitir neste projeto** dá o segredo a esta execução e deixa qualquer programa de qualquer tarefa desse projeto voltar a usar os mesmos segredos, em qualquer um dos seus computadores.
+  Serve para um segredo que todas as tarefas novas de um projeto pedem, e dura até lhe pôr fim ([Permitido num projeto](#allowed-for-a-project)).
+  É oferecido para uma tarefa de um projeto, no Infinitary do computador onde está o seu imediato ou num Mac ou PC com Windows que aprova usos de segredos.
+- **Permitir sempre** dá o segredo a esta execução e põe todos os segredos do cartão em [Sempre permitido](#always-allowed): qualquer tarefa de qualquer projeto, até o desativar nas Definições.
   Só é oferecido no Infinitary do computador onde está o seu imediato.
 - **Agora não** recusa, e a execução seguinte volta a perguntar.
 
-Uma linha por cima dos botões diz até onde vai cada um.
+As opções que permitem partilham um único botão **Permitir**, que começa em **Permitir nesta tarefa** quando o cartão a oferece; a seta dele abre as outras ([Escolher que permissão dar](/pt-pt/cards-and-decisions/#choose-which-yes)).
+A linha por cima do botão diz até onde vai a opção que ele indica.
 
 Cada permissão pede primeiro que confirme: num Mac com o Touch ID ou a sua palavra-passe, no Linux com a sua palavra-passe, e no Windows com o Windows Hello ou a sua palavra-passe do Windows.
 Onde o Windows Hello está configurado, o Windows pede o rosto, a impressão digital ou o PIN em vez da palavra-passe.
@@ -135,7 +142,7 @@ Enquanto um pedido espera, Definições → Segredos mostra-o no topo, com **Rev
 Quando os tripulantes pedem várias execuções ao mesmo tempo, de uma tarefa ou de várias, um só cartão mostra cada execução numa linha, com a tarefa que pediu.
 Todas as linhas já vêm marcadas, e o número por cima dos botões diz quantas está a permitir; desmarque uma execução que não queira.
 Uma só confirmação permite todas as execuções marcadas, cada uma exatamente como a sua linha a mostra. Uma execução desmarcada é recusada, e o tripulante fica a saber.
-**Permitir em cada tarefa** e **Permitir sempre** só aparecem quando todas as execuções do cartão os poderiam ter.
+**Permitir em cada tarefa**, **Permitir em cada projeto** e **Permitir sempre** só aparecem quando todas as execuções do cartão os poderiam ter.
 **Permitir sempre** põe em “Sempre permitido” todos os segredos que as execuções marcadas indicam.
 Uma execução pedida enquanto o cartão está aberto junta-se a ele. Premir um botão no cartão tal como estava antes não faz nada, por isso leia-o de novo e escolha.
 Um pedido que o Infinitary faz para uso próprio, e não para um tripulante, mantém um cartão à parte.
@@ -155,7 +162,7 @@ A ligação guarda a sua própria cópia: **Substituir** também a atualiza aí,
 
 O seu imediato também pode dar um segredo guardado a qualquer outra coisa nas Definições que aceite uma chave, para nunca ter de a colar aí:
 
-- um serviço de **Pesquisa na web**, o Gemini em **Voz em direto**, um modelo de decisão e os **Relatórios de utilização**
+- um serviço de **Pesquisa na web**, o Gemini ou a OpenAI em **Voz em direto**, um modelo de decisão e os **Relatórios de utilização**
 - o bot do Discord, o seu próprio cliente da Google e a sua própria app para um servidor MCP
 - um alojamento de código, como o GitLab, e uma API personalizada
 
@@ -192,6 +199,22 @@ O **Histórico de uso** marca cada um destes usos com “Permitido pela sua defi
 **Substituir** mantém a definição, e **Esquecer** elimina-a.
 A sua organização pode desativar “Sempre permitido”. Nesse caso, todos os segredos voltam a perguntar, e a definição regressa quando a política for retirada ([Gerir o Infinitary na sua organização](/pt-pt/manage-in-your-organization/)).
 
+## Permitido num projeto {#allowed-for-a-project}
+
+**Permitir neste projeto**, no cartão de um segredo, é uma permissão para um só projeto: qualquer programa de qualquer tarefa dele pode usar esse segredo sem cartão.
+Uma tarefa de outro projeto continua a perguntar, e uma tarefa que mova para outro projeto segue o novo.
+Quem recebe o segredo pode guardá-lo ou enviá-lo, como em todas as permissões.
+
+Abra a linha do segredo em Definições → **Segredos** para ver cada projeto em que está permitido, em **Uso pela tripulação**, com o último dia em que foi usado.
+**Terminar acesso** termina-o logo, a partir de qualquer computador que controle o seu imediato, e a execução seguinte volta a perguntar.
+Também termina quando substitui ou esquece o segredo, quando remove o projeto e quando o seu imediato muda para outro computador.
+Não termina por passar o tempo.
+
+Um uso com vários segredos é executado sem cartão quando cada um está permitido na tarefa, permitido no projeto ou em “Sempre permitido”.
+Este é o seu sim a que a tripulação use o segredo nesse projeto e ao que isso gastar; enviar, fazer um deploy ou publicar continua a perguntar.
+O **Histórico de uso** marca cada um desses usos como “Permitido no seu projeto”.
+A sua organização pode desativar isto juntamente com “Sempre permitido”; volta quando a política for retirada.
+
 ## Aprovar a partir do telemóvel {#approve-from-your-phone}
 
 Pode permitir um uso a partir do seu iPhone ou iPad quando estiver longe do computador.
@@ -203,7 +226,7 @@ Pode permitir um uso a partir do seu iPhone ou iPad quando estiver longe do comp
 
 A partir daí, o cartão de um pedido no telemóvel oferece **Só desta vez** e **Agora não**, e também **Permitir nesta tarefa** quando o cartão tem essa opção.
 Cada permissão pede o Face ID, o Touch ID ou o código do telemóvel.
-Num Mac ou PC com Windows que aprova, escolha **Permitir sempre** ou **Permitir durante 10 minutos** e confirme nele, mesmo que o computador onde está o seu imediato não tenha ecrã.
+Num Mac ou PC com Windows que aprova, escolha **Permitir neste projeto**, **Permitir sempre** ou **Permitir durante 10 minutos** e confirme nele, mesmo que o computador onde está o seu imediato não tenha ecrã.
 Um Mac que controla o seu imediato a partir de outro lugar também pode aprovar usos, configurado da mesma forma na linha dele.
 Um PC com Windows também pode, com o Windows Hello em cada permissão.
 Se o Windows Hello não estiver configurado nesse PC, a linha dele diz para o configurar aí primeiro; a sua palavra-passe do Windows nunca aprova em vez dele.
@@ -277,9 +300,9 @@ Num PC com Windows nessa situação, o aviso indica que defina uma palavra-passe
 Depois de cada arranque do Infinitary, o aviso aparece quando prime OK na Segurança do Windows sem escrever uma palavra-passe.
 **Adicionar segredo** e **Trazer de outra ferramenta** ficam desativados. O mesmo acontece a **Aprova usos de segredos** em Definições → **Dispositivos** nesse computador, a **Remover** em **Decisões guardadas** e a **Parar aprovações**.
 **Guardar cópia de segurança encriptada** e **Restaurar da cópia de segurança** também ficam desativados, porque cada um exige que esse computador confirme a sua identidade.
-Um uso abrangido por uma decisão guardada, ou cujos segredos estão todos em “Sempre permitido”, continua a ser executado.
+Um uso abrangido por uma decisão guardada ou pela permissão de um projeto, ou cujos segredos estão todos em “Sempre permitido”, continua a ser executado.
 Se um telemóvel, Mac ou PC com Windows já aprova usos de segredos, a secção indica o nome dele, tal como cada uso em espera. Permita cada uso a partir daí, uma vez ou para a respetiva tarefa. **Adicionar segredo** e **Trazer de outra ferramenta** continuam ativos.
-Num Mac ou PC com Windows que aprova, também pode escolher **Permitir sempre** ou **Permitir durante 10 minutos** quando forem oferecidos, ou ativar ou desativar **Sempre permitido** para uma chave.
+Num Mac ou PC com Windows que aprova, também pode escolher **Permitir neste projeto**, **Permitir sempre** ou **Permitir durante 10 minutos** quando forem oferecidos, ou ativar ou desativar **Sempre permitido** para uma chave.
 Se uma janela ligada de um Mac ou PC com Windows já estiver configurada para aprovar, **Remover** e **Parar aprovações** voltam a estar disponíveis nas definições de **Segredos** do imediato.
 Depois de responder aí à pergunta, abra os **Segredos** no computador indicado e confirme com o Touch ID, a palavra-passe ou o Windows Hello dele.
 
@@ -321,6 +344,7 @@ Se o seu imediato está num computador Linux sem ecrã, o pedido do próprio arm
 Se esse armazenamento for o GNOME Keyring, abra **Definições** e depois **Segredos** no computador a partir do qual controla o seu imediato. **Configurar porta-chaves** pede duas vezes a palavra-passe do novo porta-chaves, e **Desbloquear** pede a palavra-passe do porta-chaves.
 A palavra-passe vai uma única vez para o computador sem ecrã e não fica guardada em lado nenhum.
 Com outro armazenamento de segredos, os Segredos dizem que só o ecrã desse computador o abre.
+Se esse computador tiver um TPM a funcionar e ainda não tiver porta-chaves, o Infinitary usa o TPM, e não há nenhum porta-chaves para configurar.
 
 Se o Infinitary já não conseguir ler o que guardou, os Segredos mostram **Recuperação necessária** e não permitem nenhum uso.
 **Opções de recuperação** abre **Cópia de segurança e restauro**, para restaurar a partir de uma cópia de segurança.
@@ -342,7 +366,7 @@ Também pode mudar o seu imediato a partir de outra janela que não possa aprova
 Quando confirma, os seus Segredos viajam selados, para que só o novo computador os possa abrir.
 Se o porta-chaves desse computador estiver bloqueado quando o seu imediato arrancar nele, um cartão pede-lhe aí que o desbloqueie e prima **Tentar novamente**.
 Os seus dispositivos que aprovam também vão, e um Mac que o seu imediato deixa passa a ser um deles.
-As escolhas guardadas começam vazias no novo computador, e todos os segredos voltam a perguntar até os pôr aí em “Sempre permitido”.
+As escolhas guardadas começam vazias no novo computador, e todos os segredos voltam a perguntar até os permitir num projeto ou os pôr aí em “Sempre permitido”.
 Se não confirmar, o seu imediato fica onde está.
 Um computador mais antigo, ou que não os consegue guardar, não recebe nenhum. Os seus segredos ficam então no computador que o seu imediato deixa, e volta a adicioná-los no novo.
 

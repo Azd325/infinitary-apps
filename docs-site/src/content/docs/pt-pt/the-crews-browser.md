@@ -138,6 +138,7 @@ O cartão desaparece, o tripulante continua, e as palavras que tenham ficado no 
 
 Quando um tripulante lhe pede que inicie sessão ou crie uma conta, a sessão que inicia fica no perfil de navegador próprio desse computador.
 Abrange o site inteiro, por isso uma sessão iniciada na página de início de sessão separada de example.com também serve para as outras páginas do site, como developer.example.com.
+Numa página local, como localhost:5173, uma sessão guardada só funciona na porta exata para a qual a guardou, por isso uma app local que mude de porta precisa que inicie sessão novamente.
 Quando prime **Devolver o controlo**, uma pergunta por cima da página quer saber o que podem fazer as próximas tarefas, como “O seu início de sessão em example.com fica neste computador. Próximas tarefas:”:
 
 - **Usar sem perguntar** vem primeiro e já está escolhido para um site novo.
@@ -150,7 +151,7 @@ Uma regra aplica-se às tarefas de todos os projetos nesse computador.
 Um navegador que usa um site com sessão iniciada só abre assim esse site e as páginas de início de sessão por que passou; qualquer outro site abre sem sessão iniciada.
 Uma tarefa mantém os sites com sessão iniciada que pode usar quando o navegador dela termina sozinho ou a app reinicia, até premir **Parar o navegador** ou a tarefa se fechar.
 Quando inicia sessão por qualquer outro motivo, como depois de premir **Assumir o controlo** por iniciativa sua, a sessão costuma durar só até esse navegador parar.
-A linha por baixo da página diz qual é o caso, como “temporário · mantém as sessões que iniciou até parar”.
+A linha por baixo da página diz qual é o caso, como “temporário mantém as sessões que iniciou até parar”.
 
 Cada computador mantém os seus próprios inícios de sessão, e nenhum é copiado para outro computador ou para um ficheiro.
 Ficam no perfil de navegador desse computador, e não em armazenamento protegido, por isso são tão seguros como o início de sessão e o disco desse computador.

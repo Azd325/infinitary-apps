@@ -63,6 +63,7 @@ Com dois ou mais projetos, **Filtro**, à direita na barra superior, foca o tele
 - **Início** mostra os seus cartões, um de cada vez; deslize para passar ao seguinte.
   Responda a um cartão no telemóvel tal como faria no computador.
   **Criticar**, **Aconselhar** e **Rever com cuidado** também têm ali a sua pequena seta: toque nela, ou mantenha o botão premido, para escolher o modelo.
+  Depois de um toque que fecha um cartão, **Desfazer** também espera ali 4 segundos, e sair da app envia logo a sua escolha; veja [Voltar atrás numa escolha](/pt-pt/cards-and-decisions/#taking-back-a-choice).
   Quando um cartão lhe pedir que inicie sessão no navegador de uma tarefa, também o pode fazer no telemóvel; veja [A partir do telemóvel ou tablet](/pt-pt/the-crews-browser/#from-your-phone-or-tablet).
 - **Tarefas** lista as suas tarefas nos mesmos grupos que o seu computador, como **À sua espera**, **Em curso** e **Na fila**.
   Toque numa tarefa para abrir o cartão ou o registo dela, onde a pode iniciar ou continuar.
@@ -95,7 +96,7 @@ Vem desativado por predefinição e fica guardado só nesse iPhone ou iPad.
 - Deslize para o outro lado para pôr uma nota de lado, premir o único outro botão do cartão ou abrir um menu por cima das setas, quando o cartão tem mais do que um outro botão ou uma opção vermelha.
 - Um deslize nunca prime, só por si, uma opção vermelha, uma opção a que se responde no computador, uma ação de Segredos ou uma predefinição com uma pergunta obrigatória por responder.
 - Um marcador sai de trás do cartão e indica a opção antes de a largar; quando um deslize não pode decidir, o motivo aparece no topo do ecrã, no lugar dos separadores.
-- **Desfazer** retém uma resposta dada com um deslize no telemóvel durante 4 segundos antes de a enviar.
+- **Desfazer** retém uma resposta dada com um deslize no telemóvel durante 4 segundos antes de a enviar, tal como faz com uma dada com um toque.
 
 Com **Deslizar para decidir** ativado, use as setas por baixo do cartão ou o menu da contagem para passar de um cartão a outro sem responder.
 
@@ -201,6 +202,9 @@ As Definições do telemóvel têm dois lados, que se escolhem no topo.
 **Imediato** reúne as definições do seu computador: a linha dele e depois **Projetos**, **Inteligência**, **Manuais**, **Utilização**, **Automação**, **Integrações** e **Comunidade**, com as mesmas palavras do seu computador.
 A página do seu computador também diz o que este telemóvel pode fazer lá, mostra o Infinitary nesse computador e tem **Tailscale nesta app**.
 **Comunidade** tem três lados: **Procurar** pesquisa os manuais e painéis que as pessoas partilham, **Adicionados** atualiza ou remove os que adicionou, e **Meus** partilha o que criou ou retira-o.
+Em **Meus**, um item partilhado diz que cópia mudou desde a última vez que o partilhou: a sua, a que está no GitHub ou ambas.
+**O que mudou** conta-o por palavras, e **Trazer** ou **Juntar** põe um tripulante a trabalhar, que lhe pergunta num cartão antes de a sua cópia mudar.
+Em **Procurar**, prima um item para abrir a página dele, com o que contém, a imagem de um painel, as versões e **Denunciar**.
 Adicionar, partilhar e retirar perguntam-lhe sempre primeiro num cartão, o mesmo que no seu computador.
 **Este telemóvel** (**Este iPad** num iPad) reúne as do próprio dispositivo: **Notificações**, **Aparência**, **Aprovações de Segredos** e **Sobre**, com a versão da app e a nossa política de privacidade.
 Depois de o seu telemóvel se ligar a um computador, as palavras do próprio telemóvel tratam esse computador pelo nome, como em “Studio Mac mini está fora de alcance”, em vez de dizerem “o seu computador”.

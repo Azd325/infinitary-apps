@@ -180,9 +180,13 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
     const crossed = (lines.at(-1) ?? "").trim().split(" ").sort();
     expect(crossed).toEqual(["GIT_AUTHOR_NAME", "GIT_CONFIG_PARAMETERS", "GIT_TERMINAL_PROMPT"]);
     const { out } = await run(enter, "git config --get-regexp 'url|credential'", one.cwd);
-    expect(out).toBe(
-      `url.http://127.0.0.1:${relayPort}/forge/github.com/.insteadof https://github.com/\n`,
-    );
+    const routed = `url.http://127.0.0.1:${relayPort}/forge/github.com/.insteadof`;
+    expect(out.trim().split("\n")).toEqual([
+      `${routed} https://github.com/`,
+      `${routed} http://github.com/`,
+      `${routed} https://www.github.com/`,
+      `${routed} http://www.github.com/`,
+    ]);
   });
 
   it("is found again after the app restarts, and is replaced once it has gone", async () => {
@@ -284,6 +288,15 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
       process.env.PATH = path;
     }
     expect(asked).toEqual([]);
+  });
+
+  // Bug: removing a computer said nothing was left there while its virtual machines stayed.
+  it("says which runtime of Windows still holds an environment it cannot reach", async () => {
+    const machine = join(root, "state", "hyperv", "workenv-1");
+    mkdirSync(machine, { recursive: true });
+    expect(await environments().sweep(() => false)).toEqual([]);
+    writeFileSync(join(machine, "kept.json"), "{}");
+    expect(await environments().sweep(() => false)).toEqual(["hyperv"]);
   });
 
   it("holds its size in the line once, from before it starts until its close", async () => {
@@ -610,7 +623,10 @@ describe.skipIf(process.platform === "win32")("a container's git", () => {
     const relayPort = await freePort();
     const inside = new RelayInside(resolve("worker-environments/helpers"));
     const [program = "", ...args] = await inside.carry("git", relayPort);
-    const relay = spawn(program, args, { stdio: ["pipe", "pipe", "inherit"] });
+    const relay = spawn(program, args, {
+      stdio: ["pipe", "pipe", "inherit"],
+      env: { ...process.env, TMPDIR: root },
+    });
     const ended = new Promise((done) => relay.once("close", done));
     const carrier = gitCarrier({ port, keyFile: join(root, "key") });
     const carried = carryServices(

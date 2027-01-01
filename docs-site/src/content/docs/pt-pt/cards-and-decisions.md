@@ -32,8 +32,8 @@ A parte do projeto, `WEB`, é mais viva do que o número, para ver num relance q
 Aponte para a parte do projeto, ou chegue a ela com Tab, para ver o nome do projeto e quantas das tarefas dele estão à sua espera, em curso ou paradas. Se o projeto tiver mais de um repositório, vê também os repositórios.
 Aponte para o número para ver o resumo da tarefa.
 Clicar em qualquer das partes, ou premir Enter nela, abre a tarefa.
-Uma chave de tarefa no texto de um cartão, na conversa dele ou no painel Atividade divide-se da mesma forma, e as partes funcionam de igual modo.
-Um cartão escrito pelo seu imediato não indica nenhuma tarefa na linha de cima. Em vez disso, indica os projetos das tarefas em que age ou que menciona, como `APP · WEB · first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
+Uma chave de tarefa no texto de um cartão, na conversa dele, no texto da conversa com o seu imediato ou no painel Atividade divide-se da mesma forma, e as partes funcionam de igual modo.
+Um cartão escrito pelo seu imediato não indica nenhuma tarefa na linha de cima. Em vez disso, indica os projetos das tarefas em que age ou que menciona, como `APP WEB first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
 Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele abre a tarefa desse projeto.
 
 ## A lista {#the-list}
@@ -78,6 +78,7 @@ A maioria das decisões também tem um botão discreto, **Recusar**, para termin
 
 Prima um botão para escolher.
 ⌘1 (Ctrl+1 no Linux e no Windows) prime o botão principal, e ⌘2 a ⌘4 os outros.
+Pare o ponteiro num botão, ou chegue a ele com Tab, para ler o que inicia e o que fica à espera.
 
 Alguns cartões fazem mais de uma pergunta no corpo, ao lado da parte a que cada pergunta diz respeito.
 Escolha uma resposta para cada uma e depois prima um botão para as enviar todas juntas.
@@ -94,6 +95,20 @@ Para enviar as suas respostas sem escolher, prima ⌘Enter (Ctrl+Enter no Linux 
   Quando os botões não cabem numa só linha, a contagem e **Recusar** ficam ao lado do campo de resposta.
 - Cada pergunta com opções termina com **Outra coisa**.
   Escolha-a e escreva a sua própria resposta no campo que se abre.
+
+## Voltar atrás numa escolha {#taking-back-a-choice}
+
+Uma escolha que fecha o cartão espera 4 segundos antes de ser enviada.
+O cartão sai logo, e **Desfazer** aparece onde estavam os números dos cartões, com o nome da sua escolha e um anel que se esvazia à medida que o tempo passa.
+
+- Prima **Desfazer**, ou ⌘Z (Ctrl+Z no Linux e no Windows), e o mesmo cartão volta com as suas escolhas, as suas palavras e os seus ficheiros, sem que nada tenha sido enviado.
+  Num campo em que tenha escrito entretanto, ⌘Z anula antes o que escreveu.
+- Enquanto o ponteiro estiver sobre **Desfazer**, o tempo não passa.
+- A sua escolha seguinte, noutro cartão, envia logo a que está à espera, tal como fechar a janela ou sair da app.
+
+Os merges, as permissões, **Percebi** e **Recusar** também esperam.
+Seguem logo: **Pôr de lado**, uma escolha que abre alguma coisa, uma que primeiro lhe pede que confirme, e todas as escolhas num cartão dos Segredos.
+Se o cartão mudar, ou se o computador do seu imediato ficar fora de alcance, enquanto uma escolha espera, a escolha não é enviada; o cartão volta e diz porquê.
 
 ## Texto antigo e texto novo {#old-and-new-wording}
 
@@ -137,6 +152,10 @@ O cartão diz quantas escolhas estão por enviar e mostra **Enviar as minhas res
 **Enviar as minhas respostas** envia-as ao autor numa só resposta; **Fechar** elimina as escolhas por enviar e envia como resposta o que escreveu.
 Pode pôr esse cartão de lado sem perder nada disso, e um que já tinha posto de lado continua lá, marcado como terminado.
 
+Se o autor fizer a mesma pergunta com as mesmas opções num cartão novo enquanto o que terminou ainda estiver à vista, o cartão novo começa com as suas escolhas anteriores.
+Diz quantas escolhas foram trazidas, e **Limpar** remove-as.
+O autor não fica a saber, e nada é enviado até premir um dos botões do cartão ou enviar uma resposta.
+
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
 Para dizer de que parte de um cartão falam as suas palavras, aponte para ela.
@@ -156,7 +175,7 @@ Com outras teclas, procure **Mover um cursor no cartão** na pesquisa de comando
 Num cartão de decisão, use `{` e `}` com Vim ou Tmux (ou **Pergunta seguinte** e **Pergunta anterior** com outras teclas) para passar de uma pergunta para outra e, depois da última, para os botões do rodapé. Espaço escolhe uma opção, Enter escolhe uma opção única e passa à pergunta seguinte, e `1` a `9` escolhem uma opção pelo número. `i` ou Enter abre um campo de texto para escrever, e Esc volta ao cursor.
 A partir do cursor, prima Shift com uma seta (ou `v` com Vim ou Tmux) para selecionar palavras e aumente a seleção com as teclas de movimento (`o` troca as pontas com Vim ou Tmux). Depois prima Enter para escrever uma nota, `y` para copiar ou, com Vim ou Tmux, `V` (Shift+V) para apontar para a parte inteira.
 Esc sai da seleção e volta ao cursor, e um segundo Esc oculta o cursor; depois de pôr uma nota na fila, o cursor volta ao fim dessas palavras.
-Uma faixa ao fundo da janela lista as teclas ativas em cada modo.
+Uma faixa ao fundo da janela lista as teclas ativas em cada modo; numa janela do tamanho de um portátil, fica antes mesmo por cima da caixa de mensagem, para nunca tapar o que escreve.
 
 Cada nota espera na conversa, com a marca **Não enviada** e com **Editar** e **Remover**.
 **Apontar para** desliga-se depois de cada nota, por isso volte a premi-lo para a parte seguinte.
@@ -164,6 +183,7 @@ Com duas notas à espera, **Chat** passa a dizer **Enviar 2 notas** e envia-as j
 O autor do cartão lê cada nota com a parte para que aponta e com o lugar dela por palavras: a opção ou a linha que contém as palavras que escolheu e a pergunta ou o título por cima delas. No cartão de uma automação, lê também a tarefa em cuja linha estão.
 Assim, uma nota sobre uma palavra que o cartão diz muitas vezes chega à mesma à única pergunta a que se referia.
 O seu imediato só passa uma nota à tarefa ou ao item que esse lugar indica; quando o lugar pode indicar vários, pergunta-lhe na conversa do cartão a qual se referia antes de passar a nota.
+Mais tarde, pode voltar a consultar uma nota, com o lugar onde a escreveu, incluindo uma que tenha enviado com o botão de um cartão.
 
 ### Apontar para uma imagem {#pointing-at-a-picture}
 
@@ -195,6 +215,14 @@ Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
 O seu imediato só põe um cartão de lado quando lho pede, e pode trazer de volta um cartão ou todos.
 Pode referir-se ao cartão por palavras suas, mesmo a um já fechado, que volta só para leitura; quando as suas palavras servem para mais de um cartão, ele pergunta-lhe a qual se refere.
 Um cartão mostrado dentro do cartão de uma automação move-se com esse cartão.
+
+## Ler um cartão longo {#reading-a-long-card}
+
+Um cartão cresce até ao espaço que a sua janela tem, e uma janela do tamanho de um portátil dá-lhe quase tudo o que há entre a barra superior e a caixa de mensagem.
+Desloque um cartão mais longo para continuar a ler: o título sobe com o texto, para caber mais.
+Assim que o título deixa de se ver, o nome do cartão aparece na linha de cima; prima o nome para voltar ao topo.
+Os botões e o campo para as suas palavras ficam no lugar.
+Num cartão de merge longo de mais para a janela, os factos junto dos botões ocupam uma só linha, com o nome da alteração cortado; aponte para o nome, ou chegue a ele com Tab, para o ler por inteiro.
 
 ## Maximizar um cartão {#maximizing-a-card}
 
@@ -260,6 +288,8 @@ Enquanto está a ser usado, a linha mostra o que está ligado e há quanto tempo
 Quando a linha não está à vista, a barra superior mostra-o, com um botão para parar.
 
 Desliga-se quando escolhe **Parar**, quando fecha o cartão, o põe de lado ou passa para outro, quando abre as Definições, quando a janela fica oculta e quando o computador é bloqueado ou entra em suspensão.
+No seu iPhone, iPad ou telemóvel Android, também se desliga quando sai da app, bloqueia o telemóvel ou recebe uma chamada telefónica.
+Num telemóvel Android em silêncio ou em vibração, uma chamada telefónica só o desliga depois de a atender.
 Nunca volta a ligar-se por iniciativa própria: da próxima vez, o cartão pede outra vez.
 Uma chamada com o seu imediato, ou o ditado, tira o microfone ao cartão e, no fim, a linha propõe voltar a ligá-lo.
 
@@ -271,7 +301,8 @@ Um site a que permite a câmara no [navegador da tripulação](/pt-pt/the-crews-
 Esse sim abrange todos os programas que o Infinitary inicia. Por isso, o Infinitary para um programa de um tripulante que abra a câmara ou o microfone e indica-o na Atividade da tarefa.
 Age logo depois de o programa os abrir, não antes, e só numa conta de administrador.
 
-Um cartão no seu telemóvel, um cartão num navegador web, um cartão anterior e um cartão partilhado como link não podem usar nem um nem outro.
+Da primeira vez, o seu telemóvel também pergunta se o Infinitary os pode usar.
+Um cartão num navegador web, um cartão anterior e um cartão partilhado como link não podem usar nem um nem outro.
 
 ## Partilhar um cartão {#sharing-a-card}
 
@@ -322,11 +353,40 @@ O seu trabalho fica guardado.
 Se depois for o próprio Infinitary a fazer o merge da alteração, os botões do cartão desaparecem.
 Quando o alojamento do projeto ainda precisa da revisão de uma pessoa, o botão diz **Fazer merge quando houver aprovação**. O seu clique fica guardado, a tarefa espera pelos revisores que indica e o merge é feito assim que eles aprovarem. Se o GitHub permitir ao seu início de sessão fazer merge sem a revisão, o botão continua a dizer **Fazer merge do pull request**, a linha Aprovação diz que pode fazer merge sem ela, e o seu clique faz logo o merge.
 Quando os merges de um projeto precisam de uma revisão, o pull request abre como rascunho e o botão diz **Enviar para revisão**. O seu clique marca-o como pronto para os revisores que o cartão indica, ou diz quem pode aprovar quando o alojamento não pede a ninguém, e o merge é feito depois da aprovação.
+Espera por essa aprovação mesmo onde o alojamento do projeto não exige nenhuma; **Fazer merge sem aprovação**, ao lado, faz logo o merge, para quem trabalha por conta própria.
+No GitHub, onde marcar o rascunho como pronto inicia mais verificações, o merge também espera até essas passarem.
 Consulte [A sua primeira tarefa](/pt-pt/your-first-task/) para saber o que cada botão faz enquanto as verificações estão em execução ou depois de falharem.
 
 Se o pull request da tarefa já existir como rascunho, **Enviar só para revisão** marca-o como pronto sem aprovar o merge, mesmo quando as verificações ignoram rascunhos.
 Mesmo depois de outro push, este pull request espera que clique no botão de merge na versão atual.
 Uma resposta que indica um revisor pede a revisão a essa pessoa; não marca o rascunho como pronto.
+
+## Escolher que permissão dar {#choose-which-yes}
+
+Quando um pedido pode ser permitido durante prazos diferentes, como só desta vez ou o resto de uma tarefa, o cartão tem um único botão **Permitir** com uma pequena seta.
+A seta abre um menu com as opções, da mais curta para a mais longa, cada uma com o que abrange e quando termina.
+A sua escolha muda o texto do botão e a linha por cima dos botões, e não executa nada até premir o botão.
+Vale só para esse cartão, e as suas outras janelas também a mostram.
+Prima Delete na seta para voltar à opção com que o cartão veio.
+Nas apps para iPhone, iPad e Android, cada opção é um botão próprio.
+
+## Escolher definições ao aprovar um plano {#choose-settings-as-you-approve-a-plan}
+
+Quando um plano lista as tarefas que a sua aprovação vai iniciar, o botão principal tem ao lado do texto uma pequena seta que abre um menu de definições para essas tarefas.
+Começa em **Definições habituais**: prima o botão sem abrir o menu e as tarefas começam como sempre.
+
+- **Computador** escolhe onde são executadas, quando tem mais de um computador para o projeto. Por baixo do nome de cada computador vê quantas execuções pesadas lá esperam agora, ou **Espera desconhecida**.
+- **Início** retém-nas até uma hora que definir, da próxima vez que o seu relógio a marcar. Uma tarefa que também precise de outro trabalho feito primeiro começa quando as duas condições se cumprirem.
+- **Modelo** escolhe o modelo com que são executadas.
+- **Prioridade** põe-nas à frente ou atrás das suas outras tarefas.
+- **Merge** é **Faz merge por iniciativa própria**, assim que as verificações de uma tarefa passam, ou **Pergunta primeiro**, mesmo onde uma regra sua deixasse fazer o merge.
+
+O que escolher aparece numa linha por cima dos botões e não inicia nada até premir o botão.
+Quando as tarefas fossem executadas num computador diferente do do plano, uma linha por cima dos botões indica os dois computadores e quantas execuções pesadas esperam em cada um.
+Vale só para esse cartão, e as suas outras janelas também a mostram.
+O que escrever para uma tarefa prevalece nessa tarefa.
+Escolha **Definições habituais**, ou prima Delete na seta, para limpar todas as escolhas.
+Nas apps para iPhone, iPad e Android, o botão não tem seta e aprova com as definições habituais.
 
 ## Criticar um plano {#critique-a-plan}
 
@@ -335,7 +395,9 @@ Prima-o para que um revisor independente leia o plano antes de o aprovar. Lê o 
 Nada é aprovado nem fechado.
 O cartão sai logo da sua pilha e aparece o seguinte; a conversa dele e a Atividade dizem que a crítica começou, e a linha do planeador diz que modelo está a ler o plano.
 O cartão volta quando a crítica tiver chegado e o planeador lhe tiver respondido, ou logo, se não tiver sido possível fazer a crítica. Pode na mesma abri-lo antes, a partir da linha ou do registo da tarefa, na pesquisa de comandos, num telemóvel, numa chamada ou pedindo ao imediato, e aprová-lo.
-Uma linha Crítica no fim do cartão, mesmo por cima dos botões, diz em que ponto está a crítica e conta as constatações por gravidade. O planeador revê o mesmo cartão: altera o plano onde concorda, pergunta-lhe onde só a sua escolha resolve e reúne as constatações no cartão.
+O planeador revê o mesmo cartão: altera o plano onde concorda, pergunta-lhe onde só a sua escolha resolve e reúne no cartão o que fez em relação a cada constatação.
+O cartão abre então com o que a crítica encontrou: quantos problemas são graves e quantos são a considerar, cada um numa frase, e se o plano foi revisto desde então.
+O que o revisor faria em alternativa fica recolhido por baixo deles, e tudo isso se mantém em cada versão posterior do cartão até voltar a premir Criticar.
 Depois de o plano mudar, o botão diz **Criticar novamente**.
 Decidir automaticamente e deslizar nunca premem este botão.
 
@@ -388,12 +450,16 @@ Quando adia um passo até que algo aconteça, como a publicação de uma versão
 Um passo que precisa de um administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.
 Na janela do Infinitary num computador que o passo indica, **Executar no Terminal** abre o comando no seu próprio terminal nesse computador.
 O terminal volta a mostrar o comando e só o executa quando prime Return; fechar a janela não executa nada.
+**Executar aqui** abre antes um terminal no próprio cartão, em qualquer janela do Infinitary num computador que controla o seu imediato.
+Mostra o mesmo comando e só o executa, no computador que o passo indica, quando prime Return.
+Responda aí mesmo ao que o comando perguntar, como uma palavra-passe; fechar a janela não termina nada.
 O resultado volta à conversa do cartão com o final do que o comando escreveu, e um passo que fica feito quando o comando é bem-sucedido conclui-se automaticamente.
 Quando o passo indica o computador Mac ou Linux do seu imediato, também pode escolher **Executar por SSH** numa janela noutro computador.
 Confirme o computador, a conta e o comando, escreva a palavra-passe de administrador se for precisa e escolha **Executar comando**.
-Só o sudo recebe essa palavra-passe; não a recebem nem o comando nem o seu imediato.
+Só o início de sessão desse computador e o sudo recebem essa palavra-passe; não a recebem nem o comando nem o seu imediato.
 O cartão fica a saber se o comando foi bem-sucedido, mas não o que ele escreveu.
-Precisa de uma chave SSH que lhe permita iniciar sessão a partir do computador que está a usar e do Acesso remoto no Mac ou de um servidor SSH no Linux.
+Esse computador precisa do Acesso remoto, num Mac, ou de um servidor SSH, no Linux.
+O Infinitary inicia sessão com uma chave SSH que esse computador já aceite, e com a palavra-passe que escreveu quando ele não aceitar nenhuma; a partir de um PC com Windows, precisa da chave.
 Se o computador de destino for Windows, no telemóvel ou sem SSH, use **Copiar** e execute o comando à mão.
 Se já executou o comando, escolha **Já o executei** no cartão, em qualquer janela ou no telemóvel, e o passo fica concluído com a sua palavra.
 Quando um tripulante precisa de um passo assim antes de haver alguma aprovação, como um relatório do disco que só um administrador pode obter, o cartão do próprio passo aparece logo, e o cartão do tripulante diz que ele já está à vista.
@@ -402,6 +468,7 @@ Quando um tripulante precisa de um passo assim antes de haver alguma aprovação
 
 Um cartão a que respondeu fica guardado.
 Abra a tarefa dele e escolha o separador **Cartões** para o voltar a ler, com o que escolheu.
+Uma tarefa que assenta num plano a que respondeu abre o cartão desse plano a partir de **Baseia-se em**, no separador **Info**, e ocultar o cartão leva-o de volta à tarefa.
 Se o cartão trazia ficheiros, eles voltam a aparecer por baixo, da versão mais recente do cartão, com **Guardar** (ou **Abrir** depois de guardados) e, quando se recolhem, **Guardar tudo**. Nada é copiado até premir esses botões.
 Aí, um PDF, uma gravação, uma imagem ou um som também tem **Ver**.
 [A conversa inteira](/pt-pt/the-first-mate/#the-whole-conversation) também lista os cartões a que respondeu, na vista **Cartões**.

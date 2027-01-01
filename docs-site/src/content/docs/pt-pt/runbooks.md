@@ -137,6 +137,8 @@ Peça ao seu imediato que copie um manual incluído, por exemplo “Copie Fluxos
 1. O seu imediato copia o manual inteiro para **A sua pasta de manuais**, com um nome novo.
 2. A cópia aparece em **Os seus** e começa desativada, por isso ainda nada muda.
 3. Altere a cópia, ou peça ao seu imediato que a altere.
+   Regras de teste, Níveis de rigor e Nomes de commits e PRs guardam regras à parte, mais curtas, para os tripulantes que alteram os seus projetos, nos ficheiros cujo nome começa por `builder`.
+   Faça a sua alteração também aí, ou esses tripulantes não a seguem.
 4. Ative a cópia.
    O manual incluído desativa-se ao mesmo tempo.
 

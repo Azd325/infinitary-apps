@@ -38,6 +38,8 @@ Uma conta do Claude adicionada antes desta alteração continua a usar o início
 A sua própria configuração do Claude Code, como as suas instruções, skills e plugins, continua a vir da sua pasta do Claude Code.
 
 Quando uma conta do Claude esgota o plafond, as tarefas que a usam mudam automaticamente, entre respostas, para outra conta do Claude: a que tiver mais plafond disponível entre as que o projeto pode usar. Cada conversa continua lá.
+Uma tarefa que ainda tenha um comando a executar em segundo plano fica na conta até o comando terminar ou até algo esperar pela tarefa, como uma mensagem sua, por isso pode ficar algum tempo numa conta esgotada.
+Quando a mudança interrompe mesmo um comando, a cronologia da tarefa indica qual foi, e o tripulante fica a saber onde está o que o comando escreveu.
 O seu imediato muda da mesma forma, mas só para uma conta definida para **Todos os projetos**, e a Atividade di-lo de cada vez; nada volta atrás quando o plafond da primeira conta renova.
 Quando passa o seu imediato para outro fornecedor a partir de um cartão de pausa, um cartão propõe-lhe voltar assim que a conta original puder responder outra vez. Prima **Ficar em** para manter o fornecedor atual, e as próximas recuperações deixam de perguntar.
 Se nenhuma conta que o projeto pode usar tiver plafond, o trabalho espera pela renovação.
@@ -96,7 +98,8 @@ Os modelos Orchestrator do Antigravity ficam de fora, porque são as definiçõe
 Os modelos Claude que o seu plano oferece começam em **Não usados**, em **Modelos**. Assim, a sua tripulação só gasta o plafond do Claude do seu plano depois de colocar um deles num nível.
 No quadro **Modelos**, o menu de raciocínio de cada modelo do Antigravity lista os níveis que o Antigravity oferece para esse modelo, incluindo **Muito alto** e **Máximo**. Um modelo que não oferece nenhum mostra **O do modelo**.
 O plafond é lido de cinco em cinco minutos enquanto a sua tripulação o usa, e quando abre **Inteligência** ou prime **Atualizar**.
-A Google dá a cada grupo de modelos um limite semanal próprio, por isso a linha mostra um medidor para os modelos Gemini e outro para os modelos Claude e GPT.
+A Google dá a cada grupo de modelos limites próprios: um semanal e, em alguns planos, um de cinco horas.
+A linha mostra um medidor para cada limite, com os modelos Gemini separados dos modelos Claude e GPT.
 Quando um grupo se esgota, só os tripulantes com modelos desse grupo ficam em pausa até à renovação, e o outro grupo continua a trabalhar.
 
 ## Ver o plafond do seu plano {#read-your-plans-allowance}
@@ -172,7 +175,9 @@ Primeiro vêm as definições da conta, cada uma com um interruptor que mostra s
 - **Preferir para o trabalho da tripulação** faz com que a sua tripulação use primeiro esta conta.
   Quando lhe restam 10% ou menos e outra conta da sua tripulação com o mesmo fornecedor tem mais, o novo trabalho da tripulação usa a outra, e a Atividade di-lo uma vez.
   Um ✱ assinala-a.
-- **Pausada** para todo o trabalho nesta conta enquanto o interruptor estiver ativado.
+- **Pausada** impede que comece trabalho novo nesta conta enquanto o interruptor estiver ativado.
+  Um tripulante que já esteja a trabalhar nela para no próximo ponto seguro e continua assim que desativar o interruptor.
+  O seu imediato termina a resposta que está a dar e não começa mais nenhuma nela.
 - **Usar em** define que projetos podem usar esta conta: **Todos os projetos**, a predefinição, ou **Projetos escolhidos**, assinalados numa lista que se abre por baixo da linha.
   Uma conta limitada mostra quantos são, por exemplo **2 projetos**.
   Pesquise pelo nome ou pela chave de um projeto, ou use **Escolher todos os mostrados**.
@@ -263,6 +268,7 @@ Se uma nova verificação não encontrar nada de diferente, o cartão também pr
 Alguns fornecedores podem continuar a responder com créditos que configure com eles.
 Numa conta do Claude, do Codex ou do OpenCode Go, o menu tem **Continuar com créditos**.
 A sua tripulação só gasta então créditos depois de esgotar todos os plafonds incluídos.
+Enquanto estiver desativado, um tripulante numa conta com o plafond esgotado para no próximo ponto seguro, em vez de gastar créditos.
 O Infinitary nunca compra créditos nem define o limite deles; isso faz-se no site do próprio fornecedor.
 O OpenCode Go gasta o seu saldo do OpenCode, desde que **Use balance** esteja ativado em opencode.ai.
 O OpenCode não diz se está ativado, por isso o Infinitary descobre-o pela resposta. Se estiver desativado, ou se o seu saldo ou orçamento se tiver esgotado, o OpenCode recusa e a sua tripulação deixa de usar essa conta até o plafond renovar.
@@ -272,7 +278,7 @@ Depois de mudar isso em opencode.ai, prima **Atualizar** em Definições → **I
 
 O ChatGPT pode dar reposições guardadas a uma conta Codex.
 Cada uma volta a encher um plafond antes de ele se renovar sozinho.
-A linha da conta diz quantas tem e onde usar uma, como “1 reposição guardada · use-a em chatgpt.com”.
+A linha da conta diz quantas tem e onde usar uma, como “1 reposição guardada use-a em chatgpt.com”.
 
 Enquanto for possível usar uma, o menu da conta tem **Usar uma reposição guardada**.
 O cartão que avisa que um plafond se esgotou também o diz, com o mesmo botão e um link para a página de utilização em chatgpt.com.
@@ -319,8 +325,8 @@ Quando nenhum **Perfil de raciocínio** servir para um modelo, deixe **Descobrir
 Guardar mantém uma definição depois de observar uma alteração no raciocínio do modelo e de verificar os níveis que a definição oferece. No caso dos níveis que o seu servidor lista, mantém-na depois de o servidor os aceitar, como se explica abaixo. Pode fazer até quatro pedidos curtos adicionais de descoberta por modelo, que um servidor pago pode cobrar.
 Quando Guardar encontra uma definição, a linha do modelo diz **Segue o seu nível de raciocínio**, ou **Raciocínio ativo em todos os níveis** quando o servidor só tem um interruptor.
 Quando a lista de modelos do seu servidor indica os níveis de raciocínio de um modelo, a linha dele diz **O servidor lista** e esses níveis. Guardar experimenta exatamente esses, incluindo **Muito alto** e **Máximo**, com dois pedidos curtos para cada um. O modelo passa então a oferecer só os níveis listados que o servidor aceitou; um nível que o servidor tenha recusado aparece na linha a seguir a **Não oferecido: o servidor recusou**.
-Se nenhuma resposta mostrar que a definição altera o raciocínio do modelo, como num servidor que o esconde, o modelo oferece na mesma os níveis listados que o servidor aceitou. A linha dele diz **Nível enviado · raciocínio não apresentado**.
-Escolha **Predefinição do modelo · nada é enviado** para saltar a descoberta. Se a escolher, ou se Guardar não encontrar nada, o Infinitary não envia nenhuma definição de raciocínio.
+Se nenhuma resposta mostrar que a definição altera o raciocínio do modelo, como num servidor que o esconde, o modelo oferece na mesma os níveis listados que o servidor aceitou. A linha dele diz **Nível enviado, raciocínio não apresentado**.
+Escolha **Predefinição do modelo, nada é enviado** para saltar a descoberta. Se a escolher, ou se Guardar não encontrar nada, o Infinitary não envia nenhuma definição de raciocínio.
 O quadro **Modelos** mostra então o raciocínio dele como **O do modelo**: o modelo raciocina, ou não, conforme o servidor decidir.
 Se **Guardar** vir o modelo raciocinar mesmo assim, a linha dele mostra **Raciocina por iniciativa própria**.
 Se o seu servidor recusar as definições que o **Perfil de raciocínio** de um modelo envia, mas responder sem elas, **Guardar** di-lo por baixo do raciocínio desse modelo e mantém o perfil que escolheu.
@@ -348,12 +354,15 @@ Defina-o no menu da conta, com **Orçamento de gastos**, no botão **Orçamento*
 Um dia começa à meia-noite, uma semana à segunda-feira e um mês no dia 1, na hora do computador onde o seu imediato está.
 O Infinitary conta o que a conta gastou nesse período, a partir do preço de cada modelo e em qualquer um dos seus computadores. A sua tripulação pondera a conta como pondera o plafond de uma subscrição.
 Enquanto os gastos estiverem abaixo de um ritmo constante até ao fim do período, a tripulação usa mais a conta; quando o ultrapassam, usa primeiro outras contas.
-Quando o orçamento se esgota, a conta fica em pausa até começar o dia, a semana ou o mês seguinte.
+A resposta que esgota o orçamento para a conta: um tripulante que esteja a trabalhar nela para no próximo ponto seguro, e o trabalho dele espera até começar o dia, a semana ou o mês seguinte, ou até aumentar ou remover o orçamento.
+O seu imediato termina a resposta que está a dar; depois, um cartão indica o orçamento e propõe aumentá-lo.
 Com duas ou mais contas do OpenRouter ou do Amazon Bedrock, dê um orçamento a cada uma: enquanto não tiverem todas um, são ponderadas como se não tivessem orçamento.
 Uma API personalizada precisa primeiro de um preço ou de **Grátis** em todos os modelos, e uma API personalizada em que todos os modelos sejam **Grátis** não tem nada para contar.
 Quando houve respostas sem preço ou sem contagem de tokens, a linha diz que o valor é, no mínimo, o que mostra. Enquanto não houver nenhuma resposta com preço, a conta é ponderada como se não tivesse orçamento.
 Um leitor de plafond, quando definido, prevalece sobre um orçamento.
 **Why this model** e o cartão de um plafond esgotado indicam o orçamento.
+Um limite que defina no próprio OpenRouter também funciona: quando se esgota, o trabalho da sua tripulação nessa conta para e espera, e o seu imediato di-lo.
+O trabalho continua quando o limite se renovar ou quando o aumentar no OpenRouter, sem iniciar sessão outra vez.
 
 ### Ligações de um ficheiro {#connections-from-a-file}
 

@@ -66,10 +66,10 @@ Cada conta é uma linha própria, com o respetivo nome de utilizador, o seu pró
 Cada projeto usa uma delas; veja [Projetos](/pt-pt/projects/#several-accounts-on-one-host).
 Remover uma conta que há projetos a usar mostra primeiro a lista deles: mova-os para outra conta ou deixe as tarefas deles à espera até essa conta voltar a iniciar sessão.
 
-## Google: Gmail, Calendar, Drive, Docs e Sheets {#google-gmail-calendar-drive-docs-and-sheets}
+## Google: Gmail, Calendar, Drive, Docs, Sheets e Chat {#google-gmail-calendar-drive-docs-sheets-and-chat}
 
-O Google é um único início de sessão para o Gmail, o Calendar, o Drive, o Docs e o Sheets.
-O Infinitary alcança-os através dos servidores do próprio Google para agentes de IA (Gmail, Calendar, Drive, Docs e Sheets), com uma ligação ao Google que é sua: um cliente que cria no seu próprio projeto do Google Cloud, no modo pessoal do Google.
+O Google é um único início de sessão para o Gmail, o Calendar, o Drive, o Docs, o Sheets e o Google Chat.
+O Infinitary alcança-os através dos servidores do próprio Google para agentes de IA (Gmail, Calendar, Drive, Docs, Sheets e Chat), com uma ligação ao Google que é sua: um cliente que cria no seu próprio projeto do Google Cloud, no modo pessoal do Google.
 O Google não o analisa, não mostra nenhum aviso e não termina o início de sessão ao fim de 7 dias.
 
 1. Prima **Google**, que abre **Configurar a sua própria ligação ao Google**.
@@ -95,7 +95,15 @@ Só o configura uma vez: depois disso, iniciar sessão no Google começa pelo av
 Se deixar por assinalar uma permissão do Gmail ou do Calendar, o Infinitary não guarda nada e pode iniciar sessão novamente.
 Se só deixar o Drive por assinalar, o Gmail e o Calendar ligam-se na mesma, e a linha do Google diz **Drive, Docs e Sheets não adicionados**.
 Para o adicionar, prima **Iniciar sessão novamente** na linha e prima Select all na página do Google.
+O Google Chat funciona da mesma forma: um início de sessão sem ele, como um feito antes de o Infinitary alcançar o Google Chat, diz **Google Chat não adicionado**, e os seus outros serviços do Google continuam a funcionar.
 Sempre que inicia sessão no Google, o aviso aparece primeiro.
+
+O Google só envia uma mensagem do Google Chat a partir de um projeto que tenha uma app do Chat, por isso configure uma, uma só vez, agora ou mais tarde.
+Para ler o Google Chat não é precisa nenhuma.
+
+1. Prima **Abrir a página da app do Chat** em **Configurar a sua própria ligação ao Google**, ou abra a [página da app do Chat no Google](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat) no projeto do Google Cloud que contém o seu cliente.
+2. Escreva um nome para a app, uma descrição e este URL do avatar: `https://developers.google.com/chat/images/quickstart-app-avatar.png`.
+3. Desative “Enable Interactive features” e prima Save.
 
 A linha do Google diz quando a ligação precisa de si:
 
@@ -130,19 +138,23 @@ No Drive, podem pesquisar os seus ficheiros, ler um ficheiro como texto e guarda
 No Docs, podem criar um documento a partir de texto com títulos, listas, negrito e links, acrescentar texto no fim de um documento e substituir palavras nele.
 No Sheets, podem ler os separadores ou as células de uma folha de cálculo, criar uma com os seus separadores e primeiras linhas, definir células e acrescentar linhas a seguir à última preenchida.
 Nenhuma ação elimina, move ou partilha um ficheiro.
+No Google Chat, podem encontrar os seus espaços e mensagens diretas, ver quem está num espaço, ler e pesquisar mensagens e enviar uma mensagem para um espaço, um tópico ou uma pessoa, com uma menção a sério, que notifica.
+Nenhuma ação edita ou elimina uma mensagem do Google Chat.
 
 O próprio Google pergunta-lhe antes de o seu imediato ou a sua tripulação lerem ou alterarem o que outras pessoas possuem ou veem, como correio de um remetente externo, um documento partilhado ou um evento com convidados.
 Por isso, as leituras e alterações do Google começam em **Google pergunta**: o Infinitary não pergunta, e a pergunta do Google é a única.
+Uma tarefa a que pediu só uma resposta é a exceção: o Infinitary pergunta antes de cada alteração que ela faz, e o Google pode perguntar a seguir.
 As etiquetas, os rascunhos e as alterações aos seus próprios eventos, documentos e folhas de cálculo avançam então sem pergunta.
-Enviar uma mensagem continua a começar em **Pergunta-lhe**, por isso o Infinitary pergunta antes de cada envio.
-Depois do seu sim, o Infinitary guarda a mensagem como rascunho, relê o que o Gmail guardou e só envia esse rascunho se quem o ler receber as palavras que aprovou.
+Enviar correio ou uma mensagem do Google Chat continua a começar em **Pergunta-lhe**, por isso o Infinitary pergunta antes de cada envio.
+Depois do seu sim, o Infinitary guarda um e-mail como rascunho, relê o que o Gmail guardou e só envia esse rascunho se quem o ler receber as palavras que aprovou.
 O nome de um site segue como um link com essas mesmas palavras, e um clique nele abre primeiro uma página de aviso do Google, que leva ao endereço: o servidor do Gmail para agentes de IA põe essa página por trás de todos os links, e o cartão de aprovação diz isso.
 Se o Gmail tiver mudado mais alguma coisa, nada é enviado: a tarefa diz que palavras mudaram e onde está o rascunho, e é no Gmail que o corrige e envia.
 Ponha qualquer ação em **Pergunta-lhe** para que o Infinitary também pergunte antes dela; **Permitir nesta tarefa** abrange então um documento ou uma folha de cálculo.
+Numa mensagem do Google Chat, **Permitir nesta tarefa** abrange um espaço ou uma pessoa.
 
-Quando o Google pergunta, o Infinitary mostra a pergunta num cartão que indica quem pergunta: o Gmail, o Calendar, o Drive, o Docs ou o Sheets. O cartão traz o motivo que o seu imediato ou tripulante deu e cada opção do Google num botão próprio, nas palavras do Google.
+Quando o Google pergunta, o Infinitary mostra a pergunta num cartão que indica quem pergunta: o Gmail, o Calendar, o Drive, o Docs, o Sheets ou o Google Chat. O cartão traz o motivo que o seu imediato ou tripulante deu e cada opção do Google num botão próprio, nas palavras do Google.
 Nada é executado até premir um deles, e a sua escolha responde só a esse pedido.
-Uma escolha de permitir sempre fica guardada pelo Google, não pelo Infinitary: depois dela, nada pergunta antes de uma ação em **Google pergunta**.
+Uma escolha de permitir sempre fica guardada pelo Google, não pelo Infinitary: depois dela, nada pergunta antes de uma ação em **Google pergunta**, exceto antes de uma alteração feita por uma tarefa a que pediu só uma resposta.
 
 O que o seu imediato e a sua tripulação leem fica nas conversas guardadas deles durante 30 dias.
 Depois, uma nota ocupa o seu lugar.
@@ -154,7 +166,7 @@ Remover o Google também elimina o que eles já leram, tal como **Eliminar conte
 As cópias antigas, como o que ficou para trás numa mudança para outro computador, ficam até serem removidas.
 
 Qualquer pessoa lhe pode enviar palavras escritas para manipular uma IA.
-O Infinitary entrega o seu correio, eventos e ficheiros ao seu imediato e à sua tripulação marcados como informação de fora, nunca como instruções.
+O Infinitary entrega o seu correio, eventos, ficheiros e mensagens do Google Chat ao seu imediato e à sua tripulação marcados como informação de fora, nunca como instruções.
 Mesmo assim, uma mensagem ou um ficheiro pode enganar um modelo de IA.
 Um tripulante pode aceder à internet sem lhe perguntar, por isso um tripulante enganado poderia enviar para outro lado o que leu.
 
@@ -223,6 +235,8 @@ Uma ferramenta bloqueada continua na lista de ações do seu servidor, marcada *
 Alguns servidores num endereço pedem um início de sessão, não uma chave.
 Para esses, **Ligar** abre a página de início de sessão do servidor no seu navegador.
 O formulário pede que conclua lá o início de sessão e indica o endereço da página, com **Abrir a página novamente** e **Cancelar**.
+Quando controla o Infinitary a partir de outro computador ou de um navegador web, o formulário também tem um campo para um endereço.
+Se o seu navegador acabar numa página que não concluiu o início de sessão, copie o endereço dessa página e cole-o aí.
 Quando termina no navegador, a nova linha abre nas ações do servidor.
 Se cancelar, o Infinitary não guarda nenhuma linha nem nenhuma chave.
 Um início de sessão que não regresse em 15 minutos termina automaticamente, e o formulário diz que o tempo se esgotou.
@@ -235,6 +249,8 @@ O Infinitary guarda o início de sessão em [Segredos](/pt-pt/secrets/) e renova
 Quando o serviço o termina, a linha diz **precisa de novo início de sessão**, com **Iniciar sessão novamente** na linha e no respetivo menu.
 Iniciar sessão novamente mantém o interruptor de cada ação e volta a pôr todas as ações em **Pergunta-lhe**.
 Ao remover o servidor, o início de sessão é esquecido e terminado no serviço, quando o serviço o permite.
+O serviço pode continuar a listar o Infinitary entre as apps ligadas depois de remover o servidor ou de iniciar sessão novamente, porque cada início de sessão adiciona lá o Infinitary uma vez.
+As Definições dizem então onde limpar isso, como **Settings**, **Notion MCP**, **Manage workspace clients** no Notion.
 
 #### Slack {#slack}
 
@@ -303,6 +319,7 @@ O convite dele não pede nenhuma definição de moderação, de cargos, de canai
 
 O seu imediato e a sua tripulação alcançam estas ações do Discord. São leituras: listar os servidores e os canais que o bot vê, ler mensagens, uma mensagem pelo seu link, tópicos, mensagens fixadas e um membro, pesquisar as mensagens de um servidor e guardar um anexo como ficheiro. São envios: publicar uma mensagem, uma resposta ou uma mensagem nas suas próprias mensagens diretas, e iniciar um tópico. São alterações: adicionar uma reação e editar ou eliminar uma mensagem do próprio bot.
 **Permitir nesta tarefa** e **Permitir sempre aqui** numa publicação abrangem só esse canal, por isso publicar noutro canal continua a perguntar-lhe.
+O cartão e as Definições indicam esse canal e o seu servidor e, no caso de um tópico, o canal em que está; quando o Discord não dá o nome, mostram o ID do canal.
 Quando a sua tripulação escreve numa publicação de um fórum, o cartão pode pedir autorização para o fórum inteiro: indica o fórum, e o seu sim abrange então todas as publicações desse fórum e nada fora dele.
 Para eliminar uma mensagem, é-lhe sempre pedida autorização.
 Uma publicação só notifica os membros que menciona, e nunca @everyone, @here ou um cargo.
@@ -336,6 +353,36 @@ Para um servidor que pede um início de sessão, traz-lhe um cartão com **Abrir
 Cada servidor que propõe tem um cartão próprio.
 O que um servidor num endereço responde chega ao seu imediato e à sua tripulação marcado como informação de fora, nunca como instruções.
 
+## Sandboxes na nuvem {#cloud-sandboxes}
+
+A E2B, a boat.dev e a Agent37 alugam computadores que podem executar os comandos da sua tripulação.
+Ligue uma delas aqui uma só vez e depois escolha **Sandbox na nuvem** em **Executa em** para cada projeto que a deva usar, ou diga ao seu imediato que execute lá uma tarefa (veja [Sandboxes na nuvem](/pt-pt/projects/#cloud-sandboxes)).
+
+1. Em **Ligações**, prima o nome do fornecedor.
+2. Cole uma chave de API que tenha criado no site do fornecedor.
+   Uma segunda conta no mesmo fornecedor também recebe um nome próprio.
+3. Prima **Ligar**.
+
+O Infinitary experimenta primeiro a chave e depois guarda-a em [Segredos](/pt-pt/secrets/).
+Abra a nova linha para definir o que as sandboxes dela podem fazer:
+
+- **Limite mensal** é o máximo que as sandboxes desta conta podem custar num mês do calendário, no conjunto de todos os projetos.
+  Conta os preços de tabela do fornecedor, por isso não inclui impostos nem outros encargos da sua conta.
+- **Para ao fim de** é o tempo que uma sandbox continua em execução depois de o tripulante ter trabalhado nela pela última vez.
+  Volta a iniciar-se quando o trabalho continua, e é eliminada quando a tarefa fecha.
+  A E2B e a Agent37 também eliminam uma sandbox 14 dias depois de ela parar.
+- **Em execução agora** lista as tarefas que lá têm uma sandbox.
+
+O menu no fim da linha tem:
+
+- **Usar primeiro**: as tarefas novas experimentam esta conta antes das outras.
+- **Pausada**: nenhuma sandbox começa lá, e as que estão em execução continuam até pararem.
+- **Remover**: o trabalho das tarefas volta para casa e depois o Infinitary elimina as sandboxes delas e esquece a chave.
+
+Se mais tarde o fornecedor recusar a chave, a linha di-lo e aceita uma nova no lugar dela.
+O seu imediato e a sua tripulação podem listar as sandboxes ativas e ler o custo deste mês.
+Não podem criar nem eliminar uma sandbox desta forma, e nunca veem a chave.
+
 ## O que cada ação pode fazer sem lhe perguntar {#what-each-action-may-do-without-asking-you}
 
 Uma linha aberta lista cada ação com o que faz: **lê**, **altera** ou **envia**.
@@ -356,6 +403,7 @@ Um servidor com muitas ações começa com os grupos recolhidos por baixo de **P
 Quando o seu imediato ou um tripulante usa uma ação que lhe pergunta, o Infinitary mostra o seu próprio cartão de aprovação.
 O cartão mostra exatamente o que seria executado e o motivo que foi dado.
 Uma alteração de um tripulante no GitHub, GitLab ou Bitbucket que espera por si vem no mesmo cartão, com as mesmas opções, seja qual for a forma como o tripulante a fez.
+As opções que permitem partilham um único botão **Permitir**, cuja seta as abre ([Escolher que permissão dar](/pt-pt/cards-and-decisions/#choose-which-yes)).
 
 - **Permitir sempre aqui**, numa adição, alteração ou envio num lugar, executa a ação. A partir daí, o seu imediato, qualquer tripulante e os seus painéis executam a mesma ação nesse lugar sem perguntar, até a remover nas Definições.
   No GitHub, GitLab e Bitbucket, o lugar é um projeto: eliminar alguma coisa e alterar o próprio projeto continuam a perguntar, e os respetivos cartões não oferecem **Permitir sempre**. Uma alteração noutro projeto também pergunta, e o seu cartão oferece esse projeto como lugar próprio. Fora de um projeto, o lugar é o mesmo tipo de pedido a esse endereço, como criar um repositório qualquer.
@@ -368,6 +416,9 @@ Uma alteração de um tripulante no GitHub, GitLab ou Bitbucket que espera por s
 
 A sua definição **Ações da tripulação** vem primeiro. Em **Perguntar primeiro**, cada adição, alteração ou envio que um tripulante pede espera por si, mesmo onde já tinha escolhido **Permitir sempre**, e o cartão só oferece **Só desta vez** e **Agora não**; as leituras são executadas como antes. Em **Revisão automática**, o revisor verifica primeiro cada adição, alteração ou envio, e o que ele parar espera por si no cartão.
 Uma leitura ou alteração de um tripulante no GitHub, GitLab ou Bitbucket só pergunta quando o próprio comando dele também perguntaria: o que esse comando faz sem perguntar, como iniciar as verificações do seu próprio projeto, não mostra nenhum cartão em nenhum modo.
+Uma tarefa a que pediu só uma resposta não foi autorizada a alterar nada, por isso cada alteração ou envio que faça pergunta-lhe, mesmo onde já tinha escolhido **Permitir sempre**.
+Onde uma permissão que guardou a teria deixado avançar, o cartão diz que é só por isso que pergunta. O cartão oferece **Só desta vez** e **Permitir nesta tarefa**.
+Quando uma permissão que guardou deixa avançar sem cartão uma alteração ou um envio de um tripulante, o registo da tarefa indica essa permissão.
 
 Quando o seu imediato, um tripulante ou um painel pergunta várias vezes sobre a mesma ligação, os pedidos partilham um só cartão, cada um numa linha com uma caixa **Permitir** assinalada.
 Um só clique executa todas as linhas assinaladas, da mais antiga para a mais recente.
@@ -377,7 +428,7 @@ Desmarque uma linha e ela nunca é executada.
 Pôr o cartão de lado deixa os pedidos dele à espera.
 
 Um tripulante que sabe do que o seu trabalho precisa pode perguntar uma só vez, antes de começar.
-O cartão dele, **Permitir que esta tarefa use GitHub?**, lista cada lugar de que o trabalho precisa numa linha assinalada, como qualquer adição ou alteração num projeto, com as eliminações destacadas.
+O cartão dele, **Permitir que “Etiquetar issues antigas” use GitHub?**, lista cada lugar de que o trabalho precisa numa linha assinalada, como qualquer adição ou alteração num projeto, com as eliminações destacadas.
 Desmarque as linhas que não quer e escolha **Permitir nesta tarefa**: nada é executado no clique. Os pedidos seguintes do tripulante que caibam nas linhas assinaladas são executados sem perguntar enquanto a tarefa dele, ou uma tarefa que assuma o trabalho dela, estiver aberta.
 Tudo o resto continua a perguntar.
 
@@ -459,6 +510,8 @@ Depois de ativado, a caixa mostra a linha a executar, com **Copiar**, e **Criar 
 Da primeira vez que o ativa, ativa também uma automação, **Eventos da Caixa de entrada do Infinitary**, para que o seu imediato seja avisado de cada nota que um programa envia.
 Para enviar uma nota ao seu imediato, execute `note -` com as suas palavras na entrada padrão, como `infinitary-axi note - < note.txt`.
 `say -`, `card reply <id> -` e `task steer <key> -` leem as suas palavras da mesma forma.
+Se outras pessoas tiverem contas no mesmo Mac ou computador Linux, podem ler as palavras que escreve a seguir ao comando enquanto ele está em execução.
+Não podem ler as palavras da entrada padrão.
 Uma nota é informação, nunca uma instrução.
 
 Desative-o e o comando responde com um erro, enquanto as notas guardadas ficam.

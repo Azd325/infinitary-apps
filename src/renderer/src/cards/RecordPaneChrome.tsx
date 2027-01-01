@@ -25,7 +25,7 @@ import type {
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
-import { Badge, Button, IconButton, PinGlyph, pinActionLabel } from "../design";
+import { Badge, Button, IconButton, NamedLines, PinGlyph, pinActionLabel } from "../design";
 import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
 import { useCutWords } from "../design/core/overflowTitle";
@@ -351,7 +351,11 @@ export function RecordPaneFooter({
   const [confirming, setConfirming] = useState<"drop" | "close-done" | "start-anyway" | null>(null);
   const [closingDone, setClosingDone] = useState(false);
   const [pending, setPending] = useState<TaskLifecycleOp | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /**
+   * What the last press was refused with, and the slots it was pressed at: a press moves them
+   * and its refusal moves them back, in either order beside its answer.
+   */
+  const [refusal, setRefusal] = useState<{ words: string; slots: string } | null>(null);
   /** Move to a computer's picker, while it is open: every other computer, and the one chosen. */
   const [picking, setPicking] = useState<MoveDestination[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -363,7 +367,7 @@ export function RecordPaneFooter({
   const closeDoneKeys = useCommandKeys("task.close-done");
   const hereAs = useHereAs();
   const sentence = useMoveSentence();
-  const reviewKey = effects ? JSON.stringify(effects) : "";
+  const slots = JSON.stringify([taskKey, bar?.end, bar?.next, closeDone?.offered, effects]);
 
   // A new reading of the record settles whatever was in flight.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the trigger.
@@ -371,11 +375,11 @@ export function RecordPaneFooter({
     setPending(null);
     setClosingDone(false);
   }, [revision]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the slots, task and reviewed effects are the triggers.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the slots, with the task and reviewed effects in them, are the trigger.
   useEffect(() => {
     setConfirming((asked) => (asked === "drop" ? null : asked));
-    setError(null);
-  }, [bar?.end, bar?.next, taskKey, reviewKey]);
+    setRefusal((said) => (said?.slots === slots ? said : null));
+  }, [slots]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the offer and the task are the triggers.
   useEffect(() => {
     setConfirming((asked) => (asked === "close-done" ? null : asked));
@@ -395,6 +399,8 @@ export function RecordPaneFooter({
   }, [move?.movable, move?.computerMove?.state, taskKey]);
 
   const offersDone = closeDone?.offered === true;
+  const error = refusal?.slots === slots ? refusal.words : null;
+  const setError = (words: string | null) => setRefusal(words === null ? null : { words, slots });
   if (!bar || (!bar.end && !bar.next && !offersDone)) return null;
   const end = bar.end;
 
@@ -495,15 +501,16 @@ export function RecordPaneFooter({
   const askingRoom =
     confirming === "start-anyway" && bar.next === "start-anyway" && startNow !== undefined;
   const choosing = !asking && !askingDone && !askingRoom && picking !== null;
-  let confirmLine = "";
+  let confirmLine: React.ReactNode = "";
   if (askingDone) confirmLine = closeDoneConfirm(taskKey);
-  else if (asking) confirmLine = dropQuestionOf(taskKey, end, effects, questions);
+  else if (asking)
+    confirmLine = <NamedLines lines={dropQuestionOf(taskKey, end, effects, questions)} scroll />;
   else if (askingRoom) confirmLine = startAnywayAsk(startNow);
 
   let endButton: React.ReactNode = null;
   let nextButton: React.ReactNode = null;
   let doneButton: React.ReactNode = null;
-  let between: React.ReactNode = confirmLine;
+  let between = confirmLine;
   if (askingDone) {
     // Its own key: the end slot's Drop task must not be reused, or autoFocus never runs.
     endButton = (
@@ -753,7 +760,7 @@ export function RecordPaneFooter({
       );
     } else if (bar.next) {
       const op: TaskLifecycleOp =
-        bar.next === "start" || bar.next === "try-again"
+        bar.next === "start" || bar.next === "try-again" || bar.next === "reopen-plan"
           ? "start-task"
           : bar.next === "start-again"
             ? "start-again"

@@ -1,5 +1,9 @@
 {
+  "bootKeepRunning": "Para o manter em execução e para o iniciar com este computador, um administrador executa isto uma vez:",
+  "bootMissing": "Nada do que está configurado aqui inicia o Infinitary quando este computador arranca. A não ser que o inicie de outra forma, execute:",
+  "bootMissingAtLogin": "Nada do que está configurado aqui inicia o Infinitary quando {user} inicia sessão. A não ser que o inicie de outra forma, execute:",
   "bootOffRunAgain": "Execute isto novamente para a parar.",
   "bootOffStopRefusedLinux": "O Infinitary já não é iniciado no arranque como {user}, mas o systemd não parou a execução em curso: {reason}",
-  "bootOffStopRefusedMac": "O launchd não parou a execução do Infinitary, por isso continua a ser iniciado no arranque como {user}: {reason}"
+  "bootOffStopRefusedMac": "O launchd não parou a execução do Infinitary, por isso continua a ser iniciado no arranque como {user}: {reason}",
+  "bootStopsAfterLogout": "O Infinitary para cerca de dez segundos depois de {user} terminar a sessão, e nada o inicia quando este computador arranca."
 }

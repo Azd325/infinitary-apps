@@ -172,7 +172,44 @@ Instale a app de contentores e mantenha-a aberta em cada computador que executa 
 O Antigravity executa os comandos no próprio computador, por isso não aceita tarefas num projeto destes.
 Num Mac com processador Apple, a lista também oferece uma máquina virtual com Linux ou com macOS no **Tart**, cuja instalação fica a seu cargo. A de macOS já traz o Xcode.
 A primeira máquina virtual de um computador descarrega o respetivo sistema, muitas vezes com dezenas de gigabytes, e o macOS permite no máximo duas máquinas virtuais com macOS ao mesmo tempo em cada Mac.
+Num PC com Windows, o **WSL** e o **Hyper-V** dão antes a cada tarefa um Linux próprio, com a cópia da tarefa lá dentro.
+Se o Windows ainda não tiver um deles ativado, ou ainda não deixar a sua conta usar o Hyper-V, a tarefa não começa e indica o comando a executar no PowerShell.
+O Claude também não aceita tarefas aí, porque as ferramentas dele trabalham nos ficheiros do computador.
 Uma tarefa que já começou fica onde está quando muda esta definição.
+
+### Sandboxes na nuvem {#cloud-sandboxes}
+
+Uma sandbox na nuvem executa os comandos da sua tripulação nos computadores de um fornecedor, através da conta que lá tem.
+Ligue a E2B, a boat.dev ou a Agent37 uma só vez em **Definições → Integrações**, e qualquer dos seus projetos a pode usar (veja [como ligar uma](/pt-pt/integrations/#cloud-sandboxes)).
+
+Para enviar para lá todas as tarefas novas de um projeto, escolha **Sandbox na nuvem** em **Executa em**, na página do projeto em **Definições → Projetos**.
+Para enviar uma só tarefa, diga-o ao seu imediato antes de ela começar, como “execute a correção da documentação numa sandbox na nuvem”.
+Quando aprova um plano, o menu ao lado do botão também a oferece, em **Computador**.
+
+Para enviar para lá um tipo de trabalho, dê ao seu imediato uma diretriz permanente, como “o trabalho de documentação é executado numa sandbox na nuvem”.
+Onde **Executa em** de um projeto está em **Automático**, uma tarefa dessas começa então numa sandbox quando o modelo que lê as suas diretrizes conclui que uma sandbox a consegue fazer e, caso contrário, num computador.
+Um computador ocupado, só por si, nunca envia uma tarefa para lá.
+
+Quando escolhe **Sandbox na nuvem** para um projeto, o Infinitary indica os fornecedores para onde iria o código dele, que cobram na sua conta enquanto uma sandbox está em execução.
+Não envia nada para lá antes de premir **Permitir**, e um fornecedor que ligar mais tarde pede a sua própria permissão.
+Quando é uma só tarefa a primeira a ir, quem pergunta é um cartão.
+Diz qual é o limite mensal e quantas tarefas, aproximadamente, ele abrange.
+**Permitir** também abrange as tarefas seguintes do projeto, e **Executar num computador** inicia a tarefa num computador.
+Uma tarefa nova vai para o primeiro desses fornecedores, pela sua ordem, cuja chave funcione e cujo limite mensal ainda tenha margem.
+Uma tarefa que nenhum fornecedor pode receber espera, por exemplo enquanto o limite mensal estiver atingido ou o fornecedor estiver em pausa, e nunca é executada num computador em vez disso.
+Isto aplica-se a uma tarefa que tenha sido enviada para lá por si ou pelo projeto dela.
+Uma que uma diretriz permanente envie para lá começa antes num computador, também enquanto o projeto dela ainda precisar do seu **Permitir**.
+O cartão que o pede cita a diretriz, e **Executar num computador** também faz com que deixe de perguntar sobre esse projeto até outra diretriz enviar trabalho para lá.
+Os detalhes da tarefa dizem porque espera e, mais tarde, que fornecedor a executa e quanto custou até ao momento.
+Uma tarefa que já começou fica no seu fornecedor até a tirar de lá.
+Para isso, prima **Mover para um computador** no registo dela, ou diga-o ao seu imediato.
+Os ficheiros e commits dela vêm para o computador onde o seu imediato está, a sandbox é eliminada assim que chegarem, e a mesma conversa continua aí.
+Quando um tripulante diz que falta na sandbox algo de que o trabalho precisa, como o Xcode, um cartão pergunta se quer mover a tarefa.
+Uma tarefa que uma diretriz permanente tenha enviado para lá muda-se automaticamente.
+
+A chave de API fica em [Segredos](/pt-pt/secrets/), no computador onde o seu imediato está, por isso é esse computador que executa estas tarefas.
+Por agora, tem de ser um Mac ou um computador Linux.
+Os modelos do Antigravity não podem trabalhar lá.
 
 ## Focar um projeto {#focus-on-one-project}
 
@@ -217,12 +254,14 @@ Deixe-o vazio para usar o ramo predefinido do projeto.
 Um nome que não seja um ramo onde o projeto está é recusado, e o trabalho não começa a partir de outro ramo.
 Um pull request que aponte para outro ramo continua apontado para lá.
 Quando indica um ramo para um só trabalho, essa tarefa começa a partir dele e a alteração vai para ele.
+Um plano que aprove pode indicar um para cada parte: o cartão do plano mostra-o por baixo dessa parte, e aprovar o plano cria um ramo que o plano diga ser novo.
 Essa alteração abre o seu próprio pull request, e o merge é feito à parte quando a aprova, mesmo que o projeto faça merge em lotes.
-Os detalhes da tarefa e o cartão de merge indicam esse ramo.
+Os detalhes da tarefa indicam esse ramo, e todos os cartões de merge indicam o ramo para onde vai a alteração.
 **Para onde vão as alterações** oferece:
 
 - **Pull requests**: cada alteração é proposta como um pull request no GitHub, no GitLab ou no Bitbucket.
 - **Pull requests em lote**: as alterações que aprovou são combinadas num só pull request em lote, com um commit para cada alteração, e o merge é feito quando as verificações passarem.
+  No GitHub, um pull request aberto que a sua tripulação reviu junta-se ao lote quando o aprova, com os commits dele inalterados, onde as regras do projeto permitam commits de merge.
 - **Merge local**: o merge da alteração é feito no projeto, no computador onde está o seu imediato, sem pull request.
 
 Um projeto que está só no computador do seu imediato oferece apenas **Merge local**.
@@ -230,6 +269,7 @@ Um projeto que está só no computador do seu imediato oferece apenas **Merge lo
 Quando uma alteração está pronta, o tripulante dela traz-lhe um cartão de merge.
 O botão do cartão diz o que faz, como **Fazer merge do pull request**, **Fazer merge do ramo** ou **Fazer merge no próximo lote**.
 Se as verificações ainda estiverem em execução, o botão diz **Fazer merge quando as verificações passarem**, e o Infinitary faz o merge assim que passarem.
+No GitHub, as execuções de workflows que contam para um pull request são as que ele iniciou e as que um push para o próprio ramo dele iniciou; uma execução iniciada à mão ou por um horário não suspende o merge nem o deixa avançar.
 
 Num projeto com pull requests em lote, o painel **Lotes** permite-lhe gerir os lotes à mão, e o seu imediato faz o mesmo quando lhe pedir.
 **Começar agora** começa o lote em espera antes de acabar a espera entre lotes.
@@ -239,11 +279,13 @@ Estes botões funcionam da mesma forma na janela do Infinitary noutro computador
 As verificações do lote ainda em execução onde o projeto está são canceladas, exceto no Bitbucket Data Center, onde é outro serviço que as executa.
 **Tentar novamente** aparece em primeiro lugar num lote suspenso quando uma definição bloqueia o merge, nenhuma reparação está a tratar dele ou nada o faz avançar (a reparação parou, nenhuma verificação está em execução e não vem nenhuma correção a caminho). Volta a combinar o lote e a executar todas as verificações.
 Quando nada faz avançar um lote suspenso, o seu imediato é avisado uma vez e trata disso: dá um toque à reparação, tenta o lote novamente ou diz-lhe o que o impede.
+Quando uma correção aprovada para a caminho de um lote suspenso, porque a combinação falhou ou nada avançou durante cinco minutos, o seu imediato e a reparação são avisados uma vez, com o motivo.
 Um lote espera pelas verificações do seu próprio pull request, mesmo que o ramo de cada alteração não tenha executado nenhuma.
 Quando um lote espera duas horas sem que nenhuma verificação comece, o seu imediato é avisado uma vez e propõe uma saída. Pode ser, por exemplo, desativar **Exigir verificações nos pull requests** num projeto cujos pull requests não executam verificações.
 Quando as verificações de um lote passam, o painel **Lotes** diz **a fazer merge** em vez de **a verificar**.
 Se o merge falhar onde o projeto está, por exemplo durante uma falha do serviço, o Infinitary volta a tentar sempre que o consulta. Os detalhes do lote dizem quantas tentativas falharam e a última resposta que recebeu.
 Quando as verificações de um lote passaram e meia hora depois o merge ainda não foi feito, o seu imediato é avisado uma vez e indica-lhe a saída adequada. Pode ser esperar, parar o lote e começá-lo de novo, ou fazer o merge diretamente onde o projeto está.
+Se o merge do pull request de um lote for feito onde o projeto está, à mão ou por uma fila de merge, enquanto o Infinitary combina uma versão mais recente, as alterações que ele levava ficam registadas com o merge feito e as restantes voltam para a fila com as respetivas aprovações. Quando o Infinitary não conhece a versão cujo merge foi feito, o lote fica suspenso, e **Tentar novamente** volta a pôr as alterações dele na fila para um novo pull request.
 Enquanto uma reparação está em curso ou uma correção espera pela sua aprovação, o painel **Lotes** mostra só o estado (com **Rever a correção** ou **Abrir o cartão** quando um cartão está à sua espera). As ações manuais ficam em **Definições → Projetos**, em **Intervir pessoalmente**.
 O painel diz o que está a acontecer, como **em reparação há 14 min** ou **precisa de si há 14 min**, quem tem o passo seguinte e o último relatório da reparação. Só mostra a barra de verificações enquanto houver verificações em execução.
 Por baixo das alterações em espera, uma linha conta quantas cabem no próximo lote, estão a ser refeitas, esperam por uma reparação, esperam por outra alteração em que assentam (indicada pela chave) ou ainda não foram verificadas. Também indica a correção de um lote suspenso que aí esteja à espera, para que as contagens somem o total de alterações em espera.
@@ -262,6 +304,7 @@ Está ativado num projeto novo.
 Quando um tripulante propõe um merge, o modelo de decisão compara as suas diretrizes permanentes com o cartão e com a lista de ficheiros alterados, não com o diff.
 Também lê o desenho de risco do cartão, por isso uma diretriz pode referir as avaliações dele. Por exemplo, “faça merge, sem perguntar, de uma alteração avaliada como baixa em tudo” ou “pergunte-me primeiro sobre qualquer alteração avaliada como alta em Desfazer”. Uma avaliação que o tripulante deixou de fora nunca conta como baixa.
 Começa por ler o que a própria diretriz diz sobre o merge, por isso uma diretriz sobre a forma de fazer o trabalho, como a ordem das capturas de ecrã, não aprova nenhum merge.
+Uma diretriz que só deixa fazer merge das alterações para um ramo que indica, como o de staging, não aprova nenhum merge para outro ramo, nem para esse, a menos que seja main, master, trunk ou develop.
 Se uma diretriz que permite o merge de alterações sem a sua intervenção abranger esta alteração, a app faz o merge da versão proposta e mostra-lhe que diretriz seguiu.
 Se as suas diretrizes disserem para perguntar, ou proibirem a app de fazer merge desta alteração, o merge espera pelo seu clique.
 Uma diretriz que proíbe alguns merges, como “nunca faça merge de alterações de faturação por iniciativa própria”, também os suspende num projeto que faz merge por iniciativa própria. Aí, uma alteração também espera quando o modelo de decisão não consegue perceber se essa diretriz a abrange.
@@ -278,6 +321,7 @@ Tudo o que falha ou precisa de si continua a chegar como cartão, tal como uma n
 
 **Os merges precisam de uma revisão** ativa-se automaticamente quando as regras do projeto, ou o primeiro pull request, mostram que um merge espera pela revisão de uma pessoa. Também o pode ativar ou desativar.
 Enquanto estiver ativado, cada pull request abre como rascunho, e **Enviar para revisão** no cartão de merge marca-o como pronto para revisão.
+O merge espera então até o Infinitary ler uma aprovação, mesmo onde o alojamento do projeto não exige nenhuma, a menos que clique em **Fazer merge sem aprovação**.
 Quando o alojamento do projeto recusa rascunhos, o pull request não abre até desativar esta opção.
 
 Com esta definição desativada, uma tarefa pode ainda enviar para revisão o rascunho que já tem, sem aprovar um merge.

@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { connect } from "node:net";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
+import { installedBrowser, installedBrowserRefusal } from "../../scripts/installed-browser";
 import {
   type ConnectionGuardHandle,
   startConnectionGuard,
@@ -19,7 +19,6 @@ import type {
   InstalledBrowser,
 } from "../../src/core/host";
 import { type ChromeEngine, createChromeEngine } from "../../src/main/host/chrome/chromeEngine";
-import { findInstalledBrowser } from "../../src/main/host/chrome/findChrome";
 import { chromiumTempEnv } from "./browserChromiumTemp";
 import { scratchDir } from "./scratchDirs";
 
@@ -30,10 +29,12 @@ import { scratchDir } from "./scratchDirs";
  * guard, and the core's side of a browser as a case records it.
  */
 
-/** This computer's own copy of an installed browser, if it has one. */
+/** This computer's own copy of an installed browser, if it has one a run here may start. */
 export const installed = (browser: InstalledBrowser): string | undefined =>
-  findInstalledBrowser(browser, process.platform, process.env, homedir());
+  installedBrowser(browser);
 
+/** Whether a run here may start no installed browser, whatever is installed. */
+export const browsersRefused = installedBrowserRefusal() !== undefined;
 /** The Chrome to drive: this computer's. On Linux it needs no display, since it draws to none. */
 export const chrome = installed("chrome");
 /**
@@ -124,6 +125,11 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/windows": `<!doctype html><title>Windows</title><style>button{display:block}</style><button onclick="window.open('/second')">Second page</button><button onclick="window.open('/check', 'sized', 'width=600,height=500')">Sized popup</button><button onclick="document.getElementById('said').textContent = 'answered ' + confirm('Go on?')">Confirm</button><p id="said"></p><p id="size"></p><script>document.getElementById("size").textContent = "screen " + screen.width + " by " + screen.height</script>`,
   "/webgl": `<!doctype html><title>WebGL</title><p id="said"></p><script>document.getElementById("said").textContent = "webgl " + ["webgl", "webgl2"].map((kind) => document.createElement("canvas").getContext(kind) !== null).join(" ")</script>`,
   "/clip": `<!doctype html><title>Clip</title><style>body{margin:0}button,textarea{display:block;width:300px;height:60px}</style><textarea aria-label="Notes"></textarea><button onclick="navigator.clipboard.writeText('from the button').then(() => { this.textContent = 'Copied' })">Copy the link</button><button onclick="const canvas = document.createElement('canvas'); canvas.width = 7; canvas.height = 5; canvas.toBlob((png) => navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]))">Copy the chart</button><button onclick="navigator.clipboard.read().then(async ([item]) => { await new Promise((later) => setTimeout(later, 200)); document.getElementById('read').textContent = 'read ' + (await (await item.getType('text/plain')).text()) }).catch((error) => { document.getElementById('read').textContent = 'read ' + error })">Paste for me</button><button onclick="navigator.clipboard.readText().then((words) => navigator.clipboard.writeText(words.toUpperCase()))">Capitalize my words</button><p id="pasted"></p><p id="read"></p><script>addEventListener("paste", (event) => { const data = event.clipboardData; document.getElementById("pasted").textContent = "pasted " + [...data.types].sort().join(" ") + ": " + data.getData("text/plain") + " " + data.getData("text/html").includes("<b>") })</script>`,
+  // A site whose service worker answers its pages, as Google Chat's does.
+  "/worker-answers": `<!doctype html><title>Worker</title><p id="said">waiting</p><script>
+const say = () => { if (navigator.serviceWorker.controller) document.getElementById("said").textContent = "the worker answers"; };
+navigator.serviceWorker.addEventListener("controllerchange", say);
+navigator.serviceWorker.register("/answers.js").then(say);</script>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
   "/new-tab": `<!doctype html><title>New tab</title><a id="to" href="/sent">Sent</a><button onclick="document.getElementById('to').dispatchEvent(new MouseEvent('click', { metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }))">New tab</button>`,
   "/audit": `<!doctype html><title>Audit</title><iframe src="/second"></iframe>`,
@@ -350,6 +356,13 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     response.end("<!doctype html><title>Account</title><p>your account</p>");
     return;
   }
+  if (path === "/answers.js") {
+    response.writeHead(200, { "content-type": "text/javascript" });
+    response.end(
+      `addEventListener("activate", (event) => event.waitUntil(clients.claim())); addEventListener("fetch", (event) => event.respondWith(fetch(event.request)));`,
+    );
+    return;
+  }
   if (path.endsWith(".png")) {
     response.writeHead(200, { "content-type": "image/png" });
     response.end();
@@ -556,6 +569,7 @@ export async function opening(
       port: guard.port,
       username: guard.username,
       password: guard.password,
+      checkSignIn: guard.checkSignIn,
     },
     allow: ({ url }) => {
       // As the core does, an address the browser cannot load itself is refused.

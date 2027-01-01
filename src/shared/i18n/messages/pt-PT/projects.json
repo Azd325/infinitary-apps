@@ -1,6 +1,21 @@
 {
   "projectsAddressDiffers": "A app encontrou na pasta deste projeto um endereço diferente do que tinha guardado.",
   "projectsAddressKept": "Até aplicar a alteração, o projeto mantém o endereço guardado.",
+  "projectsAddressKeyCopies": "Antes da versão {version}, o Infinitary guardava um endereço assim com a chave, e os seus modelos podiam lê-la. O Infinitary já não guarda a chave, mas podem restar cópias mais antigas em conversas anteriores e em cópias de segurança.",
+  "projectsAddressKeyFolder": "O Git na pasta inicia sessão com a mesma chave, por isso atualize lá também o endereço.",
+  "projectsAddressKeyFolderMany": "Se uma pasta ainda tiver a chave, o Git inicia sessão lá com ela, por isso atualize lá também o endereço.",
+  "projectsAddressKeyInFolder": "O endereço na sua pasta de {project} contém uma palavra-passe ou um token de acesso.",
+  "projectsAddressKeyMany": "Os endereços destes projetos continham uma palavra-passe ou um token de acesso.",
+  "projectsAddressKeyReplace": "Substitua a chave em {place} e essas cópias tornam-se inofensivas.",
+  "projectsAddressKeyReplaceEach": "Substitua cada chave no respetivo alojamento de código e essas cópias tornam-se inofensivas.",
+  "projectsAddressKeyTitle": "Substitua a chave no endereço de {project}",
+  "projectsAddressKeyTitleMany": {
+    "plural": "count",
+    "one": "Substitua a chave no endereço de {count} projeto",
+    "many": "Substitua as chaves nos endereços de {count} projetos",
+    "other": "Substitua as chaves nos endereços de {count} projetos"
+  },
+  "projectsAddressKeyWasSaved": "O endereço guardado de {project} continha uma palavra-passe ou um token de acesso.",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "one": "{count} tarefa em {project} passa a ser feita localmente, sem pull request.",
@@ -23,6 +38,7 @@
   "projectsFolderNotBundled": "Não foi possível empacotar {path}: {reason}.",
   "projectsForgeAccountUpdate": "{name} tem de ser atualizado antes de poder trabalhar num projeto que usa uma de várias contas no seu alojamento de código.",
   "projectsHost": "o alojamento do projeto",
+  "projectsLeftCopyStays": "A cópia de trabalho que esta tarefa deixou em {copy} pertence a outro repositório e não foi possível guardá-la e removê-la primeiro, por isso a tarefa não começou: {error}",
   "projectsMoveAfterNew": "Um projeto próprio ({key})",
   "projectsMoveAfterRevive": "O seu próprio projeto outra vez ({key})",
   "projectsMoveApply": "Aplicar mudança",
@@ -140,7 +156,7 @@
   "projectsSetupWorkLead": "“Iniciar” adiciona {name} aos seus projetos, e um tripulante começa o trabalho. Nada muda até clicar em “Iniciar”.",
   "projectsSetupWorkLeadInto": "“Iniciar” adiciona o repositório {name} a {project} (chave {key}), e um tripulante começa o trabalho. Nada muda até clicar em “Iniciar”.",
   "projectsSetupWorkStart": "Iniciar",
-  "projectsSetupWorkSuggested": "Definições sugeridas · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "Definições sugeridas\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "{work} num clone de {name}?",
   "projectsSetupWorkTitleFolder": "{work} em {name}?",
   "projectsSetupWorkTitleNew": "{work} num novo projeto?",

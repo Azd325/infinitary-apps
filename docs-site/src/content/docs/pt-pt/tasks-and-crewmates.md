@@ -20,7 +20,7 @@ Tarefas, à direita da janela, lista as suas tarefas pelo ponto em que estão:
 - **Backlog**: espera que a inicie.
   Prima **Iniciar** na linha dela quando quiser que comece.
   Uma tarefa atribuída ao seu imediato, como um passo que ele próprio dá depois de um merge, também espera aqui: o **Iniciar** dela entrega-a ao seu imediato em vez de a um tripulante. Quando o seu imediato a tem, passa para **Em curso**, diz *Com o seu imediato*, já não tem **Iniciar** e fica assim até o seu imediato a fechar.
-- **Concluídas · 7 d**: terminadas esta semana.
+- **Concluídas, 7 d**: terminadas esta semana.
 
 Uma linha pode acrescentar uma palavra a seguir ao título, como “bloqueada”, “suspensa”, “verificações” ou “não arrancou”.
 Uma tarefa que não arrancou oferece **Tentar novamente**.
@@ -93,7 +93,7 @@ O quadro mostra À sua espera em cima e depois três colunas: Backlog, Na fila e
 <img class="picture-dark" src="/pictures/task-board-dark.webp" alt="O quadro de tarefas: uma linha com as etiquetas do projeto, uma tarefa à sua espera em cima e, depois, as colunas Backlog, Na fila e Em curso." width="876" height="493" />
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="O quadro de tarefas: uma linha com as etiquetas do projeto, uma tarefa à sua espera em cima e, depois, as colunas Backlog, Na fila e Em curso." width="876" height="493" />
 
-As vistas do quadro também listam o backlog inteiro, Concluídas · 7 d e o trabalho abandonado esta semana.
+As vistas do quadro também listam o backlog inteiro, **Concluídas, 7 d** e o trabalho abandonado esta semana.
 **Os seus pedidos** lista cada uma das suas mensagens que iniciou trabalho no quadro, da mais recente para a mais antiga, com as tarefas que iniciou.
 Uma tarefa com o merge feito diz se a sua app já a tem, e as tarefas concluídas recolhem-se numa linha que pode abrir.
 Escreva palavras em **Procurar uma tarefa** para reduzir todas as colunas por chave ou título; **Resultados anteriores** lista trabalho concluído mais antigo que contém as palavras em qualquer ponto do registo.
@@ -121,6 +121,7 @@ Abra uma tarefa para ver o cartão.
 Por baixo do título há uma barra de separadores:
 
 - **Info**: o que pediu, em que ponto está, as etiquetas e como é entregue.
+  Quando a tarefa se baseia noutra, como um plano que aprovou, **Baseia-se em** abre esse plano com as respostas que lhe deu.
 - **Cronologia**: para onde foi o tempo da tarefa, desde que foi criada até fechar, ou até agora. Cada faixa - Em curso, Verificações, Revisão, À sua espera, À espera de outro trabalho, À espera de Iniciar, À espera na fila, A fazer merge e Nada registado - mostra os seus períodos num mesmo relógio e o seu total. As esperas antes de um início dizem porque é que a tarefa ainda não tinha começado: precisava primeiro de outro trabalho, ainda ninguém tinha pedido o início ou estava na fila à espera da sua vez. As faixas podem sobrepor-se, por isso os totais podem somar mais do que o todo. Passe de uma faixa para outra com as setas para cima e para baixo para ouvir o total de cada uma e ver os seus períodos. Quando uma tarefa fecha, a app guarda o tempo todo dela e o total de cada faixa. Assim, pode perguntar ao imediato para onde foi o tempo das tarefas de uma semana ou mostrá-lo num gráfico num painel seu.
 - **Cartões**: os cartões que a tarefa lhe mostrou, com a quantidade.
 - **Ficheiros**: todos os ficheiros, imagens, gravações e sons dos cartões da tarefa, cada um uma só vez, com a quantidade. Guarde ou abra os ficheiros, guarde-os todos de uma vez e abra as imagens e gravações no visualizador de imagens. Um ficheiro que seja um PDF, uma gravação, uma imagem ou um som tem **Ver**, que o abre no visualizador da própria app.

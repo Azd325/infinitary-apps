@@ -1,5 +1,7 @@
+import { FACT_GAP } from "@shared/factGap";
 import type { FirstMateRow, FirstMatesView, ShowFirstMateRefusal } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
+import { remoteAllowsLine } from "@shared/remoteAccessWords";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
@@ -13,6 +15,7 @@ import {
 import { JoinAnotherMac } from "../devices/JoinAnotherMac";
 import { isView, type ViewMac } from "../devices/viewWords";
 import "./devices.css";
+import { pendingWhile } from "./PressedButton";
 import { SECTION_GAP, SectionLabel } from "./settingRows";
 import { TakeOverCopyLines, TakeOverRowView, useTakeOver } from "./TakeOverSection";
 
@@ -24,7 +27,9 @@ import { TakeOverCopyLines, TakeOverRowView, useTakeOver } from "./TakeOverSecti
  * and Leave on every one that is another computer's, shown or not, Take
  * over on one that cannot be switched to while it
  * offers it (docs/view.md, "A computer that cannot control"), then Add
- * another first mate. A computer that keeps
+ * another first mate, a named Settings place: a row of the ways to connect
+ * to an existing one, or this computer's organization's rule where it lets
+ * no other be shown. A computer that keeps
  * only one other computer's first mate shows today's Controlling row
  * instead, and this section holds only Add another first mate.
  */
@@ -46,7 +51,7 @@ export function FirstMatesSection({ addOnly = false }: { addOnly?: boolean }) {
       mac={isView(thisMac) ? thisMac : null}
       addOnly={addOnly}
       refused={refused}
-      onShow={(id) => void showFirstMate(id, { menu: false })}
+      onShow={(id) => showFirstMate(id, { menu: false })}
       onLeave={(id) => window.infinitary.devices.leave(id)}
     />
   );
@@ -59,7 +64,8 @@ export type FirstMatesSectionViewProps = {
   addOnly?: boolean;
   /** The first mate a switch was just refused for, with why, which its row says. */
   refused?: { id: string; refused: ShowFirstMateRefusal } | null;
-  onShow: (id: string) => void;
+  /** Resolves once the switch is answered; a switch that is made starts the window over. */
+  onShow: (id: string) => void | Promise<void>;
   /** Leaves one kept first mate by its id, shown or not. */
   onLeave: (id: string) => Promise<unknown>;
 };
@@ -72,10 +78,29 @@ export function FirstMatesSectionView({
   onShow,
   onLeave,
 }: FirstMatesSectionViewProps) {
-  const add = (
-    <div data-first-mates-add="" style={{ marginTop: addOnly ? SECTION_GAP : "var(--space-3)" }}>
+  // Picked in the menu, the section opens at Join by its address.
+  const [connecting] = useState(() => useShellStore.getState().firstMateConnect);
+  useEffect(() => {
+    if (connecting) useShellStore.setState({ firstMateConnect: false });
+  }, [connecting]);
+  const add = view.organizationAllows ? (
+    <div
+      data-first-mates-closed=""
+      data-setting="add-first-mate"
+      style={{ marginTop: SECTION_GAP }}
+    >
+      <SectionLabel>{m.devicesFirstMatesAdd()}</SectionLabel>
+      <div className="fm-devices-say" role="status">
+        <div>{remoteAllowsLine(view.organizationAllows)}</div>
+        <div>{m.settingsFirstMatesOrganization()}</div>
+      </div>
+    </div>
+  ) : (
+    <div data-first-mates-add="" data-setting="add-first-mate" style={{ marginTop: SECTION_GAP }}>
+      <SectionLabel>{m.devicesFirstMatesAdd()}</SectionLabel>
       <JoinAnotherMac
         another
+        {...(connecting && view.joinsByAddress ? { opens: "address" as const } : {})}
         followStatus={{
           afterAdd: "keeps",
           joins: view.joinsByAddress,
@@ -120,11 +145,12 @@ function FirstMateRowView({
   shown: boolean;
   mac: ViewMac | null;
   refused: ShowFirstMateRefusal | null;
-  onShow: () => void;
+  onShow: () => void | Promise<void>;
   onLeave: () => Promise<unknown>;
 }) {
   const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [switching, setSwitching] = useState(false);
   // Picked in the switcher, the row opens with its Take over question asked.
   const [pickedInSwitcher] = useState(() => useShellStore.getState().firstMateTakeOver === row.id);
   useEffect(() => {
@@ -147,7 +173,7 @@ function FirstMateRowView({
     row.listedAsWork ? m.settingsFirstMatesListedAsWork({ name: row.name }) : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(FACT_GAP);
   if (asking)
     return (
       <div
@@ -239,7 +265,11 @@ function FirstMateRowView({
           variant="secondary"
           size="sm"
           aria-label={m.settingsFirstMatesSwitchNamed({ name: row.name })}
-          onClick={onShow}
+          {...pendingWhile(switching)}
+          onClick={() => {
+            setSwitching(true);
+            void Promise.resolve(onShow()).finally(() => setSwitching(false));
+          }}
         >
           {m.settingsFirstMatesSwitch()}
         </Button>

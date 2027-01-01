@@ -17,7 +17,7 @@ import {
 import type { IntegrationsView } from "@shared/integrations";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { KeymapSnapshot } from "@shared/keymap";
-import type { KnowledgeDirectionChanged, KnowledgeDirectionHeard } from "@shared/knowledge";
+import type { KnowledgeDirectionChanged } from "@shared/knowledge";
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { knownPanels } from "@shared/panelArrangement";
 import type { Layout } from "@shared/preferences";
@@ -31,7 +31,11 @@ import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { LOCAL_CLIENT } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
-import { DIRECTION_HEARD_FIELD_REFUSAL } from "../orchestrator/captainOverrides";
+import {
+  type CitedChange,
+  DIRECTION_HEARD_FIELD_REFUSAL,
+  type HeardWords,
+} from "../orchestrator/captainOverrides";
 import { boundTool, stringEnum } from "../session/tools";
 import {
   APP_READ_NAMES,
@@ -60,42 +64,34 @@ export type AppToolsDelegate = {
    * `task` for a task's Crewmate tab or standing reply) and answers where
    * they were heard, nothing when it cites none, or the refusal.
    */
-  heard?: (
-    change: DirectionCitation & { op: string; id?: string; text?: string; scope?: string },
-  ) => { ok: true; heard?: KnowledgeDirectionHeard } | { ok: false; text: string };
+  heard?: (change: DirectionCitation & CitedChange) => HeardWords;
+  /** The app's card that asks the captain to confirm the rules this turn cites. */
+  asksOn?: () => string;
   /**
    * For a direction change that cites no words of the captain's, read before
    * it saves: the words its answer opens with once saved, when the turn
    * carries words or a click it could have cited (`unheardDirectionNotice`).
    */
   unheard?: (
-    change: DirectionCitation & { op: string; id?: string; text?: string; scope?: string },
-  ) => ((saved: KnowledgeDirectionChanged) => string) | undefined;
+    change: DirectionCitation & CitedChange & { op: string },
+  ) => ((saved: KnowledgeDirectionChanged) => string | undefined) | undefined;
   /** The home's system, for an offer whose words name its settings; a Mac's unless named. */
   platform?: string;
   /** The window's installed keys, which `keyboard.keys` reads; null or absent with no window open, which reads the saved keys. */
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent reads that none are connected. */
   runbooks?: ReadHost["runbooks"];
+  /** Measures a computer's low disk by open task, which `computers.largest-tasks` reads. */
+  lowDiskTasks?: ReadHost["lowDiskTasks"];
 };
 
 /** A direction change's value, as the delegate's checks read it. */
-function heardChange(
-  value: unknown,
-): DirectionCitation & { op: string; id?: string; text?: string; scope?: string } {
-  return (value ?? {}) as DirectionCitation & {
-    op: string;
-    id?: string;
-    text?: string;
-    scope?: string;
-  };
+function heardChange(value: unknown): DirectionCitation & CitedChange & { op: string } {
+  return (value ?? {}) as DirectionCitation & CitedChange & { op: string };
 }
 
 /** Where the captain's words a direction change cites were heard, as the delegate checks them. */
-function heardOf(
-  delegate: AppToolsDelegate,
-  value: unknown,
-): { ok: true; heard?: KnowledgeDirectionHeard } | { ok: false; text: string } {
+function heardOf(delegate: AppToolsDelegate, value: unknown): HeardWords {
   const change = heardChange(value);
   if (typeof change === "object" && change !== null && Object.hasOwn(change, "heard"))
     return { ok: false, text: DIRECTION_HEARD_FIELD_REFUSAL };
@@ -481,7 +477,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
       parameters: changeParameters,
       // A guessed action must fail preflight, before any earlier command on its line runs.
       validationFields: { action: stringEnum(ACTION_NAMES) },
-      run: async (params) => {
+      run: async (params, signal) => {
         try {
           const action = params.action as ActionName;
           if (!ACTION_NAMES.includes(action)) return { text: "No such app action." };
@@ -502,7 +498,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
             params.computer as string | undefined,
           );
           const cited =
-            action === "direction" ? heardOf(delegate, params.value) : { ok: true as const };
+            action === "direction" ? heardOf(delegate, params.value) : ({ ok: true } as HeardWords);
           if (!cited.ok) return { text: cited.text };
           const unheard =
             action === "direction" && !cited.heard
@@ -513,9 +509,12 @@ export function createAppTools(delegate: AppToolsDelegate) {
             action,
             evidence: params.evidence as string,
             projectWords: params.on_words === true,
+            ...(signal ? { signal } : {}),
             ...(action === "panel" && typeof named === "string" ? { target: named } : {}),
             ...(window ? { window } : {}),
-            ...(cited.heard ? { heard: cited.heard } : {}),
+            ...(cited.heard ? { heard: cited.heard, asksOn: delegate.asksOn?.() } : {}),
+            ...(cited.heardAt === undefined ? {} : { heardAt: cited.heardAt }),
+            ...(cited.clickedAt === undefined ? {} : { clickedAt: cited.clickedAt }),
           };
           // A window's own request, and the reads around it, go to that window.
           const asked: CoreDispatch = ((channel: CoreInvokeChannel, args: unknown) =>

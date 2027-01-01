@@ -16,9 +16,9 @@
   "batchesPanelBatchName": "Lote #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Lote #{number} · {count} alteração",
-    "many": "Lote #{number} · {count} alterações",
-    "other": "Lote #{number} · {count} alterações"
+    "one": "Lote #{number}\u2003{count} alteração",
+    "many": "Lote #{number}\u2003{count} alterações",
+    "other": "Lote #{number}\u2003{count} alterações"
   },
   "batchesPanelChangeClashesKey": "Em conflito com {key}",
   "batchesPanelChangeClashesTrial": "Em conflito na execução antecipada de #{number}",
@@ -61,7 +61,7 @@
   "batchesPanelCountQueued": "{count} a aguardar na fila do seu CI",
   "batchesPanelCountQueuedFor": "a aguardar na fila do seu CI há {duration}",
   "batchesPanelEmpty": "Não há lotes neste projeto",
-  "batchesPanelEndedTook": "{time} · demorou {took}",
+  "batchesPanelEndedTook": "{time}\u2003demorou {took}",
   "batchesPanelFix": "correção {keys}",
   "batchesPanelFixRunFailed": "as verificações com a correção {key} falharam antes da sua aprovação",
   "batchesPanelFixRunPassed": "as verificações com a correção {key} passaram antes da sua aprovação",
@@ -69,6 +69,7 @@
   "batchesPanelHeld": "suspenso há {duration}",
   "batchesPanelHoldChecks": "Suspenso desde as {time}: as verificações falharam",
   "batchesPanelHoldMergeWay": "Suspenso desde as {time}: as definições de merge do seu projeto recusam esta forma de fazer merge",
+  "batchesPanelHoldMergedUnknown": "Suspenso desde as {time}: o merge foi feito onde o seu projeto está, numa versão que o Infinitary não conhece",
   "batchesPanelHoldRefused": "Suspenso desde as {time}: o merge foi recusado ({detail})",
   "batchesPanelHoldRules": "Suspenso desde as {time}: as regras de ramos do seu projeto recusam o merge",
   "batchesPanelHoldUnconfirmed": "Suspenso desde as {time}: o merge não foi confirmado onde o seu projeto está, e o pull request continua aberto",
@@ -107,9 +108,9 @@
   "batchesPanelNewBatch": "Novo lote",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Lote novo · {count} alteração",
-    "many": "Lote novo · {count} alterações",
-    "other": "Lote novo · {count} alterações"
+    "one": "Lote novo\u2003{count} alteração",
+    "many": "Lote novo\u2003{count} alterações",
+    "other": "Lote novo\u2003{count} alterações"
   },
   "batchesPanelNext": "próximo às {time}",
   "batchesPanelNextAfter": "depois de {key}",
@@ -273,7 +274,7 @@
     "many": "{count} à espera",
     "other": "{count} à espera"
   },
-  "batchesPanelWaitingHeading": "à espera",
+  "batchesPanelWaitingHeading": "À espera",
   "batchesPanelWaitsForWords": "espera por {key} há {duration}",
   "batchesPanelWhoApprove": "{key} fez uma correção. Aprove-a para fazer merge deste lote.",
   "batchesPanelWhoCard": "{key} precisa da sua resposta para continuar.",
@@ -282,6 +283,7 @@
   "batchesPanelWhoFixRunning": "As verificações estão novamente em execução com a correção de {key}.",
   "batchesPanelWhoFixRunningFailed": "As verificações estão novamente em execução com a correção de {key}, e algumas já falharam.",
   "batchesPanelWhoFixing": "{key} fez uma correção. Vai entrar neste lote e as verificações voltam a ser executadas.",
+  "batchesPanelWhoMergedUnknown": "O Infinitary não consegue saber que alterações entraram. Tentar novamente volta a pô-las na fila para um novo pull request, sem as que já tiveram merge.",
   "batchesPanelWhoNoWay": "As definições de merge do seu projeto recusam esta forma de fazer merge.",
   "batchesPanelWhoNone": "Ninguém está a corrigir este lote. O seu imediato foi avisado quando o lote ficou suspenso.",
   "batchesPanelWhoOwn": "{key} está a corrigir a sua própria alteração. Não precisa de fazer nada.",

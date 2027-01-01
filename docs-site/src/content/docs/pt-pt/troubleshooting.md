@@ -166,6 +166,16 @@ Sem ele, o Infinitary diz “O Claude Code não está instalado neste computador
 Se a sua versão for demasiado antiga, indica a versão necessária e diz para executar `claude update`.
 Noutro computador, é o próprio Claude Code que inicia sessão: faça-o lá uma vez, e o Infinitary usa esse início de sessão.
 
+## Os comandos não chegam à rede através do seu proxy {#commands-cannot-reach-the-network-through-your-proxy}
+
+O Infinitary usa o proxy com que é iniciado, como quando o abre a partir de um terminal onde `HTTPS_PROXY` está definido.
+O seu imediato e os comandos que os tripulantes executam recebem então `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` e `NO_PROXY`, e os endereços do próprio computador são alcançados sem o proxy.
+Os pedidos do próprio Infinitary só passam por ele quando também define `NODE_USE_ENV_PROXY=1`.
+Para adicionar, mudar ou remover o proxy, prima **Parar** em Definições → **Geral**, encerre o Infinitary e volte a iniciá-lo com o proxy que quiser, ou sem nenhum.
+**Abrir ao iniciar sessão** usa o proxy da última vez que o iniciou por si, se havia algum.
+Outro computador que executa trabalho usa o proxy que lá estava definido quando foi adicionado.
+Os comandos executados num contentor e o navegador da tripulação não usam este proxy.
+
 ## Se o problema continuar {#still-stuck}
 
 Veja [Obter ajuda](/pt-pt/get-help/).

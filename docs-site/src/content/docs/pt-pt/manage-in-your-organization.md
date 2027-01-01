@@ -18,7 +18,7 @@ Cada definição é um interruptor: `true` desativa a parte correspondente, e `f
 | `disableDiagnostics` | O Diagnóstico. O Infinitary não guarda nem envia dados de Diagnóstico do computador gerido nem dos telemóveis emparelhados com ele, e esquece o ID de instalação e os eventos à espera de envio. Também não conta nenhum item adicionado a partir da **Comunidade**. |
 | `disableCardSharing` | A partilha de cartões como links. Nenhum cartão oferece **Partilhar**, e os links abertos continuam na lista das Definições, para os copiar ou terminar. |
 | `disableUsageConnection` | Os relatórios de utilização próprios da pessoa. Não é possível adicionar nem editar nenhuma ligação de relatórios nas Definições, e uma que já esteja guardada não envia nada, embora **Remover** continue disponível. Uma configuração de relatórios da empresa nas definições geridas do Claude Code não é esta ligação e continua a enviar relatórios. |
-| `disableSecretsWithoutAsking` | **Sempre permitido** para os segredos guardados. Definições → **Segredos** mostra a opção desativada, o cartão de um segredo não oferece **Permitir sempre**, e cada segredo que estava em “Sempre permitido” volta a perguntar antes de cada uso. A definição continua guardada e volta a aplicar-se quando a política for retirada. |
+| `disableSecretsWithoutAsking` | **Sempre permitido** e **Permitir neste projeto** para os segredos guardados. Definições → **Segredos** mostra a opção desativada, o cartão de um segredo não oferece nenhuma das duas, e cada segredo que estava em “Sempre permitido” ou permitido num projeto volta a perguntar antes de cada uso. Ambas continuam guardadas e voltam a aplicar-se quando a política for retirada. |
 
 Cada computador lê a sua própria política.
 Quando uma tarefa é executada noutro dos computadores da pessoa, segue a mais restritiva das políticas dos dois computadores. Assim, uma política no computador onde está o imediato também se aplica ao trabalho que ele envia para outro lado.
@@ -146,7 +146,7 @@ Um hook responde como no Claude Code. Antes de uma ação, o código de saída 2
 Um hook que não consiga arrancar, ou que ultrapasse o seu `timeout` em segundos (60 quando omitido), impede a ação ou, se já for depois dela, faz falhar o resultado.
 
 Instale cada programa que um hook executa num caminho absoluto, numa pasta onde só os administradores possam escrever, porque quem pode alterar o programa decide o que o hook faz.
-Um hook que o Infinitary não consiga executar tal como está escrito impede todas as ações que abrange, para que um erro nunca deixe passar uma ação. É o caso de um programa ou script indicado sem o caminho absoluto, um ficheiro da pasta do projeto, um `matcher` que não é uma expressão regular ou um `timeout` que não está entre 1 e 600 segundos.
+Um hook que o Infinitary não consiga executar tal como está escrito impede todas as ações que abrange, para que um erro nunca deixe passar uma ação. É o caso de um programa ou script indicado sem o caminho absoluto, um ficheiro da pasta do projeto, um `matcher` que não é uma expressão regular, um `shell` diferente de `bash` ou um `timeout` que não está entre 1 e 600 segundos.
 O Infinitary não lê o filtro `if` do Claude Code, por isso um hook que o tenha é executado em todas as ações que o seu `matcher` abrange.
 
 Os hooks de todos os locais são reunidos, e cada hook é executado uma vez, por muitos que sejam os locais que o indicam.
@@ -201,12 +201,13 @@ O Slack, os serviços da Google e as opções Notion, Linear e Atlassian das Def
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` abrange os cinco serviços da Google e nenhum outro endereço da Google.
-Um início de sessão do Google sem o Drive alcança só o Gmail e o Calendar, e a sua linha continua utilizável enquanto a lista permitir um dos dois.
+`https://*mcp.googleapis.com/*` abrange os seis serviços da Google e nenhum outro endereço da Google.
+Um início de sessão do Google sem o Drive nem o Google Chat alcança só o Gmail e o Calendar, e a sua linha continua utilizável enquanto a lista permitir um dos dois.
 
 ### Servidores MCP neste computador {#mcp-servers-on-this-computer}
 

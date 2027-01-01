@@ -1,3 +1,4 @@
+import { ALLOW_LINES_HIDDEN, allowMenu } from "@shared/allowMenu";
 import type { CardNote } from "@shared/cardNotes";
 import { takesTaskFacts } from "@shared/cardStanding";
 import { type Card, type CardMessage, cardTakesReplies, splitSettleFacts } from "@shared/cards";
@@ -272,20 +273,22 @@ export function unpreparable(
 /**
  * A card's body cut from the host's fact strip, and the strip, when the card
  * takes its task's facts (`takesTaskFacts`): the stage draws the strip in a
- * frame of its own above the buttons, in view however long the body is, and
- * the body frame draws the rest (`splitSettleFacts`).
+ * frame of its own with the buttons in the card's foot, and the body frame
+ * draws the rest (`splitSettleFacts`).
  */
 export function factStripOf(card: Pick<Card, "body" | "actions" | "reviewTaskId" | "risk">) {
   return takesTaskFacts(card) ? splitSettleFacts(card.body) : undefined;
 }
 
 /**
- * The document a card's body frame draws: its body less the fact strip. The
+ * The document a card's body frame draws: its body less the fact strip, and
+ * less the lines about each yes where the footer's menu says them. The
  * host rewrites the strip as its facts come in - the lines a change adds, a
  * check's age - while that frame has nothing new to draw, so the stage's draw
  * key names this, never the whole body; else the card would wait for a
  * drawing that never comes and its update would never count as seen (INF-3429).
  */
 export function drawnBody(card: Pick<Card, "body" | "actions" | "reviewTaskId" | "risk">): string {
-  return factStripOf(card)?.body ?? card.body;
+  const body = factStripOf(card)?.body ?? card.body;
+  return allowMenu(card.actions) ? `${body}<style>${ALLOW_LINES_HIDDEN}</style>` : body;
 }

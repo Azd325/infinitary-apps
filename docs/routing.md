@@ -73,7 +73,14 @@ Models no allowance is read for take turns inside a slot (INF-3782): nothing ran
 Only models a person placed take turns (`ModelSlots.routable`'s `placed`); models the slot record's fallback placed keep list order, so an install signed in only to OpenRouter does not scatter its crewmates across that whole catalog.
 A subscription in the same slot with a reading, or whose reading has not landed (above), still comes first, and an older model of a line among them sits out as same-line recency says.
 `Router` reads each one's newest chosen routing row (`DecisionStore.lastChosenIds`, seeking `decisions_routing_model_recent`) and passes them to the pure engine as `turns`.
-Every start, review, move, Automatic placement and named or pinned pick writes a routing row, so it counts as that model's turn, and each runs inside `Router.inOrder`, so the next one sees it; a restart keeps the turn because the record does.
+Every start that goes ahead,
+review,
+move,
+Automatic placement and named or pinned pick writes a routing row,
+so it counts as that model's turn,
+and each runs inside `Router.inOrder`,
+so the next one sees it;
+a restart keeps the turn because the record does.
 A preview writes nothing and never advances the turn; a resume keeps its model while a level holds it ("A model that left every level" below), the first mate's model is picked once and kept, and the decision-model walk (`orderCandidates`) keeps pool order.
 Such a choice records `decidedBy: runway-order` with `selection.turns`, and the models that took turns as candidates in the unknown band, so Why this model lists them and says they take turns.
 When routing finds no model for a local start, the local runtime can use its own default only if it serves a model of its own (`PiAuthService.servesAnyModel`).
@@ -275,7 +282,22 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
    A named model routes only when it can serve, which a spent allowance where the task runs rules out as it rules out no sign-in; otherwise every start waits for a computer that serves it - Automatic, which passes over a computer whose allowance for the named model is spent for one with room, This computer, a named computer, and Automatic's re-check of the computer it already chose - and the first mate hears that once and asks the captain, while a review's spawn is refused with the same ask, since a review has no queue to wait in (`docs/helper.md`, "Automatic starts"), so the first mate hears that work the captain named a model for has started only when the named one was not available or no model is recorded to confirm it, and then hears the model that took it (FI3-444, `src/core/orchestrator/namedModel.ts`, matched the way `Router.decide` matches the pin): the queued-started wake for work whose wait ended.
    Work `spawn_crewmate` (a review included) or `update_task start_now` started behind its answer (INF-3060), whose answer returns once the task is recorded, before any model takes it, wakes the first mate with `asked` only when it started on another model than the one named or with no model recorded; a start on the named model is no news, and the crew list in the first mate's context names each started task's `model` (INF-5123).
    `tasks.difficulty` still holds the tier, computed now - an older row (or a recorded spawn in replay) is translated by `legacyShapeFromDifficulty`.
-   The first mate may declare the kind; undeclared work comes from a model (`docs/kind-classifier.md`; the implementation is `DecisionKindClassifier` over the decision-model class, and the default answerer is the question's one-shot on the session contract (`session/questionSession.ts`), served by `pi/session.ts` or by its Claude twin `claude/session.ts` when the walk binds a Claude model): one bounded call on the cheapest slotted model, the cheap-first binding walk, a byte-stable versioned instruction, and fail-soft - every failure and the model's own abstention are `unclear`, which R8 still routes high, each naming itself in `kind_source` (`KIND_SOURCE`).
+   The first mate declares the kind,
+   which only read-only or operation work,
+   or work another typed fact settles such as an outside action or a panel,
+   may leave out;
+   the kind of undeclared work,
+   a program's parts included,
+   comes from a model (`docs/kind-classifier.md`;
+   the implementation is `DecisionKindClassifier` over the decision-model class,
+   and the default answerer is the question's one-shot on the session contract (`session/questionSession.ts`),
+   served by `pi/session.ts` or by its Claude twin `claude/session.ts` when the walk binds a Claude model):
+   one bounded call on the cheapest slotted model,
+   the cheap-first binding walk,
+   a byte-stable versioned instruction,
+   and fail-soft - every failure and the model's own abstention are `unclear`,
+   which R8 still routes high,
+   each naming itself in `kind_source` (`KIND_SOURCE`).
    It is skipped, with a `skipped:` source, exactly where the table decides above the kind (R0/R1a/R1b), runs at most once per row (`kindEstablished`), costs one row in `usage_events` under the task, and reaches no user surface.
    `pnpm score:kinds` scores the labelled fixtures and the hand labels in `tests/fixtures/kind-classifier/`; bump `KIND_CLASSIFIER_INSTRUCTION_VERSION` when the instruction text changes and re-run it.
    The routing numbers - tier distribution, classifier-source share, downgrade rate, escalations per lineage - have ONE home, `scoreRouting` in `scripts/interaction-metrics.ts`, fed by `ObservedDispatch` rows so the replay gate and the offline corpus export (`manifest.routing`) cannot disagree; a distribution has no good direction, so those metric rows are `direction: "either"` - written to the baseline, never graded by the gate - while the downgrade rate and the escalation depth still are.
@@ -512,7 +534,14 @@ Callers replay their current snapshots to seed a restarted reader; an equal repl
 Each answer also carries what learning compares the next reading with, each account's last reading and each allowance window's cycle since its start (`PlacedLearning`), and the caller hands it to the next request, which a fresh reader takes up before its first reading, since the reader lets its process go between readings five minutes apart and a fresh one would otherwise start every cycle again and learn no price; a running reader keeps its own.
 Task starts, Automatic placement and moves share one ordered preparation, decision and commitment chain, so each new placement sees its predecessor’s committed charge.
 A review whose task row follows routing is created within that chain, including an independent repair assessment.
-Computer facts and session reopening stay outside that chain.
+Computer facts and session reopening stay outside that chain, and the time a start stands in it never makes the facts it already read older (`docs/helper.md`).
+A queued start that waits decides again at each look,
+so its decision is only proposed (`Router.propose`):
+it saves a routing row when the level asked or served,
+the rule or whether the named model is served differs from the task's newest row,
+and otherwise only once the start claims the task (`Router.claimed`).
+A different model alone saves none, since models no allowance is read for take turns by these rows and each look's row would hand the next look another model.
+A wait of days therefore keeps the rows it began with (outside issue #2467).
 Opening the reader and receiving an answer each have a ten-second bound.
 A missing, stopped or timed-out reader rejects its pending requests rather than running history reads on the main thread.
 Placement and account selection then proceed with the original allowance readings and no placed-work charges; agent task searches report the reader’s error rather than an empty result.

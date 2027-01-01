@@ -25,6 +25,7 @@ Adicione um bloco `concurrency` ao workflow que executa as suas verificações.
 O primeiro grupo para uma versão substituída do mesmo ramo: quando um tripulante volta a fazer push, a execução da versão mais antiga é cancelada.
 O segundo grupo, no job, deixa passar uma execução pesada de cada vez e mantém as outras à espera, por ordem.
 Os lotes usam ramos cujos nomes começam por `infinitary-batch/`, por isso um lote tem um lugar próprio e nunca espera atrás da execução de uma tarefa.
+Se [der um nome aos ramos dos lotes](#name-your-batches-branches), escreva aqui esse nome.
 
 ```yaml
 concurrency:
@@ -102,6 +103,21 @@ pipelines:
 Um pipeline cujos steps ainda não começaram aparece como à espera na fila do seu CI.
 Os ficheiros do Bitbucket não têm nenhuma chave que pare uma versão substituída de um ramo, por isso o pipeline de uma versão mais antiga mantém o seu lugar até terminar ou até alguém o parar.
 Estas linhas seguem a documentação do Bitbucket e não foram executadas num repositório de teste.
+
+## Dar um nome aos ramos dos lotes {#name-your-batches-branches}
+
+Para dar aos ramos dos lotes um nome seu, abra o projeto em **Definições → Projetos** e escreva-o em **Nome do ramo dos lotes**, como `acme/batch-`.
+O lote seguinte recebe então um ramo como `acme/batch-1a2b3c4d`; um lote já aberto mantém o dele.
+
+Quando guarda, a app procura o nome antigo nos ficheiros do seu projeto. Se os seus ficheiros de verificação o indicarem, ainda nada é guardado, e a escolha é sua:
+
+- **Adicionar primeiro `acme/batch-`**: um tripulante acrescenta o nome novo ao lado do antigo, e os lotes mantêm o nome antigo até ser feito o merge dessa alteração.
+- **Usar já**: o lote seguinte recebe o nome novo, e as verificações que só começam com o antigo não são executadas nele.
+
+O tripulante também lê as regras fora dos seus ficheiros a que consegue chegar, como um conjunto de regras de ramos, e pergunta-lhe antes de mudar uma; um padrão no Jenkins ou noutro serviço de verificações tem de ser mudado por si.
+Depois de ser feito o merge de um lote com o nome novo, com as verificações dele aprovadas, e quando já nada usar o nome antigo, uma segunda alteração retira o nome antigo, para que a aprove.
+No GitHub, no GitLab e no Bitbucket Cloud, uma verificação que foi executada no último lote e não começa no primeiro lote com um nome novo, ou que é saltada nele, deixa esse lote suspenso, e o lote indica qual é.
+Isto não abrange o Bitbucket Data Center, nem os resultados que outro serviço de CI envia ao GitLab ou ao Bitbucket.
 
 ## Pedir ao imediato {#ask-the-first-mate}
 

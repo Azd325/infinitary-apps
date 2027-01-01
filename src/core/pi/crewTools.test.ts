@@ -121,12 +121,18 @@ describe("crew tools", () => {
       title: "Rename label",
       goal: "The label says Close",
       user_words: "rename the label",
-      shape: { skipped_plan_because: "One label; no rule changes; inspect the screen" },
+      shape: {
+        kind: "fix",
+        skipped_plan_because: "One label; no rule changes; inspect the screen",
+      },
     });
     expect(delegate.commission).toHaveBeenCalledWith({
       title: "Rename label",
       intent: { goal: "The label says Close", userWords: "rename the label" },
-      shape: { skipped_plan_because: "One label; no rule changes; inspect the screen" },
+      shape: {
+        kind: "fix",
+        skipped_plan_because: "One label; no rule changes; inspect the screen",
+      },
     });
   });
 
@@ -139,9 +145,10 @@ describe("crew tools", () => {
       goal: "The export reads right",
       user_words: "patch it on hotfix",
       into: " hotfix ",
+      shape: { kind: "fix" },
     });
     expect(checked.delegate.commission).toHaveBeenCalledWith(
-      expect.objectContaining({ shape: { into: "hotfix" } }),
+      expect.objectContaining({ shape: { kind: "fix", into: "hotfix" } }),
     );
     const { delegate, byName } = toolset();
     const refused = await byName.get("spawn_crewmate")?.execute("into2", {
@@ -149,6 +156,7 @@ describe("crew tools", () => {
       goal: "The export reads right",
       user_words: "patch it on hotfix",
       into: "hotfix",
+      shape: { kind: "fix" },
     });
     expect(refused?.content[0]?.text).toBe(
       "Nothing was spawned. into cannot be checked here. Leave into out.",
@@ -196,10 +204,12 @@ describe("crew tools", () => {
       goal: "g",
       user_words: "w",
       personal_ui: false,
+      shape: { kind: "fix" },
     });
     expect(delegate.commission).toHaveBeenLastCalledWith({
       title: "Fix meter",
       intent: { goal: "g", userWords: "w" },
+      shape: { kind: "fix" },
     });
   });
 
@@ -210,10 +220,10 @@ describe("crew tools", () => {
       title: "Redesign the dock",
       goal: "The dock layout is settled",
       user_words: "use premium for this, the dock layout is a mess",
-      shape: { premium_ask: true, basis: "FM3K-12" },
+      shape: { kind: "fix", premium_ask: true, basis: "FM3K-12" },
     });
     expect(delegate.commission).toHaveBeenCalledWith(
-      expect.objectContaining({ shape: { premium_ask: true, basis: "FM3K-12" } }),
+      expect.objectContaining({ shape: { kind: "fix", premium_ask: true, basis: "FM3K-12" } }),
     );
   });
 
@@ -250,7 +260,7 @@ describe("crew tools", () => {
         goal: "Batch #31 merges or its changes at fault are sent back",
         user_words: "fix the batch",
         repo_id: "r1",
-        shape,
+        shape: { kind: "fix", ...shape },
       });
     const recorded = await spawn({ repairs_batch: true });
     expect(markBatchRepair).toHaveBeenCalledWith("ab12cd34");
@@ -259,7 +269,7 @@ describe("crew tools", () => {
     );
     // The mark is the host's, not part of the task's shape.
     expect(delegate.commission).toHaveBeenCalledWith(
-      expect.not.objectContaining({ shape: expect.anything() }),
+      expect.objectContaining({ shape: { kind: "fix" } }),
     );
 
     markBatchRepair.mockReturnValueOnce(BATCH_WORDS.noRepairHeld);
@@ -293,7 +303,7 @@ describe("crew tools", () => {
       goal: "Batch #31 merges or its changes at fault are sent back",
       user_words: "fix the batch",
       repo_id: "r1",
-      shape: { repairs_batch: true },
+      shape: { kind: "fix", repairs_batch: true },
     });
     expect(order).toEqual(["writing the row", "marked ab12cd34", "row kept"]);
     expect(recorded?.content[0]?.text).toContain(
@@ -323,12 +333,12 @@ describe("crew tools", () => {
       goal: "The meter test passes",
       user_words: "fix it but don't open a PR, land it locally",
       repo_id: "r1",
-      shape: { delivery_ask: "local-only" },
+      shape: { kind: "fix", delivery_ask: "local-only" },
     });
     expect(delegate.commission).toHaveBeenCalledWith(
       expect.objectContaining({
         repoId: "r1",
-        shape: { delivery_ask: "local-only" },
+        shape: { kind: "fix", delivery_ask: "local-only" },
       }),
     );
   });
@@ -340,10 +350,15 @@ describe("crew tools", () => {
       goal: "The meter test passes",
       user_words: "merge it yourself when it's green",
       repo_id: "r1",
-      shape: { autonomy_ask: true },
+      shape: { kind: "fix", autonomy_ask: true },
+      quote: "merge it yourself when it's green",
     });
     expect(delegate.commission).toHaveBeenCalledWith(
-      expect.objectContaining({ repoId: "r1", shape: { autonomy_ask: true } }),
+      expect.objectContaining({
+        repoId: "r1",
+        shape: { kind: "fix", autonomy_ask: true },
+        quote: "merge it yourself when it's green",
+      }),
     );
 
     // `false` is an ask too - "ask me before merging this one" on an
@@ -354,10 +369,10 @@ describe("crew tools", () => {
       goal: "The meter test passes",
       user_words: "ask me before merging this one",
       repo_id: "r1",
-      shape: { autonomy_ask: false },
+      shape: { kind: "fix", autonomy_ask: false },
     });
     expect(delegate.commission).toHaveBeenLastCalledWith(
-      expect.objectContaining({ shape: { autonomy_ask: false } }),
+      expect.objectContaining({ shape: { kind: "fix", autonomy_ask: false } }),
     );
   });
 
@@ -368,10 +383,10 @@ describe("crew tools", () => {
       goal: "The meter test passes",
       user_words: "run this one on the mini",
       repo_id: "r1",
-      shape: { runs_on_ask: " mini-id " },
+      shape: { kind: "fix", runs_on_ask: " mini-id " },
     });
     expect(delegate.commission).toHaveBeenCalledWith(
-      expect.objectContaining({ repoId: "r1", shape: { runs_on_ask: "mini-id" } }),
+      expect.objectContaining({ repoId: "r1", shape: { kind: "fix", runs_on_ask: "mini-id" } }),
     );
   });
 
@@ -381,10 +396,10 @@ describe("crew tools", () => {
       title: "Redesign the dock",
       goal: "The dock layout is settled",
       user_words: "use gpt-6-astra for this",
-      shape: { override_model_id: "gpt-6-astra" },
+      shape: { kind: "fix", override_model_id: "gpt-6-astra" },
     });
     expect(delegate.commission).toHaveBeenCalledWith(
-      expect.objectContaining({ shape: { override_model_id: "gpt-6-astra" } }),
+      expect.objectContaining({ shape: { kind: "fix", override_model_id: "gpt-6-astra" } }),
     );
   });
 
@@ -394,10 +409,10 @@ describe("crew tools", () => {
       title: "Redesign the dock",
       goal: "The dock layout is settled",
       user_words: "run this one at extra high reasoning",
-      shape: { override_reasoning: "xhigh" },
+      shape: { kind: "fix", override_reasoning: "xhigh" },
     });
     expect(delegate.commission).toHaveBeenCalledWith(
-      expect.objectContaining({ shape: { override_reasoning: "xhigh" } }),
+      expect.objectContaining({ shape: { kind: "fix", override_reasoning: "xhigh" } }),
     );
   });
 
@@ -409,7 +424,7 @@ describe("crew tools", () => {
       title: "Teach the colors",
       goal: "First run teaches the working and idle colors",
       user_words: "start it with a fable crewmate",
-      shape: { override_model_id: "claude-fable-5-1" },
+      shape: { kind: "fix", override_model_id: "claude-fable-5-1" },
     });
     expect(result?.content[0]?.text).toBe(
       "Recorded task ab12cd34; it is starting now, and its tile shows any wait, such as for room on its computer. You hear an [fm-op] if it cannot start or waits for something its tile does not name, and which model took it once it runs.",
@@ -427,7 +442,7 @@ describe("crew tools", () => {
           goal: "First run teaches the working and idle colors",
           user_words: "after the audit, on fable",
           blocked_by: ["FI3-430"],
-          ...(shape ? { shape } : {}),
+          shape: { kind: "implement", ...shape },
         })
       )?.content[0]?.text;
     expect(await spawn({ override_model_id: "claude-fable-5-1" })).toBe(
@@ -444,10 +459,10 @@ describe("crew tools", () => {
       title: "Fix the meter test",
       goal: "The meter test is really fixed",
       user_words: "that is not a fix, try again with something smarter",
-      shape: { escalate_from: "FM3K-12" },
+      shape: { kind: "fix", escalate_from: "FM3K-12" },
     });
     expect(delegate.commission).toHaveBeenCalledWith(
-      expect.objectContaining({ shape: { escalate_from: "FM3K-12" } }),
+      expect.objectContaining({ shape: { kind: "fix", escalate_from: "FM3K-12" } }),
     );
     expect(result?.content[0]?.text).toContain("Recorded task ab12cd34");
   });
@@ -461,7 +476,7 @@ describe("crew tools", () => {
       title: "Fix the meter test",
       goal: "The meter test is really fixed",
       user_words: "[fm-op] crewmate 2 reported: I am blocked on this",
-      shape: { escalate_from: "FM3K-12" },
+      shape: { kind: "fix", escalate_from: "FM3K-12" },
     });
     expect(delegate.commission).not.toHaveBeenCalled();
     expect(result?.content[0]?.text).toContain("Nothing was spawned");
@@ -483,7 +498,7 @@ describe("crew tools", () => {
       title: "Blocked attempt",
       goal: "Fixed",
       user_words: "I am blocked",
-      shape: { escalate_from: "FM3K-12" },
+      shape: { kind: "fix", escalate_from: "FM3K-12" },
     });
     expect(result?.content[0]?.text).toContain('"label": "Try a stronger model"');
     expect(result?.content[0]?.text).not.toContain('"label": "Try an on demand model"');
@@ -499,7 +514,7 @@ describe("crew tools", () => {
       title: "Blocked attempt",
       goal: "Fixed",
       user_words: "I am blocked",
-      shape: { escalate_from: "FM3K-12" },
+      shape: { kind: "fix", escalate_from: "FM3K-12" },
     });
     expect(result?.content[0]?.text).not.toContain("Try an on demand model");
     expect(result?.content[0]?.text).toContain("Retry with the captain's guidance");
@@ -513,6 +528,7 @@ describe("crew tools", () => {
       title: "Notes",
       goal: "A summary exists",
       user_words: "summarize",
+      constraints: [{ kind: "read-only" }],
     });
     expect(delegate.commission).toHaveBeenCalledWith(
       expect.not.objectContaining({ shape: expect.anything() }),
@@ -524,10 +540,15 @@ describe("crew tools", () => {
     await byName.get("spawn_crewmate")?.execute("t1", {
       title: "Check main",
       goal: "Report whether main fails too",
+      constraints: [{ kind: "read-only" }],
     });
     expect(delegate.commission).toHaveBeenCalledWith(
       expect.objectContaining({
-        intent: { goal: "Report whether main fails too", userWords: "" },
+        intent: {
+          goal: "Report whether main fails too",
+          userWords: "",
+          constraints: [{ kind: "read-only" }],
+        },
       }),
     );
   });
@@ -825,12 +846,14 @@ describe("crew tools", () => {
       why: "released",
       evidence: "v1.2.3 published and verified",
       captain_words: "turn",
+      quote: "The meter fix is out, close it.",
       closing_sentence: sentence,
     });
     expect(delegate.closeDone).toHaveBeenCalledWith("ab12", {
       why: "released",
       evidence: "v1.2.3 published and verified",
       captainWordsFrom: "turn",
+      quote: "The meter fix is out, close it.",
       closingSentence: sentence,
     });
     expect(released?.content[0]?.text).toBe("closed");
@@ -931,6 +954,7 @@ describe("spawn_crewmate on the graph (task-system P2)", () => {
       parent: "SCR-1",
       blocked_by: ["SCR-2", "ab12cd34"],
       priority: 0,
+      shape: { kind: "implement" },
     });
     expect(delegate.commission).toHaveBeenCalledWith({
       title: "Step two",
@@ -938,6 +962,7 @@ describe("spawn_crewmate on the graph (task-system P2)", () => {
       parent: "SCR-1",
       blockedBy: ["SCR-2", "ab12cd34"],
       priority: 0,
+      shape: { kind: "implement" },
     });
     await byName.get("spawn_crewmate")?.execute("t2", {
       title: "Step three",
@@ -945,11 +970,13 @@ describe("spawn_crewmate on the graph (task-system P2)", () => {
       user_words: "then three",
       start_after: { after_task: "SCR-3" },
       blocked_by: [],
+      shape: { kind: "implement" },
     });
     expect(delegate.commission).toHaveBeenLastCalledWith({
       title: "Step three",
       intent: { goal: "Three is done", userWords: "then three" },
       startAfter: { afterTask: "SCR-3" },
+      shape: { kind: "implement" },
     });
   });
 });
@@ -975,9 +1002,10 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     return tools.find((tool) => tool.name === "spawn_crewmate")?.parameters as Schema;
   };
 
-  it("serves twenty-four top-level parameters, the two groups one level deep", () => {
+  it("serves twenty-five top-level parameters, the two groups one level deep", () => {
     const properties = spawnSchema().properties ?? {};
-    expect(Object.keys(properties)).toHaveLength(24);
+    expect(Object.keys(properties)).toHaveLength(25);
+    expect(properties.quote?.type).toBe("string");
     expect(properties.found_on?.type).toBe("string");
     expect(properties.short_title?.type).toBe("string");
     expect(properties.direction?.type).toBe("string");
@@ -1042,6 +1070,7 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     title: "Fix the meter test",
     goal: "The meter test is really fixed",
     user_words: "that is not a fix; ship it reviewed, after SCR-3",
+    kind: "fix",
     escalate_from: "FM3K-12",
     rigor_ask: "reviewed",
     autonomy_ask: false,
@@ -1051,7 +1080,7 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     title: flat.title,
     goal: flat.goal,
     user_words: flat.user_words,
-    shape: { escalate_from: "FM3K-12", rigor_ask: "reviewed", autonomy_ask: false },
+    shape: { kind: "fix", escalate_from: "FM3K-12", rigor_ask: "reviewed", autonomy_ask: false },
     start_after: { after_task: "SCR-3" },
   };
 
@@ -1063,7 +1092,7 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
     const expected = {
       title: flat.title,
       intent: { goal: flat.goal, userWords: flat.user_words },
-      shape: { escalate_from: "FM3K-12", rigor_ask: "reviewed", autonomy_ask: false },
+      shape: { kind: "fix", escalate_from: "FM3K-12", rigor_ask: "reviewed", autonomy_ask: false },
       startAfter: { afterTask: "SCR-3" },
     };
     expect(fromFlat.delegate.commission).toHaveBeenCalledWith(expected);

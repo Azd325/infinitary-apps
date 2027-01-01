@@ -41,6 +41,7 @@ import { appCommandFolders } from "../secrets/commandFolders";
 import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
+import { resolveTailscaleBinary } from "../tailscale/binary";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
@@ -58,6 +59,7 @@ import {
   startInBackground,
   stopUnjoinedTask,
 } from "./background";
+import { carriedProxy } from "./carriedProxy";
 import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
@@ -566,6 +568,7 @@ async function runCommand(
                 startInBackground(background, {
                   launcher: launcher ?? context.launcher,
                   env: context.backgroundEnv,
+                  proxy: carriedProxy(context.env),
                   app,
                 }),
               // Finding its home again stops the run the background started first.
@@ -783,6 +786,7 @@ async function runCommand(
         unitsDir: userUnitsDir(context.env, context.homeDir),
         launcher: fetchedLauncher(copy) ?? context.launcher,
         env: context.backgroundEnv,
+        proxy: carriedProxy(context.env),
         ...manager,
       });
       const started = startHelper({
@@ -793,6 +797,11 @@ async function runCommand(
         ...(findHome ? { findHome } : {}),
         dialTailscale: workTailscale.dial,
         tailscale: workTailscale,
+        downloadRelay: () =>
+          resolveTailscaleBinary({
+            packaged: place.packaged,
+            resourcesDir: process.resourcesPath,
+          }),
         appVersion: context.version,
         ...(context.processesGone ? { processesGone: context.processesGone } : {}),
         ...(context.notifications ? { notifications: context.notifications } : {}),

@@ -23,7 +23,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | About (the phone's Settings row) | Sobre | Under This phone; holds the app's version and the privacy policy. |
 | account | conta |  |
 | administrative template (Windows) | modelo administrativo | Windows' own word in Portugal; the Group Policy editor's folder is “Modelos Administrativos”. |
-| administrator password | palavra-passe de administrador | The account password for sudo, not a password to sign in over SSH. |
+| administrator password | palavra-passe de administrador | The account password for that computer’s SSH sign-in and sudo. |
 | advice (on a review's findings) | conselho | The Advise button: "Aconselhar". |
 | adviser (the model an Advise press asks) | conselheiro | On its finding card's Advice block. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
@@ -33,6 +33,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | allowance reading (one measurement of an allowance) | leitura | “Sem leitura”, “nenhuma leitura diz…”. |
 | Always allow (secrets approval button) | Permitir sempre | Sets the secrets its run names to Always allowed. |
 | Always allowed (a secret's or an integration action's setting) | “Sempre permitido” | Quoted mid-sentence; the status line writes it bare. |
+| any device (who the web address's switch lets in to the page) | qualquer dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
 | app | app | Feminine: "a app", "outras apps". |
 | Appearance | Aparência |  |
 | Approves secret uses (switch) | Aprova usos de segredos | The computer's Settings → Devices should show the same words. |
@@ -55,7 +56,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | builder (the crewmate whose change a review reads) | quem fez a alteração | "o fornecedor de quem fez a alteração". |
 | built in place | feito no local |  |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | marca de cache |  |
-| Calendar, Drive, Docs, Sheets (Google's products) | Calendar, Drive, Docs, Sheets | Google keeps these product names in Portugal; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Calendar, Drive, Docs, Sheets | Google keeps these product names in Portugal; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | chamada | The everyday word in Portugal for a phone call; kept apart from "pedido", one request an integration sends. |
 | call (one request an integration action sends) | pedido | "O {place} parou o pedido". |
 | camera (a computer's own, which a card may ask for) | câmara | Feminine. |
@@ -73,6 +74,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | claim (a recorded relationship) | afirmação | "Afirmação registada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| cloud sandbox (a provider's, where a task's commands run) | sandbox na nuvem | Feminine, plural "sandboxes na nuvem". |
 | code host (where a project's repositories live, such as GitHub) | alojamento de código | Masculine; matches "o alojamento do projeto". |
 | collector (an organization's OpenTelemetry collector) | coletor | "coletor OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | pesquisa de comandos |  |
@@ -95,6 +97,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | Crew use (a secret's label for Always allowed or Asks you) | Uso pela tripulação |  |
 | crew's browser (a task's own browser) | navegador da tripulação |  |
 | crewmate | tripulante | Masculine by default ("o tripulante"). |
+| critic (the model a Critique press asks) | crítico | On its plan card's Critique block. |
 | critique (a plan's) | crítica |  |
 | custom API | API personalizada | Feminine: "uma API personalizada". |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartões de decisão / Perguntar-me / Recomendar predefinições / Decidir automaticamente |  |
@@ -146,6 +149,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | Graphics chip | chip gráfico | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | Política de Grupo | Windows' own word in Portugal. |
 | guest (an anonymous viewer of a shared card) | convidado | "Convidado 3"; masculine default. |
+| guidance (a direction you have not confirmed) | orientação | "como orientação"; approves nothing. |
 | guidance (words held for a crewmate) | orientação |  |
 | hand-over folder | pasta de passagem |  |
 | harness (what the first mate and crew run in) | harness | Kept in English, as developer writing about agents keeps it; masculine ("o harness"). |
@@ -206,6 +210,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | model | modelo |  |
 | Most added (an order of Community's Find) | Mais adicionados | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | montagem | "limite de montagens" for FUSE's limit. |
+| mounted (a disk or folder, inside another folder) | montado | A disk or folder attached inside another folder. |
 | Move to a computer (the button on a task's record) | Mover para um computador | Opens the picker beside Mover para; its confirm button is Mover. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Mover sem isso | The record's button beside Cancel move; "it" is what stays behind on the other computer. |
 | Mute / Unmute / End call (a call's controls) | Silenciar / Ativar microfone / Terminar chamada | The buttons a call shows by the message box. |
@@ -213,6 +218,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | note (a comment pointed at part of a card) | nota | The queued comment, feminine: "Não enviada", "Enviar 2 notas". |
 | Notifications (the phone's Settings row) | Notificações | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | A pedido / Difícil / Normal / Simples, Dificuldade | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
+| one-use code (what connects a browser) | código de utilização única | |
 | Only this time (secrets approval button) | Só desta vez | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Ordem | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | fora de alcance |  |
@@ -308,6 +314,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | sign (a commit), signing key | assinar, chave de assinatura | "commits assinados"; "subscrição" is a plan. |
 | sign-in / sign in | início de sessão, iniciar sessão | "o seu início de sessão do GitHub", "inicie sessão outra vez"; the state is "sessão iniciada". Signing out is "terminar sessão". |
 | skill | skill | Kept in English, feminine: "as skills do projeto". |
+| spending limit (one the person set at the provider itself, such as OpenRouter) | limite de gastos | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
 | Stable, Alpha (the update channels) | Estável, Alfa | Quoted in a sentence, as in: no canal “Estável”. |
 | standing reply (your words kept on a task, which pass its holds) | resposta permanente | Feminine. |
@@ -332,7 +339,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | Take control / Return control (browser) | Assumir o controlo / Devolver o controlo | Matches the command "Assumir ou devolver o controlo do navegador". |
 | take over (a first mate's work) | assumir |  |
 | task | tarefa | Feminine, so feed lines agree: "Iniciada", "Concluída", "Falhada". |
-| task board / its lanes | quadro de tarefas / À sua espera, Backlog, Na fila, Em curso, Concluídas · 7 d |  |
+| task board / its lanes | quadro de tarefas / À sua espera, Backlog, Na fila, Em curso, Concluídas, últimos 7 dias |  |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Backlog / Na fila / A iniciar / Em curso / Parada / Interrompida / À sua espera / Concluída / Abandonada | The word beside a task's status mark, on the desktop and the phone alike. |
 | team | equipa |  |
 | tenant (a Microsoft Entra tenant) | inquilino | Microsoft's own word in Portugal ("restrições de inquilino"); in the administrator guide's section on the crew's browser. |
@@ -364,6 +371,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | waiting on others (sub-line under Working) | à espera de outras pessoas |  |
 | warm working copy | cópia de trabalho já preparada |  |
 | watch (on a crewmate's change while its checks run) | acompanhamento, acompanhar | "A alteração é acompanhada", "o acompanhamento termina". |
+| web address (where a browser opens the first mate) | endereço web | Control from a web browser's panel; its words never say certificate, HTTPS or DNS. |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
 | where the project lives | onde o projeto está | "o alojamento do projeto" where the English says the project's host. |
 | window wash | véu da janela | The theme color laid over the blurred background. |

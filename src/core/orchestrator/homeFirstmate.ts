@@ -48,7 +48,7 @@ import type { ProjectSetups } from "../workspace/projectSetups";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { runningComputerVersions } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
-import { askToConfirmDirections } from "./directionsToConfirm";
+import type { DirectionCards } from "./directionCards";
 import { DirectionsUntilTask } from "./directionsUntilTask";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
@@ -86,6 +86,7 @@ export function startHomeFirstmate({
   settings,
   onCaptainTurnAccepted,
   sayOnCall,
+  lowDiskTasks,
   forges,
   integrations,
   secrets,
@@ -129,6 +130,7 @@ export function startHomeFirstmate({
   projectSetups,
   projectChanges,
   settingPress,
+  directionCards,
 }: {
   corrections: Pick<ReturnType<typeof startCorrections>, "cases">;
   decisions: Pick<DecisionModels, "active" | "allowsUse">;
@@ -152,7 +154,9 @@ export function startHomeFirstmate({
   onCaptainTurnAccepted: () => void;
   /** Late-bound: calls are built after the first mate (`Calls.say`). */
   sayOnCall: (askId: string, words: string) => boolean;
-  forges: Pick<HomeForges, "access">;
+  /** Late-bound: the home watches its computers' disks after the first mate exists. */
+  lowDiskTasks: NonNullable<FirstmateAgentOptions["lowDiskTasks"]>;
+  forges: Pick<HomeForges, "access" | "forgeFor">;
   integrations: IntegrationsService;
   secrets: Pick<SecretsSettings, "firstMateAsks">;
   sharing: Pick<SharingService, "record">;
@@ -202,6 +206,7 @@ export function startHomeFirstmate({
   projectSetups: Pick<ProjectSetups, "propose">;
   projectChanges: Pick<ProjectChanges, "request">;
   settingPress: Pick<SettingPressCards, "attachFirstmate" | "propose">;
+  directionCards: Pick<DirectionCards, "attachFirstmate" | "sync">;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
   step: StepRunner;
   onDisk: () => Promise<void>;
@@ -211,6 +216,7 @@ export function startHomeFirstmate({
     onDisk,
     ownTurn: runOnOwnTurn,
     captainThinking: readFirstmateEffort(paths.userData),
+    hostDefaultBranch: (repo) => forges.forgeFor(repo).defaultBranch(),
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>
       runningComputerVersions({
@@ -238,6 +244,7 @@ export function startHomeFirstmate({
     settings,
     onCaptainTurnAccepted: () => onCaptainTurnAccepted(),
     sayOnCall: (askId, words) => sayOnCall(askId, words),
+    lowDiskTasks,
     forges: forges.access,
     integrations,
     secretAsks: secrets.firstMateAsks(),
@@ -351,7 +358,8 @@ export function startHomeFirstmate({
     firstmate.toolsChanged();
   });
   settingPress.attachFirstmate((facts) => firstmate.notifyOp({ facts }, "agent"));
-  askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
+  directionCards.attachFirstmate((facts) => firstmate.notifyOp({ facts }, "agent"));
+  knowledge.onChange(() => directionCards.sync());
   const untilTask = new DirectionsUntilTask({
     directions: knowledge.directions,
     tasks,
@@ -359,8 +367,10 @@ export function startHomeFirstmate({
   });
   untilTask.watch(tasks);
   untilTask.settle();
+  directionCards.sync();
   const holdsBehind = new HoldsBehind({
     tasks,
+    savedPlans: () => supervisor.cards.putOffs.savedTasks(),
     notify: (wake) => firstmate.notifyOp(wake, "agent"),
   });
   holdsBehind.watch(tasks);

@@ -375,7 +375,7 @@ its own waits behind what he is reading, so keep those for news he would want.
 The look is the design skill's `components/cards/PanelCard.prompt.md`.
 
 **Collapsed, it still speaks.** What the header says while the panel is
-folded is a count or two, never a sentence: "2 waiting · 1 working", with the
+folded is a count or two, never a sentence: "2 waiting" and "1 working", with the
 one that needs the captain marked strong and nothing strong when nothing
 does. Say nothing rather than "0 items"; hide the panel rather than show an
 empty one.
@@ -390,7 +390,7 @@ by a pixel. Build from these before you write your own markup:
 |---|---|
 | `Row` | One list row: a status dot, a title, one trailing datum in mono. The row every list is built from; `rest` shows a fact it only hints at while the pointer or the keyboard rests on it, and `mark` puts a task's `TaskStatusMark` in the dot's place for a row that is one task. |
 | `FeedLine` | One line of an event log: the text, and the kind over its age at the right. |
-| `MicroLabel` | The uppercase tracked label that names a region, with an optional mono count. |
+| `MicroLabel` | The small heading that names a region, in sentence case, with an optional mono count. |
 | `Empty` | One quiet line where a list would be. |
 | `Disclosure` | A region that shows only its count until it is clicked. |
 | `StatusDot` | State as one 6px dot: `ok` / `ring` / `warn` / `danger` / `idle` / `busy`. |
@@ -398,7 +398,7 @@ by a pixel. Build from these before you write your own markup:
 | `Input`, `TextArea` | The fields. Pass what the panel sends as `onSend`: `Input` sends on Enter, `TextArea` on ⌘Enter or Ctrl+Enter while Enter adds a line. |
 | `QuotaMicroMeter`, `QuotaMeter`, `SlotBadge` | Quota, in the app's own instrument. |
 | `TaskStatusMark` with `taskStatusOf`, `taskStatusLabel` | A task's status mark and its words, exactly as the Tasks panel draws them. |
-| `nowGroupOf`, `NOW_GROUP_LABELS` | The lane a task belongs in and the lane's name, as the Tasks panel and the board say them. |
+| `nowGroupOf`, `NOW_GROUP_TITLES` | The lane a task belongs in and the lane's name, as the Tasks panel and the board say them. |
 | `focusWithRing`, `useInPlaceReveal` | The keyboard's ring when your code moves focus, and the drift a group opens with. |
 
 **Send from the field, never a form.** A panel's frame never fires a form's

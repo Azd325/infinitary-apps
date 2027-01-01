@@ -6,6 +6,7 @@ description: Como cada tipo de instalação recebe uma nova versão estável e c
 O Infinitary procura uma nova versão estável de poucas em poucas horas.
 Procurar não descarrega nada, e nada é instalado até o escolher.
 Uma atualização mantém o seu trabalho guardado.
+Uma atualização que inicie no Infinitary espera até que a mensagem ou a resposta que está a escrever ou a ditar seja enviada ou apagada.
 
 ## Quando sai uma versão nova {#when-a-new-version-is-out}
 

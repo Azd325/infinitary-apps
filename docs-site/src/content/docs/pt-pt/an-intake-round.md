@@ -26,7 +26,7 @@ Consulte [Um tripulante que lê palavras que qualquer pessoa pode escrever](/pt-
 
 ## Deixar seguir as respostas simples sem o seu clique {#let-plain-replies-go-without-your-click}
 
-Uma resposta pode seguir sem cartão quando disse, por palavras suas, que o podia fazer.
+Uma resposta pode seguir sem cartão assim que uma diretriz disser que o pode fazer e tiver confirmado essa diretriz com o seu clique.
 
 1. Dê ao seu imediato uma diretriz para o projeto que diga que respostas podem seguir sem perguntar.
    Por exemplo: “As tarefas de envio da receção podem publicar respostas que sigam claramente o nosso método de receção, e nada mais; tudo o que for estranho ou ambíguo espera pelo meu clique.”
@@ -34,7 +34,7 @@ Uma resposta pode seguir sem cartão quando disse, por palavras suas, que o podi
 3. Quando uma resposta é claramente uma das que a sua diretriz abrange, o tripulante dessa tarefa publica-a uma vez, sem cartão, e indica a sua diretriz.
    Uma resposta que ache estranha, ou que a sua diretriz não abranja, espera pelo seu clique no cartão de aprovação do Infinitary.
 
-O Infinitary só verifica se a sua diretriz continua em vigor: se o texto atual foi dito por si e se não foi desativada.
+O Infinitary só verifica se a sua diretriz continua em vigor: se confirmou o texto atual com um clique e se não está em pausa nem desativada.
 Se uma resposta é das que as suas palavras permitem, quem o avalia é o seu tripulante.
 Um sim que já tenha dado num cartão para o mesmo trabalho deixa seguir uma resposta da mesma forma.
 Quando já aprovou antes o mesmo tipo de resposta, o cartão de aprovação também pode oferecer **Sim, e tornar permanente**.

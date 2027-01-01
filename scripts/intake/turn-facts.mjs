@@ -49,6 +49,7 @@ const PULL = `${item(
 )}
   isCrossRepository isDraft baseRefName headRefOid maintainerCanModify
   headRepository { owner { __typename } }
+  closingIssuesReferences(first: 25) { nodes { number } }
   reviews(last: 20, states: APPROVED) { nodes { author { __typename login } commit { oid } } }
   commits(last: 1) { nodes { commit { oid committedDate
     status { contexts { context state targetUrl } }
@@ -157,7 +158,7 @@ async function factsOf(node, { canWrite, crewmateLine, comments, editsOf }) {
   };
   for (const comment of comments) {
     const from = { ...account(comment.author), body: comment.body };
-    const relayed = relayedFor(from, onDiscord);
+    const relayed = relayedFor(from);
     if (relayed) {
       if (relayed === onDiscord) authorActs.push(time(comment.createdAt));
       continue;
@@ -235,6 +236,7 @@ async function factsOf(node, { canWrite, crewmateLine, comments, editsOf }) {
       approved,
       givenBack: givenBack === head,
       askedSinceAccepted,
+      closes: (node.closingIssuesReferences?.nodes ?? []).map((issue) => issue.number),
       scripted,
     },
     facts: {

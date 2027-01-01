@@ -39,6 +39,11 @@ Antes de mostrar o cartão, compara o plano com o que o seu projeto já faz, com
 Qualquer cartão que recomende começar, registar no backlog ou pôr de parte uma alteração faz o mesmo, e diz à vista quando a alteração não desfaz nenhuma das suas escolhas anteriores.
 Um cartão que recomenda uma alteração, ou que a desaconselha, diz ao lado da recomendação qual é a gravidade do problema. Diz também o que mudaria, se perderia ou ficaria em risco, para si e para outras pessoas, se a seguir.
 **Aprovar e implementar** começa o trabalho, e **Guardar e adiar** guarda o plano para mais tarde.
+Um plano guardado espera no seu backlog, e nada é implementado a partir dele.
+Prima **Reabrir o plano** nele, peça para o reabrir ou diga o que quer mudar, e o mesmo cartão volta com as suas respostas anteriores já escolhidas, exceto uma permissão que tenha dado.
+O tripulante dele verifica o que mudou no seu projeto desde que o guardou e atualiza o cartão se alguma coisa tiver mudado.
+Para voltar a ler um plano aprovado, abra uma tarefa criada a partir dele e prima o nome do plano ao lado de **Baseia-se em**.
+Quando o plano aparece antes ao lado de **Parte de**, abra-o aí e escolha o separador **Cartões** dele.
 
 Peça um protótipo ou uma maqueta, e o cartão traz uma pré-visualização que pode experimentar e ajustar antes de se implementar o que quer que seja.
 Para comparar, peça vários protótipos lado a lado e, se quiser, indique o modelo de cada um: “Mostre-me duas versões da página de registo, uma do Claude e outra do Codex.”

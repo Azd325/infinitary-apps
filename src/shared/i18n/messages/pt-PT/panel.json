@@ -91,7 +91,7 @@
   "panelCommandRecording": "Há uma gravação em curso",
   "panelCouldNotOpen": "Não foi possível abrir este painel. {failure}",
   "panelExpand": "Expandir {title}",
-  "panelExpandFolded": "Expandir {title} · recolhido por falta de espaço",
+  "panelExpandFolded": "Expandir {title}, recolhido por falta de espaço",
   "panelFailingAsk": "Perguntar ao imediato",
   "panelFailingAsked": "Perguntado",
   "panelFailingClears": "Tenta outra vez automaticamente, e este aviso desaparece na primeira leitura que funcionar.",

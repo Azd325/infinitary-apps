@@ -13,6 +13,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.util.Base64
+
+private const val PICTURES_KEPT = 60
 
 /** What Community reads and presses through: the session, or a test's stand-in for it. */
 interface CommunityHome {
@@ -21,6 +24,13 @@ interface CommunityHome {
     val canChange: Boolean
     val name: String
     fun reach(side: PhoneCommunity.Side): PhoneCommunity.Reach
+    /** What stands between this phone and an item's own page. */
+    val itemsReach: PhoneCommunity.Reach
+    val picturesReach: PhoneCommunity.Reach
+    /** What the computer can do with a shared copy: say how it stands, bring its changes in, and keep them in a new version. */
+    val linksCopies: Boolean
+    val bringsShared: Boolean
+    val versionKeepsGitHub: Boolean
 }
 
 val PhoneSession.communityHome: CommunityHome
@@ -29,19 +39,26 @@ val PhoneSession.communityHome: CommunityHome
             this@communityHome.ask(channel, args, waits)
         override val canChange get() = this@communityHome.canChange
         override val name get() = mac.value.name
-        override fun reach(side: PhoneCommunity.Side) = when {
+        override fun reach(side: PhoneCommunity.Side) =
+            reach(if (side == PhoneCommunity.Side.Find) homeFindsShared else homeKeepsOwn)
+        override val itemsReach get() = reach(homeShowsItems)
+        override val picturesReach get() = reach(homeDrawsPictures)
+        override val linksCopies get() = homeLinksCopies
+        override val bringsShared get() = homeBringsShared
+        override val versionKeepsGitHub get() = homeVersionKeepsGitHub
+        private fun reach(answers: Boolean) = when {
             isSample -> PhoneCommunity.Reach.Sample
             // A computer out of reach has not said whether it has a side.
             contact != PhoneReach.InReach -> PhoneCommunity.Reach.Away
-            (if (side == PhoneCommunity.Side.Find) homeFindsShared else homeKeepsOwn) -> PhoneCommunity.Reach.Ready
+            answers -> PhoneCommunity.Reach.Ready
             else -> PhoneCommunity.Reach.Older
         }
     }
 
 /**
  * Settings → Community on the phone, the iPhone kit's `PhoneCommunity` (docs/android/community.md): Find, Added and Mine,
- * read from the computer, and the project's own pages, which need no computer. The computer's own script answers the page
- * as it answers the others. Unlike them, this page builds out of reach and with no answer at all, so its links always
+ * read from the computer, and the project's own pages, which need no computer, with a shared item's own page over the side
+ * it was opened from. The computer's own script answers the page as it answers the others. Unlike them, this page builds out of reach and with no answer at all, so its links always
  * show, and it asks for a side only while that side shows, since the ask may reach the public list on GitHub. Every member
  * is used on one thread, as the session's are.
  */
@@ -53,15 +70,20 @@ class PhoneCommunity(
     enum class Side(val word: String) { Find("find"), Added("added"), Mine("mine") }
     enum class Reach(val word: String) { Ready("ready"), Away("away"), Older("older"), Sample("sample") }
 
-    /** What Find is asked: the words typed, and one kind when the person chose it. */
-    private data class Question(val words: String = "", val kind: String? = null) {
-        val json get() = PhoneJson.obj("words" to JsonPrimitive(words), "kind" to kind?.let(::JsonPrimitive))
+    /**
+     * What Find is asked: the words typed, and one kind and an order when the person chose them. With no order the newest
+     * come first, or the best match while words are typed.
+     */
+    private data class Question(val words: String = "", val kind: String? = null, val order: String? = null) {
+        val json get() = PhoneJson.obj(
+            "words" to JsonPrimitive(words), "kind" to kind?.let(::JsonPrimitive), "order" to order?.let(::JsonPrimitive),
+        )
 
         fun ask(after: String?, fresh: Boolean) = PhoneJson.obj(
             // The computer counts the most words it takes in UTF-16 units, as its own field does.
             "words" to JsonPrimitive(words.take(PhoneLimits.listedWords)),
             "kind" to kind?.let(::JsonPrimitive), "each" to JsonPrimitive(true).takeIf { kind == null },
-            "after" to after?.let(::JsonPrimitive), "read" to JsonPrimitive("newest").takeIf { fresh },
+            "order" to order?.let(::JsonPrimitive), "after" to after?.let(::JsonPrimitive), "read" to JsonPrimitive("newest").takeIf { fresh },
         )
     }
 
@@ -72,6 +94,25 @@ class PhoneCommunity(
     private val _pressing = MutableStateFlow<Set<String>>(emptySet())
     /** The rows whose press waits for the computer's answer. */
     val pressing: StateFlow<Set<String>> = _pressing.asStateFlow()
+
+    /** A file of the open item's, read as text. */
+    data class File(val name: String, val text: String)
+
+    private val _file = MutableStateFlow<File?>(null)
+    /** The file open over the item's page. */
+    val file: StateFlow<File?> = _file.asStateFlow()
+    private val _readings = MutableStateFlow(0)
+    /** Rises when a picture that could not be drawn is worth asking for again. */
+    val readings: StateFlow<Int> = _readings.asStateFlow()
+
+    /** The item whose page is open, the computer's last answer about it, and what its side said of it as that was asked. */
+    private var opened: PhoneCommunityPage.Open? = null
+    private var look: JsonElement = JsonNull
+    private var stood: JsonElement? = null
+    /** The newest look's number: a late answer never covers a newer one, nor an item opened since. */
+    private var looked = 0
+    /** The pictures read last, by fingerprint, the oldest first. */
+    private val pictures = linkedMapOf<String, ByteArray>()
 
     private var question = Question()
     /** The question last answered and its pages, which trail the one asked by an answer. */
@@ -85,6 +126,8 @@ class PhoneCommunity(
     private var runbooks: JsonElement = JsonNull
     private var panels: JsonElement = JsonNull
     private var mine: JsonElement = JsonNull
+    /** The person's listings no item of theirs is linked to. */
+    private var unmatched: JsonElement = PhoneJson.list(emptyList())
     private var starred = false
     private var asking = false
     private val failed = mutableSetOf<Side>()
@@ -111,11 +154,14 @@ class PhoneCommunity(
         val turn = ++built
         val input = PhoneJson.obj(
             "side" to JsonPrimitive(_side.value.word),
-            "reach" to PhoneJson.obj("find" to JsonPrimitive(home.reach(Side.Find).word), "own" to JsonPrimitive(home.reach(Side.Mine).word)),
+            "reach" to PhoneJson.obj("find" to JsonPrimitive(home.reach(Side.Find).word), "own" to JsonPrimitive(home.reach(Side.Mine).word), "items" to JsonPrimitive(home.itemsReach.word)),
+            "item" to (opened?.let { PhoneJson.obj("opened" to it.json, "look" to look) } ?: JsonNull),
             "asking" to JsonPrimitive(asking), "failed" to JsonObject(Side.entries.associate { it.word to JsonPrimitive(it in failed) }),
             "question" to question.json,
             "answered" to if (pages.isEmpty()) JsonNull else PhoneJson.obj("question" to answered.json, "pages" to PhoneJson.list(pages)),
-            "runbooks" to runbooks, "panels" to panels, "mine" to mine, "said" to JsonObject(said.toMap()),
+            "runbooks" to runbooks, "panels" to panels, "mine" to mine, "unmatched" to unmatched,
+            "copies" to PhoneJson.obj("brings" to JsonPrimitive(home.bringsShared), "keepsGitHub" to JsonPrimitive(home.versionKeepsGitHub)),
+            "said" to JsonObject(said.toMap()),
             "starred" to JsonPrimitive(starred), "home" to JsonPrimitive(home.name), "now" to JsonPrimitive(now()),
         )
         val next = try {
@@ -130,8 +176,13 @@ class PhoneCommunity(
 
     // Reading
 
-    /** Reads the side shown. `fresh` has the computer ask for the public list again first rather than read its kept copy. */
-    suspend fun read(fresh: Boolean) {
+    /**
+     * Reads the side shown. `fresh` has the computer ask for the public list again first rather than read its kept copy, and
+     * `copies` has it ask GitHub how each shared copy stands once Mine shows what it last knew.
+     */
+    suspend fun read(fresh: Boolean) = read(fresh, copies = fresh)
+
+    private suspend fun read(fresh: Boolean, copies: Boolean) {
         if (home.reach(_side.value) != Reach.Ready) { build(); return }
         val turn = ++reading
         asking = true
@@ -146,9 +197,12 @@ class PhoneCommunity(
                     Side.Added -> readAdded()
                     Side.Mine -> readMine()
                 }
-                if (turn == reading) { asking = false; build() }
+                if (turn == reading) { asking = false; _readings.update { it + 1 }; build() }
+                // The page follows what its side says of the item, and asks again for a look that never came.
+                opened?.let { if ((look["state"].text ?: "refused") == "refused" || standing(it) != stood) lookInside() }
                 // The star's line changes in place once it is known; no side waits for it.
                 star?.await()?.let { starred = it["starred"].flag; build() }
+                if (copies && _side.value == Side.Mine) readCopiesAnew()
             }
         } finally {
             if (turn == reading) asking = false
@@ -205,20 +259,45 @@ class PhoneCommunity(
         if (home.reach(Side.Mine) != Reach.Ready) return
         val turn = ++askedMine
         try {
-            val answer = home.ask(PhoneRequest.`listingsMine`, emptyList(), true)
+            // An older computer knows no shared copy, and answers the items alone.
+            val answer = if (home.linksCopies) home.ask(PhoneRequest.`listingsCopies`, listOf(JsonPrimitive(false)), true)
+                else PhoneJson.obj("items" to home.ask(PhoneRequest.`listingsMine`, emptyList(), true))
             if (turn != askedMine) return
-            val closed = open(mine) - open(answer)
-            mine = answer
-            failed -= Side.Mine
-            // A share task that closed may have changed the public list, which was last read before that.
-            if (closed.isNotEmpty()) {
-                build()
-                look(fresh = true)
-                readMine()
-            }
+            drawMine(answer)
         } catch (error: Exception) {
             if (!wentAway(error) && turn == askedMine) failed += Side.Mine
         }
+    }
+
+    /**
+     * Has the computer read each shared copy on GitHub, which can outlast the wait that ends a connection. What Mine shows
+     * stands meanwhile, and stays when the read comes to nothing.
+     */
+    private suspend fun readCopiesAnew() {
+        if (home.reach(Side.Mine) != Reach.Ready || !home.linksCopies) return
+        val turn = askedMine
+        val answer = try {
+            home.ask(PhoneRequest.`listingsCopies`, listOf(JsonPrimitive(true)), false)
+        } catch (error: Exception) {
+            if (error is CancellationException) currentCoroutineContext().ensureActive()
+            return
+        }
+        // The computer kept what this read of GitHub said, which an answer asked for since may have missed.
+        if (turn == askedMine) { askedMine++; drawMine(answer) } else readMine()
+        build()
+    }
+
+    private suspend fun drawMine(answer: JsonElement) {
+        val items = answer["items"] ?: JsonNull
+        val closed = open(mine) - open(items)
+        mine = items
+        unmatched = PhoneJson.list(answer["unmatched"].list)
+        failed -= Side.Mine
+        // A share task that closed may have changed the public list, which was last read before that.
+        if (closed.isEmpty()) return
+        build()
+        look(fresh = true)
+        readMine()
     }
 
     /** The made items whose share task is open. */
@@ -236,7 +315,8 @@ class PhoneCommunity(
     suspend fun choose(side: Side) {
         if (side == _side.value) return
         _side.value = side
-        read(fresh = false)
+        leaveItem()
+        read(fresh = false, copies = side == Side.Mine)
     }
 
     suspend fun find(words: String) {
@@ -246,6 +326,12 @@ class PhoneCommunity(
     /** Shows one kind alone, or every kind for `all`, as the page's own choices name them. */
     suspend fun chooseKind(kind: String) {
         val next = question.copy(kind = kind.takeIf { it != "all" })
+        if (next != question) askAnew(next)
+    }
+
+    /** Puts the rows in an order the page offers. */
+    suspend fun chooseOrder(order: String) {
+        val next = question.copy(order = order.takeIf { it != "newest" })
         if (next != question) askAnew(next)
     }
 
@@ -288,9 +374,87 @@ class PhoneCommunity(
         pages = opening
         wanted = 1
         said.clear()
+        leaveItem()
         // An answer still on its way is of what was asked before.
         drawn = asked
         build()
+    }
+
+    // An item's page
+
+    /** Opens an item's page, from its row or from another item's page, and reads what is in it. */
+    suspend fun open(item: PhoneCommunityPage.Open) {
+        leaveItem()
+        opened = item
+        build()
+        lookInside()
+    }
+
+    /** Opens a file of the open item's, as the computer sent it with the page. */
+    fun read(file: String) {
+        val text = look["files"].list.firstOrNull { it["name"].text == file }?.get("text")?.text ?: return
+        _file.value = File(file, text)
+    }
+
+    /** Leaves the file for its item, or the item for the row it was first opened from. */
+    suspend fun back() {
+        if (_file.value != null) _file.value = null else { leaveItem(); build() }
+    }
+
+    /** Asks again for the open item's page, from its Try again. */
+    suspend fun lookAgain() {
+        look = JsonNull
+        build()
+        lookInside()
+    }
+
+    private fun leaveItem() {
+        opened = null
+        _file.value = null
+        look = JsonNull
+        looked++
+    }
+
+    /** Reads the open item's page. The computer reads its files from GitHub first, which can outlast the wait that ends a connection. */
+    private suspend fun lookInside() {
+        val item = opened ?: return
+        if (home.itemsReach != Reach.Ready) return
+        val turn = ++looked
+        stood = standing(item)
+        try {
+            val answer = home.ask(PhoneRequest.`listingLook`, listOf(JsonPrimitive(item.id)), false)
+            if (turn != looked) return
+            look = answer
+        } catch (error: Exception) {
+            // What was read before stays when only a later look fails.
+            if (wentAway(error) || turn != looked || look != JsonNull) return
+            look = PhoneJson.obj("state" to JsonPrimitive("refused"), "why" to JsonPrimitive("unfetched"))
+        }
+        build()
+    }
+
+    /** What the side shown says of an item, which changes as it is added, updated, removed or shared. */
+    private fun standing(item: PhoneCommunityPage.Open): JsonElement? = when (_side.value) {
+        Side.Find -> pages.flatMap { it["rows"].list }.firstOrNull { it["id"].text == item.id }
+        Side.Added -> (if (item.kind == "runbook") runbooks else panels).list.map { it["added"] }.firstOrNull { it["id"].text == item.id }
+        // A made item's page opens by its listing's id, which may differ from the item's own.
+        Side.Mine -> mine.list.firstOrNull { (it["listing"].text ?: it["id"].text) == item.id && it["kind"].text == item.kind }
+    }
+
+    /** A shared panel's picture by its fingerprint, which the computer reads and checks, or null while it has none to show. */
+    suspend fun picture(sha256: String, id: String): ByteArray? {
+        pictures[sha256]?.let { return it }
+        if (home.picturesReach != Reach.Ready) return null
+        val read = try {
+            val ask = PhoneJson.obj("id" to JsonPrimitive(id), "sha256" to JsonPrimitive(sha256))
+            home.ask(PhoneRequest.`listingPicture`, listOf(ask), false)["png"].text?.let(Base64.getDecoder()::decode)
+        } catch (error: Exception) {
+            if (error is CancellationException) currentCoroutineContext().ensureActive()
+            null
+        } ?: return null
+        pictures[sha256] = read
+        if (pictures.size > PICTURES_KEPT) pictures.remove(pictures.keys.first())
+        return read
     }
 
     // Pressing
@@ -300,7 +464,7 @@ class PhoneCommunity(
      * here: that card's own choice does.
      */
     suspend fun press(press: PhoneCommunityPage.Press, row: String): String? {
-        if (!canPress || row in _pressing.value) return null
+        if (!canPress || !takes(press.kind) || row in _pressing.value) return null
         _pressing.update { it + row }
         try {
             said.remove(row)
@@ -316,11 +480,21 @@ class PhoneCommunity(
                 if (!wentAway(error)) said[row] = PhoneJson.obj("kind" to JsonPrimitive(press.kind), "answer" to JsonNull, "failed" to PhoneJson.of(error.message))
             }
             build()
-            if (raised == null) read(fresh = false)
+            if (raised == null) {
+                stood = null
+                read(fresh = false)
+            }
             return raised
         } finally {
             _pressing.update { it - row }
         }
+    }
+
+    /** Whether the computer knows a press that came after Mine did. */
+    private fun takes(kind: String) = when (kind) {
+        "bring" -> home.bringsShared
+        "keep", "match", "unlink" -> home.linksCopies
+        else -> true
     }
 
     private suspend fun send(press: PhoneCommunityPage.Press): JsonElement {
@@ -333,7 +507,9 @@ class PhoneCommunity(
             "turn-on" -> home.ask(PhoneRequest.`addedTurnOn`, id, true)
             "remove" -> home.ask(if (press.item == "panel") PhoneRequest.`addedPanelRemove` else PhoneRequest.`runbookRemove`, id, true)
             "share" -> home.ask(PhoneRequest.`share`, listOf(PhoneJson.obj(*item)), true)
-            "take-back" -> home.ask(PhoneRequest.`share`, listOf(PhoneJson.obj(*item, "ask" to JsonPrimitive("take-back"))), true)
+            "bring", "take-back" -> home.ask(PhoneRequest.`share`, listOf(PhoneJson.obj(*item, "ask" to JsonPrimitive(press.kind))), true)
+            // The computer may read the shared copy before it answers.
+            "keep", "match", "unlink" -> home.ask(PhoneRequest.`listingsLink`, listOf(press.change ?: JsonNull), false)
             else -> JsonNull
         }
     }
