@@ -47,6 +47,16 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
+// A commit the scratch project really holds, so a story's base can be read for a template.
+function projectHead(at: {
+  tasks: { get(id: string): { repoDir?: string; repoId?: string } | undefined };
+  repos: { get(id: string): { path: string } | undefined };
+}): string {
+  const record = at.tasks.get("ab12cd34");
+  const dir = at.repos.get(record?.repoId as string)?.path as string;
+  return execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim();
+}
+
 // INF-169 F4/F5/F6/F12: exercise the public service, not a source-text pin.
 describe("shared story delivery boundaries", () => {
   // INF-1365 (INF-1363's merge stopped on its story after the captain's words passed it): the
@@ -1236,13 +1246,12 @@ describe("shared story delivery boundaries", () => {
     it("prepares, opens and reads back on the first call in INF-3472's shape, and repeats nothing when called again", async () => {
       const { at, story: saved } = await deliveringFromAnotherBranch();
       // One title for the story, the pull request and the card.
-      const story = { ...saved, title: "feat: share the story" };
+      const story = { ...saved, title: "feat: share the story", base: projectHead(at) };
       const first = await at.service.mergeCard.walk("ab12cd34", story);
       expect(first.stop).toBeUndefined();
       expect(first.ready).toEqual({ revision: 1, title: story.title, head: original });
       expect(first.did).toEqual([
         "Prepared story revision 1 at the committed version.",
-        expect.stringContaining("look for one yourself before the first publication"),
         "Opened pull request #1413 https://github.com/x/y/pull/1413 with the story and read it back.",
       ]);
       expect(opens(at)).toBe(1);
@@ -1262,7 +1271,6 @@ describe("shared story delivery boundaries", () => {
       });
       expect(again.did).toEqual([
         "Story revision 1 already says these words at this version, so no revision was added.",
-        expect.stringContaining("look for one yourself before the first publication"),
       ]);
       expect(at.tasks.delivery.changePresentation("ab12cd34", phone)?.revisions).toHaveLength(1);
       expect(opens(at)).toBe(1);
@@ -1294,13 +1302,10 @@ describe("shared story delivery boundaries", () => {
     it("stops at the push when the branch is pushed at another version, opening nothing", async () => {
       const { at, story: saved } = await deliveringFromAnotherBranch();
       // One title for the story, the pull request and the card.
-      const story = { ...saved, title: "feat: share the story" };
+      const story = { ...saved, title: "feat: share the story", base: projectHead(at) };
       Object.assign(at.forge, { branchHead: async () => repaired });
       const walk = await at.service.mergeCard.walk("ab12cd34", story);
-      expect(walk.did).toEqual([
-        "Prepared story revision 1 at the committed version.",
-        expect.stringContaining("look for one yourself before the first publication"),
-      ]);
+      expect(walk.did).toEqual(["Prepared story revision 1 at the committed version."]);
       expect(walk.stop).toEqual({
         step: "push",
         missing: `${phone} is pushed at another version than the committed one. Push it (git push).`,

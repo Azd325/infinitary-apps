@@ -346,7 +346,8 @@ export class ChangePublication {
   /**
    * The base a story is measured from before there is a story to measure: the one `truerBase` gives
    * for the task's checked-out branch, so a crewmate's instructions and its first publication read the
-   * same project files. A task with no branch yet starts at the tip of the branch its work goes into.
+   * same project files; for a copy on another computer it is this computer's reading of that copy's commit,
+   * which the first story, measured where the work runs, can differ from. A task with no branch yet starts at the tip of the branch its work goes into.
    */
   async storyBase(taskId: string): Promise<string> {
     const record = this.options.tasks.get(taskId);

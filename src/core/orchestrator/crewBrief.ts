@@ -1138,11 +1138,21 @@ export class CrewBrief {
       return;
     const kind = repo.host.kind as ForgeKind;
     try {
-      // The base a first publication measures its story from, so both read one template.
+      // The base a first publication measures its story from; for a copy on another computer, this computer's reading of it.
       if (!this.options.storyBase) throw new Error("The story's base is not known here.");
       const base = await this.options.storyBase(taskId);
       const read = await templateWords(repo.path, kind, base);
-      if (read.words) this.templates.set(taskId, read);
+      if (read.words)
+        this.templates.set(
+          taskId,
+          // i18n-exempt: served to the crewmate in its instructions
+          record.deviceId && read.present
+            ? {
+                ...read,
+                words: `${read.words} This is a reading of the project's copy on the home computer; the story is measured where your working copy is, so check its own files before relying on it.`,
+              }
+            : read,
+        );
     } catch (error) {
       console.warn(`Could not look for a pull request template in project ${repo.name}`, error);
       this.templates.set(taskId, unreadableTemplate(kind, gitFailure(error)));

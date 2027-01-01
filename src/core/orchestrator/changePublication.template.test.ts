@@ -270,6 +270,25 @@ describe("a prepared story names the project's pull request template", () => {
       expect(await at.service.publication.storyBase("ab12cd34")).toBe(tip);
     });
 
+    it("is the target's tip as last fetched when this computer does not hold the copy's commit", async () => {
+      const { at, run, repo } = await project(["README.md"], "direct-pr", {
+        head: () => "b".repeat(40),
+      });
+      const tip = addOnMain(run, repo.path);
+      at.repos.configure(repo.id, { workingBranch: "main" });
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(tip);
+    });
+
+    it("fails, rather than guessing, when the copy on another computer answers with an error", async () => {
+      const { at, repo } = await project(["README.md"], "direct-pr", {
+        head: () => {
+          throw new Error("the work computer refused");
+        },
+      });
+      at.repos.configure(repo.id, { workingBranch: "main" });
+      await expect(at.service.publication.storyBase("ab12cd34")).rejects.toThrow("refused");
+    });
+
     it("skips a saved base the project no longer holds, as a first publication does", async () => {
       const { at, base, prepare } = await project(["README.md"]);
       await prepare();

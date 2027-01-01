@@ -46,6 +46,8 @@ type How = {
   failBase?: boolean;
   /** The project's folder cannot be read, whatever base the story has. */
   failListing?: boolean;
+  /** The task's working copy is on another computer. */
+  placed?: boolean;
 };
 
 async function factFor(files: string[], how: How = {}, later: string[] = []) {
@@ -60,6 +62,7 @@ async function factFor(files: string[], how: How = {}, later: string[] = []) {
   const record = {
     id: "t1",
     repoId: "shop",
+    ...(how.placed ? { deviceId: "work-computer" } : {}),
     shape: { ...(how.delivery ? { delivery_ask: how.delivery } : {}) },
     ...(how.checkTarget ? { delivery: { checkTarget: how.checkTarget } } : {}),
   };
@@ -108,6 +111,13 @@ describe("the pull request template fact", () => {
   it("gives the crewmate the template's names, with its instructions", async () => {
     const { note } = await factFor([TEMPLATE]);
     expect(note).toContain('filled in by default: ".github/pull_request_template.md"');
+  });
+
+  it("marks a template found for a copy on another computer as this computer's reading", async () => {
+    const { note } = await factFor([TEMPLATE], { placed: true });
+    expect(note).toContain("filled in by default");
+    expect(note).toContain("check its own files before relying on it");
+    expect((await factFor([TEMPLATE])).note).not.toContain("check its own files");
   });
 
   it("says a failed listing of the project's files, and does not drop it as no template", async () => {

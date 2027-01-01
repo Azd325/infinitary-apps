@@ -9,9 +9,10 @@ import { checkedOutHead } from "./checkedOutHead";
  * Where a task's story starts, before there is a story to measure: the commit its working copy has
  * checked out, read where that copy lives, and `measure`, which reads the target branch as this clone
  * last fetched it only when asked. The base is where that commit left the target when this clone holds
- * the commit, and the target's tip otherwise, as a first story on another computer measures it
- * (`ChangePublication.fromItsStart`). A copy on another computer that cannot be read has no head, and
- * its branch name is never looked up here, where a branch of the same name may be elsewhere.
+ * the commit, and the target's tip as this clone last fetched it otherwise; a read that fails throws.
+ * For a copy on another computer this is this clone's reading, which the first story, measured where
+ * the work runs, can differ from. Its branch name is never looked up here, where a branch of the same
+ * name may be elsewhere.
  */
 export async function storyHead(
   from: {
@@ -24,10 +25,9 @@ export async function storyHead(
   dir: string,
 ): Promise<{ head: string; measure: () => Promise<string> }> {
   const placed = Boolean(record.deviceId);
-  let head =
-    (await checkedOutHead({ machines: from.machines, workspace: from.workspace }, record).catch(
-      () => undefined,
-    )) ?? "";
+  const read = checkedOutHead({ machines: from.machines, workspace: from.workspace }, record);
+  // A copy on another computer that fails to answer is a failed read, not a copy without a commit.
+  let head = (await (placed ? read : read.catch(() => undefined))) ?? "";
   if (!head && !placed) {
     const branch = await from.branchOf().catch(() => undefined);
     if (branch)
@@ -38,7 +38,19 @@ export async function storyHead(
   const measure = async () => {
     const onto = await reviewDiffBase(dir, undefined, branchWorkGoesInto(record, repo));
     const tip = (await git(dir, ["rev-parse", "--verify", `${onto}^{commit}`])).trim();
-    const cut = head ? (await git(dir, ["merge-base", onto, head]).catch(() => "")).trim() : "";
+    if (!head) return tip;
+    const held = await git(dir, ["cat-file", "-e", `${head}^{commit}`]).then(
+      () => true,
+      () => false,
+    );
+    if (!held) return tip;
+    // Exit 1 is no common ancestor; any other failure is a read that failed.
+    const cut = (
+      await git(dir, ["merge-base", onto, head]).catch((caught: { code?: unknown }) => {
+        if (caught.code === 1) return "";
+        throw caught;
+      })
+    ).trim();
     return cut || tip;
   };
   return { head, measure };
