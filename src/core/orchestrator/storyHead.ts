@@ -57,7 +57,8 @@ export async function storyHead(
 /**
  * The base a story is measured from before there is a story to measure: what `ends.truerBase` gives
  * for the checked-out head, so a crewmate's instructions and its first publication read the same
- * project files. A commit of a copy on another computer that this clone lacks is never fetched for a
+ * project files, except for a copy on another computer: there this is this clone's reading, which the
+ * first story, measured where the work runs, can differ from. A commit of a copy on another computer that this clone lacks is never fetched for a
  * guess: the saved base stands where this clone holds it, and the target's tip otherwise. A task with
  * no head yet starts at the tip of the branch its work goes into.
  */
