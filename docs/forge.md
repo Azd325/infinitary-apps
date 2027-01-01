@@ -5936,7 +5936,7 @@ Sending the story declares it fit to publish, so `publishable` is needed only by
 A base its author left out is measured in the working copy and marked `baseMeasured` on its way home, where the first revision's base takes its place,
 then the approved version the task was built on,
 then the point where it left the branch its work goes into ("A task's own branch";
-`ChangePublication.truerBase`).
+`truerBaseFor` in `storyHead.ts`).
 A base its author named stands.
 
 A crewmate's prompt writes the whole command out wherever the task has a change to merge, so it reads no help first (`changeStoryGuide`, `src/core/pi/piResources.ts`).

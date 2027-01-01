@@ -184,7 +184,7 @@ const refusedStory = {
 /**
  * The commit checked out, and where it left the branch work goes into as last
  * fetched. The home corrects that start where it knows a truer one
- * (`ChangePublication.truerBase`).
+ * (`truerBaseFor` in `storyHead.ts`).
  */
 async function measuredVersions(worktree: string): Promise<{ base: string; head: string }> {
   const head = await git(worktree, ["rev-parse", "HEAD^{commit}"]);
