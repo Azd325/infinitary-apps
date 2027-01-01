@@ -39,7 +39,10 @@ describe("a prepared story names the project's pull request template", () => {
           }
         : {}),
     });
-    const { repo } = await at.repos.setup({ kind: "init", name: "story-template" });
+    const { repo } = await at.repos.setup({
+      kind: "init",
+      name: "story-template",
+    });
     at.repos.configure(repo.id, {
       origin: "https://github.com/x/y.git",
       delivery,
@@ -221,24 +224,50 @@ describe("a prepared story names the project's pull request template", () => {
       expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
     });
 
-    it("does not name a base for a copy on another computer that has no saved story, whose target may differ from the one here", async () => {
+    // Review of #758: a task on another computer is found at the commit where its copy left the target.
+    it("is where a copy on another computer left the target, with no saved story", async () => {
       let there: string | undefined;
       const { at, run, base, repo } = await project(["README.md"], "direct-pr", {
         head: () => there,
       });
-      addOnMain(run, repo.path);
-      there = base;
+      const tip = addOnMain(run, repo.path);
+      there = run("rev-parse", "fm/task-ab12cd34");
       at.repos.configure(repo.id, { workingBranch: "main" });
-      await expect(at.service.publication.storyBase("ab12cd34")).rejects.toThrow(
-        "may differ from the one here",
+      expect(tip).not.toBe(base);
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
+    });
+
+    it("names the template for a copy on another computer in a project that has one", async () => {
+      let there: string | undefined;
+      const { at, run, repo } = await project([".github/pull_request_template.md"], "direct-pr", {
+        head: () => there,
+      });
+      there = run("rev-parse", "fm/task-ab12cd34");
+      at.repos.configure(repo.id, { workingBranch: "main" });
+      const base = await at.service.publication.storyBase("ab12cd34");
+      expect(await at.service.publication.templateNote("ab12cd34", base)).toContain(
+        '".github/pull_request_template.md"',
       );
     });
 
-    it("says so when the copy on another computer cannot be read", async () => {
-      const { at } = await project(["README.md"], "direct-pr", { head: () => undefined });
-      await expect(at.service.publication.storyBase("ab12cd34")).rejects.toThrow(
-        "could not be read",
-      );
+    it("names none for a copy on another computer in a project that has none", async () => {
+      let there: string | undefined;
+      const { at, run, repo } = await project([".github/CODEOWNERS"], "direct-pr", {
+        head: () => there,
+      });
+      there = run("rev-parse", "fm/task-ab12cd34");
+      at.repos.configure(repo.id, { workingBranch: "main" });
+      const base = await at.service.publication.storyBase("ab12cd34");
+      expect(await at.service.publication.templateNote("ab12cd34", base)).toBe("");
+    });
+
+    it("is the target's tip as last fetched when the copy on another computer cannot be read", async () => {
+      const { at, run, repo } = await project(["README.md"], "direct-pr", {
+        head: () => undefined,
+      });
+      const tip = addOnMain(run, repo.path);
+      at.repos.configure(repo.id, { workingBranch: "main" });
+      expect(await at.service.publication.storyBase("ab12cd34")).toBe(tip);
     });
 
     it("skips a saved base the project no longer holds, as a first publication does", async () => {
@@ -249,7 +278,10 @@ describe("a prepared story names the project's pull request template", () => {
         "ab12cd34",
         (saved) => ({
           ...saved,
-          revisions: (saved?.revisions ?? []).map((revision) => ({ ...revision, base: gone })),
+          revisions: (saved?.revisions ?? []).map((revision) => ({
+            ...revision,
+            base: gone,
+          })),
           receipts: saved?.receipts ?? [],
         }),
         "fm/task-ab12cd34",

@@ -96,7 +96,7 @@ export type ChangeDeliveryOptions = {
    * absent in tests, which read as last fetched.
    */
   workspace?: Pick<WorkspaceService, "reviewChangeReading"> &
-    Partial<Pick<WorkspaceService, "taskReviewBase">>;
+    Partial<Pick<WorkspaceService, "taskReviewBase" | "branchHead">>;
   presentations?: ChangePresentations;
   /**
    * The line and open batch of projects whose approved changes combine in

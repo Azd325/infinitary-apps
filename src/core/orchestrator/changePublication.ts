@@ -353,10 +353,13 @@ export class ChangePublication {
     if (!record) throw new Error("No such task.");
     const dir = this.context.projectDir(record.repoId, record.repoDir);
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const { head, placed, measure } = await storyHead(
+    const { head, measure } = await storyHead(
       {
         machines: { checkedOut: async (id) => (await this.options.checkedOut?.(id)) ?? null },
-        workspace: this.options.workspace,
+        workspace: {
+          branchHead: async (repoDir, branch) =>
+            (await this.options.workspace?.branchHead?.(repoDir, branch)) ?? null,
+        },
         branchOf: () => this.presentationBranch(taskId, "own"),
       },
       record,
@@ -368,12 +371,12 @@ export class ChangePublication {
       const tip = await measure();
       return this.truerBase(taskId, { base: tip, head: tip });
     }
-    return this.truerBase(taskId, { head, base: measure, placed });
+    return this.truerBase(taskId, { head, base: measure });
   }
 
   private async truerBase(
     taskId: string,
-    staged: { base: string | (() => Promise<string>); head: string; placed?: boolean },
+    staged: { base: string | (() => Promise<string>); head: string },
   ): Promise<string> {
     const { head } = staged;
     const measuredBase = async () =>
@@ -384,8 +387,6 @@ export class ChangePublication {
       .changePresentation(taskId, branch)
       ?.revisions.at(-1)?.base;
     if (first && (await this.startingCommit(taskId, first, head)) !== "missing") return first;
-    // A copy on another computer is measured against no target this clone can vouch for.
-    if (staged.placed) return measuredBase();
     const record = this.options.tasks.get(taskId);
     // Once the branch work goes into holds the approved version, the
     // measured base is past it and is the truer start.

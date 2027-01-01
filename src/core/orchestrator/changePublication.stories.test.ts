@@ -1242,6 +1242,7 @@ describe("shared story delivery boundaries", () => {
       expect(first.ready).toEqual({ revision: 1, title: story.title, head: original });
       expect(first.did).toEqual([
         "Prepared story revision 1 at the committed version.",
+        expect.stringContaining("look for one yourself before the first publication"),
         "Opened pull request #1413 https://github.com/x/y/pull/1413 with the story and read it back.",
       ]);
       expect(opens(at)).toBe(1);
@@ -1261,6 +1262,7 @@ describe("shared story delivery boundaries", () => {
       });
       expect(again.did).toEqual([
         "Story revision 1 already says these words at this version, so no revision was added.",
+        expect.stringContaining("look for one yourself before the first publication"),
       ]);
       expect(at.tasks.delivery.changePresentation("ab12cd34", phone)?.revisions).toHaveLength(1);
       expect(opens(at)).toBe(1);
@@ -1295,7 +1297,10 @@ describe("shared story delivery boundaries", () => {
       const story = { ...saved, title: "feat: share the story" };
       Object.assign(at.forge, { branchHead: async () => repaired });
       const walk = await at.service.mergeCard.walk("ab12cd34", story);
-      expect(walk.did).toEqual(["Prepared story revision 1 at the committed version."]);
+      expect(walk.did).toEqual([
+        "Prepared story revision 1 at the committed version.",
+        expect.stringContaining("look for one yourself before the first publication"),
+      ]);
       expect(walk.stop).toEqual({
         step: "push",
         missing: `${phone} is pushed at another version than the committed one. Push it (git push).`,
