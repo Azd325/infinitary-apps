@@ -9,6 +9,7 @@ import type { HostedPresentationDestination } from "@shared/presentationDestinat
 import { describe, expect, it, vi } from "vitest";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { insertDirectPrTask, insertTask, setup } from "../../../tests/helpers/prCiHarness";
+import { projectHead } from "../../../tests/helpers/projectHead";
 import {
   deliveringFromAnotherBranch,
   opens,
@@ -34,8 +35,6 @@ import {
 } from "../forge";
 import { stageChangePresentation } from "../pi/changePresentation";
 import type { MergeAuthorization } from "../storage/taskRecords";
-import type { TaskService } from "../tasks/taskService";
-import type { RepoRegistry } from "../workspace/repoRegistry";
 import { reportFromStory } from "./storyReport";
 
 // Integration cohort (docs/test-cohorts.md): real git at the run's own
@@ -48,16 +47,6 @@ import { reportFromStory } from "./storyReport";
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
-
-// A commit the scratch project really holds, so a story's base can be read for a template.
-function projectHead(at: {
-  tasks: Pick<TaskService, "get">;
-  repos: Pick<RepoRegistry, "get">;
-}): string {
-  const repoId = at.tasks.get("ab12cd34")?.repoId as string;
-  const dir = at.repos.get(repoId)?.path as string;
-  return execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim();
-}
 
 // INF-169 F4/F5/F6/F12: exercise the public service, not a source-text pin.
 describe("shared story delivery boundaries", () => {
