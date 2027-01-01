@@ -34,6 +34,8 @@ import {
 } from "../forge";
 import { stageChangePresentation } from "../pi/changePresentation";
 import type { MergeAuthorization } from "../storage/taskRecords";
+import type { TaskService } from "../tasks/taskService";
+import type { RepoRegistry } from "../workspace/repoRegistry";
 import { reportFromStory } from "./storyReport";
 
 // Integration cohort (docs/test-cohorts.md): real git at the run's own
@@ -49,11 +51,11 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 // A commit the scratch project really holds, so a story's base can be read for a template.
 function projectHead(at: {
-  tasks: { get(id: string): { repoDir?: string; repoId?: string } | undefined };
-  repos: { get(id: string): { path: string } | undefined };
+  tasks: Pick<TaskService, "get">;
+  repos: Pick<RepoRegistry, "get">;
 }): string {
-  const record = at.tasks.get("ab12cd34");
-  const dir = at.repos.get(record?.repoId as string)?.path as string;
+  const repoId = at.tasks.get("ab12cd34")?.repoId as string;
+  const dir = at.repos.get(repoId)?.path as string;
   return execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim();
 }
 
