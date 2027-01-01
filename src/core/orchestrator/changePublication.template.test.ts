@@ -237,6 +237,18 @@ describe("a prepared story names the project's pull request template", () => {
       expect(await at.service.publication.storyBase("ab12cd34")).toBe(base);
     });
 
+    it("reads a held checkout against the target it left, not the target's later tip, with no target named", async () => {
+      let there: string | undefined;
+      const { at, run, base, repo } = await project(["README.md"], "direct-pr", {
+        head: () => there,
+      });
+      addOnMain(run, repo.path);
+      there = run("rev-parse", "fm/task-ab12cd34");
+      const measured = await at.service.publication.storyBase("ab12cd34");
+      expect(measured).toBe(base);
+      expect(await at.service.publication.templateNote("ab12cd34", measured)).toBe("");
+    });
+
     it("names the template for a copy on another computer in a project that has one", async () => {
       let there: string | undefined;
       const { at, run, repo } = await project([".github/pull_request_template.md"], "direct-pr", {

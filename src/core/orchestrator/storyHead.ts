@@ -3,6 +3,7 @@ import { branchWorkGoesInto } from "@shared/workingBranch";
 import type { TaskRecord } from "../storage/taskRecords";
 import { reviewDiffBase } from "../workspace/changeReading";
 import { git } from "../workspace/git";
+import { lacking } from "../workspace/localFetch";
 import { checkedOutHead } from "./checkedOutHead";
 
 /**
@@ -39,15 +40,12 @@ export async function storyHead(
     const onto = await reviewDiffBase(dir, undefined, branchWorkGoesInto(record, repo));
     const tip = (await git(dir, ["rev-parse", "--verify", `${onto}^{commit}`])).trim();
     if (!head) return tip;
-    const held = await git(dir, ["cat-file", "-e", `${head}^{commit}`]).then(
-      () => true,
-      () => false,
-    );
-    if (!held) return tip;
-    // Exit 1 is no common ancestor; any other failure is a read that failed.
+    // Only an object this clone does not hold is a copy whose commit is unavailable; a failed probe throws.
+    if ((await lacking(dir, [head])).length) return tip;
+    // Exit 1 is no common ancestor, which a copy on another computer cannot be measured by.
     const cut = (
       await git(dir, ["merge-base", onto, head]).catch((caught: { code?: unknown }) => {
-        if (caught.code === 1) return "";
+        if (caught.code === 1 && !placed) return "";
         throw caught;
       })
     ).trim();
