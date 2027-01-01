@@ -43,6 +43,7 @@ import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation
 import { reviewDiffBase } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
+import { lacking } from "../workspace/localFetch";
 import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
@@ -371,6 +372,15 @@ export class ChangePublication {
     if (!head) {
       const tip = await measure();
       return this.truerBase(taskId, { base: tip, head: tip });
+    }
+    // A commit of a copy on another computer that this clone lacks is never fetched for a guess: the
+    // saved base stands where this clone holds it, and the target's tip otherwise.
+    if (record.deviceId && (await lacking(dir, [head])).length) {
+      const branch = await this.presentationBranch(taskId).catch(() => undefined);
+      const saved = this.options.tasks.delivery
+        .changePresentation(taskId, branch)
+        ?.revisions.at(-1)?.base;
+      return saved && !(await lacking(dir, [saved])).length ? saved : measure();
     }
     return this.truerBase(taskId, { head, base: measure });
   }

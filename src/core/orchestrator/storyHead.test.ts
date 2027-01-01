@@ -40,6 +40,7 @@ describe("storyHead's measure for a copy on another computer", () => {
   it("uses the target's tip only where this computer lacks the commit", async () => {
     lacking.mockResolvedValue([HEAD]);
     expect(await measureOf(placed)).toBe(TIP);
+    expect(git.mock.calls.some(([, args]) => (args as string[])[0] === "merge-base")).toBe(false);
   });
 
   it("does not take a failed probe for a missing commit", async () => {
@@ -55,5 +56,14 @@ describe("storyHead's measure for a copy on another computer", () => {
       return `${TIP}\n`;
     });
     await expect(measureOf(placed)).rejects.toThrow("bad object");
+  });
+
+  it("does not take two histories with no common ancestor for a missing commit", async () => {
+    lacking.mockResolvedValue([]);
+    git.mockImplementation(async (_dir: string, args: string[]) => {
+      if (args[0] === "merge-base") throw Object.assign(new Error("no merge base"), { code: 1 });
+      return `${TIP}\n`;
+    });
+    await expect(measureOf(placed)).rejects.toThrow("no merge base");
   });
 });
