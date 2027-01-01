@@ -70,3 +70,55 @@ it("opens a placed models.json model at its own level, with the drop's cause and
     expect(requiresReasoningWait(onDemand, served)).toBe(false);
   }
 });
+
+// A route the person wrote for Mistral in models.json has no account to budget or pause, so
+// routing chooses it only where a Mistral account serves it; a model they placed still opens.
+function withMistral(signedIn: string[]) {
+  const opus = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+  const large = { provider: "mistral", id: "mistral-large-4" };
+  const settings = new SettingsStore(openInMemoryDatabase());
+  const slots = new ModelSlots({
+    settings,
+    accounts: () => [
+      {
+        accountId: "claude",
+        accountLabel: "personal",
+        providerId: opus.provider,
+        models: [opus, large],
+      },
+      ...(signedIn.includes("mistral")
+        ? [{ accountId: "m", accountLabel: "key", providerId: "mistral", models: [large] }]
+        : []),
+    ],
+    quotaModels: () => undefined,
+  });
+  slots.reconcile();
+  for (const slot of ["premium", "high", "medium", "low"] as const)
+    slots.setSlotMembership("mistral/mistral-large-4", slot, slot === "medium");
+  slots.setSlotMembership(`${opus.provider}/${opus.id}`, "medium", true);
+  const routed = new Router({
+    decisions: new DecisionStore(openInMemoryDatabase()),
+    settings,
+    quota: fakeQuota({
+      generatedAt: "now",
+      models: [{ provider: "claude", id: opus.id, label: "opus", effectivePercentRemaining: 0 }],
+    }),
+    availableModels: () => [opus, large],
+    servedProviders: () => new Set(signedIn),
+    slots,
+  }).preview("tidy the hull fittings", UNCLEAR, {
+    placed: { work: [], samples: [], charges: {} },
+  }).result;
+  return { routed, large };
+}
+
+it("never chooses a Mistral route no account serves, and opens the one the person placed", () => {
+  const { routed, large } = withMistral(["anthropic-claude"]);
+  expect(routed.choice).toBeUndefined();
+  expect(routed.runtimeModel).toEqual(large);
+});
+
+it("chooses a Mistral model once a Mistral account serves it", () => {
+  const { routed, large } = withMistral(["anthropic-claude", "mistral"]);
+  expect(routed.choice).toMatchObject(large);
+});

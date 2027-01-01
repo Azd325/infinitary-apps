@@ -632,6 +632,7 @@
   "cardFirstmateCrewOnlyChoose": "Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.",
   "cardFirstmateCrewOnlyOpen": "Otwórz ustawienia",
   "cardFirstmateCrewOnlyTitle": "Twój pierwszy oficer przeszedł na model {model}",
+  "cardFirstmateNoProviderSignIn": "Twój pierwszy oficer potrzebuje zalogowanej subskrypcji, aby odpowiadać: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter z kluczem API, Mistral z kluczem API lub Amazon Bedrock z logowaniem AWS.",
   "cardFirstmateQuiet": {
     "plural": "count",
     "one": "Twój pierwszy oficer nic nie mówi od {count} minuty, choć pracuje, więc mógł utknąć. Przerwij kończy jego turę. Wiadomość, nad którą pracował, czeka potem na „Spróbuj ponownie”.",

@@ -1,4 +1,9 @@
-import { catalogEntry, isOfferedProvider, providerServesRole } from "@shared/providers";
+import {
+  catalogEntry,
+  isOfferedProvider,
+  MISTRAL_PROVIDER_ID,
+  providerServesRole,
+} from "@shared/providers";
 import { PREMIUM_SLOT, type Slot, servedModelKey, servedProviderOf } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
@@ -76,8 +81,15 @@ export function preflightModel(
 function savedPick(options: ModelPickOptions): ModelRef | undefined {
   const saved = options.settings.getFirstmateModel();
   if (!saved) return undefined;
+  // Mistral is offered, yet people held it through the computer's key before
+  // it was (issue #692): it counts as theirs once any account of it is added,
+  // paused or unreadable now ones included.
+  const unsignedMistral =
+    saved.provider === MISTRAL_PROVIDER_ID &&
+    options.flagship?.holdsAccount(MISTRAL_PROVIDER_ID) !== true;
   const neverTheirs =
-    !catalogEntry(saved.provider) && options.onlyComputerKeyServed?.(saved.provider);
+    (!catalogEntry(saved.provider) || unsignedMistral) &&
+    options.onlyComputerKeyServed?.(saved.provider);
   return neverTheirs ? undefined : saved;
 }
 

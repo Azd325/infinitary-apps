@@ -323,6 +323,11 @@ export class Flagship {
     return accounts.some((account) => this.isEligible(account.id));
   }
 
+  /** Whether any account of the provider is added, paused or unreadable ones included. */
+  holdsAccount(providerId: string): boolean {
+    return this.options.vault.list(providerId).length > 0;
+  }
+
   /**
    * Whether an account the seat could stand on is only paused by a typed
    * cut-off (refused, a lost sign-in, a spent allowance) that the vault

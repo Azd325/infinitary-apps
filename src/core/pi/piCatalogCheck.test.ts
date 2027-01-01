@@ -23,6 +23,8 @@ const PI_PROVIDERS = [
   "github-copilot",
   "opencode-go",
   "openrouter",
+  // Issue #692: Mistral is offered through Pi.
+  "mistral",
 ] as const;
 
 let previousOffline: string | undefined;

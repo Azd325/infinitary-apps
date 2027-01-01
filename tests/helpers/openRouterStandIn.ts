@@ -91,6 +91,8 @@ export type OpenRouterStandIn = {
   /** Model requests it was asked for, refused or not. */
   asked: { path: string; refused: boolean; body: string; at: number }[];
   keyReads: number;
+  /** The path of each key read. */
+  keyPaths: string[];
   close(): Promise<void>;
 };
 
@@ -124,10 +126,14 @@ export async function startOpenRouterStandIn(upstreamPort: number): Promise<Open
       const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
       if (req.method === "GET" && path.endsWith("/key")) {
         stand.keyReads += 1;
+        stand.keyPaths.push(path);
         return answer(res, stand.key);
       }
       const raw = Buffer.concat(chunks);
-      if (req.method !== "POST" || !/\/(?:chat\/completions|messages|systemone)$/.test(path))
+      if (
+        req.method !== "POST" ||
+        !/\/(?:chat\/completions|responses|messages|systemone)$/.test(path)
+      )
         return forward(req, raw, res);
       const body = raw.toString("utf8");
       const refusal = stand.bills(body) ? stand.refusal : undefined;
@@ -144,6 +150,7 @@ export async function startOpenRouterStandIn(upstreamPort: number): Promise<Open
     bills: () => true,
     asked: [],
     keyReads: 0,
+    keyPaths: [],
     close: () =>
       new Promise<void>((resolve) => {
         server.close(() => resolve());

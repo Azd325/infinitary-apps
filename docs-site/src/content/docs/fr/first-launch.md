@@ -58,13 +58,14 @@ Quand un choix ou cette ligne manque, la ligne de votre organisation nomme les t
 ## Connecter un abonnement {#connect-a-subscription}
 
 Choisissez **Cet ordinateur** pour garder votre second sur l’ordinateur que vous utilisez.
-Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock et API personnalisée.
+Un bouton apparaît pour chaque fournisseur que votre second peut utiliser : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock, Mistral et API personnalisée.
 
 1. Choisissez le bouton de votre fournisseur.
 2. Connectez-vous de la façon que demande ce fournisseur.
    Certains ouvrent la page de connexion dans votre navigateur.
    Copilot et Kimi Code affichent un code : appuyez sur **Copier le code**, puis saisissez-le sur le site du fournisseur.
    OpenRouter demande une clé API que vous collez.
+   Mistral demande une clé API que vous collez.
    OpenCode Go demande la clé que vous collez depuis la OpenCode Console.
    Avec Amazon Bedrock, choisissez une région et utilisez un profil AWS de l’ordinateur que vous utilisez, ou collez une clé API Bedrock.
    Un fournisseur qui propose les deux vous demande s’il faut **Se connecter avec votre navigateur** ou coller une **Clé API**.

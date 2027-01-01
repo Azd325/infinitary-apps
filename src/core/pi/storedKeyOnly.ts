@@ -3,7 +3,7 @@ import type { Provider } from "@earendil-works/pi-ai";
 /**
  * A provider whose key comes only from the account's own store, never from
  * the process environment. Pi's key auth falls back to a variable such as
- * XAI_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY when nothing is stored, and
+ * XAI_API_KEY, MISTRAL_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY when nothing is stored, and
  * a Windows app, or one started from a terminal, keeps the computer's
  * variables. With one set, a signed-out account would read signed in on that
  * key, and every other account's runtime would serve the provider's models

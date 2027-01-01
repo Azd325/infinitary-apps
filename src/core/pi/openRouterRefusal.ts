@@ -1,9 +1,9 @@
 import {
   type AssistantMessage,
   createAssistantMessageEventStream,
-  type Provider,
   type SimpleStreamOptions,
 } from "@earendil-works/pi-ai";
+import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import {
   type CutOff,
   classifyOpenRouterRefusal,
@@ -172,7 +172,7 @@ export async function readCustomOpenRouterKey(
 
 /**
  * A custom connection's transport with OpenRouter's 402 and 403 named, as
- * `openRouterRefusalsNamed` names them on OpenRouter's own provider. The
+ * `openRouterStreamNamed` names them on the regular runtime's stream. The
  * transport settles a refusal before any reply reaches the turn, so a busy
  * key's request is asked again whole.
  */
@@ -222,7 +222,7 @@ function watched(ask: typeof fetch, seen: Refused): typeof fetch {
       const refusal = await openRouterRefusalOf(response.status, body, async () =>
         key
           ? readOpenRouterKey(
-              url.replace(/\/(?:chat\/completions|messages)(?:\?.*)?$/, ""),
+              url.replace(/\/(?:chat\/completions|responses|messages)(?:\?.*)?$/, ""),
               key,
               init?.signal ?? undefined,
               ask,
@@ -252,37 +252,33 @@ function watched(ask: typeof fetch, seen: Refused): typeof fetch {
 }
 
 /**
- * OpenRouter's provider with each 402 and 403 named for what it is
- * (docs/quota.md, "A limit set at OpenRouter"). Every session, first mate's
- * and crew's, and every one-off request streams through it.
+ * One request stream with each 402 and 403 named. It takes the stream Pi
+ * selected for the model, so it also covers a model a models.json file
+ * defines on another API, such as Responses, which Pi dispatches outside the
+ * built-in provider.
  */
-export function openRouterRefusalsNamed(stock: Provider): Provider {
-  const named =
-    (stream: Provider["streamSimple"]): Provider["streamSimple"] =>
-    (model, context, options?: SimpleStreamOptions) => {
-      const seen: Refused = {};
-      const source = stream(model, context, {
-        ...options,
-        fetch: watched(options?.fetch ?? fetch, seen),
-      });
-      const out = createAssistantMessageEventStream();
-      void (async () => {
-        for await (const event of source)
-          out.push(
-            event.type === "error" && event.reason === "error" && seen.refusal
-              ? {
-                  ...event,
-                  error: { ...event.error, ...openRouterFailure(seen.refusal, seen.reason) },
-                }
-              : event,
-          );
-        out.end();
-      })();
-      return out;
-    };
-  return {
-    ...stock,
-    stream: named(stock.stream as Provider["streamSimple"]) as Provider["stream"],
-    streamSimple: named(stock.streamSimple),
+export function openRouterStreamNamed(
+  stream: ModelRuntime["streamSimple"],
+): ModelRuntime["streamSimple"] {
+  return (model, context, options) => {
+    const seen: Refused = {};
+    const source = stream(model, context, {
+      ...options,
+      fetch: watched(options?.fetch ?? fetch, seen),
+    });
+    const out = createAssistantMessageEventStream();
+    void (async () => {
+      for await (const event of source)
+        out.push(
+          event.type === "error" && event.reason === "error" && seen.refusal
+            ? {
+                ...event,
+                error: { ...event.error, ...openRouterFailure(seen.refusal, seen.reason) },
+              }
+            : event,
+        );
+      out.end();
+    })();
+    return out;
   };
 }

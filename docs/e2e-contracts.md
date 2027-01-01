@@ -533,7 +533,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A live lane (`LIVE_LANES` in `closedRun.ts`) opts out by its own switch; a spec that serves an answer names that setting in `env`, which wins.
   A live test reads its switch through `liveSwitch`, which fails the run, naming `LIVE_LANES`, when the switch is on but missing from the list.
   `tests/helpers/closedRun.test.ts` fails on a `StandIns` key with no closed value.
-  A spec that serves a turn points the provider at its stand-in in `modelsJson`, or in a helper's `pi-base/models.json`, and that address wins.
+  A spec that serves a turn points the provider at its stand-in in `modelsJson`, or in a helper's `pi-base/models.json`, and that address wins,
+  except for a managed Mistral key, which reads only its own account's `models.json` (`modelsPathFor`, `src/core/pi/piAccountBackend.ts`).
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`),
   never to OpenCode;
   `opencode-go.spec.ts` names its own stub,

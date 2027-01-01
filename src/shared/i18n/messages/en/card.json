@@ -580,6 +580,7 @@
   "cardFirstmateCrewOnlyChoose": "To choose another model for your first mate, open Settings → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Open settings",
   "cardFirstmateCrewOnlyTitle": "Your first mate moved to {model}",
+  "cardFirstmateNoProviderSignIn": "Your first mate needs a signed-in subscription to answer: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.",
   "cardFirstmateQuiet": {
     "plural": "count",
     "one": "Your first mate has said nothing for {count} minute while working, so it may be stuck. Interrupt ends its turn. The message it was on then waits for Try again.",

@@ -38,7 +38,7 @@ import type { SessionSpec } from "../session/session";
 import { DELIVERY_COMPLETE } from "./contextDelivery";
 import { formatFlagshipError } from "./firstmateSeat";
 import { idleStallWays } from "./holds";
-import { FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS } from "./hostCards";
+import { firstmateNoProviderSignInWords } from "./hostCards";
 import { digestEntry } from "./seatDigest";
 import { renderWake, type TypedWake } from "./wakes";
 
@@ -1357,7 +1357,7 @@ describe("a first mate saved on Antigravity", () => {
     await t.agent.converse("are you there?");
     await tick();
     const signIn = t.cards().find((card) => card.title === "A provider needs sign in");
-    expect(signIn?.body).toBe(FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS);
+    expect(signIn?.body).toBe(firstmateNoProviderSignInWords());
   });
 });
 
@@ -1394,5 +1394,27 @@ describe("a first mate saved on a provider that serves nothing now", () => {
     await t.agent.converse("are you there?");
     expect(t.specs[0]?.model).toEqual(SAVED);
     expect(t.settings.getFirstmateModel()).toEqual(SAVED);
+  });
+
+  // Issue #692: Mistral is offered now, and an earlier version could save it on MISTRAL_API_KEY alone.
+  const MISTRAL = { provider: "mistral", id: "mistral-large-4" };
+
+  it("moves off a Mistral pick that only the computer's key served when no Mistral account is added", async () => {
+    const t = start(["mistral"]);
+    t.settings.setFirstmateModel(MISTRAL);
+    expect(t.agent.preflightModel()).toEqual(ROUTER);
+  });
+
+  it("keeps a Mistral pick while its account is added but lists no model now", async () => {
+    const t = setupWithFlagship({
+      accounts: [
+        { id: "acct_router", providerId: "openrouter", label: "OpenRouter", enabled: true },
+        { id: "acct_mistral", providerId: "mistral", label: "Mistral", enabled: true },
+      ],
+      availableModels: [ROUTER],
+      onlyComputerKeyServed: ["mistral"],
+    });
+    t.settings.setFirstmateModel(MISTRAL);
+    expect(t.agent.preflightModel()).toEqual(MISTRAL);
   });
 });

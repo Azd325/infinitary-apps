@@ -49,7 +49,7 @@ vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => ({
   readStoredCredential: (await importOriginal<typeof import("@earendil-works/pi-coding-agent")>())
     .readStoredCredential,
   ModelRuntime: {
-    create: vi.fn(async (options: { authPath: string; modelsPath: string }) => {
+    create: vi.fn(async (options: { authPath: string; modelsPath: string | null }) => {
       if (fakes.failNextCreate.value) {
         fakes.failNextCreate.value = false;
         throw new Error("runtime create failed");
@@ -78,7 +78,10 @@ vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => ({
         registerNativeProvider: () => {},
       };
       // Keep the upstream mock before the app wraps getAuth with its routing guard.
-      fakes.runtimes.push({ authPath: options.authPath, runtime, getAuth: runtime.getAuth });
+      // The runtime that reads no models.json only supplies the providers as
+      // built in (modelRuntime.ts); no account holds a sign-in on it.
+      if (options.modelsPath !== null)
+        fakes.runtimes.push({ authPath: options.authPath, runtime, getAuth: runtime.getAuth });
       return runtime;
     }),
   },

@@ -111,7 +111,7 @@ export const modelSlotsStateSchema = z.object({
   version: z.literal(1),
   /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
   assignments: z.record(z.string(), slotMembershipSchema),
-  /** every offering this install has ever been offered. Seeding only touches keys absent here. */
+  /** every offering this install has ever been offered, except a Mistral route no Mistral account serves. Seeding only touches keys absent here, and places that route's levels once an account serves it. */
   seen: z.array(z.string()),
   /** Choices survive membership changes; absent means inherit. */
   reasoning: reasoningOverridesSchema.optional(),
@@ -226,6 +226,15 @@ export const STARTER_SLOTS: StarterMap = {
     "gemini-4-neon": ["medium"],
     "gemini-4-hydrogen": ["low"],
   },
+  // Mistral starts Large 4 high and medium, Small 4 low, nothing in premium.
+  // Pi 1.10.0 prices Large 4 at $0.70 in and $2.10 out per million tokens, less
+  // than Medium 3.5 at $1.50 and $7.50, so Large 4 carries both levels and
+  // Medium 3.5 stays listed for a person to place. Pi spells each by its
+  // dated id.
+  mistral: {
+    "mistral-large-4": ["high", "medium"],
+    "mistral-small-2603": ["low"],
+  },
   // OpenCode Go starts each model where the captain already placed it
   // elsewhere, and nothing in premium (INF-6873): Kimi Code's K3 high, Grok
   // 4.7 medium on every provider, GPT-6 Luna and Claude Haiku 5.5 low.
@@ -267,6 +276,10 @@ export const TRACKED_FAMILIES: Readonly<
   "github-copilot": "every",
   // OpenCode Go serves many makers' families too.
   "opencode-go": "every",
+  // Mistral's catalog also lists Large 3 (`mistral-large-2512`), which
+  // "every" would rank above Large 4 because 2512 sorts after 4, and
+  // models of other makers (GLM, DeepSeek) it hosts; the rows are the starters.
+  mistral: { ids: ["mistral-large-4", "mistral-medium-2604", "mistral-small-2603"] },
   // OpenRouter lists 388 ids from 47 vendors. Its own `~…-latest` aliases
   // already follow each family's newest generation, so the rows are those
   // aliases for the families Infinitary itself serves.

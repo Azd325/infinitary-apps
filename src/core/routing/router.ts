@@ -5,7 +5,7 @@ import {
   type Slot,
   slotSchema,
 } from "@shared/modelSlots";
-import { providerEnters, providerFencesReaders } from "@shared/providers";
+import { MISTRAL_PROVIDER_ID, providerEnters, providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
   type IntelligenceBucket,
@@ -261,6 +261,8 @@ export class Router {
       /** What the task's commands run in, where some providers do not work (`backendEnters`). */
       contained?: (taskId: string) => RunsIn;
       availableModels: () => PiModelRef[];
+      /** The providers an enabled account here serves models for; omitted means every offered provider has one. */
+      servedProviders?: () => ReadonlySet<string>;
       /** Whether this Mac's pool is read, so an empty one is known empty. */
       poolRead?: () => boolean;
       /** The slot record; omitted means every available model routes at medium. */
@@ -573,16 +575,22 @@ export class Router {
     const unowned = options.pool?.unowned ? enters(kept(options.pool.unowned)) : undefined;
     const catalogKeys = new Set(catalog.map((model) => servedModelKey(model)));
     const unownedKeys = new Set((unowned ?? []).map((ref) => `${ref.provider}/${ref.id}`));
+    const served = options.pool
+      ? options.pool.accounts && new Set(options.pool.accounts.keys())
+      : this.options.servedProviders?.();
+    const unbacked =
+      served && !served.has(MISTRAL_PROVIDER_ID) ? new Set([MISTRAL_PROVIDER_ID]) : undefined;
     const turnTakers = routable?.placed
       ? routable.models.filter(
           (ref) =>
             !catalogKeys.has(`${ref.provider}/${ref.id}`) &&
-            (allowanceless(ref) || unownedKeys.has(`${ref.provider}/${ref.id}`)),
+            (allowanceless(ref, unbacked) || unownedKeys.has(`${ref.provider}/${ref.id}`)),
         )
       : [];
     const input: RoutingInput = {
       catalog,
       available,
+      ...(unbacked ? { unbacked } : {}),
       ...(routable ? { slotted: routable.models, slotNote: routable.note } : {}),
       ...(unowned ? { unowned } : {}),
       ...(askPin && kept([askPin]).length > 0 ? { named: askPin } : {}),

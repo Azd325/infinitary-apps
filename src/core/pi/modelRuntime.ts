@@ -5,13 +5,13 @@ import { isOpenRouterModel } from "@earendil-works/pi-ai/utils/openrouter-cost";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
-import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
+import { BEDROCK_PROVIDER_ID, MISTRAL_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
 import type { BedrockClaudeSetup } from "../claude/claudeAccess";
 import { bedrockAccountProvider } from "./bedrock";
 import type { BedrockResolver } from "./bedrockConnection";
 import { googleAiPlanGuards } from "./googleAiPlanGuard";
 import { namedToOpenRouter } from "./openRouterApp";
-import { openRouterRefusalsNamed } from "./openRouterRefusal";
+import { openRouterStreamNamed } from "./openRouterRefusal";
 import { storedKeyOnly } from "./storedKeyOnly";
 
 /**
@@ -147,6 +147,21 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
     ...(options.modelsStorePath ? { modelsStorePath: options.modelsStorePath } : {}),
     ...(catalogBaseUrl ? { catalogBaseUrl } : {}),
   };
+  // Pi combines a registered provider with models.json at every reload, so
+  // the registration must be the provider as built in: one taken from
+  // `runtime` already holds the file's address and headers and would keep
+  // them after the person removes the route (issue #692). It holds no
+  // sign-in and checks nothing: it only supplies definitions.
+  const builtIn =
+    options.connectionProvider || options.bedrockAccount
+      ? undefined
+      : await ModelRuntime.create({
+          ...base,
+          modelsPath: null,
+          credentials: new InMemoryCredentialStore(),
+          refreshOnCreate: false,
+          allowModelNetwork: false,
+        });
   // Offline: the bundled catalog and this store's last overlay, no network.
   const runtime = await ModelRuntime.create({ ...base, allowModelNetwork: false });
   if (options.connectionProvider) connectionProviders.set(runtime, options.connectionProvider);
@@ -215,8 +230,8 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
         }),
       ),
     );
-  } else if (!options.connectionProvider) {
-    await settleRegistrations(() => keepKeysInTheStore(runtime));
+  } else if (builtIn) {
+    await settleRegistrations(() => keepKeysInTheStore(runtime, builtIn));
   }
   const getAuth = runtime.getAuth.bind(runtime);
   runtime.getAuth = ((model, overrides) => {
@@ -256,6 +271,18 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       ? withHonestReasoning(model)
       : undefined;
   };
+  if (!options.connectionProvider && !options.bedrockAccount) {
+    // Named after Pi selects the transport, so a models.json route on
+    // another API, such as Responses, is covered too (docs/quota.md).
+    const stock = runtime.streamSimple;
+    const streamSimple: typeof stock = (model, context, streamOptions) =>
+      stock.call(runtime, model, context, streamOptions);
+    const named = openRouterStreamNamed(streamSimple);
+    runtime.streamSimple = (model, context, streamOptions) =>
+      model.provider === OPENROUTER_PROVIDER_ID
+        ? named(model, context, streamOptions)
+        : streamSimple(model, context, streamOptions);
+  }
   if (!options.connectionProvider && !options.bedrockAccount)
     void refreshCatalogInBackground(runtime, options.onCatalogRefreshed);
   return runtime;
@@ -305,22 +332,24 @@ export function onlyComputerKeyServed(runtime: ModelRuntime, id: string): boolea
  * installed app. Amazon Bedrock is left out: its account runtime registers
  * its own sign-in and address (`bedrock.ts`), and no other runtime serves it.
  *
- * A provider Infinitary does not offer may still take the computer's key
- * while the person's models.json defines it, asked at each check because
- * every refresh rereads the file.
+ * A provider Infinitary does not offer, and Mistral, which people held
+ * through models.json before it was offered (issue #692), may still take the
+ * computer's key while the person's models.json defines it, asked at each
+ * check because every refresh rereads the file. `builtIn` is a runtime that
+ * reads no models.json.
  */
-function keepKeysInTheStore(runtime: ModelRuntime): void {
+function keepKeysInTheStore(runtime: ModelRuntime, builtIn: ModelRuntime): void {
   const offered = new Set(
     PROVIDER_CATALOG.filter((entry) => entry.backend === "pi").map((entry) => entry.id),
   );
   for (const id of builtInProviderIds()) {
     if (id === BEDROCK_PROVIDER_ID) continue;
-    const stock = runtime.getProvider(id);
+    const stock = builtIn.getProvider(id);
     if (!stock) continue;
-    const keyed = offered.has(id)
-      ? storedKeyOnly(stock)
-      : storedKeyOnly(stock, () => definedInModelsJson(runtime, id));
-    const served = id === OPENROUTER_PROVIDER_ID ? openRouterRefusalsNamed(keyed) : keyed;
+    const served =
+      offered.has(id) && id !== MISTRAL_PROVIDER_ID
+        ? storedKeyOnly(stock)
+        : storedKeyOnly(stock, () => definedInModelsJson(runtime, id));
     if (served !== stock) runtime.registerNativeProvider(served);
   }
 }

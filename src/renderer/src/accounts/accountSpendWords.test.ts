@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spendParts } from "./accountSpendWords";
+import { rowSaysMonth, spendParts } from "./accountSpendWords";
 
 // INF-9941's plan, part 1: a pay-per-use row says this month's estimated
 // spend, counts replies with no price or no token counts without reading them
@@ -39,5 +39,14 @@ describe("a pay-per-use row's month", () => {
   it("names one model with no price, and counts several", () => {
     expect(spendParts(undefined, ["Local model"]).at(-1)).toBe("Local model has no price");
     expect(spendParts(undefined, ["One", "Two"]).at(-1)).toBe("2 models have no price");
+  });
+});
+
+// Issue #692: Mistral is billed by use with no allowance Infinitary reads.
+describe("which rows say their month", () => {
+  it("says it for Mistral, and not for one with an allowance reader or a subscription", () => {
+    expect(rowSaysMonth({ providerId: "mistral" })).toBe(true);
+    expect(rowSaysMonth({ providerId: "mistral", allowanceReader: "custom" })).toBe(false);
+    expect(rowSaysMonth({ providerId: "openai-codex" })).toBe(false);
   });
 });

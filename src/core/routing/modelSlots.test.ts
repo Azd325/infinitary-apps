@@ -1,5 +1,10 @@
 import { modelNames } from "@shared/modelDisplayName";
-import { modelSlotsStateSchema, offeringKey, STARTER_SLOTS } from "@shared/modelSlots";
+import {
+  modelSlotsStateSchema,
+  offeringKey,
+  putServedStarters,
+  STARTER_SLOTS,
+} from "@shared/modelSlots";
 import type { ModelsCatalogView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
@@ -1214,5 +1219,74 @@ describe("ModelSlots - crew speed by provider", () => {
       },
     ]);
     expect(slots.view().models.find((model) => model.id === "grok-4.7")?.servedSpeed).toBe("fast");
+  });
+});
+
+describe("Mistral's starting levels", () => {
+  const mistral: AccountModels = {
+    accountId: "acct-mistral",
+    accountLabel: "key",
+    providerId: "mistral",
+    models: [
+      { provider: "mistral", id: "mistral-large-4" },
+      { provider: "mistral", id: "mistral-medium-2604" },
+      { provider: "mistral", id: "mistral-small-2603" },
+    ],
+  };
+  const at = (slots: ModelSlots, id: string) => slots.slotsOf({ provider: "mistral", id });
+
+  it("starts Large 4 high and medium, Small 4 low, and Medium 3.5 in no level", () => {
+    const { slots } = build([mistral]);
+    slots.reconcile();
+    expect(at(slots, "mistral-large-4")).toEqual(["high", "medium"]);
+    expect(at(slots, "mistral-medium-2604")).toEqual([]);
+    expect(at(slots, "mistral-small-2603")).toEqual(["low"]);
+  });
+
+  it("places no Mistral route a models.json file defines while no Mistral account serves it", () => {
+    const viaCodex: AccountModels = { ...codex, models: [...codex.models, ...mistral.models] };
+    const { slots, settings, setAccounts } = build([viaCodex]);
+    slots.reconcile();
+    expect(at(slots, "mistral-large-4")).toEqual([]);
+    expect(settings.getModelSlots().seen).not.toContain("mistral/mistral-large-4");
+    slots.reset();
+    expect(at(slots, "mistral-large-4")).toEqual([]);
+    setAccounts([viaCodex, mistral]);
+    slots.reconcile();
+    expect(at(slots, "mistral-large-4")).toEqual(["high", "medium"]);
+    expect(at(slots, "mistral-small-2603")).toEqual(["low"]);
+  });
+
+  it("keeps a seeded account's levels when a served starter list later places Medium 3.5", () => {
+    const { slots } = build([mistral]);
+    slots.reconcile();
+    putServedStarters({
+      mistral: {
+        "mistral-large-4": ["high", "medium"],
+        "mistral-medium-2604": ["medium"],
+        "mistral-small-2603": ["low"],
+      },
+    });
+    try {
+      slots.reconcile();
+      expect(at(slots, "mistral-medium-2604")).toEqual([]);
+    } finally {
+      putServedStarters(null);
+    }
+  });
+
+  it("seeds a route an earlier version recorded unplaced once a Mistral account arrives, unless the person set levels", () => {
+    const viaCodex: AccountModels = { ...codex, models: [...codex.models, ...mistral.models] };
+    for (const own of [false, true]) {
+      const { slots, settings, setAccounts } = build([viaCodex]);
+      slots.reconcile();
+      const state = settings.getModelSlots();
+      state.seen.push("mistral/mistral-large-4");
+      if (own) state.own = true;
+      settings.setModelSlots(state);
+      setAccounts([viaCodex, mistral]);
+      slots.reconcile();
+      expect(at(slots, "mistral-large-4")).toEqual(own ? [] : ["high", "medium"]);
+    }
   });
 });

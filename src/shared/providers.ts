@@ -245,6 +245,7 @@ export type SignInWarning = {
 export const CLAUDE_PROVIDER_ID = "anthropic-claude";
 export const BEDROCK_PROVIDER_ID = "amazon-bedrock";
 export const OPENCODE_GO_PROVIDER_ID = "opencode-go";
+export const MISTRAL_PROVIDER_ID = "mistral";
 export const BEDROCK_PROFILE_UNAVAILABLE = "bedrock_profile_unavailable";
 export const BEDROCK_SIGN_IN = {
   unavailable: "Could not use your AWS sign-in.",
@@ -387,6 +388,16 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
   {
     id: BEDROCK_PROVIDER_ID,
     name: "Amazon Bedrock",
+    tier: "key",
+    backend: "pi",
+    roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
+    crewSearch: null,
+  },
+  {
+    // Pi's own provider: a pasted Mistral key, billed by use (issue #692).
+    id: MISTRAL_PROVIDER_ID,
+    name: "Mistral", // i18n-exempt: a product's own name
     tier: "key",
     backend: "pi",
     roles: ["firstmate", "crewmate"],

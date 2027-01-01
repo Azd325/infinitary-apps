@@ -58,13 +58,14 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 ## 连接订阅 {#connect-a-subscription}
 
 选择“**这台电脑**”，让大副留在你正在使用的电脑上。
-随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock 和自定义 API。
+随后会出现大副可以使用的每个服务商的按钮：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Amazon Bedrock、Mistral 和自定义 API。
 
 1. 点击你的服务商的按钮。
 2. 按该服务商的要求登录。
    有些会在你的浏览器中打开登录页面。
    Copilot 和 Kimi Code 会显示一个代码：点击“**复制代码**”，然后在服务商的网站上输入它。
    OpenRouter 需要你粘贴一个 API 密钥。
+   Mistral 需要你粘贴一个 API 密钥。
    OpenCode Go 需要你粘贴来自 OpenCode Console 的密钥。
    使用 Amazon Bedrock 时，选择一个区域，并使用你正在使用的电脑上的 AWS 配置文件，或粘贴一个 Bedrock API 密钥。
    两种方式都支持的服务商会询问你是“**用浏览器登录**”，还是粘贴“**API 密钥**”。

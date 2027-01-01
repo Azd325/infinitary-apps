@@ -53,7 +53,7 @@ Consulta [iPhone y iPad](/es/iphone-and-ipad/) para ver cómo unirte a tu comput
 - **Una computadora.**
   Una Mac con macOS 12 o posterior, una computadora Linux con procesador x64 o ARM64, o una PC con Windows 11 y procesador x64 (experimental).
 - **Una suscripción de IA.**
-  Tu primer oficial necesita al menos una suscripción que pueda responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, o Amazon Bedrock con tu inicio de sesión de AWS.
+  Tu primer oficial necesita al menos una suscripción que pueda responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, Amazon Bedrock con tu inicio de sesión de AWS, o Mistral con una clave de API.
 - **Claude Code, para Claude.**
   Si usas una suscripción de Claude, instala primero Claude Code en esa computadora.
   Infinitary usa el Claude Code que instalaste.

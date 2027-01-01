@@ -554,6 +554,7 @@
   "cardFirstmateCrewOnlyChoose": "Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.",
   "cardFirstmateCrewOnlyOpen": "Mở Cài đặt",
   "cardFirstmateCrewOnlyTitle": "Thuyền phó của bạn đã chuyển sang {model}",
+  "cardFirstmateNoProviderSignIn": "Thuyền phó của bạn cần một gói đăng ký đã đăng nhập để trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.",
   "cardFirstmateQuiet": {
     "plural": "count",
     "other": "Thuyền phó của bạn đã im lặng {count} phút khi đang làm việc, nên có thể đang bị kẹt. Ngắt sẽ kết thúc lượt này. Tin nhắn đang xử lý sau đó sẽ chờ bạn chọn Thử lại."

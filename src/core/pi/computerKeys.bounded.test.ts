@@ -16,7 +16,7 @@ import { catalogRefreshesSettled, createModelRuntime, onlyComputerKeyServed } fr
  * reads set at once and with each provider's own set alone, runs through the
  * app's real runtime for each state of the sign-in store and of models.json.
  *
- * Rule: "A provider Pi builds in and the app does not offer counts as served
+ * Rule: "A provider Pi builds in and the app does not offer, and Mistral, counts as served
  * only by a key set on the computer exactly when no sign-in to it is stored
  * and models.json was read and does not define it." Every such provider runs
  * through each way the person's own can serve nothing for one start. What
@@ -24,7 +24,10 @@ import { catalogRefreshesSettled, createModelRuntime, onlyComputerKeyServed } fr
  * cases in core.boot.test.ts and firstmateAgent.flagship.test.ts cover it.
  */
 
-/** Offered by Infinitary, so models.json naming one with no key of its own still signs nothing in (INF-6893). */
+/**
+ * Offered by Infinitary, so models.json naming one with no key of its own still signs nothing in (INF-6893).
+ * Mistral is offered and left out: its models.json route may still take the computer's key (issue #692).
+ */
 const OFFERED = ["github-copilot", "kimi-coding", "opencode-go", "openrouter", "xai"];
 /**
  * Never in this runtime's list: Bedrock is served only by its own account's

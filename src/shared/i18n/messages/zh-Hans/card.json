@@ -554,6 +554,7 @@
   "cardFirstmateCrewOnlyChoose": "要为大副选择其他模型，请打开 设置 → 智能。",
   "cardFirstmateCrewOnlyOpen": "打开设置",
   "cardFirstmateCrewOnlyTitle": "你的大副已换到 {model}",
+  "cardFirstmateNoProviderSignIn": "你的大副需要一个已登录的订阅才能应答：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。",
   "cardFirstmateQuiet": {
     "plural": "count",
     "other": "你的大副在工作中已经 {count} 分钟没有动静，可能卡住了。“中断”会结束它这一轮，它正在处理的消息会等你点“重试”。"

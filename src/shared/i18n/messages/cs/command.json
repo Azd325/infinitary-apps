@@ -1,6 +1,6 @@
 {
   "commandAllowanceBudget": "Nastavit rozpočet výdajů",
-  "commandAllowanceBudgetWords": "rozpočet, výdaje, náklady, dolary, peníze, limit, platba, OpenRouter, Bedrock",
+  "commandAllowanceBudgetWords": "rozpočet, výdaje, náklady, dolary, peníze, limit, platba, OpenRouter, Bedrock, Mistral",
   "commandAllowanceReader": "Nastavit čtečku limitu",
   "commandAllowanceReaderWords": "kvóta, hub, brána, využití, limit, příkaz, měřit",
   "commandAllowanceRecheck": "Znovu načíst limit",

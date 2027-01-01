@@ -76,6 +76,7 @@ Each computer refreshes it on its own clock.
 | Copilot | Pi's catalog, which Pi itself narrows at sign-in to the models the account may use (it stores their ids with the sign-in), and keeps narrowed while the catalog refreshes | - |
 | OpenCode Go | Pi's catalog; OpenCode publishes its own list at `opencode.ai/inference/go/v1/models`, which pi.dev's overlay follows and the app does not read itself | - |
 | OpenRouter | Pi's catalog | - |
+| Mistral | Pi's catalog, listed as three rows only (Large 4, Medium 3.5 and Small 4, `TRACKED_FAMILIES.mistral`), since "every" would rank Large 3 above Large 4; Mistral also serves other makers' models by name. Large 4 starts high and medium and Small 4 low; Medium 3.5 starts in no level because it costs more than Large 4. A model starts at a level only where a Mistral account serves it, never for a route `models.json` defines | - |
 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
 Claude's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK`: Claude Code 2.1.356 serves Opus 5.6 and Sonnet 5.6, which `CLAUDE_MODELS` names and which list in no level, and moving the high and medium starters to them is a captain call; `CLAUDE_MODELS` keeps naming both starters, since seeding runs only over the models served.
@@ -87,7 +88,11 @@ Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the 
 Moving any of these starters is a captain call, through the served starter list or a release.
 Antigravity's starters (captain, INF-9032: "hydrogen on simple, neon on normal, carbon on hard") are Gemini 4 Hydrogen low, Gemini 4 Neon medium and Gemini 4 Carbon high; the Claude and GPT models a plan offers list in no level (captain, #982: "default assignments from antigravity should be just the gemini models"); Orchestrator models are left out everywhere because the app can neither choose nor show their parts, and a plan that offers only Hydrogen seeds only that row.
 The shipped Antigravity list names Hydrogen alone, so the other starters are seeded when the program first offers them, as models the install has not seen.
-Reconciliation seeds only unseen models, preserving saved Sonnet or Haiku 4.5 placements and leaving an already-seen, turned-off Haiku 5.5 off.
+Reconciliation seeds only unseen models (a Mistral route no Mistral account serves counts as unseen,
+and the first account places its levels once,
+only while no Mistral model holds a level and the person set none),
+preserving saved Sonnet or Haiku 4.5 placements and leaving an already-seen,
+turned-off Haiku 5.5 off.
 A pre-2.1.293 client can run the explicit Haiku 5.5 id while omitting it from a successful picker catalog.
 `claudeCatalogIsOutdated` treats that specific omission as an unavailable read, so the existing fallback keeps the new default routable; it never inserts an account-specific row.
 Older by-name offerings wait for a current catalog, but their saved choices remain intact.

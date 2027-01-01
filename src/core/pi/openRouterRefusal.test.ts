@@ -101,7 +101,7 @@ const MESSAGES_402 = messagesRefusal(
 );
 
 /** An OpenRouter key on this computer's own accounts, its requests and key reads answered by the stand-in. */
-async function openRouter() {
+async function openRouter(route: Record<string, unknown> = {}) {
   const upstream = await fixture();
   const stand = await startOpenRouterStandIn(Number(new URL(upstream.baseUrl).port));
   stands.push(stand);
@@ -109,7 +109,10 @@ async function openRouter() {
   const modelsPath = join(dataDir, "pi-base", "models.json");
   mkdirSync(dirname(modelsPath), { recursive: true });
   const api = `http://127.0.0.1:${stand.port}/api/v1`;
-  writeFileSync(modelsPath, JSON.stringify({ providers: { openrouter: { baseUrl: api } } }));
+  writeFileSync(
+    modelsPath,
+    JSON.stringify({ providers: { openrouter: { baseUrl: api, ...route } } }),
+  );
   const own = createOwnAccounts({
     paths: { accountsDir: join(dataDir, "accounts") },
     servedStarters: {
@@ -173,7 +176,7 @@ async function failedTurn(
 
 async function openRouterTurn(
   world: Awaited<ReturnType<typeof openRouter>>,
-  api: "openai-completions" | "anthropic-messages" = "openai-completions",
+  api: "openai-completions" | "anthropic-messages" | "openai-responses" = "openai-completions",
   meanwhile?: (session: ModelSession) => Promise<void>,
 ) {
   const models = (await world.vault.runtimeFor(world.id)).getModels("openrouter");
@@ -307,6 +310,27 @@ const MESSAGES: Case[] = [
   ],
   ["a 402 with no limit on the key", MESSAGES_402, NO_LIMIT, { kind: "credits", keyReads: 1 }],
 ];
+
+// Pi sends a model a models.json file defines on Responses outside the
+// provider it holds for OpenRouter (issue #692, review of the merge of main).
+describe("a turn OpenRouter refused over openai-responses", () => {
+  it("names a 402 and reads the key at the API base", async () => {
+    const world = await openRouter({
+      api: "openai-responses",
+      models: [{ id: "stand-in/responses", name: "Responses stand-in" }],
+    });
+    Object.assign(world.stand, { refusal: MESSAGES_402, key: NO_LIMIT });
+
+    const failed = await openRouterTurn(world, "openai-responses");
+
+    expect(world.stand.asked.map((row) => row.path)).toEqual([
+      expect.stringMatching(/\/responses$/),
+    ]);
+    expect(world.stand.keyPaths).toEqual(["/api/v1/key"]);
+    expect(failed?.error).toBe(LINE.credits);
+    expect(isAuthFailureMessage(failed?.error ?? "")).toBe(false);
+  });
+});
 
 describe.each([
   { api: "openai-completions" as const, cases: CHAT },

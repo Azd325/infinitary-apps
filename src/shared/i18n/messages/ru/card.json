@@ -632,6 +632,7 @@
   "cardFirstmateCrewOnlyChoose": "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.",
   "cardFirstmateCrewOnlyOpen": "Открыть настройки",
   "cardFirstmateCrewOnlyTitle": "Старпом перешёл на {model}",
+  "cardFirstmateNoProviderSignIn": "Вашему старпому нужна подписка с выполненным входом, чтобы отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.",
   "cardFirstmateQuiet": {
     "plural": "count",
     "one": "Старпом молчит уже {count} минуту, хотя работает: возможно, он завис. «Прервать» завершит его ход. Сообщение, над которым он работал, будет ждать кнопки «Попробовать снова».",

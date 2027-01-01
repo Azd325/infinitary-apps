@@ -72,7 +72,7 @@ const isObject = (value: unknown): value is Json =>
  * Pi's own reading: `//` line comments and trailing commas are allowed, and
  * text inside strings is left alone.
  */
-function stripJsonComments(text: string): string {
+export function stripJsonComments(text: string): string {
   return text
     .replace(/^\uFEFF/, "")
     .replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*/g, (match) => (match[0] === '"' ? match : ""))

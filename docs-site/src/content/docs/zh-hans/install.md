@@ -53,7 +53,7 @@ Infinitary 让船员们的命令受一个内存上限约束，为应用和桌面
 - **一台电脑。**
   一台运行 macOS 12 或更高版本的 Mac、一台使用 x64 或 ARM64 处理器的 Linux 电脑，或一台使用 x64 处理器的 Windows 11 电脑（实验版）。
 - **一个 AI 订阅。**
-  你的大副至少需要一个能够作答的订阅：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter，或使用你的 AWS 登录的 Amazon Bedrock。
+  你的大副至少需要一个能够作答的订阅：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用你的 AWS 登录的 Amazon Bedrock，或使用 API 密钥的 Mistral。
 - **使用 Claude 需要 Claude Code。**
   如果你使用 Claude 订阅，请先在那台电脑上安装 Claude Code。
   Infinitary 会使用你安装的 Claude Code。

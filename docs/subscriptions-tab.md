@@ -252,8 +252,32 @@ OpenCode Go signs in only with a pasted key (`keySignIn` in `src/shared/provider
 Pi offers it no browser sign-in, so its chip asks no browser-or-key question and goes straight to Pi's key prompt, a secret field.
 Under the prompt a line says the key is on the OpenCode Console (`accountsConnectKeyWhere`, naming `keySignIn.site`).
 The key comes only from the account's own store: an `OPENCODE_API_KEY` in the computer's environment signs nothing in.
-The same holds for every key sign-in, Grok's, OpenRouter's, Kimi Code's and Copilot's included: with `XAI_API_KEY`, `OPENROUTER_API_KEY`, `KIMI_API_KEY` or `COPILOT_GITHUB_TOKEN` set, an account with no stored sign-in reads signed out with its Sign in button, reads no allowance, and no account lists that provider's models (`docs/architecture.md` §5, "Provider set"; `tests/e2e/computer-keys.spec.ts`).
+The same holds for every key sign-in,
+Grok's,
+OpenRouter's,
+Mistral's,
+Kimi Code's and Copilot's included:
+with `XAI_API_KEY`,
+`OPENROUTER_API_KEY`,
+`MISTRAL_API_KEY`,
+`KIMI_API_KEY` or `COPILOT_GITHUB_TOKEN` set,
+an account with no stored sign-in reads signed out with its Sign in button,
+reads no allowance,
+and no account lists that provider's models (`docs/architecture.md` §5,
+"Provider set";
+`tests/e2e/computer-keys.spec.ts`).
 Nor does any account list a provider Infinitary does not offer, such as Google with `GEMINI_API_KEY` set, unless the app's `models.json` defines it (`src/core/pi/computerKeys.bounded.test.ts`).
+A managed Mistral account's runtime and sessions read the `models.json` in its own folder, never the shared file, so the shared file cannot move its key to another origin.
+The shared file's `mistral` entry serves only the person's account-less sessions,
+and `MISTRAL_API_KEY` still backs that route when it names no key of its own,
+for as long as the file Pi loaded defines the route;
+removing the route or a file Pi rejects ends it at the next reload.
+A new Mistral sign-in is refused while the shared file defines `mistral`.
+The check runs at sign-in only:
+a shared entry added after a managed account signed in does not reach that account,
+which stays on its own folder,
+and both routes then coexist (`src/core/pi/piAccountBackend.ts`,
+`PiAuthService.customProviderModels`).
 
 ## A code sign-in
 

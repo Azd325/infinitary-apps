@@ -21,7 +21,12 @@ import {
   starterMap,
   starterSlots,
 } from "@shared/modelSlots";
-import { catalogEntry, providerServesRole, speedOfferFor } from "@shared/providers";
+import {
+  catalogEntry,
+  MISTRAL_PROVIDER_ID,
+  providerServesRole,
+  speedOfferFor,
+} from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import type { Reasoning } from "@shared/reasoning";
@@ -192,17 +197,40 @@ export class ModelSlots {
     // runtime also serves the person's models.json providers, which are not
     // the account's.
     const hadHistory = new Set(state.seen.map((key) => parseOfferingKey(key).provider));
+    const starters = this.starterOf();
+    // An earlier version recorded a Mistral route no account served as seen
+    // with no level. The first Mistral account places those once: only while
+    // no Mistral model holds a level and the person has set none.
+    const accounted = this.servesMistral();
+    const lateMistral =
+      accounted &&
+      !state.own &&
+      !Object.keys(state.assignments).some(
+        (key) => parseOfferingKey(key).provider === MISTRAL_PROVIDER_ID,
+      );
 
     for (const account of this.options.accounts()) {
       const announce = this.options.canAnnounce?.(account.accountId) ?? true;
       const listed = announce ? this.listedKeysOf([account]) : new Set<string>();
       for (const model of account.models) {
         const key = offeringKey(model);
-        if (seen.has(key)) continue;
+        // A Mistral route no account serves is no offering yet.
+        if (model.provider === MISTRAL_PROVIDER_ID && !accounted) continue;
+        if (seen.has(key)) {
+          const late =
+            lateMistral && model.provider === MISTRAL_PROVIDER_ID
+              ? starters(model.provider, model.id)
+              : [];
+          if (late.length > 0) {
+            state.assignments[key] = [...late];
+            changed = true;
+          }
+          continue;
+        }
         seen.add(key);
         state.seen.push(key);
         changed = true;
-        const seed = starterSlots(model.provider, model.id);
+        const seed = starters(model.provider, model.id);
         if (seed.length > 0) state.assignments[key] = [...seed];
         if (hadHistory.has(model.provider) && listed.has(key)) {
           notices.push({
@@ -284,10 +312,11 @@ export class ModelSlots {
   /** The rungs that stand in for levels nobody set: the starter map, the listed models, then every signed-in one. */
   private fallback(available: PiModelRef[]): RoutableLevels {
     const approved = new Set(allStarterKeys());
+    const starters = this.starterOf();
     const defaults = available.flatMap((model) => {
       const key = offeringKey(model);
       if (!approved.has(key)) return [];
-      return starterSlots(model.provider, model.id).map((slot) => ({ ...model, slot }));
+      return starters(model.provider, model.id).map((slot) => ({ ...model, slot }));
     });
     if (defaults.length > 0) {
       const state = this.read();
@@ -594,10 +623,11 @@ export class ModelSlots {
    */
   reset(providerId?: string): void {
     const state = this.read();
+    const starters = this.starterOf();
     for (const key of this.offeredKeys()) {
       const { provider, id } = parseOfferingKey(key);
       if (providerId && provider !== providerId) continue;
-      const seed = starterSlots(provider, id);
+      const seed = starters(provider, id);
       if (seed.length > 0) state.assignments[key] = [...seed];
       else delete state.assignments[key];
     }
@@ -799,6 +829,21 @@ export class ModelSlots {
       if (slots.length > 0 && offered.has(key)) keys.add(key);
     }
     return keys;
+  }
+
+  private servesMistral(): boolean {
+    return this.options.accounts().some((row) => row.providerId === MISTRAL_PROVIDER_ID);
+  }
+
+  /**
+   * The starter map, except that a Mistral model starts at a level only
+   * where a Mistral account serves it: a route the person wrote in models.json
+   * has no account to budget or pause, so it is never placed for them.
+   */
+  private starterOf(): (provider: string, id: string) => Slot[] {
+    const accounted = this.servesMistral();
+    return (provider, id) =>
+      provider === MISTRAL_PROVIDER_ID && !accounted ? [] : starterSlots(provider, id);
   }
 
   private offeredKeys(): Set<string> {

@@ -1,13 +1,16 @@
 import { chmodSync, existsSync, mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AuthNotice, AuthPromptView, ProviderView } from "@shared/providers";
 import {
   BEDROCK_PROVIDER_ID,
   isOfferedProvider,
   isPiProvider,
+  MISTRAL_PROVIDER_ID,
   PROVIDER_CATALOG,
 } from "@shared/providers";
 import type { AppPaths } from "../paths";
+import { stripJsonComments } from "./customApiFile";
 import { createModelRuntime } from "./modelRuntime";
 
 /**
@@ -73,7 +76,14 @@ export class PiAuthService {
   customProviderModels(): { provider: string; id: string }[] {
     return this.modelRuntime
       .getAvailableSnapshot()
-      .filter((model) => model.provider !== "anthropic" && !isOfferedProvider(model.provider))
+      .filter(
+        (model) =>
+          model.provider !== "anthropic" &&
+          // Mistral became an offered provider after people could hold it in
+          // the base runtime: its models.json route keeps serving account-less
+          // sessions (issue #692).
+          (!isOfferedProvider(model.provider) || model.provider === MISTRAL_PROVIDER_ID),
+      )
       .map((model) => ({ provider: model.provider, id: model.id }));
   }
 
@@ -233,3 +243,20 @@ export type QuotaCatalogModel = {
   id: string;
   name: string;
 };
+
+/**
+ * The provider ids a models.json defines. Pi's own loader is not exported,
+ * so this parses as it does: `//` line comments and trailing commas
+ * allowed. A file Pi could not load defines nothing for it either.
+ */
+export async function readModelsJsonProviders(modelsPath: string): Promise<ReadonlySet<string>> {
+  try {
+    const parsed: unknown = JSON.parse(stripJsonComments(await readFile(modelsPath, "utf8")));
+    const list =
+      parsed && typeof parsed === "object"
+        ? (parsed as { providers?: unknown }).providers
+        : undefined;
+    if (list && typeof list === "object") return new Set(Object.keys(list));
+  } catch {}
+  return new Set();
+}

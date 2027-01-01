@@ -468,15 +468,17 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
   xAI,
   Kimi Code,
   GitHub Copilot and OpenCode Go** are Pi subscriptions (OpenCode Go signs in only with a pasted key);
-  a key sign-in to any of them or to OpenRouter is read from the account's own store and never from a variable on the computer such as `XAI_API_KEY`,
+  a key sign-in to any of them, to OpenRouter or to Mistral is read from the account's own store and never from a variable on the computer such as `XAI_API_KEY`,
   `OPENROUTER_API_KEY`,
+  `MISTRAL_API_KEY`,
   `KIMI_API_KEY`,
   `COPILOT_GITHUB_TOKEN` or `OPENCODE_API_KEY`,
   so such a variable signs no account in and lends no account's runtime that provider's models (`storedKeyOnly`,
   registered in `src/core/pi/modelRuntime.ts` for every provider Pi builds in but Amazon Bedrock);
   a provider Pi builds in and Infinitary does not offer,
   such as OpenAI with `OPENAI_API_KEY`,
-  takes the computer's variable only while the app's `models.json` defines it;
+  and Mistral, whose `models.json` route people held before it was offered (issue #692),
+  take the computer's variable only while the app's `models.json` defines it;
   every runtime,
   the catalog runtime included,
   also registers Infinitary's own `google-ai-plan` and `google-ai-ultra` providers with no sign-in and no models in place of Pi's,
@@ -484,7 +486,9 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
   **Claude** runs on its own client and serves the first mate as well as crew (rev-9),
   and **Antigravity** runs crewmates only on the person's installed program (`docs/antigravity-client.md`);
   **OpenRouter** connects either by signing in with a browser or with an API key (labeled "API key",
-  the same words as every other API-key sign-in).
+  the same words as every other API-key sign-in);
+  **Mistral** connects only with a pasted API key and is billed by use,
+  with no allowance read and a spending budget like OpenRouter and Amazon Bedrock (issue #692).
   Amazon Bedrock serves Claude models through the built-in agent after connecting a named AWS profile or a Bedrock API key with an AWS region, sent straight to AWS or through the organization's own address; with that address it may connect with no key (§1).
   Browser sign-in opens `openrouter.ai/auth`, exchanges the returned authorization with `POST openrouter.ai/api/v1/auth/keys`, and listens on a local loopback callback while sign-in is underway.
   Every request to OpenRouter that a model answers names Infinitary in the headers its app rankings count by (`src/core/pi/openRouterApp.ts`):
@@ -1216,7 +1220,11 @@ A Claude subscription is reachable only through Claude's own client - its OAuth 
   `resolveModel` (`firstmateModelPick.ts`) derives only a model that can answer the first mate (its role, and an account the seat can stand on), and ranks high → medium → premium → low across Pi and Claude without provider preference; within a level a model whose description says it reads pictures goes first, so a pasted picture reaches a first mate that can read it, while the level still outranks pictures.
   An Auto derivation may choose Claude, while a later cross-provider move still asks the captain.
   A saved model on a provider that no longer serves the first mate is replaced at the next attach by the Auto pick, which is saved; when the build still offers that provider for crewmates only (Antigravity), one card also names the new model and the first turn gets the `seat-moved` wake carrying the recent turns (`crewOnlyFirstmate`, `firstmateCrewOnlyCard`, `FirstmateSeat.leaveCrewOnly`); with no other model, the first-run gate asks for a subscription.
-  A saved model of a provider Pi builds in and Infinitary does not offer is replaced the same way, with no card, when only a key set on the computer could ever have served it (`savedPick`).
+  A saved model of a provider Pi builds in and Infinitary does not offer,
+  or of Mistral while no Mistral account is added,
+  is replaced the same way,
+  with no card,
+  when only a key set on the computer could ever have served it (`savedPick`).
   That is so when no sign-in to the provider is stored and `models.json` was read and does not define it (`onlyComputerKeyServed`).
   A saved model its definition or sign-in cannot serve right now stays, such as one whose variable is unset or whose `models.json` cannot be read for one start.
   The bare `anthropic` provider is the exception: a saved model on it is replaced even when `models.json` defines it (`resolveModel`).
@@ -1321,7 +1329,8 @@ Pi serves models from the static catalog bundled inside `pi-ai`, plus an overlay
   While the app stays open, the catalog pass runs the same refresh again just past Pi's window (`CATALOG_REFRESH_EVERY_MS`, `docs/model-lists.md`), so a connected account picks up a model published since; Pi's window still bounds the requests, except OpenRouter's, which every pass sends, and a person's Check for new models, which asks once per press.
   `modelRuntime.test.ts` proves both properties against a stand-in pi.dev.
 - **The overlay lands per account**, because pi only fetches a provider's catalog when it can resolve that provider's credential, and credentials live in the vault.
-  Since the first launch (2026-09-19) every account runtime reads the app-scoped `models.json` - custom providers and per-provider overrides serve an account as they serve the base runtime - and keeps its own overlay store beside its auth file (`ModelRuntimeOptions.modelsStorePath`).
+  Since the first launch (2026-09-19) every account runtime reads the app-scoped `models.json` - custom providers and per-provider overrides serve an account as they serve the base runtime,
+  except that a managed Mistral account reads its own `models.json` beside its auth file and never the shared one (issue #692) - and keeps its own overlay store beside its auth file (`ModelRuntimeOptions.modelsStorePath`).
   So the provider-wide quota catalog is assembled from the base runtime plus the enabled accounts' runtimes (`PiAuthService.catalogModels`, `AccountVault.piModelRuntimes`) - otherwise the Subscriptions catalog would stay on bundled data while the picker moved on.
   Every runtime also bundles every other provider's models, so a model takes its name from a runtime signed in to its provider before any other, and a model pi.dev renames under the same ID shows its new name on the Models board (`catalogRenamedModel.test.ts`).
 - **E2E stays hermetic**: `tests/e2e/launch.ts` sets `PI_OFFLINE=1`, which is pi's own switch for disabling startup network operations.

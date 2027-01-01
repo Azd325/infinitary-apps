@@ -53,7 +53,7 @@ iPhone과 iPad용 Infinitary는 [App Store](https://apps.apple.com/app/infinitar
 - **컴퓨터.**
   macOS 12 이상의 Mac, x64 또는 ARM64 프로세서를 쓰는 Linux 컴퓨터, 또는 x64 프로세서를 쓰는 Windows 11 PC(실험 버전)예요.
 - **AI 구독.**
-  일등항해사에게는 답할 수 있는 구독이 하나 이상 필요해요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 쓰는 OpenRouter, 또는 AWS 로그인을 쓰는 Amazon Bedrock이에요.
+  일등항해사에게는 답할 수 있는 구독이 하나 이상 필요해요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 쓰는 OpenRouter, AWS 로그인을 쓰는 Amazon Bedrock, 또는 API 키를 쓰는 Mistral이에요.
 - **Claude를 쓴다면 Claude Code.**
   Claude 구독을 쓴다면, 먼저 그 컴퓨터에 Claude Code를 설치하세요.
   Infinitary는 설치된 Claude Code를 사용해요.

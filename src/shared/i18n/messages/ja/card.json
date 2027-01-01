@@ -554,6 +554,7 @@
   "cardFirstmateCrewOnlyChoose": "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。",
   "cardFirstmateCrewOnlyOpen": "設定を開く",
   "cardFirstmateCrewOnlyTitle": "一等航海士が {model} に移りました",
+  "cardFirstmateNoProviderSignIn": "一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。",
   "cardFirstmateQuiet": {
     "plural": "count",
     "other": "一等航海士が作業中のまま、{count}分間何も反応がありません。止まっている可能性があります。「中断」で現在のターンが終わり、対応中だったメッセージは「もう一度試す」を待ちます。"

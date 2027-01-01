@@ -259,12 +259,24 @@ The first mate offers, once per account, to have a crewmate write an account's a
 
 ## A spending budget
 
-An account Infinitary reads no allowance for and that bills by use can take a spending budget: OpenRouter, Amazon Bedrock and each custom connection without an allowance reader (`takesBudget` in `src/shared/budgetProviders.ts`; INF-9941's plan, part 2).
+An account Infinitary reads no allowance for and that bills by use can take a spending budget:
+OpenRouter,
+Amazon Bedrock,
+Mistral and each custom connection without an allowance reader (`takesBudget` in `src/shared/budgetProviders.ts`;
+INF-9941's plan,
+part 2).
 A budget is US dollars per calendar day, week or month in the first mate's computer's local time, a week starting on Monday (`AccountBudget`, `budgetPeriod` in `src/shared/budget.ts`).
 The home turns the period's estimated spend into a reading in an allowance reader's shape, so routing paces the account to the budget as it paces a measured subscription.
 
 - **Who may set it.**
-  Only the person's Save in Settings, Intelligence sets it, on the first mate's computer's own accounts: an OpenRouter or Amazon Bedrock row's menu item Spending budget, a custom connection's Budget button or its Edit form, and command search's Set a spending budget all open the same sheet or field (`BudgetSheet`, `src/renderer/src/settings/BudgetSheet.tsx`).
+  Only the person's Save in Settings,
+  Intelligence sets it,
+  on the first mate's computer's own accounts:
+  an OpenRouter,
+  Amazon Bedrock or Mistral row's menu item Spending budget,
+  a custom connection's Budget button or its Edit form,
+  and command search's Set a spending budget all open the same sheet or field (`BudgetSheet`,
+  `src/renderer/src/settings/BudgetSheet.tsx`).
   It is saved on the account's registry row (`AccountRecord.budget`, additive) through `inf:accounts:budget` and `AccountVault.setBudget`, which takes only an account `takesBudget` names; Remove deletes it.
   The first mate may ask for it with the asked action `account-budget`, which sets nothing until the captain's click.
   Saving or removing it reads the allowance at once with `account-changed`.
@@ -285,7 +297,10 @@ The home turns the period's estimated spend into a reading in an allowance reade
   A period with no records has spent nothing.
 - **Routing.**
   With a reading, the account's models join the home's quota catalog as a reader's do (`readerCustomModels`, `allowanceRowProviderOf`), and routing weighs them as measured: behind an even pace to the period's end they rank ahead, past it they yield (`docs/routing.md`, "Models no allowance is read for").
-  OpenRouter and Amazon Bedrock list each model once for all of a provider's accounts, so their models are measured only while every enabled account of the provider on the home has a budget reading (`payPerUseAccounts` in `buildModelsCatalog`); until then an account without one ranks exactly as one no allowance is read for.
+  OpenRouter,
+  Amazon Bedrock and Mistral list each model once for all of a provider's accounts,
+  so their models are measured only while every enabled account of the provider on the home has a budget reading (`payPerUseAccounts` in `buildModelsCatalog`);
+  until then an account without one ranks exactly as one no allowance is read for.
   A copy of a home connection on a computer that runs work is routed there by the home's budget row, laid on the copy where that computer reads no row of its own (`withBudgetRows`, through `DeviceSignIns`' and Automatic placement's `laid`).
   A spent budget lays the home's own hold,
   with the moment it began,
@@ -831,9 +846,10 @@ a budget spent while a limit's hold stands is compared again as that hold ends.
 Where each request is named:
 
 - The first mate's and crew's turns and one-off requests,
-  in OpenRouter's provider itself (`openRouterRefusalsNamed`,
+  on the stream Pi selects for an OpenRouter model (`openRouterStreamNamed`,
   `src/core/pi/openRouterRefusal.ts`),
-  which `src/core/pi/modelRuntime.ts` puts on every runtime.
+  which `src/core/pi/modelRuntime.ts` puts on the regular Pi runtime (not a custom connection's or Amazon Bedrock's),
+  so a route a models.json file defines on Responses is named too.
 - A custom connection whose address is `openrouter.ai`, through its own guarded transport (`openRouterTransport`).
 - Decision models and live voice, through `ProviderSpendingLimits.refused`; a voice connection shows only the refusal's status, so its meaning comes from the key read.
 

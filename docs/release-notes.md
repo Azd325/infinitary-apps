@@ -51,6 +51,7 @@ An exclusion's `reason` and a `noPicture` reason never reach a screen, so the ru
   OpenCode Go,
   Antigravity,
   OpenRouter,
+  Mistral,
   or a custom provider the person names),
   a host where projects live (`docs/forge.md`:
   GitHub,

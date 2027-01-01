@@ -53,7 +53,7 @@ Xem [iPhone và iPad](/vi/iphone-and-ipad/) để biết cách tham gia máy tí
 - **Một máy tính.**
   Một máy Mac chạy macOS 12 trở lên, một máy tính Linux có bộ xử lý x64 hoặc ARM64, hoặc một PC Windows 11 có bộ xử lý x64 (thử nghiệm).
 - **Một gói đăng ký AI.**
-  Thuyền phó của bạn cần ít nhất một gói đăng ký có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter với khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.
+  Thuyền phó của bạn cần ít nhất một gói đăng ký có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter với khóa API, Amazon Bedrock với đăng nhập AWS của bạn, hoặc Mistral với khóa API.
 - **Claude Code, cho Claude.**
   Nếu bạn dùng gói đăng ký Claude, hãy cài Claude Code trên máy tính đó trước.
   Infinitary dùng Claude Code mà bạn đã cài.

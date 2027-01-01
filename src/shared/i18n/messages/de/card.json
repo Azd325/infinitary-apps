@@ -580,6 +580,7 @@
   "cardFirstmateCrewOnlyChoose": "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.",
   "cardFirstmateCrewOnlyOpen": "Einstellungen öffnen",
   "cardFirstmateCrewOnlyTitle": "Dein erster Offizier ist zu {model} gewechselt",
+  "cardFirstmateNoProviderSignIn": "Dein erster Offizier braucht ein angemeldetes Abo, um zu antworten: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.",
   "cardFirstmateQuiet": {
     "plural": "count",
     "one": "Dein erster Offizier hat seit {count} Minute nichts gesagt, obwohl er arbeitet, und hängt vielleicht fest. Unterbrechen beendet seinen Durchgang. Die Nachricht, an der er saß, wartet dann auf „Erneut versuchen“.",

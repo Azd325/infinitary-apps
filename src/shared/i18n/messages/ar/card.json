@@ -684,6 +684,7 @@
   "cardFirstmateCrewOnlyChoose": "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.",
   "cardFirstmateCrewOnlyOpen": "افتح الإعدادات",
   "cardFirstmateCrewOnlyTitle": "انتقل نائب القبطان إلى {model}",
+  "cardFirstmateNoProviderSignIn": "يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.",
   "cardFirstmateQuiet": {
     "plural": "count",
     "zero": "لم يقل نائب القبطان شيئًا منذ {count} دقيقة أثناء العمل، وقد يكون عالقًا. تنهي المقاطعة دوره، ثم تنتظر الرسالة التي كان يعمل عليها أن تختار إعادة المحاولة.",

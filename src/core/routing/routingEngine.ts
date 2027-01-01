@@ -88,6 +88,13 @@ export type RoutingInput = {
    */
   available: PiModelRef[];
   /**
+   * Offered providers whose models in `available` no sign-in serves here:
+   * Mistral's, when only a models.json route defines them. Such a route is
+   * never a choice (`allowanceless`); a model the person placed opens as any
+   * models.json model does (`placedRuntimeModel`).
+   */
+  unbacked?: ReadonlySet<string>;
+  /**
    * Models with no quota-catalog row that slot membership may still choose:
    * a computer's own models of a provider no allowance is read for there,
    * such as OpenRouter's.
@@ -345,10 +352,12 @@ export function fallbackRank(requested: Slot, served: Slot): number {
  * band checks; a base-runtime provider the catalog does not offer (a
  * models.json provider) is still never a choice.
  */
-export function allowanceless(ref: PiModelRef): boolean {
+export function allowanceless(ref: PiModelRef, unbacked?: ReadonlySet<string>): boolean {
   return (
     isCustomApiProvider(ref.provider) ||
-    (isOfferedProvider(ref.provider) && !isSensedProvider(ref.provider))
+    (isOfferedProvider(ref.provider) &&
+      !isSensedProvider(ref.provider) &&
+      !unbacked?.has(ref.provider))
   );
 }
 
@@ -365,7 +374,7 @@ export function placedRuntimeModel(
   for (const slot of BUCKET_FALLBACK[input.bucket ?? "medium"]) {
     const found = input.available.find(
       (ref) =>
-        !isOfferedProvider(ref.provider) &&
+        (!isOfferedProvider(ref.provider) || input.unbacked?.has(ref.provider)) &&
         !isCustomApiProvider(ref.provider) &&
         slots?.get(`${ref.provider}/${ref.id}`)?.includes(slot) &&
         !capabilityMiss({
@@ -670,7 +679,11 @@ export function route(input: RoutingInput): RoutingDecision {
     // a computer's models the quota catalog does not list. Only slot
     // membership admits them.
     const unreadKeys = new Set(unread.map((ref) => `${ref.provider}/${ref.id}`));
-    const extras = [...unread, ...input.available.filter(allowanceless), ...(input.unowned ?? [])];
+    const extras = [
+      ...unread,
+      ...input.available.filter((ref) => allowanceless(ref, input.unbacked)),
+      ...(input.unowned ?? []),
+    ];
     const seenExtra = new Set<string>();
     for (const ref of extras) {
       const key = `${ref.provider}/${ref.id}`;

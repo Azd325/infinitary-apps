@@ -259,6 +259,12 @@ export function startHomeRouting(options: {
     decisions: ledger,
     contained: options.contained,
     availableModels,
+    servedProviders: () => {
+      const listed = new Set(homeFacts.served.map((row) => row.accountId));
+      return new Set(
+        homeFacts.accounts.filter((row) => listed.has(row.id)).map((row) => row.providerId),
+      );
+    },
     poolRead: () => vault.poolRead(),
     layHeld: (rows) => heldReadings(rows, vault.viewsNow(), ticker.now()),
     slots,

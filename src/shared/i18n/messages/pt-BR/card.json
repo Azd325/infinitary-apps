@@ -606,6 +606,7 @@
   "cardFirstmateCrewOnlyChoose": "Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.",
   "cardFirstmateCrewOnlyOpen": "Abrir Ajustes",
   "cardFirstmateCrewOnlyTitle": "Seu imediato passou para {model}",
+  "cardFirstmateNoProviderSignIn": "Seu imediato precisa de uma assinatura conectada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.",
   "cardFirstmateQuiet": {
     "plural": "count",
     "one": "Seu imediato está há {count} minuto sem dizer nada enquanto trabalha, então pode estar travado. Interromper encerra o turno dele. A mensagem em que ele estava fica então à espera de Tentar de novo.",

@@ -1,6 +1,6 @@
 import { formatUsd } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { BEDROCK_PROVIDER_ID } from "@shared/providers";
+import { BEDROCK_PROVIDER_ID, MISTRAL_PROVIDER_ID } from "@shared/providers";
 import type { AccountSpend } from "@shared/quota";
 
 /**
@@ -8,7 +8,11 @@ import type { AccountSpend } from "@shared/quota";
  * allowance, whose rows say their month; every custom connection without an
  * allowance reader says it on its own block.
  */
-const PAY_PER_USE_PROVIDERS: readonly string[] = ["openrouter", BEDROCK_PROVIDER_ID];
+const PAY_PER_USE_PROVIDERS: readonly string[] = [
+  "openrouter",
+  BEDROCK_PROVIDER_ID,
+  MISTRAL_PROVIDER_ID,
+];
 
 /** Whether a signed-in account's row says its month, on the desktop and the phone alike. */
 export const rowSaysMonth = (account: { providerId: string; allowanceReader?: string }) =>
