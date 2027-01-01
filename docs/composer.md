@@ -84,6 +84,7 @@ Each message field keeps its own undo history (`composerHistory.ts`), and Cmd+Z 
 - Cmd+Z restores the words and the selection from before the step; Cmd+Shift+Z goes forward again until the next edit.
 - A draft replaced from outside (sent, recalled, a transcript) starts a new history, so a sent message never comes back through Cmd+Z; Up brings it back.
 - A held field (recording, or a reply that is sending) takes no step.
+- While a choice on a card waits to be sent, Cmd+Z (Ctrl+Z elsewhere) takes that choice back instead, unless the field was typed in since (`docs/keyboard.md`, "The undo key").
 
 The field records every edit from its `beforeinput` and `input` events, and the edits it makes itself (`asOwnEdit`) with their own kind.
 It answers ⌘Z and ⇧⌘Z on keydown (`historyKey`), and the Edit menu's Undo through its `historyUndo` event, never letting the platform's own undo run.

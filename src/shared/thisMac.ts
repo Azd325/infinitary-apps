@@ -360,6 +360,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     workSetup: deviceWorkSetupSchema.optional(),
     /**
+     * The record of a first mate that moved off this computer is still in
+     * place, since `path` could not move (docs/devices.md, "The computer it
+     * leaves"): the window says so with Try again. Absent otherwise.
+     */
+    recordLeft: z.strictObject({ path: z.string().min(1).max(4_096) }).optional(),
+    /**
      * A second first mate answered with the same home number but another
      * takeover (docs/devices.md, "Two homes with one number"): this Mac
      * refused it and stays with the one it knew; its name when it said one.

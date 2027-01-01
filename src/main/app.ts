@@ -23,6 +23,7 @@ import { workForUpdate } from "@core/helper/workForUpdate";
 import { ArrivingHeldError } from "@core/homeMove/arrivingHeld";
 import { arrivingHere } from "@core/homeMove/arrivingState";
 import { JoinHeldError } from "@core/homeMove/joinHeld";
+import { RecordLeftError } from "@core/homeMove/leaveRecord";
 import { hostPath } from "@core/hostEnv";
 import type { Core } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
@@ -130,6 +131,7 @@ import { followInstall, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
+import { leavingWindows } from "./leavingWindows";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
@@ -194,6 +196,7 @@ import {
   lentConfirmationWindow,
   mainWindowOpen,
   startWindowsOver,
+  windowsHolding,
 } from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
@@ -739,7 +742,7 @@ export async function startApp(
       countsStarts: !windowless && !move && !besideRun && app.getPath("userData") === dataDir,
       relaunch: (args) => relaunchWith(args, besideRun ? process.env.APPIMAGE : undefined),
       quit: () => app.quit(),
-      ...(windowless ? { endRun: () => life.endForGood(RUN_WORDS.reset()) } : {}),
+      ...(windowless ? { endRun: () => life.endForGood([RUN_WORDS.reset()]) } : {}),
     });
     if (resets.couldNotStart(hideWindow, confirmationWindow)) return;
     // This computer's certificate list is read on a thread of its own from here, while the
@@ -1218,6 +1221,7 @@ export async function startApp(
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
+        dataDir,
         signIn: shellSignIn(dataDir, app.isPackaged, () =>
           policy.remoteAccessSignal(["computer-windows"]),
         ),
@@ -1289,12 +1293,12 @@ export async function startApp(
         ...(windowless ? { headless: true } : {}),
         ...(windowless
           ? {
-              endRun: (how: "moved" | "restart") => {
+              endRun: (how: "moved" | "restart", held: string | null) => {
                 if (how === "restart") {
                   life.endToStartAgain("restart");
                   return;
                 }
-                life.endForGood(RUN_WORDS.movedAway);
+                life.endForGood([RUN_WORDS.movedAway, ...(held ? RUN_WORDS.recordLeft(held) : [])]);
               },
             }
           : {}),
@@ -1414,6 +1418,7 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
+        windowsLeave: () => leavingWindows.ask(windowsHolding((id) => shell.windowHoldsWords(id))),
         restartWindows: startWindowsOver,
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
@@ -1533,7 +1538,9 @@ export async function startApp(
         // A copy that could not be made is no verdict on the saved work: no reset, and a run ends
         // with the code its starter starts again on.
         const held =
-          error instanceof JoinHeldError || error instanceof ArrivingHeldError
+          error instanceof JoinHeldError ||
+          error instanceof ArrivingHeldError ||
+          error instanceof RecordLeftError
             ? error.refusal
             : error instanceof SavedDataCopyError
               ? pathFaultRefusal(error.fault)

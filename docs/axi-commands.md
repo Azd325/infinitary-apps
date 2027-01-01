@@ -454,6 +454,7 @@ an answer that fully answers its call ends without one.
 `tasks` key overviews keep every field the by-key read keeps (`docs/task-record.md`:
 each field of 1,000 characters or fewer,
 and `resolution`,
+`consents`,
 `plan_parts` and a closing offer's `card_words` at any length,
 a closing body in `resolution` as its words),
 since each field read costs a crewmate a request,
@@ -508,7 +509,14 @@ Nobody else's words are rounds: the first mate's replies, a crewmate's lines und
 Its `next` carries the window and where its last page ended, so it continues with no state kept; a round too long for a page alone keeps its start and says how long it was.
 A card's title and button words on an unsafe data reader's task are marked as every agent read of a reader's card marks them (`servedConversationRounds`).
 
-On a computer that runs work, both go home (`inf:work:tasks` with `since` and `until`, `inf:work:conversation`) only when the home lists the `review-window-reads` contract change; with an older home each is refused, saying to update Infinitary there or what to read instead, since that home would drop the window and list tasks outside it.
+On a computer that runs work,
+both go home (`inf:work:read-tasks` with `since` and `until` as moments,
+read on that computer's clock and in its time zone,
+or `inf:work:tasks` with an older home;
+and `inf:work:conversation`) only when the home lists the `review-window-reads` contract change;
+with an older home each is refused,
+saying to update Infinitary there or what to read instead,
+since that home would drop the window and list tasks outside it.
 An unsafe data reader is refused both: its command tool answers both verbs `REFUSED` ("With no task channel").
 The first mate's `tasks` reads the same window.
 

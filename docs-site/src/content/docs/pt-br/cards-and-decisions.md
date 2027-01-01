@@ -96,6 +96,20 @@ Para enviar suas respostas sem escolher, pressione ⌘Enter (Ctrl+Enter no Linux
 - Cada pergunta com opções termina com **Outra coisa**.
   Escolha essa opção e escreva sua própria resposta no campo que se abre.
 
+## Desfazer uma escolha {#taking-back-a-choice}
+
+Uma escolha que fecha o cartão espera 4 segundos antes de ser enviada.
+O cartão sai na hora, e **Desfazer** aparece no lugar dos números dos cartões, com o nome da sua escolha e um anel que se esvazia conforme o tempo passa.
+
+- Pressione **Desfazer**, ou ⌘Z (Ctrl+Z no Linux e no Windows), e o mesmo cartão volta com suas respostas, seu texto e seus arquivos, sem que nada tenha sido enviado.
+  Em um campo em que você digitou desde então, ⌘Z desfaz o que você digitou.
+- Enquanto o ponteiro está sobre **Desfazer**, o tempo para.
+- Sua próxima escolha, em outro cartão, envia na hora a que está esperando, e fechar a janela ou sair do app também.
+
+Mesclagens, permissões, **Entendi** e **Recusar** também esperam.
+Estas vão na hora: **Deixar de lado**, uma escolha que abre algo, uma que primeiro pede sua confirmação e todas as escolhas em um cartão do Secrets.
+Se o cartão mudar, ou o computador do seu imediato ficar fora de alcance, enquanto uma escolha espera, ela não é enviada; o cartão volta e diz o motivo.
+
 ## Redação antiga e nova {#old-and-new-wording}
 
 Quando um cartão pede que você confirme uma nova redação para algo que já está em vigor, como uma diretriz, o pedido de uma automação, um manual ou o arquivo de instruções de um projeto, ele mostra a redação atual ao lado da redação proposta.

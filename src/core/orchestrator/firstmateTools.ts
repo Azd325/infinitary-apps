@@ -657,6 +657,10 @@ export function buildFirstmateTools(
           ? withNote(noted, linkLineRelated(host.options.tasks, others, names))
           : noted;
       }
+      const dropped = supervisor.cards.droppedWords(
+        card.id && resolveFirstmateCardId(card.id),
+        card.body,
+      );
       const written: OwnCardWrite = {};
       const cardId = supervisor.addFirstmateCard(
         card,
@@ -682,7 +686,8 @@ export function buildFirstmateTools(
         answeredAsks(cardId, written.line?.answered),
       );
       // The receipt says what the line did, so one answer is never written twice.
-      return written.line ? { shown: cardId, line: ownCardLineWords(written) } : cardId;
+      const line = [ownCardLineWords(written), dropped.trim()].filter(Boolean).join(" ");
+      return line ? { shown: cardId, line } : cardId;
     },
     (card) => {
       // Someone else's card keeps its own rules: the contribution refuses

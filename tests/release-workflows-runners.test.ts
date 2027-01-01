@@ -855,6 +855,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "outside-review.yml:second",
     "outside-review.yml:decide",
     "outside-review.yml:post",
+    // Main's checks of one outside version, whose files it holds as data (docs/outside-intake.md, "Main's checks from GitHub").
+    "outside-checks.yml:checks",
     // The failed-check note, which holds a write token for an outside pull
     // request (docs/public-ci.md, "Outside contributors").
     "failed-checks.yml:note",

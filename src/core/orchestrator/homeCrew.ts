@@ -304,7 +304,8 @@ export function startHomeCrew({
   /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
   crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
-  cardDrafts: Pick<CardDrafts, "prefill" | "replied" | "kept" | "giveBack"> & EndedDrafts;
+  cardDrafts: Pick<CardDrafts, "prefill" | "replied" | "kept" | "giveBack" | "unsentWords"> &
+    EndedDrafts;
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
@@ -797,6 +798,7 @@ export function startHomeCrew({
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    unsentCardWords: (cardId) => cardDrafts.unsentWords(cardId),
     endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),

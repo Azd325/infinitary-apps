@@ -2362,7 +2362,10 @@ The isolated phone check opens no browser: the simulator shares its computer's l
 
 Projects, Intelligence, Runbooks, Usage and Automation in the phone's Settings are the computer's own pages, read from the computer the phone controls and said in that computer's words (INF-3563).
 Each row's line is the page's state: how many projects, how many accounts and how many need a sign-in, how many runbooks are on and off, the period's tokens, and how many automations are active and paused.
-The phone asks what the computer's own Settings asks, over channels a paired view may ask (`PhoneRequest`'s Settings entries, `scripts/generate-phone-contract.ts`), and hands the answers as they came to one script, `SettingsWords.generated.js`.
+The phone asks what the computer's own Settings asks,
+over channels a paired view may ask (`PhoneRequest`'s Settings entries in `scripts/phone-requests.ts`),
+and hands the answers as they came to one script,
+`SettingsWords.generated.js`.
 `node scripts/generate-phone-settings.ts` bundles that script from `src/renderer/src/settings/phonePages.ts`, whose pure functions build each page's rows from the computer's own row rules and word owners: `rowView`, `accountsSummary` and `awayNote` (`accountRows.ts`), `quotaMicroMeterLook`, and the automation, usage, project and runbook words.
 The app runs it in JavaScriptCore (`PhoneSettingsWords`) with no page, network or timer, and draws the rows it answers, so no allowance rule, verdict or sentence is written a second time in Swift; `src/shared/quotaSignals.ts` stays the one home of quota math.
 A sentence the computer's own Settings says too has one owner both read, and the pages' own sentences are catalog messages (`settingsPhone…` in `docs/i18n.md`'s catalog); the phone sets the script's language to its own as it loads it, so the pages speak the phone's language, as the rest of the phone does.

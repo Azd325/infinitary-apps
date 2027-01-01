@@ -1525,6 +1525,18 @@ An app that controls the first mate on another Mac starts no core: its main proc
 
 **`src/core/` is the application** - the first mate agent, the crew supervisor, the model sessions, the durable inbox, jobs, the scheduler, quota, the account vault, routing, workspaces, memory, the stores, telemetry.
 The composition root (`src/core/services.ts`) keeps boot order.
+It runs five stretches of the start from files beside it, in this order, and each hands back what it made with its share of the services:
+
+- `homeStart.ts`: the saved-data check, the policy, the accounts and the database.
+- `homeRecord.ts`: the settings, runbooks, projects, forges and tasks.
+- `homeWork.ts`: this run's note, the event seam, the task protocol and the jobs.
+- `homeCrewReach.ts`: the containers, integrations, panels, decision models and browsers.
+- `homeStartEnd.ts`: the computer watches, boot recovery, the account cards, the first launch and the first quota reading.
+
+What an early stretch calls and a later one makes goes through one record, `homeLate.ts`, filled in as soon as each part is made.
+A stretch that awaits ends beside an await the start already had, since handing back lets waiting work run.
+No stretch imports another, so each keeps the tests that `services.ts` has (`scripts/unit-reach.ts`).
+
 `src/core/homeAccountStartup.ts` wires the home’s Pi and Claude account backends; `src/core/homeProjectGit.ts` wires project working copies and task Git routing.
 `src/core/homeRunNote.ts` opens this run's note and what reads how the run before it ended.
 In the subsystem folders, placed sessions, automatic placement, file-event recovery and the crew's answers to placed work are wired in `src/core/placed/`, outside-data retention in `src/core/integrations/`, the model session factories in `src/core/session/`, the minute clock, inbox, background jobs and first mate's seat in `src/core/orchestrator/`, the administrator policy in `src/core/policy/`, the task protocol, work presentation, crewmate records and leftover programs in `src/core/tasks/`, the Claude account cards, sign-in-again card and account upkeep in `src/core/accounts/`, the computer port in `src/core/computers/`, runbooks and projects in `src/core/runbooks/`, built-in Tailscale in `src/core/tailscale/`, web search in `src/core/search/`, dev observation in `src/core/observe/`, the update checker in `src/core/update/`, the sharing service in `src/core/sharing/`, the launch watch in `src/core/personal/`, the decision models and a program's questions in `src/core/decisions/`, the task browsers in `src/core/browser/`, and Secrets in `src/core/secrets/`.
@@ -1591,6 +1603,11 @@ answer an interrupt or,
 while idle,
 read a message it was asked about within a tick is stopped).
 The application yields an event-loop turn before each due registration, preserving that order and the tick's one clock reading while servicing input and I/O between passes.
+A pass that may rest between its parts registers with `registerParts` and runs over turns of about 8 ms (`src/core/turnParts.ts`),
+each a step under its name;
+the next pass waits for its last part,
+and a stop or its unregistration ends it at a rest.
+The idle ladder's reconcile is one (INF-24911).
 A tick still running never overlaps or accumulates a backlog, stopping cancels its remaining turns, and unregistering a pass while it yields prevents it from running.
 A registration whose synchronous duration reaches the freeze recorder's line (`FREEZE_THRESHOLD_MS`, 50 ms) prints it as `[ticker] <name>: <duration> ms synchronous`; this measures the registered call, not asynchronous work it starts, and a faster one prints nothing (`printSlowPass`).
 On a Mac the background's output is `run.log`, a file Node writes synchronously on the main thread, and a line for every step each minute held that thread on a busy disk (INF-14708); an alpha build keeps every step's time in the freeze recorder's pass record (`docs/freeze-recorder.md`, "The minute pass's steps").
@@ -1829,7 +1846,16 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `tests/e2e/login-search-path.spec.ts` is the binding test.
   The same `hostEnv()` carries git's environment once the composition root opens the git endpoint (`openGitRoute`): no terminal prompts, each signed-in host mapped onto the endpoint, and its credential helpers emptied so only the app's sign-in, added by the endpoint, ever answers for it - `hostEnv.gitSignIn.test.ts` proves it with real git.
   The app brings its OWN git (git integration phase 2, `docs/forge.md` "The app's own git"): `pnpm install` vendors dugite-native's git for both Mac architectures into gitignored `vendor/git/` (`scripts/ensure-bundled-git.ts`, pinned by the `dugite` version; dugite's own postinstall is off), host git runs it by path (`workspace/bundledGit.ts`, `git.ts`) and `hostEnv` puts `git-bin/` (one compiled `git` launcher that runs it, built for both chips into `vendor/git-bin/` by `scripts/build-git-launcher.ts`) first on every child's path; `INFINITARY_SYSTEM_GIT=1` falls back to the system git in dev/e2e, and `tests/e2e/app-git.spec.ts` is the binding test.
-- The scoped capability build (captain-approved 2026-08-19, design record `firstmate/data/fm3000-firstmate-capability-gap-s1/report.md` §7): discard checks unlanded work first (`workspaceService.taskWorkStatus`); card-worthy moments notify natively via one snapshot diff (`src/core/notifications.ts` - seed it with the boot snapshot or restored cards ping); routing downgrades are never silent (`RouteResult.servedBucket`); the feed persists through one shared mapping (`src/shared/feed.ts` - add feed lines only via the `broadcastEvent` seam in `src/core/services.ts`); the supervisor's 60s tick drives the quiet watchdog, the R1 gate sweep, and the durable-inbox ladder, while the R3 `Scheduler` ticks separately and both wake the agent only through the durable inbox's firstmate lane.
+- The scoped capability build (captain-approved 2026-08-19,
+  design record `firstmate/data/fm3000-firstmate-capability-gap-s1/report.md` §7):
+  discard checks unlanded work first (`workspaceService.taskWorkStatus`);
+  card-worthy moments notify natively via one snapshot diff (`src/core/notifications.ts` - seed it with the boot snapshot or restored cards ping);
+  routing downgrades are never silent (`RouteResult.servedBucket`);
+  the feed persists through one shared mapping (`src/shared/feed.ts` - add feed lines only via the `broadcastEvent` seam in `src/core/eventSeam.ts`);
+  the supervisor's 60s tick drives the quiet watchdog,
+  the R1 gate sweep,
+  and the durable-inbox ladder,
+  while the R3 `Scheduler` ticks separately and both wake the agent only through the durable inbox's firstmate lane.
 - Event-driven bash (R2) is crewmate-only now: contract v1 (`docs/orchestrator-contract.md`) removed the first mate persona's bash entirely (captain decision A, 2026-08-31, supersedes R2 for the orchestrator).
   Crewmate bash stays native and unjailed BY DESIGN; a custom tool sharing a Pi builtin's name replaces it (`src/core/pi/session.ts`, contract-tested), which is how the crewmate bash shadows Pi's blocking builtin; Claude crewmates are deliberately untouched.
   Job ends are the only wake - nothing polls - and each reaches its owner once, by the rules both computers share (`JobEnds`, `src/core/session/conversationRules.ts`): a job's row stays in `jobs` from its start until its owner's lane kept its end, an exit included, and each row found at boot is told once (`recoverAtBoot`), a crewmate's as its `job-exit` wake and the first mate's as a feed line that says only what the app knows.

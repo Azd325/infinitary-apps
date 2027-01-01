@@ -198,6 +198,10 @@ An allowance reader is a command the person gives the account that asks their hu
   The row offers it only while the account is on Claude Code access (`offersReader`).
 - **Running.**
   The command runs through the system's command interpreter from the person's home folder with `hostEnv()`, no input and no console window, as a custom connection's token command does (`runBoundedCommand` in `src/core/jobs/boundedCommand.ts`).
+  On macOS and Linux the shell takes the command from its environment,
+  through one fixed line,
+  and what the command starts does not inherit that variable;
+  on Windows the command is the shell's own line.
   At 60 seconds (`ALLOWANCE_READER_TIME_LIMIT_MS`) everything it started is stopped: its process group on macOS and Linux, its whole tree through taskkill on Windows.
   Standard output is read up to 16 KiB (`ALLOWANCE_READER_OUTPUT_LIMIT`), past which it is stopped too, and standard error is discarded.
   Nothing it prints is logged or kept but the windows read from it.

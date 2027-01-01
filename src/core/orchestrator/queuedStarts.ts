@@ -303,7 +303,9 @@ export class QueuedStarts {
       if (heldForSourceHome(this.core, taskId, record, ignoreAsk)) return;
       // Nor on a computer for one whose Runs on names a cloud sandbox that cannot take it now.
       if (cloud) {
-        if (await this.cloud.held(record, ignoreAsk)) return;
+        const held = await this.cloud.held(record, ignoreAsk);
+        if (held === "freed") return this.dispatchOnce(taskId, options);
+        if (held) return;
         if (moved()) return this.dispatchOnce(taskId, options);
         this.core.options.tasks.placement.setPlacementWait(taskId, null);
       }
@@ -333,6 +335,8 @@ export class QueuedStarts {
             )
           : undefined;
       const selected = choice && "computerId" in choice ? choice : undefined;
+      // Its record names the sandbox now: it starts there the way a task the person named for one does.
+      if (selected?.computerId === CLOUD) return this.dispatchOnce(taskId, options);
       // An added computer left out for a reason only a change ends: the
       // first mate hears it once per project, computer and reason, whichever
       // computer took the task (INF-1456).
@@ -468,7 +472,9 @@ export class QueuedStarts {
         return;
       }
       if (heldWithNoModel(this.core, record, routed, ignoreAsk)) return;
-      if (cloud && routed && this.cloud.heldForModel(record, routed, named, ignoreAsk)) return;
+      const unserved = cloud && routed && this.cloud.heldForModel(record, routed, named, ignoreAsk);
+      if (unserved === "freed") return this.dispatchOnce(taskId, options);
+      if (unserved) return;
       // The same sign-in wait here, read only once routing found nothing: a
       // model this computer serves with no account of its own never waits
       // on one.

@@ -294,6 +294,20 @@ The host then files one task under the project, "Bring the folder up to date", a
 Its shape carries the facts as `in_place`, a host stamp: the crewmate's working directory is the folder itself, with no working copy and no branch, and the task ships nothing, so it has no delivery, rigor or autonomy, no delivery tools and no merge card, and it runs on this Mac whatever the project's Runs on says.
 Its brief is filled from those facts at each start (`renderFolderRepairBrief`), how the fetch or git status failed among them: the crewmate judges whether the folder is safe to bring up to date, may set edits aside on a backup branch or a stash, and asks the captain on a card before it discards or overwrites anything, moves the folder off its default branch, pushes or opens a pull request.
 A later refusal on the same project while that task is open or active updates its facts, notes it, and tells its crewmate, with how its fetch or git status failed; it files nothing new.
+A refusal for uncommitted edits, another branch or no branch also names what holds the folder back in `in_place.blocker`, where it can be read (#3276).
+That is a digest of the checked-out branch, or the checked-out commit on no branch, the branch work goes into and that branch's local version (`ManagedCheckout.blockerOf`).
+It also covers each edited file's state, staged version, size, write time and change time.
+It keeps no contents.
+A cancelled or discarded repair holds for its digest while it is the project's latest closed one.
+A later merge with that digest files nothing and gives that repair the newer facts, and so does an app start that finds origin moved on.
+An app start keeps the version and the task of the last merge on it.
+A repair that failed does not hold for its digest, so the next merge files another, or an app start once origin has moved on.
+The merged task's note then says the folder was not brought up to date and names no repair.
+A new edit, another branch or, on no branch, another commit changes the digest, so the next merge files a repair.
+Edits inside another repository in the folder cannot be seen, so while git status lists one the folder gets no digest, and each merge files a repair unless one is open or active.
+Start again on a dropped repair with a digest keeps its `in_place` facts, so the new task works in the folder.
+It is refused while another folder repair stands for the project, naming that one, so two never work in the folder at once.
+A repair with no digest starts again as ordinary work.
 Once a minute the host reads each such folder without changing it (`WorkspaceService.folderCurrent`), and a task whose folder is clean, on its default branch and at or past the merged version closes as finished with a line saying so, unless its crewmate is mid-turn or one of its cards is up (`InPlaceWork.closeCurrentFolders`).
 That pass goes over every live task, and it reads the project only of work in place.
 A refusal for `no-origin` or `no-default-branch` read no default branch, so the minute's read takes it from the folder's own `origin/HEAD`, as the next merge's update does (INF-583).
@@ -319,7 +333,9 @@ A project with no address has nothing to clone from and no origin to be level wi
 At each app start, the computer that keeps the record reads every project with an address once, in the background (`InPlaceWork.checkFoldersAtStart`, `WorkspaceService.refreshAtStart`).
 A missing folder is left for the work that next needs it; a folder on another branch or on none is left alone without a fetch; one that cannot be read, git status included, or is level with or ahead of origin's default branch, is left as it is.
 A clean folder behind on its default branch is fast-forwarded, as after a merge, with one Activity line.
-One behind with edits or commits of its own gets the repair, with `noticed: "app-start"`, unless the captain dropped the project's latest repair while origin's default branch stood where it stands now; once that moves on, the next start files it again.
+One behind with edits or commits of its own gets the repair, with `noticed: "app-start"`.
+It gets none while origin's default branch stands where it stood when the project's latest dropped repair closed, whether cancelled, discarded or failed.
+Once that moves on, the next start files it again, unless that repair was cancelled for edits with the same digest, as after a merge.
 
 A pull request an abandoned task could not close gets the same kind of task (INF-549's sibling).
 When a discarded, cancelled or superseded task's pull request is refused its close (`TaskClosing.closeOpenPullRequest`), the host files one task under the project, "Close the pull request", with `in_place.pull` naming the pull request, its link and branch, the abandoned task, and what the host answered (`InPlaceWork.filePullRepair`); one stands per pull request.
@@ -586,6 +602,10 @@ The captain's verbatim words, constraints, delivery and escalation context are n
 Queued intent tasks render from saved intent at dispatch (escalations retain their host-authored context).
 
 A by-key `tasks` read carries the latest `outcome`, `card` and its words `card_words`, complete chronological `reports` with event ids, saved timeline `decisions`, the explicit `basis`, and the most recent pinned `brief`.
+Each card that asked a yes of the captain is listed in `consents` with where it stands now,
+who answered it and what that allows,
+and `card` and `card_words` say the same (`docs/delivery-rigor.md`,
+"Where a consent card stands").
 Each of `decisions` names who ended its card (`by`): the captain for their choice, its author for a withdrawal, which holds no action the captain chose (INF-2828, `docs/card-authoring.md` "A decision its author withdrew").
 It names `computer`, the computer the task's crewmate ran on, and `evidence_folder`, its evidence folder there, so a crewmate reports a file on another computer as a gap instead of searching for it (INF-1217, `docs/macos-privacy.md`).
 A crewmate's `tasks` also takes `projects`: true answers every project's key, name and folder instead of tasks; the first mate's has no such parameter, which keeps it out of the first mate's fixed context.
@@ -953,6 +973,7 @@ a closed task's leftover files removed,
 lint findings at a commit,
 a refused merge card.
 A note written before writers declared is news unless the host wrote it.
+Git hooks a working copy lacks are news too (`docs/forge.md`, "Hooks").
 
 A reply the captain typed under a card is recorded as the whole message its crewmate was sent.
 The steer's `data.words` says where the captain's own words sit in that text, a span rather than a copy (`replyWordsSpan`, `src/core/orchestrator/wakes.ts`), and Activity reads the card's title by `cardId`.
@@ -1124,7 +1145,15 @@ There a failed save and a copy in use are told: any other removal that fails is 
 
 A person can move or remove a task's copy and put a folder of their own at its path, so the path alone never says whose a folder is.
 Every cleanup asks one rule, `folderAtCopy` (`src/core/workspace/ownCopy.ts`), before it saves from, moves or deletes the folder at a task's place:
-a close, a discard, a purge, the start's retries, the removal after a move between computers, the start's pass over folders no record explains, and a joined computer's keep, retire and discard.
+a close,
+a discard,
+a purge,
+the start's retries,
+the removal after a move between computers,
+the start's pass over folders no record explains,
+a joined computer's keep,
+retire and discard,
+and the removal of that computer.
 
 - **The mark.**
   Each copy is marked as its task's when it is made or taken back (`markCopy`): a private ref, `refs/worktree/infinitary/copy-of/<task>`, in the copy's own git data.
@@ -1135,6 +1164,7 @@ a close, a discard, a purge, the start's retries, the removal after a move betwe
 - **A copy with neither mark nor note** was made before copies had them.
   A copy that a computer's own service handed over has a mark and no note.
   It is the task's while it has the task's own branch checked out in the task's repository; on any other branch, or detached, it is left.
+  Only a joined computer's own removal also takes it then, while the task is recorded as open there (`docs/helper/what-a-removal-leaves.md`).
   In the place of either copy, a person's worktree on the task's own branch still counts as the task's.
 - **A folder that is not the task's** stays exactly as it was.
   The task closes as with its copy missing: what its branch holds is saved, and the branch goes unless a working copy still has it checked out, as one the person moved does.
@@ -1150,6 +1180,8 @@ a close, a discard, a purge, the start's retries, the removal after a move betwe
   A discard keeps it at the home and lets it go on a computer that runs work.
   On either computer it also goes at the first start that finds nothing in the clone's place.
   Until then a computer that runs work keeps the task's data, which names the container, when the home asks to remove it.
+- **A start** that finds a folder with files and no `.git` at its task's place refuses and leaves it (`createTaskWorktree`): it can be a person's, or the task's own copy whose `.git` is gone.
+  A folder with no files in it is replaced.
 - **A move** to another computer or repository writes that line in place of the one that says the copy was removed.
   When the task's copy had stayed through an earlier try, the note's data also names the ref that holds its work (`helper/working-copy-in-use.md`).
 - **A folder no record explains** stays with one feed line at each start that says why: it is not marked as a task's own copy, or its project's folder is not where it was.
@@ -1551,7 +1583,7 @@ The query view omits a closing card or offer body only when it is identical to t
 Its action, submitted answers and other closing metadata remain in `resolution`; a differing historical body stays there too.
 The stored resolution is unchanged, and `taskResolutionBody` reads a closing body from its own field or the identical newest body.
 A by-key read is an overview (INF-8684 fix 3): it keeps every field of 1,000 characters or fewer (`TASK_OVERVIEW_FIELD_CHARACTERS`) and names each longer one, whether that field is its own text or JSON, and that field's length, under a note that each is one field read away.
-It keeps `resolution`, the captain's closing choice and answers, and `plan_parts` at any length while the read fits, so a non-default answer is never hidden behind a name (INF-439).
+It keeps `resolution`, the captain's closing choice and answers, `consents` and `plan_parts` at any length while the read fits, so a non-default answer is never hidden behind a name (INF-439).
 A closing body that `resolution` holds itself reads there as its words (`closingWords`, `src/core/pi/taskClosingWords.ts`), since its markup was most of what a closed task's read cost (INF-17284); the choice, the answers and every other part stay as saved.
 The index then also names `resolution` with its whole size and says that field read gives the markup.
 A card body identical to the offer's is not repeated there, and the index says so; a body of drawings alone, whose words are empty, stays markup.

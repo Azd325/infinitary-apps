@@ -96,6 +96,20 @@ To send your answers without choosing, press ⌘Enter (Ctrl+Enter on Linux and W
 - Each question with options ends with **Something else**.
   Pick it and write your own answer in the field that opens.
 
+## Taking back a choice
+
+A choice that closes its card waits 4 seconds before it is sent.
+The card leaves at once, and **Undo** stands where the card numbers were, with the name of your choice and a ring that empties as the time passes.
+
+- Press **Undo**, or ⌘Z (Ctrl+Z on Linux and Windows), and the same card is back with your picks, your words and your files, and nothing was sent.
+  In a field you have typed in since, ⌘Z undoes your typing instead.
+- While the pointer is on **Undo**, the time stands still.
+- Your next choice, on another card, sends the waiting one at once, and so does closing the window or quitting the app.
+
+Merges, permissions, **Got it** and **Decline** wait too.
+These go at once: **Put aside**, a choice that opens something, one that first asks you to confirm, and every choice on a Secrets card.
+If the card changes, or your first mate's computer goes out of reach, while a choice waits, the choice is not sent; the card comes back and says why.
+
 ## Old and new wording
 
 When a card asks you to confirm new wording for something already in force, such as a direction, an automation's prompt, a runbook or a project's instructions file, it shows the current wording beside the proposed wording.

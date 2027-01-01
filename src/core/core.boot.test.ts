@@ -1,5 +1,15 @@
+import { execFileSync } from "node:child_process";
 import { randomUUID, X509Certificate } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { dirname, join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
@@ -37,6 +47,8 @@ import { createKeyIdentity } from "./devices/identity";
 import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { ArrivingHeldError } from "./homeMove/arrivingHeld";
 import { JOINING_FILE, JOINING_STEPS_FILE, JoinHeldError } from "./homeMove/joinHere";
+import { RecordLeftError } from "./homeMove/leaveRecord";
+import { RECORD_LEAVING } from "./homeMove/record";
 import { absentKeychain, type HostCapabilities, type HostTaskBrowser } from "./host";
 import { type Core, startCore } from "./index";
 import { KnowledgeService } from "./knowledge/knowledgeService";
@@ -1553,6 +1565,73 @@ describe("a move placed or taken back on this computer", () => {
     expect(existsSync(signIn)).toBe(true);
     expect(existsSync(join(userData, JOINING_FILE))).toBe(false);
     expect(readFileSync(join(move, "arriving.json"), "utf8")).toBe(mark);
+  });
+});
+
+// INF-24173, from outside issue 2774: a computer whose first mate moved away kept the old record,
+// and once it no longer followed the new home it opened that record as a first mate stuck mid-move.
+describe("a record a first mate that moved away left here", () => {
+  const MOVED = "7c0f4b52-3f0e-4e0f-9d53-1f8f5a4f2f10";
+  /** The files under a folder this process has open, as the system lists them. */
+  function openUnder(folder: string): string[] {
+    const root = `${realpathSync(folder)}/`;
+    const open =
+      process.platform === "linux"
+        ? readdirSync("/proc/self/fd").map((fd) => {
+            try {
+              return readlinkSync(`/proc/self/fd/${fd}`);
+            } catch {
+              return "";
+            }
+          })
+        : execFileSync("lsof", ["-nP", "-p", String(process.pid), "-Fn"], { encoding: "utf8" })
+            .split("\n")
+            .map((line) => line.slice(1));
+    return [
+      ...new Set(
+        open.filter((path) => path.startsWith(root)).map((path) => path.slice(root.length)),
+      ),
+    ].sort();
+  }
+
+  function leftRecord() {
+    const userData = scratchDir("fm-core-left-record-");
+    const db = openDatabase(userData);
+    db.close();
+    mkdirSync(join(userData, "home-moving"));
+    writeFileSync(join(userData, "home-moving", "pending.json"), "{}\n");
+    writeFileSync(join(userData, RECORD_LEAVING), JSON.stringify({ move: MOVED }));
+    return userData;
+  }
+
+  it("goes aside before a first mate starts here, which opens a record of its own", async () => {
+    const userData = leftRecord();
+    const core = await startCore(fakeHost(userData).host, { onHomeMoved: () => {} });
+    const aside = join(userData, "moved-away", MOVED);
+    expect(existsSync(join(aside, "firstmate.db"))).toBe(true);
+    expect(existsSync(join(aside, "home-moving", "pending.json"))).toBe(true);
+    expect(existsSync(join(userData, RECORD_LEAVING))).toBe(false);
+    // A collection is made and opened on first use, and stays open.
+    expect(core.services.knowledge?.availability()).toEqual({ state: "ready" });
+    await core.dispose();
+    expect(openUnder(userData)).toEqual(
+      expect.arrayContaining(["firstmate.db", "knowledge/knowledge.db"]),
+    );
+    // Windows refuses to set aside a file this program has open, so none of the record stays open.
+    core.closeRecord();
+    core.closeRecord();
+    expect(openUnder(userData)).toEqual([]);
+  });
+
+  it("starts no first mate over it while it cannot move, and names what is held", async () => {
+    const userData = leftRecord();
+    writeFileSync(join(userData, "moved-away"), "in the way");
+    const refused = startCore(fakeHost(userData).host, { onHomeMoved: () => {} });
+    await expect(refused).rejects.toBeInstanceOf(RecordLeftError);
+    await expect(refused).rejects.toMatchObject({
+      refusal: { message: expect.stringContaining(userData) },
+    });
+    expect(existsSync(join(userData, "home-moving", "pending.json"))).toBe(true);
   });
 });
 

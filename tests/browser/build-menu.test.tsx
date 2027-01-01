@@ -5,6 +5,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { pressesGoAtOnce } from "../../src/renderer/src/app/storeTestKit";
 import { fakeBridge } from "./bridge";
 import { draftStandIn, seededHome, subscribed, untouchedDraft } from "./freshHome";
 import { speak } from "./languageSweep";
@@ -92,6 +93,7 @@ test("a plan's approval opens a menu of settings whose picks stand above it and 
   const keptPicks = () => bridge.requests("inf:cards:draft").at(-1)?.[1]?.buildSettings;
   await openSize();
   await openWindow(bridge);
+  pressesGoAtOnce();
   await bodyDrawn(TITLE);
   await stageAtRest();
 

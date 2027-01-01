@@ -1374,7 +1374,7 @@ An answer recorded before the question read the radar names the earlier question
 `merge1`,
 so it is never reused;
 the current version names each question's version,
-such as `merge16+reading11+words2`,
+such as `merge17+reading11+words3`,
 the merge question's served-bytes hash beside the first,
 so a change to either asks again;
 raising the reading version from `reading5` leaves earlier kept readings unread,

@@ -567,6 +567,7 @@
   },
   "recordNoteCrewGuidanceDropped": "一等航海士が、乗組員に届く前のメッセージを破棄しました：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "メッセージは届きませんでした（{why}）：{guidance}",
+  "recordNoteCrewHooksMissing": "この作業コピーにはプロジェクトの Git フックが足りないため、ここでのコミットやプッシュではそのチェックが実行されません。乗組員にフックを設定するよう伝えます",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "other": "コミット時の lint：指摘{count}件 - {summary}"
@@ -792,6 +793,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "一等航海士が担当の乗組員を中断しました",
   "recordNoteMergeWhyGuidanceChangedWork": "担当の乗組員が、あなたの新しいメッセージで承認済みの作業が変わると宣言しました",
   "recordNoteMergeWhyMergedOther": "プルリクエストが別のバージョンでマージされました",
+  "recordNoteMergeWhyNoLiveProof": "マージされるバージョンの実地検証がまだ承認されていません",
   "recordNoteMergeWhyNoPullDelivery": "プロジェクトがプルリクエストで届ける設定ではなくなりました",
   "recordNoteMergeWhyNotApprovedPull": "ブランチのプルリクエストが、承認されたものとは違います",
   "recordNoteMergeWhyNotOwnMerge": "このタスクは自動でマージしなくなりました",

@@ -194,7 +194,9 @@
     // The stack the views draw, which the card places' bounded check compares
     // each place against (tests/card-places.bounded.test.ts).
     "src/renderer/src/app/stack.ts",
-    "src/renderer/src/cards/browserRequest.ts"
+    "src/renderer/src/cards/browserRequest.ts",
+    // The time a press waits for Undo, which the last-turn journey runs its paused clock past.
+    "src/renderer/src/app/pressWait.ts"
   ],
   // Extension code, not app code. The e2e fixtures are renderer-shaped
   // modules type-checked by tsconfig.web.json against the real contracts and

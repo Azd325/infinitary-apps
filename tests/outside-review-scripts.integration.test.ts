@@ -21,7 +21,7 @@ import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWo
 import { scratchDir } from "./helpers/scratchDirs";
 import { AUTHOR, MAINTAINER } from "./helpers/turnWorld";
 
-type Step = { name?: string; run?: string; with?: Record<string, unknown> };
+type Step = { name?: string; uses?: string; run?: string; with?: Record<string, unknown> };
 const ROOT = resolve(import.meta.dirname, "..");
 type Jobs = Record<
   string,
@@ -30,6 +30,15 @@ type Jobs = Record<
 const jobsOf = (name: string) =>
   (loadYamlFile(`.github/workflows/${name}.yml`) as { jobs: Jobs }).jobs;
 const jobs = jobsOf("outside-review");
+
+/** A job's steps, with those of the action two workflows share in place of the line that uses it. */
+const SHARED = "./.github/actions/outside-checks";
+const withShared = (steps: Step[]): Step[] =>
+  steps.flatMap((step) =>
+    step.uses === SHARED
+      ? (loadYamlFile(`${SHARED}/action.yml`) as { runs: { steps: Step[] } }).runs.steps
+      : [step],
+  );
 
 /** Each project script a step names, in a `node` command or in github-script's own import. */
 const scriptsOf = (step: Step): string[] =>
@@ -66,8 +75,12 @@ cp -RL "$PROJECT_MODULES/$name/." "$prefix/node_modules/$name/"
 // "Cannot find package '@toon-format/toon'", while every test ran beside a filled node_modules. So did
 // intake-closing.yml's first run, 52723486256, in a job that installs nothing.
 it.each(
-  ["outside-review", "intake-closing"].flatMap((workflow) =>
-    Object.entries(jobsOf(workflow)).map(([id, { steps }]) => ({ workflow, id, steps })),
+  ["outside-review", "outside-checks", "intake-closing"].flatMap((workflow) =>
+    Object.entries(jobsOf(workflow)).map(([id, { steps }]) => ({
+      workflow,
+      id,
+      steps: withShared(steps),
+    })),
   ),
 )(
   "loads the scripts of $workflow's $id job with only what the job installed before them",

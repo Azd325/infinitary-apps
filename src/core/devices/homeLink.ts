@@ -428,7 +428,7 @@ export const HOME_WELCOME_TIMEOUT_MS = 10_000;
  * answer is what a ping waits behind when the link slows, so it is kept
  * small enough to drain between two pings on a slow upload.
  */
-const DEVICE_PACING: OutboxOptions = {
+export const DEVICE_PACING: OutboxOptions = {
   pieceBytes: 16 * 1024,
   aheadTrips: 2,
   aheadBytes: 1024 * 1024,

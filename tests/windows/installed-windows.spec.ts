@@ -40,6 +40,7 @@ import { LINK_WORDS } from "../../src/main/linkCommand";
 import { PERSON_WORD_ARG, WORD_TEMP_DIR } from "../../src/main/personWordArg";
 import { commandPipe, commandPipeHeld, RUN_LAST_STOP, RUN_MARKER } from "../../src/main/runCommand";
 import { BOOT_WORDS } from "../../src/main/startAtBoot";
+import { TAILSCALE_USAGE } from "../../src/main/tailscaleCommand";
 import { GIT_SETUP_WORDS } from "../../src/main/windowsGitSetup";
 import { windowsAppUserModelId } from "../../src/main/windowsStartup";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -747,6 +748,45 @@ test("the Windows installer installs for this person, offers Git, starts the com
     expect(set).toContain(BOOT_WORDS.windowsSet(user)[0]);
     await expectRunning("on");
     keepTask("task-from-start-at-boot.json");
+
+    await test.step("infinitary tailscale asks the running command: off, then on up to Tailscale's sign-in, then off", async () => {
+      const said = (args: string[], code = 0) => {
+        const run = spawnSync(executable, args, { encoding: "utf8", timeout: 60_000 });
+        const text = `${run.stdout ?? ""}${run.stderr ?? ""}`;
+        keep(`${args.join("-")}.txt`, `exit ${run.status}\n${text}`);
+        expect(run.status, text).toBe(code);
+        return text;
+      };
+      expect(said(["tailscale", "status"])).toContain(m.tailscaleIsOff());
+      expect(said(["tailscale", "up"], 2)).toContain(TAILSCALE_USAGE[0]);
+      // The start at sign-in is set, so only the address a phone away can reach is left.
+      const phone = said(["link", "--phone"]);
+      expect(phone).toContain("Infinitary.exe' tailscale on");
+      expect(phone).not.toContain("Infinitary.exe' start-at-boot");
+      // The installed app runs its own Tailscale helper. No one signs in: its page, or Tailscale's
+      // refusal of this PC's network, is as far as the command goes here.
+      const on = spawn(executable, ["tailscale", "on"], { stdio: "pipe" });
+      let page = "";
+      for (const stream of [on.stdout, on.stderr])
+        stream.on("data", (chunk) => {
+          page += String(chunk);
+        });
+      try {
+        await expect
+          .poll(
+            () =>
+              page.includes(m.tailscaleWaits()) ||
+              page.includes(m.settingsDevicesTailscaleSignInUnreachable()),
+            { timeout: 90_000 },
+          )
+          .toBe(true);
+        expect(on.exitCode).toBeNull();
+      } finally {
+        on.kill();
+        keep("tailscale-on.txt", page);
+      }
+      expect(said(["tailscale", "off"])).toContain(m.tailscaleIsOff());
+    });
 
     // Windows suspends the installed run whole (the captain on INF-17278: "this should only happen
     // when we're 100% sure the app is indeed bricked"). Its guard, at its real times, wakes it once

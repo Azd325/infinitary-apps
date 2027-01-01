@@ -96,6 +96,20 @@ Para enviar tus respuestas sin elegir, presiona ⌘Enter (Ctrl+Enter en Linux y 
 - Cada pregunta con opciones termina con **Otra cosa**.
   Elígela y escribe tu propia respuesta en el campo que se abre.
 
+## Deshacer una elección {#taking-back-a-choice}
+
+Una elección que cierra su tarjeta espera 4 segundos antes de enviarse.
+La tarjeta se va enseguida, y donde estaban los números de las tarjetas aparece **Deshacer**, con el nombre de tu elección y un anillo que se vacía a medida que pasa el tiempo.
+
+- Presiona **Deshacer**, o ⌘Z (Ctrl+Z en Linux y Windows), y vuelve la misma tarjeta con tus respuestas, tu texto y tus archivos, sin que se haya enviado nada.
+  En un campo en el que hayas escrito desde entonces, ⌘Z deshace lo que escribiste.
+- Mientras el puntero está sobre **Deshacer**, el tiempo se detiene.
+- Tu siguiente elección, en otra tarjeta, envía enseguida la que espera, y también lo hace cerrar la ventana o salir de la app.
+
+Las fusiones, los permisos, **Entendido** y **Rechazar** también esperan.
+Estas se envían enseguida: **Apartar**, una elección que abre algo, una que primero te pide confirmar y todas las de una tarjeta de Secrets.
+Si la tarjeta cambia, o la computadora de tu primer oficial queda fuera de alcance, mientras una elección espera, la elección no se envía; la tarjeta vuelve y dice por qué.
+
 ## Redacción antigua y nueva {#old-and-new-wording}
 
 Cuando una tarjeta te pide confirmar una nueva redacción para algo que ya está en vigor, como una directriz, la indicación de una automatización, un manual o el archivo de instrucciones de un proyecto, muestra la redacción actual junto a la redacción propuesta.

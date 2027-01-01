@@ -102,6 +102,9 @@ turns the card to its thread.
 The page tells the main process it is ready once the shown card is drawn and live, or with no card once the message box is drawn, or at the stack's own hold limit (`HOLD_LIMIT_MS`), past which the stack shows the card as it is; only then does the panel show, with the keys (`show()`), and without them only to say its first reads failed (`showInactive()`).
 As a nonactivating panel it takes the keys while the game stays the front app.
 
+A choice waits 4 seconds with Undo between the pager's arrows, as in the window (`primitives/predicted-changes.md`, "The wait before a send").
+One that leaves no card is sent at once instead, since the panel goes with its last card, and so is one still waiting as the panel is sent away.
+
 ## Keys and pointer
 
 The shown card takes focus as a card the window points at does (`focusCard`), so the first key reads or acts on that card.

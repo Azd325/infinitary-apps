@@ -1050,6 +1050,12 @@ export const cardMutationSchema = z.object({
    * its words alone (`card-mutation-left-out.md`).
    */
   leftOut: z.array(z.string()).optional(),
+  /**
+   * What the writer is told of the captain's unsent words its revision has
+   * no field for, naming the fields and never the words
+   * (`card-mutation-dropped-words.md`).
+   */
+  droppedWords: z.string().optional(),
   display: z.enum(["available", "held"]),
   responseId: z.string().optional(),
   refusal: z.string().optional(),

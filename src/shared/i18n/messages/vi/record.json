@@ -567,6 +567,7 @@
   },
   "recordNoteCrewGuidanceDropped": "Thuyền phó đã bỏ các hướng dẫn đang chờ gửi cho thủy thủ của nó: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "hướng dẫn đã không được gửi tới - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "bản sao làm việc này thiếu Git hook của dự án, nên commit hoặc đẩy lên từ đây sẽ bỏ qua các bước kiểm tra của chúng; thủy thủ được yêu cầu thiết lập lại",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "other": "lint khi commit: {count} phát hiện - {summary}"
@@ -792,6 +793,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "thuyền phó đã ngắt thủy thủ",
   "recordNoteMergeWhyGuidanceChangedWork": "thủy thủ của nó đã khai báo rằng hướng dẫn mới hơn của thuyền trưởng làm thay đổi công việc đã duyệt",
   "recordNoteMergeWhyMergedOther": "pull request đã được gộp ở một phiên bản khác",
+  "recordNoteMergeWhyNoLiveProof": "phiên bản sẽ được gộp chưa có kiểm chứng trực tiếp được chấp nhận",
   "recordNoteMergeWhyNoPullDelivery": "dự án không còn giao dưới dạng pull request",
   "recordNoteMergeWhyNotApprovedPull": "pull request của nhánh không phải là pull request đã được phê duyệt",
   "recordNoteMergeWhyNotOwnMerge": "tác vụ này không còn tự động gộp",

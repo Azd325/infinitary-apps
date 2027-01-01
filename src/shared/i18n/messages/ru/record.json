@@ -630,6 +630,7 @@
   },
   "recordNoteCrewGuidanceDropped": "Старпом отозвал сообщения, ждавшие члена экипажа: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "сообщения так и не доставлены — {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "в этой рабочей копии нет части Git-хуков проекта, поэтому коммит или отправка здесь пропускает их проверки; члену экипажа поручено их настроить",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "линтер при коммите: {count} замечание — {summary}",
@@ -873,6 +874,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "старпом прервал члена экипажа",
   "recordNoteMergeWhyGuidanceChangedWork": "член экипажа заявил, что более новое сообщение капитана меняет одобренную работу",
   "recordNoteMergeWhyMergedOther": "пул-реквест слит в другой версии",
+  "recordNoteMergeWhyNoLiveProof": "у версии, которая была бы слита, нет принятой проверки вживую",
   "recordNoteMergeWhyNoPullDelivery": "проект больше не сдаёт работу в виде пул-реквеста",
   "recordNoteMergeWhyNotApprovedPull": "пул-реквест ветки — не тот, что был одобрен",
   "recordNoteMergeWhyNotOwnMerge": "эта задача больше не сливается сама",

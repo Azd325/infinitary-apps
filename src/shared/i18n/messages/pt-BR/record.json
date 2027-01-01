@@ -609,6 +609,7 @@
   },
   "recordNoteCrewGuidanceDropped": "O imediato descartou orientações que aguardavam o tripulante: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "orientação nunca entregue - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "faltam hooks do Git do projeto nesta cópia de trabalho, então um commit ou push aqui pula as verificações deles; o tripulante é instruído a configurá-los",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint no commit: {count} apontamento - {summary}",
@@ -846,6 +847,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "o imediato interrompeu o tripulante",
   "recordNoteMergeWhyGuidanceChangedWork": "o tripulante dela declarou que a orientação mais recente do capitão muda o trabalho aprovado",
   "recordNoteMergeWhyMergedOther": "a solicitação de pull foi mesclada em outra versão",
+  "recordNoteMergeWhyNoLiveProof": "a versão que seria mesclada não tem validação ao vivo aceita",
   "recordNoteMergeWhyNoPullDelivery": "o projeto não entrega mais como solicitação de pull",
   "recordNoteMergeWhyNotApprovedPull": "a solicitação de pull do branch não é a aprovada",
   "recordNoteMergeWhyNotOwnMerge": "esta tarefa não mescla mais por conta própria",

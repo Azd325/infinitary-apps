@@ -1056,6 +1056,8 @@ The typed result's `leftOut` names the title,
 body or choices the write sent that differ from the card's,
 and `answering` true on a line that ends no captain question,
 and the receipt says each was left out.
+A revision that drops a field holding words the captain typed and has not sent carries `droppedWords`,
+which names the field and never the words (`docs/card-authoring.md`, "Words a revision has no field for").
 `firstmateLine.bounded.test.ts` checks the first mate's on five cards of someone else's and each state of seven fields (832 cases), and `sharedCards.test.ts` a crewmate's (32 cases).
 
 The record keeps who really wrote (migration `addCardContributions`).

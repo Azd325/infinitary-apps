@@ -19,12 +19,14 @@ import { shownCard, shownEntry } from "./stack";
  * finger on a card's body, which the door's frame keeps from the page, turns
  * the card under the door's own policy; Tasks shows the captain's tasks, with
  * search as its only button; Settings says the first mate's computer is live; and a choice pressed on
- * the phone reaches the first mate's computer. The layout itself is
+ * the phone is taken back by Undo beside the message box (outside issue #2904's approved plan), and
+ * reaches the first mate's computer once left alone. The layout itself is
  * tests/browser/phone-layout.test.tsx's.
  */
 
 const FIRST = "Choose the harbour for Friday";
 const SECOND = "Read the tide table";
+const THIRD = "Fuel the survey boat";
 const TASK = "Paint the harbour wall";
 
 /** Drags one finger sideways over the shown card's body, as a phone sends it. */
@@ -48,7 +50,7 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
   const userDataDir = scratchDir("infinitary-browser-phone-");
   const db = openDatabase(userDataDir);
   const cards = new CardStore(db);
-  for (const [index, title] of [FIRST, SECOND].entries())
+  for (const [index, title] of [FIRST, SECOND, THIRD].entries())
     cards.upsert({
       id: `harbour-${index + 1}`,
       title,
@@ -129,7 +131,22 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
     await settings.getByRole("button", { name: m.phoneCommonDone(), exact: true }).tap();
 
     await tab.getByRole("tab", { name: m.phoneTabHome(), exact: true }).tap();
-    await shownEntry(tab).getByRole("button", { name: "Take the east harbour", exact: true }).tap();
+    const east = shownEntry(tab).getByRole("button", {
+      name: "Take the east harbour",
+      exact: true,
+    });
+    await east.tap();
+    // The first card not read yet comes up (design skill CardStack), and the second one was.
+    await expect(shownCard(tab, THIRD)).toBeVisible();
+    const undo = tab.locator("[data-phone-undo] [data-card-undo]");
+    await expect(undo).toBeVisible();
+    // The arrows stay beside Undo (card-undo.spec.ts, the maintainer's ruling).
+    await tab.locator("[data-phone-undo] [data-phone-page=next]").tap();
+    await expect(shownCard(tab, SECOND)).toBeVisible();
+    await undo.tap();
+    await expect(shownCard(tab, FIRST)).toBeVisible();
+    await expect(tab.locator("[data-phone-undo]")).toHaveCount(0);
+    await east.tap();
     await expect(shownCard(tab, SECOND)).toBeVisible();
     await expect
       .poll(() =>

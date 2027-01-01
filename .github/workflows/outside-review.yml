@@ -15,7 +15,8 @@ name: outside-review
 # Fences, held by tests/outside-review-workflow.test.ts: it never starts on a
 # pull request event and never checks out a pull request's code; the list reads
 # it from git as text, and the checks job lays it over main's files as data,
-# where scripts/intake/review/load-guard.mjs refuses to load any of it as code;
+# in the steps outside-checks.yml runs too (.github/actions/outside-checks), and
+# scripts/intake/review/load-guard.mjs refuses to load any of it as code;
 # every job runs on GitHub's hosted Ubuntu, and the checks job alone uses a
 # cache, for pnpm and before it fetches the change; only the post job can write,
 # on main alone, with no agent and no plan token; that token is a secret of the
@@ -205,8 +206,6 @@ jobs:
       matrix:
         pick: ${{ fromJSON(needs.list.outputs.picks) }}
     env:
-      INDEX: ${{ matrix.pick.index }}
-      HEAD: ${{ matrix.pick.head }}
       VERSIONS: ${{ inputs.versions }}
       MAIN_THEN: ${{ matrix.pick.main }}
     steps:
@@ -228,31 +227,32 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         timeout-minutes: 5
         with: *checks-checkout
-      - uses: ./.github/actions/pnpm
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24
-      # Main's own packages, from main's own lockfile and with no install script,
-      # before any file of the change is on this machine. A trial compares with
-      # main as it was, in a folder of its own beside the checkout that runs it.
-      - name: Lay out main with its packages
+      # A trial compares with main as it was at its version's moment.
+      - name: Refuse a trial's pick that names no commit of main
         run: |
-          if [ -n "$VERSIONS$MAIN_THEN" ] && [ -z "$MAIN_THEN" ]; then
+          if [ -n "$VERSIONS" ] && [ -z "$MAIN_THEN" ]; then
             echo "::error::This trial's pick names no commit of main, and today's main may hold the answer."
             exit 1
           fi
-          git worktree add --detach "$RUNNER_TEMP/tree" "${MAIN_THEN:-HEAD}"
-          pnpm --dir "$RUNNER_TEMP/tree" install --frozen-lockfile --ignore-scripts
-      - name: Fetch the version as git objects
-        run: git fetch origin --no-tags --no-write-fetch-head "$HEAD"
-      - name: Run main's checks over it, loading none of it as code
-        run: |
-          mkdir -p "$RUNNER_TEMP/out"
-          node scripts/intake/review/checks.ts --tree "$RUNNER_TEMP/tree" --head "$HEAD" --out "$RUNNER_TEMP/out/checks-$INDEX.json"
+      # The steps outside-checks.yml runs too.
+      - uses: ./.github/actions/outside-checks
+        with:
+          head: ${{ matrix.pick.head }}
+          main: ${{ matrix.pick.main }}
+          out: ${{ runner.temp }}/out/checks-${{ matrix.pick.index }}.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: outside-review-checks-${{ matrix.pick.index }}
           path: ${{ runner.temp }}/out
+          retention-days: 14
+      # The name outside-checks.yml gives its own, so a crew reviewer finds
+      # either by the version. A trial's compares with an older main.
+      - if: ${{ !inputs.versions }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: outside-checks-${{ matrix.pick.head }}
+          path: ${{ runner.temp }}/out
+          overwrite: true
           retention-days: 14
 
   review:

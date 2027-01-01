@@ -506,9 +506,11 @@ export class TaskPlacement {
     return this.automaticFor(record) ? AUTOMATIC_COMPUTER : this.placementOf(record);
   }
 
+  /** Whether its start compares the places first. One Automatic sent to a cloud sandbox has its place and compares nothing. */
   automaticFor(record: PlacementRecord): boolean {
     return Boolean(
       this.options.automaticPlacement &&
+        record.placement?.snapshot.computerId !== CLOUD &&
         !record.branch &&
         !record.sessionFile &&
         (record.placement ||
@@ -824,10 +826,13 @@ export class TaskPlacement {
     const place = this.runsOnPlace(record, settled);
     const waiting = !settled && this.runsOnFor(record) === AUTOMATIC_COMPUTER;
     const wait = record.shape?.placement_wait ?? UNCOMPARED_WAIT;
+    const chose = record.placement
+      ? saidLine(placementReasonSaid(record.placement.snapshot))
+      : undefined;
     const reason: { text: string; said?: Said | undefined } | undefined = cloud
-      ? this.cloudReason(record, settled)
-      : record.placement
-        ? saidLine(placementReasonSaid(record.placement.snapshot))
+      ? (this.cloudReason(record, settled) ?? chose)
+      : chose
+        ? chose
         : !waiting
           ? undefined
           : record.startPolicy === "when-ready"

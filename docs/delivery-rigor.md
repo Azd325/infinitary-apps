@@ -381,11 +381,12 @@ At the merge offer the app still asks the merge question,
 and the card waits for the captain's click,
 its reason on it,
 when the cited direction changed or was retired between the task's start and the merge card,
-its own words were not read as permitting merges,
+its own words were not read as permitting merges or permit them only into a branch other than the project's main line,
 another direction forbids the merge (`banHolding`),
 its kept risk reading is missing or unsure,
 its risk rule is not met by the declared ratings as `mergeChoice` compares them,
-or the answer asks naming that direction (`startHold`,
+or the answer asks naming that direction,
+as it does where its words name a branch this merge does not go into (`startHold`,
 `src/core/decisions/mergeQuestion.ts`).
 Any other answer,
 unsure,
@@ -546,6 +547,8 @@ A card that declares parts is ready whether or not it also asks a question and w
 since its default approves those parts and answers the question in one press;
 it keeps both Critique and the settings menu ("Settings picked at approval" in `docs/task-graph.md`).
 A card with no parts whose planner declared it `asking` only asks, so it carries neither.
+A Save and defer that puts the plan back in the backlog (`savesToBacklog` in `src/shared/putOff.ts`) is part of a ready plan;
+a card whose default is that save, or with any other put-off, is no ready plan.
 The host adds the button as the card goes up (`withPlanCritique` in `planCritiques.ts`) as an action with `critique: true` and no effect, after the plan's own choices; no agent declares it, a body's script cannot press it, and the card lint does not count it among the author's two or three choices.
 The button shows while no critique runs on the version shown and none finished at it, and reads Critique again once a finished critique read an earlier version.
 A plan card's version is a digest of what its planner wrote on it (`planCardVersion`), recorded on the planner as `delivery.planCritique.shown` when the card goes up, so the host's own redraws are the same version and a planner's revision is a new one.
@@ -876,7 +879,11 @@ The host never infers a stop from a wait on the captain and keeps no round count
    The host reads nothing off the report's words: the code judgment is the verdict (`REVIEW_VERDICT_OF_CODE` - clear is a pass), the record refuses one that contradicts itself (clear code beside a finding that blocks, or code findings none of which block; `recordValidation`), and info findings ride a clear review because info never blocks (`findingsBlock` - blocking is an error or warning severity, or an ask-user action at any severity).
    A report with no typed review record, or one naming another head than the assigned commit, records nothing - a reviewer's acknowledgment ("standing by") is not a verdict, and the review stays open, so it still fails toward the human.
    The refusal names the assigned commit and evidence revision, the ones the record named, and the builder's newest commit.
-   The code judgment is the verdict as typed at every care; the reviewer's live-proof judgment is its own typed record beside it ("Careful live validation" below), which Careful's guidance has the reviewer give and the first mate read, and which the host reads only to attest the pull request.
+   The code judgment is the verdict as typed at every care;
+   the reviewer's live-proof judgment is its own typed record beside it ("Careful live validation" below),
+   which Careful's guidance has the reviewer give and the first mate read,
+   and which the host reads for two things alone.
+   It attests the pull request on it, and it lets a Careful merge by number go ahead without a click on it (`docs/forge.md`, "A requested merge").
    The verdict, the head read, the change reading taken at assignment and the risk land on the builder's delivery facts (`reviewVerdict`, `reviewSha`, `reviewChange`, `reviewRisk`, `reviewRiskNote`, `reviewedAt`) as a `review` timeline event whose data also names the review task; which review a builder's verdict came from is otherwise read off the parent edge (`TaskService.graph.verdictReviewOf`).
    The typed findings stay on the live-validation record, the findings wake carries them one line each, and the change record's version carries them with the verdict (`ChangeReview.findings`, `docs/task-record.md`).
    A pass carries to a later version whose stored change reading matches the review's reading, for the attestation and the record; no merge is held on it (INF-1876).
@@ -1567,7 +1574,7 @@ The last column names exceptions, not the normal owner.
 | `waits` | soft | record | close, merge | crewmate, outside, firstmate | a close or merge card while a wait on other work stands, and the first mate's own close as done while a gate the captain does not own holds the task | the override, or the captain's words on the close |
 | `parts` | soft | record | close, merge | crewmate | a close while the task's planned parts are open | `proceed_with_open`, the override, or the captain's words on the close |
 | `checks` | soft | record | merge | outside | a merge card or merge while the checks failed or are running | Merge anyway on the merge card, or the override |
-| `proof` | soft | record | close, merge | crewmate | the first mate's own close as done while its crewmate has not reported, its own pull request is open, or its unmerged work goes nowhere the close names; and the merge card while the live proof at its version is not accepted | the override, or the captain's words on the close |
+| `proof` | soft | record | close, merge | crewmate | the first mate's own close as done while its crewmate has not reported, its own pull request is open, or its unmerged work goes nowhere the close names; the merge card while the live proof at its version is not accepted; and a Careful merge of a pull request named by its number, without a click, while the live proof at that version is not accepted (`docs/forge.md`, "A requested merge") | the override, or the captain's words on the close |
 | `story` | soft | consent | publish, merge | crewmate | a GitHub or GitLab pull request opened, or merged, without its current published story | the override |
 | `other-branch` | soft | consent | publish, merge | crewmate | a pull request of a task given a branch (`into`), opened, offered or merged onto another one (`docs/forge.md`, "A task's own branch") | the override |
 | `escalation` | soft | made-up number | escalate | captain | a stronger model past the ladder's top | the captain names the model |
@@ -1661,7 +1668,7 @@ each `{question, values}`,
 and the host refuses a mark without it (`allowsRefusal`).
 It also refuses a `when` naming a question or value the body does not offer, a value two options share, or an option that arrives picked.
 When the click itself is the yes whatever is picked, the crewmate names every option of one required question, or asks on a card of its own with no question.
-The host draws a strip under the card's body saying what the click is kept as and, on one line, the answers it waits on as alternatives,
+The host draws a strip under the card's body saying what the click would allow, that nothing is allowed before it and, on one line, the answers it waits on as alternatives,
 and keeps the offer on the task beside the card's offer (`delivery.allowanceOffers`);
 a revision without a mark offers none.
 Only the captain's own click on that action,
@@ -1717,6 +1724,42 @@ Two cards that carry a yes are still the answer:
 one its crewmate marked `answering`,
 and the plan card whose parts or steps the task's offer names (`planCardOf`; an empty list names nothing),
 so approving a plan whose Build button also carries a yes closes the plan as before.
+
+### Where a consent card stands
+
+A by-key `tasks` read, its `card` and `card_words` fields and a card read (`tasks card`) say where a card that asks a yes stands now and who answered it,
+from one owner (`ConsentCards` and `consentStanding`,
+`src/core/orchestrator/consentStanding.ts`;
+outside #2906).
+It is worked out at each of these reads from typed facts:
+the yes the card offers (`delivery.allowanceOffers`),
+the yes the app keeps (`delivery.captainAllowances`),
+the row a yes taken back leaves,
+and how the card ended;
+never from the card's words or the pressed button alone,
+so there a card saved before the owner existed reads the same as one shown today.
+
+| State | When | Who answered |
+| --- | --- | --- |
+| `waiting` | The card is open or set aside | nobody yet |
+| `yes` | The captain chose the yes on this version and the app keeps it | captain |
+| `declined` | They chose another action, or the yes's button with no answer the `when` names | captain |
+| `not-kept` | They chose the yes and the app keeps none from that click | captain |
+| `put-off` | They chose an action with `until`, or put it off in words | captain |
+| `withdrawn` | It closed with no choice of the captain's: its author withdrew it, its own script pressed a button, or the app closed it | crewmate or app, else whom the record names |
+| `taken-back` | They gave the yes and took it back since | captain |
+
+The by-key read lists each in `consents`, the card read carries its own in `consent`,
+and the same words stand in `card`, `card_words` and the card read's body where the strip the captain sees is drawn (`bodyWithStanding`);
+a stopped call's strip, which shows the exact call, stays beside them.
+The words name the state, what the card asked for, and any earlier yes on the same card, which stands for what it covered then.
+The answer to the emit that put the card up says it waits,
+and a conversation that replaces the task's earlier one reads the same line for each card still waiting (`restartStanding.ts`), unless the task is a review.
+Any other read that quotes a card gives its words as they were saved,
+such as the task read's `timeline` field, the words a text search matched and the first mate's digest of its open cards (`openCardDigest`).
+A card saved before the owner existed can still say there that its yes "is kept", so only the reads named above say whether it was given.
+The captain's own card keeps the strip, since it says what their click would do.
+A crewmate that closes its own unanswered consent card wakes the first mate as that turn ends, whatever still runs (`docs/report-sort.md`, "A consent card closed unanswered").
 
 ### Who reads a kept yes
 
@@ -2029,10 +2072,12 @@ Before a captain merge approval, an update from the default branch with other fi
 The existing code-review carry still covers an unchanged change; an unavoidable update reviews only its code difference, not the whole change again.
 New evidence at the same commit also needs review, without a dummy commit.
 The host counts no findings rounds and keeps no allowance or reset for them: each typed review of a version-and-evidence pair is one more entry in the review history.
-The current accepted pair is what Careful's guidance asks for before the push, the pull request and the merge card; the host reads it only to attest the pull request (`docs/forge.md`, "No-mistakes' attestation").
+The current accepted pair is what Careful's guidance asks for before the push, the pull request and the merge card.
+The host reads it to attest the pull request (`docs/forge.md`, "No-mistakes' attestation").
+It also reads it to let a Careful merge of a pull request named by its number go ahead without a click (`docs/forge.md`, "A requested merge").
 Raising care on open work serves the Careful section in the policy notice; lowering care removes nothing from the record.
 A reviewer's live-proof judgment stands beside its code verdict in the typed record, and the first mate relays what it says.
-Required checks, autonomy and separate merge consent are unchanged.
+Required checks and separate merge consent are unchanged; autonomy waits for accepted proof only on that merge by number.
 
 ### Repairs after approval
 

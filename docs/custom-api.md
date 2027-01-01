@@ -256,7 +256,12 @@ A computer that runs work takes several checks of one draft at once only once it
 **Connect with → Token command** replaces the fixed key with a command the person types in the connection form.
 The command may use any syntax the system command interpreter accepts, including pipes and chained commands.
 Save and Fetch from server show the full command and approve running it on the computer that keeps the connection, with the person’s access, as well as sending its token to the displayed address.
-The command runs from that person’s home, not a project, with `hostEnv()`; it is unrestricted code, not a sandbox or protected Secrets recipient.
+The command runs from that person’s home,
+not a project,
+with `hostEnv()`,
+started the way an allowance reader is ([Allowance](quota.md#an-allowance-reader));
+it is unrestricted code,
+not a sandbox or protected Secrets recipient.
 No project file, model reply, discovery list or Claude settings supplies this command.
 Changing it or its interval creates a new candidate and requires the existing checked replacement flow.
 The private connection record keeps command settings, never the produced token, and the view returns those settings for Edit.

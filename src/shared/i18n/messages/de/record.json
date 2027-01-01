@@ -588,6 +588,7 @@
   },
   "recordNoteCrewGuidanceDropped": "Der erste Offizier hat wartende Hinweise für ihr Crewmitglied verworfen: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "Hinweise nie zugestellt – {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "Git-Hooks des Projekts fehlen in dieser Arbeitskopie, deshalb laufen ihre Prüfungen hier bei einem Commit oder beim Pushen nicht; das Crewmitglied wird angewiesen, sie einzurichten",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "Lint beim Commit: {count} Befund – {summary}",
@@ -819,6 +820,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "der erste Offizier hat das Crewmitglied unterbrochen",
   "recordNoteMergeWhyGuidanceChangedWork": "Ihr Crewmitglied hat erklärt, dass die neueren Hinweise des Kapitäns die bestätigte Arbeit ändern",
   "recordNoteMergeWhyMergedOther": "der Pull Request wurde in einer anderen Version zusammengeführt",
+  "recordNoteMergeWhyNoLiveProof": "für die Version, die zusammengeführt würde, ist keine Live-Prüfung akzeptiert",
   "recordNoteMergeWhyNoPullDelivery": "das Projekt liefert nicht mehr als Pull Request",
   "recordNoteMergeWhyNotApprovedPull": "der Pull Request des Branches ist nicht der bestätigte",
   "recordNoteMergeWhyNotOwnMerge": "diese Aufgabe führt nicht mehr selbst zusammen",

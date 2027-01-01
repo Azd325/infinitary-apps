@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createReadStream, lstatSync } from "node:fs";
 import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
-import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
+import { changeHostOf, changeRequestKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
 import { servedNumber } from "@shared/i18n/format";
 import { INTEGRATION_KIND_NAMES, type IntegrationApprovalChoice } from "@shared/integrations";
@@ -39,7 +39,7 @@ import {
   smallerPage,
 } from "../forge";
 import { fieldsRefusal } from "../forge/answerFields";
-import { apiDialectAt, fromPlace, heldFrom, PlaceholderPathError, rawApiKind } from "../forge/api";
+import { apiDialectAt, fromPlace, heldFrom, PlaceholderPathError } from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { callsByTask } from "../forge/callOwners";
 import { readingRun, runReadIn } from "../forge/hostCalls";
@@ -64,6 +64,7 @@ import {
   shapeFacts,
   standingYes,
 } from "../yeses/outsideYeses";
+import { guardOpening } from "./changeOpening";
 import { render, rendered } from "./gatewayAnswer";
 import {
   accountAskFields,
@@ -1032,7 +1033,10 @@ export class GithubGatewayService {
     );
   }
 
-  /** Raw JSON writes cannot bypass this task's all-attachments-first publication barrier. */
+  /**
+   * Raw JSON writes cannot bypass the all-attachments-first publication barrier of this task's own
+   * change; an opening from any other branch goes on to the checks every write meets.
+   */
   private guardPresentationWrite(
     taskId: string,
     forge: Forge,
@@ -1050,10 +1054,7 @@ export class GithubGatewayService {
       .replace(/\/+$/, "");
     const kind = apiDialectAt(forge.kind, forge.host) ?? "github";
     if (route.method === "POST" && rest === KIND_REST[kind].opensChange)
-      throw new ForgeError(
-        "refused",
-        `Use ${appTool("prepare_change")} and ${appTool("open_change")} to publish this task's saved story with its ${CHANGE_REQUEST_HOSTS[rawApiKind(forge.kind) ?? "github"].changeWord}. Native media hosts confirm every selected attachment first.`,
-      );
+      guardOpening(this.options.tasks, taskId, forge, kind, route, body);
     // Every change keeps its own story (INF-2490), so each one's description is guarded.
     const delivery = record?.delivery;
     const changes = record ? this.options.tasks.changesFor(taskId) : [];

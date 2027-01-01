@@ -170,7 +170,15 @@ Every other provider's work reaches the same collector, and a managed setup's, i
   It prices each call from the logs as before, so cost limits stay live (a batch over 1 MiB is passed on unpriced, up to the collector's default 20 MiB), and posts each batch's bytes unchanged to the collector, over OTLP/HTTP or as one gRPC call on a channel kept between batches (`collectorChannel`, the same one the usage report uses); the collector's answer goes back to the client's exporter, a gRPC status OTLP names retryable or no answer as 503 and any other as 400, so the client's own retries apply and a repeated batch is priced once.
   The setup's other keys, such as `OTEL_RESOURCE_ATTRIBUTES`, an export interval or the switches that put prompts in the logs, reach the client unchanged, so the company receives what Claude's client would have sent; traces stay off.
 - **Headers.**
-  The setup's static headers and what its header command prints (run with the session's environment, at most once each 29 minutes, as Claude Code runs it) ride each post; they are held in memory only, redirects are not followed, and a failed command sends without its headers, leaves one log line without its output and runs again after 10 seconds.
+  The setup's static headers and what its header command prints (run with the session's environment,
+  at most once each 29 minutes,
+  as Claude Code runs it,
+  through `runBoundedCommand`,
+  which stops everything it started at ten seconds) ride each post;
+  they are held in memory only,
+  redirects are not followed,
+  and a failed command sends without its headers,
+  leaves one log line without its output and runs again after 10 seconds.
 - **Certificates.**
   A secure collector is checked as Claude's client checks it: against the file `OTEL_EXPORTER_OTLP_CERTIFICATE` names, which replaces every other authority, or else against Node's own list with any `NODE_EXTRA_CA_CERTS` and the computer's trusted certificates as Node read them when the app started, less those past their end date.
   `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE` and `OTEL_EXPORTER_OTLP_CLIENT_KEY` are sent as a pair, over OTLP/HTTP and gRPC alike; each key's signal form (`OTEL_EXPORTER_OTLP_LOGS_CERTIFICATE`) wins over the general one, an empty one reads as unset, and a path resolves against the folder the client runs in.

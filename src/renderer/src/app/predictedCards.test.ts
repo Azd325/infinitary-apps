@@ -6,7 +6,7 @@ import { noteNativeFocusPress } from "./presses";
 import { PRESS_WAIT_MS } from "./pressLedger";
 import { stackOf } from "./stack";
 import { useShellStore } from "./store";
-import { card, DECIDE, resetShell, settle, throughDoor } from "./storeTestKit";
+import { card, DECIDE, pressesGoAtOnce, resetShell, settle, throughDoor } from "./storeTestKit";
 
 /**
  * The approved plan for "almost every action i take has a delay": where a
@@ -70,7 +70,10 @@ function shown(home: { list?: Card[]; thread?: CardMessage[] } = {}) {
   return { answers, cards, sent: held };
 }
 
-beforeEach(resetShell);
+beforeEach(() => {
+  resetShell();
+  pressesGoAtOnce();
+});
 afterEach(() => {
   state().forgetCards();
   vi.useRealTimers();

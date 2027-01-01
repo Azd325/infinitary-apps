@@ -8,6 +8,7 @@ import { useShellStore } from "./store";
 // it would build itself from slices that have not loaded yet.
 
 import { appearanceSlice } from "./appearance";
+import { noteLink } from "./sentChanges";
 
 /**
  * What the window store's test files share (store.test.ts and one file per
@@ -65,9 +66,11 @@ export const viewOfOlderHome = {
 /**
  * Puts the whole store back as it was created: every slice's state and actions. The look's
  * slice is made anew, since its saver holds the last saved look outside the store's state,
- * and unit files share a worker: a kept saver hands one file's look to the next.
+ * and unit files share a worker: a kept saver hands one file's look to the next. The link is
+ * kept outside the store too, and one left lost would drop the next file's waiting presses.
  */
 export function resetShell(): void {
+  noteLink(null, { role: "home", left: null });
   useShellStore.setState(
     {
       ...useShellStore.getInitialState(),
@@ -75,6 +78,15 @@ export function resetShell(): void {
     },
     true,
   );
+}
+
+/**
+ * Sends each press as it is made, as a press the window draws nothing of goes, for a file whose
+ * subject is the request and its answer; the wait for Undo is waitingPress.test.ts's. Until the
+ * next `resetShell`.
+ */
+export function pressesGoAtOnce(): void {
+  useShellStore.setState({ holdPress: () => false });
 }
 
 /** The card requests a stand-in answers, by the channel each one leaves on (src/preload/api.ts). */

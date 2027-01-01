@@ -160,8 +160,9 @@ Tus otros primeros oficiales se quedan, y un primer oficial guardado en la compu
 En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial de la computadora que estás usando, y la pregunta antes de unirse dice cuál de las dos cosas hace.
 Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
 
-Con más de uno, la esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
-Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.
+La esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
+Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para abrir un menú: lista cada primer oficial y si responde desde aquí, para que puedas cambiar, y luego **Conectar con un primer oficial existente**, que abre **Unirse por su dirección**, y **Gestionar primeros oficiales**.
+Donde unirse reemplazaría al primer oficial de la computadora que estás usando, esa esquina queda vacía.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
 La fila de cada primer oficial en Configuración → **Dispositivos** ofrece **Salir**, se muestre o no.
@@ -235,7 +236,6 @@ Infinitary le envía a esa computadora el historial del proyecto, y el trabajo d
 
 Cuando la app elige la computadora para una tarea, tus directrices permanentes pueden decir cuál toma trabajo, como «haz el trabajo de facturación en la iMac» o «no mientras la estoy usando».
 Las lee cuando empieza la tarea, y la tarea espera mientras una directriz mantiene el trabajo nuevo fuera de una computadora por ahora.
-Solo sigue una directriz sobre si alguien usa una computadora cuando elige uno de tus propios modelos, no **Jev** ni otro modelo de decisión.
 Una computadora con Linux no puede saber si alguien la está usando.
 Una tarea que inicias con **Empezar ahora** empieza de todos modos.
 Configuración → **Dispositivos** cita la directriz en la fila de cada computadora, y la **Actividad** de la tarea dice qué directriz siguió.
@@ -345,10 +345,14 @@ Lo que esa computadora ya ejecutaba para ti pasa a ser de tu primer oficial: sus
 Si tu primer oficial se mudó ahí con una versión anterior, hace lo mismo la primera vez que se inicia después de una actualización, y Actividad lo dice una vez; si no puede, la fila de esa computadora en Configuración → **Dispositivos** lo dice, su trabajo sigue funcionando como antes y tu primer oficial lo vuelve a intentar después de su próxima actualización.
 Cuando a una computadora le falta el espacio en disco que necesita la mudanza, **Buscar espacio para liberar** bajo esa línea le pide a tu primer oficial que revise ahí; su tarjeta lista lo que se puede quitar, y no se borra nada que no elijas.
 
+Si la computadora nueva deja de responder mientras se mudan tus tareas iniciadas, la mudanza lo dice y vuelve a preguntarle durante un minuto antes de darse por vencida.
 Mientras la mudanza termina ahí, Infinitary en la computadora nueva abre solo una ventana que dice que tu primer oficial se está mudando a ella; vuelve a abrirlo en unos minutos.
 Si la mudanza no puede terminar, la computadora nueva deshace lo que cambió la mudanza, y tu primer oficial vuelve a iniciarse donde estaba.
 Cuando un programa de ahí tiene abierto un archivo que hace falta para eso, las dos computadoras nombran el archivo: cierra ese programa y la computadora nueva sigue por sí sola.
 Todo lo que tu primer oficial escribió ahí antes de eso se conserva y nunca se borra, y la computadora que dejó nombra la carpeta.
+
+Después de la mudanza, la computadora que dejó tu primer oficial aparta sus archivos anteriores, sin borrar nada.
+Cuando otro programa de ahí tiene abierto uno de ellos, Infinitary nombra el archivo: cierra ese programa y elige **Volver a intentar**, o reinicia esa computadora.
 
 ## Guardar una copia en otra computadora {#keep-a-copy-on-another-computer}
 

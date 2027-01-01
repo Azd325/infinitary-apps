@@ -999,6 +999,16 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       },
     },
   },
+  // Main's checks of one outside version, asked for by its reviewer (outside-checks.yml,
+  // docs/outside-intake.md "Main's checks from GitHub").
+  {
+    file: "outside-checks.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: { event_name: "workflow_dispatch", ref: "refs/heads/main" },
+      inputs: { number: "50", commit: "b".repeat(40) },
+    },
+  },
   // The measured test times' refresh (test-times.yml, docs/test-cohorts.md
   // "Balanced groups"): its daily run, and a run started by hand.
   {

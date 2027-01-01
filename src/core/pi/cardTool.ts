@@ -174,7 +174,7 @@ export function emittedAction(action: {
 }
 
 /**
- * The first mate's own card shown with a thread line (INF-5202): its id and
+ * The first mate's own card shown with words after its receipt, such as a thread line's (INF-5202): its id and
  * the words saying what that line did to the captain's question.
  */
 export type ShownWithLine = { shown: string; line: string };

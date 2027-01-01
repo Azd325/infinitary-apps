@@ -588,6 +588,7 @@
   },
   "recordNoteCrewGuidanceDropped": "The first mate dropped guidance waiting for its crewmate: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "guidance never delivered - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "Git hooks of the project are missing from this working copy, so a commit or push here skips their checks; the crewmate is told to set them up",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint at commit: {count} finding - {summary}",
@@ -819,6 +820,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "the first mate interrupted the crewmate",
   "recordNoteMergeWhyGuidanceChangedWork": "its crewmate declared that the captain's newer guidance changes the approved work",
   "recordNoteMergeWhyMergedOther": "the pull request merged at a different version",
+  "recordNoteMergeWhyNoLiveProof": "the version it would merge has no accepted live validation",
   "recordNoteMergeWhyNoPullDelivery": "the project no longer delivers as a pull request",
   "recordNoteMergeWhyNotApprovedPull": "the branch's pull request is not the one approved",
   "recordNoteMergeWhyNotOwnMerge": "this task no longer merges on its own",

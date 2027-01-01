@@ -1,11 +1,16 @@
 import {
   CARD_ANSWER_NAME_MAX,
+  CARD_ANSWER_TEXT_MAX,
   CARD_MAX_ANSWERS,
   CARD_QUESTION_LABEL_MAX,
   CARD_QUESTIONS_MAX_BYTES,
   CARD_WRITTEN_MAX,
+  KEPT_WORDS_ANSWER,
   LAST_QUESTION_ANSWER,
   OPENED_TEXT_ANSWER,
+  SENT_WORDS_ANSWER,
+  TYPED_QUESTION_ANSWER,
+  TYPED_WORDS_ANSWER,
 } from "../cardAnswers";
 import { OWN_SPELLING, SPELLINGS } from "../codeNames";
 import { FACT_GAP } from "../factGap";
@@ -249,6 +254,11 @@ export const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var NAME_MAX = ${CARD_ANSWER_NAME_MAX};
   var OPENED = ${JSON.stringify(OPENED_TEXT_ANSWER)};
   var LAST_QUESTION = ${JSON.stringify(LAST_QUESTION_ANSWER)};
+  var KEPT = ${JSON.stringify(KEPT_WORDS_ANSWER)};
+  var TYPED = ${JSON.stringify(TYPED_WORDS_ANSWER)};
+  var TYPED_QUESTION = ${JSON.stringify(TYPED_QUESTION_ANSWER)};
+  var SENT = ${JSON.stringify(SENT_WORDS_ANSWER)};
+  var ANSWER_TEXT_MAX = ${CARD_ANSWER_TEXT_MAX};
   var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
   var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
   var WRITTEN_COUNT_FROM = ${Math.ceil(COMPOSER_COUNT_FROM * CARD_WRITTEN_MAX)};
@@ -274,7 +284,7 @@ ${FRAME_SCROLL_BAR_SCRIPT}
   var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, fill: null, late: [], filling: false, applying: false, acted: false, settings: new Map(), staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, opened: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null };
+  var form = { on: false, locked: false, fill: null, late: [], filling: false, applying: false, acted: false, settings: new Map(), staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, opened: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null, kept: {}, keptDrawn: {}, keptBlock: null, carried: {}, typed: new WeakSet(), wrote: {} };
   var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${DIRECTION_ID_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
   var DIRECTION_REVISION_MARK = ${JSON.stringify(DIRECTION_REVISION_MARK)};
@@ -1244,4 +1254,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-vE+KLMXvz8UKkyb68hhCKFkXdKJSlun8hE0vZj18ApQ=";
+export const FRAME_BRIDGE_SHA256 = "sha256-wQNiuelX3tSiDy28BVm4b+JvaOUvdaYu2yalM7DI6xA=";

@@ -72,13 +72,13 @@ This computer reaches it there now."
 
 **Several first mates** (the captain's ask: "let's plan a similar functionality on desktop app", after the phone's).
 A desktop keeps several first mates and shows one at a time; every first mate shows with this computer's own look.
-With one kept, the top line is the one above.
-With more than one, the line is a button, the switcher: the line it would show, then a 12 px chevron at `--fg-2`, with no frame, a `--radius-s` hover wash and the focus ring.
+The line is a button, with one kept as with several: the line it would show, then a 12 px chevron at `--fg-2`, with no frame, a `--radius-s` hover wash and the focus ring.
 For this computer's own first mate the line reads an `ok` dot, named "Your first mate on Mac mini", and this computer's name at `--text-base --fg-1` weight 500; for another, the top line with its contact, its dot no Tab stop inside the switcher.
-Its name for a screen reader is "Switch first mate, showing MacBook Pro", and its tooltip "Switch first mate ⌘I".
+With several kept, its name for a screen reader is "Switch first mate, showing MacBook Pro", and its tooltip "Switch first mate ⌘I"; with one, "Your first mates, showing MacBook Pro" and "Your first mates ⌘I".
+An untouched first mate, one beside a command and one whose organization lets no other be shown keep an empty top left.
 A press or ⌘I opens a `MenuPanel` in place, 4 px under the line and at least 240 px wide, named "Your first mates":
 - each first mate by its computer's name, the shown one checked, with a `--text-sm --fg-2` line under it: "Shown now", "On this computer" for this computer's own, "Answers now", "Not answering from here", "Cannot control it" for one whose Can control your first mate is off for this computer, which stays in the list but cannot be picked, followed, while its computer is out of reach and its work runs here, by an item "Take over from MacBook Pro" with the line "MacBook Pro is out of reach." that opens its row in Settings → Devices with Take over's question asked (until MacBook Pro said what taking over needs, the item carries the never-told line instead and cannot be picked), or "Checking…" while its link dials;
-- a separator, then "Add another first mate" and "Manage first mates", which open Settings → Devices at its first mates, Add another first mate's chips focused for the first.
+- a separator, then "Connect to an existing first mate" and "Manage first mates", which open Settings → Devices at its first mates, the first with Join by its address open and its field focused; the first is left out where this computer's organization lets no other first mate be shown.
 
 Focus lands on the shown one; the arrows walk the items, Return or Space picks, and Escape closes the menu and returns focus to the line.
 Picking another starts the window over on it, as joining does; picking the shown one only closes the menu.

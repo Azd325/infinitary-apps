@@ -10,7 +10,7 @@ import {
   dropReviewKeys,
   sameDropReview,
 } from "@shared/recordDrop";
-import type { WorkShape } from "@shared/routingPolicy";
+import { startsAgainInFolder, type WorkShape } from "@shared/routingPolicy";
 import type { DropTaskReview } from "@shared/taskLifecycleOps";
 import {
   type BacklogStart,
@@ -141,7 +141,13 @@ export class TaskStarts {
     const key = keyOrId(record);
     if (record.kind !== "work" || record.status !== "dropped")
       return `${key} is not dropped work. Only dropped work starts again.`;
-    const replacement = this.tasks.graph.replacementOf(id);
+    // The project's standing folder repair stands in for one that would work in
+    // the same folder beside it (#3276).
+    const standing =
+      record.repoId && startsAgainInFolder(record.shape?.in_place)
+        ? this.tasks.standingFolderRepair(record.repoId)
+        : undefined;
+    const replacement = this.tasks.graph.replacementOf(id) ?? (standing && keyOrId(standing));
     if (replacement) return `${replacement} already replaces ${key}. Open that task instead.`;
     if (this.tasks.graph.children(id).length)
       return `${key} has parts. Start a part again instead.`;

@@ -361,6 +361,11 @@ export type FirstmateApi = SignInsApi & {
      * an answer applied after the fence is applied in push order.
      */
     fence: () => Promise<void>;
+    /**
+     * The app quits or shows another first mate: `leave` sends what the
+     * window still holds, and the app waits for it a moment.
+     */
+    onLeaving: (leave: () => Promise<void>) => () => void;
   };
   conversation: {
     /** Send one user turn to the Firstmate agent (the orchestrator). Accepts string for backward compat or {text?, images?, visibleCardId?, taskId?} for attachments, the on-screen card, and the task it points at. */
@@ -633,10 +638,10 @@ export type FirstmateApi = SignInsApi & {
     adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
     runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
     macPrompt: (taskId?: string) => Promise<MacPrompt | null>;
-    /** How the container apps of the first mate's computer (null) or one that runs work are now, with its virtual machine apps where asked; null where it cannot say. */
+    /** How the container apps of the first mate's computer (null) or one that runs work are now, with its virtual machine apps, WSL and Hyper-V where asked; null where it cannot say. */
     containerApps: (
       deviceId: string | null,
-      guests?: { guests: true },
+      more?: import("./runsIn").GuestsToo,
     ) => Promise<import("./runsIn").RuntimeFact[] | null>;
     /** Each Mac whose macOS question still stands. */
     macQuestions: () => Promise<MacQuestion[]>;
@@ -846,6 +851,12 @@ export type FirstmateApi = SignInsApi & {
      * the check is done, and `onThisMac` says what it found.
      */
     setUpWork: () => Promise<{ ok: true }>;
+    /**
+     * Tries again to set aside the record a first mate that moved off this
+     * computer left here (docs/devices.md, "The computer it leaves");
+     * `onThisMac` says what it found.
+     */
+    setRecordAside: () => Promise<{ ok: true }>;
     /**
      * Set up from your first mate's computer, at the first launch
      * (docs/view.md, "Joining"): this computer's addresses, its Remote

@@ -89,7 +89,25 @@ The Mac where the first mate lives takes a second app on its own Mac for a view,
 
 A Windows PC signs in with Windows' own SSH, `ssh.exe` in `System32\OpenSSH`, which reads the remembered key's file by a path written with forward slashes; it signs in with the person's key alone, so a computer that refuses that key answers that it did, with no password step.
 Each stop is one warning line with the address kept: Infinitary not open there, which starts nothing there, and on the welcome screen's One already running reads "Infinitary is not open on {address}.
-Open it there and ask again, or set it up from here." with **Set it up from here**, which opens Another computer's setup with that address (`docs/first-launch.md`, "Setting it up from here"); too old; controlling another computer; this computer itself; no curl on Linux; or Remote Login's own refusals, where one that could not reach the computer names the step and port it stopped at (`docs/devices.md`, "When it could not reach the computer").
+Open it there and ask again,
+or set it up from here." with **Set it up from here**,
+which opens Another computer's setup with that address (`docs/first-launch.md`,
+"Setting it up from here");
+too old;
+controlling another computer;
+an organization there that lets no other computer control its first mate;
+an account there that runs work for a first mate elsewhere,
+named when this computer keeps that one;
+this computer itself;
+no curl on Linux;
+or Remote Login's own refusals,
+where one that could not reach the computer names the step and port it stopped at (`docs/devices.md`,
+"When it could not reach the computer").
+Beside a command,
+the organization's rule and the first mate an account works for are asked only of a first mate that lists `join-by-address-finds`,
+so one from before answers that no link was made,
+or that Infinitary is not open.
+The form also offers **Paste its link instead**, which opens the paste way.
 Nothing reaches the feed or the record until the join itself.
 
 ### Set up from your first mate's computer
@@ -182,11 +200,39 @@ With no first mate of its own, it is the top folder's look, which every kept fir
 `inf:devices:show-first-mate` asks for a switch, `inf:devices:leave` leaves the shown one or the one it names, and `inf:devices:first-mates` reads the list and pushes it again on each change.
 
 **The switcher.**
-With more than one kept, the top bar's left line names the shown first mate and is the switcher (`FirstMateLine`, `src/renderer/src/devices/FirstMateSwitcher.tsx`).
-A press or ⌘I (`first-mates.open`, `docs/keyboard.md`) opens a menu in place: each first mate with its reach dot and how it answers from here, the shown one checked, then Add another first mate and Manage first mates, which open Settings -> Devices.
+The top bar's left line names the shown first mate, one kept or several, and is the button of their menu (`FirstMateLine`, `src/renderer/src/devices/FirstMateSwitcher.tsx`).
+A press or ⌘I (`first-mates.open`,
+`docs/keyboard.md`) opens the menu in place:
+each first mate with its reach dot and how it answers from here,
+the shown one checked,
+then Connect to an existing first mate and Manage first mates,
+which open Settings -> Devices.
+Connect to an existing first mate opens it with Join by its address open and its field focused (`firstMateConnect`), or at the ways to connect where this computer cannot ask an address.
 The arrows move, Return or Space picks, and Escape closes it.
-With one kept, the line is the one above ("Live, catching up or out of reach").
+`opensFirstMates` (`src/shared/firstMates.ts`) says when the line opens the menu:
+with several kept,
+while the window controls another computer's first mate,
+and on this computer's own only first mate where a join keeps it (`FirstMatesView.keeps`).
+An untouched first mate, one beside a command and one whose organization lets no other be shown (`FirstMatesView.organizationAllows`) keep an empty top left.
+The window reads the list again once its first mate is no longer untouched, so the line comes with the first sign-in there.
 Command search lists each first mate as "Show your first mate on MacBook Pro", and the shown one refuses; a switch refused from there opens the menu to say why.
+
+**Add another first mate.**
+Settings -> Devices holds it under the first mates,
+or alone where the computer keeps only another computer's,
+with one row in it:
+Connect to an existing first mate,
+with Join by its address and Paste its link.
+It is a named place (`add-first-mate`,
+`src/shared/settingsPlaces.ts`),
+so command search finds it by words such as another,
+second,
+existing,
+connect and switch,
+and the first mate opens it from chat.
+Where this computer's own organization closes connections to other first mates,
+the heading stays and says what the organization allows in place of the row,
+and the menu leaves out Connect to an existing first mate.
 
 **The links in the background.**
 While the app runs, it keeps a link open to each kept first mate the window does not show: a `ViewBackend` with `background` set, opened at start and when a first mate is joined, over the same `HomeLink` the window would dial (`Shell.openLinks`, `src/main/shell.ts`).
@@ -1174,6 +1220,13 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 - `src/core/devices/firstMates.test.ts`: the list saved whole, `home.json` kept for an older version and none on a computer with its own first mate, an older version's join and leave followed, and the fallback after losing the shown one; its bounded check runs every sequence of up to four steps, each cut short at every write or delete, and holds that a cut-short save leaves the list as before or after, that leaving one never changes another's grant, that work runs for at most one, and that the shown one is always kept.
 - `src/main/shell.firstMates.test.ts`, "several first mates on one computer": a join beside a used first mate keeps its core and joins as one that only controls, switching to and from it, its own card's notification showing it, a link kept to the first mate not shown that hears the window is not in front and whether someone is here and is shown with no new dial, that only the shown one hears the window is in front (a bounded check over every order of up to four front changes and switches, from a computer hosting its own first mate and from one with none), one look kept across a switch on a computer with none of its own, whose top entry kept in the background carries on as its work's entry when removed there, a click on a card posted before a switch showing its first mate, its reach read from its link, Update app pressed on its row there catching it up, its switch of this computer's built-in Tailscale answered there while every other window ask is not, its cards posted here under its own switch with its name and a click showing it, its removal forgetting it alone, the window opening on the last one shown, Leave of one keeping the other, an older first mate's refusal of `controls` joining as before with no work set up, its own first mate's pushes kept out of the window while another is shown, its own list, Remove and look kept with its own first mate then, and whether a join keeps the others; `src/main/shell.besideFirstMates.test.ts` the same beside a command's first mate - a link to the other kept first mate that answers, a switch to it and back while the command's first mate keeps running and its pushes stay out, the window opening on the last one shown, Leave of one not shown, a refused switch saying why, and that only the shown first mate, the command's included, hears the window is in front (a bounded check over every order of up to four front changes and switches); `src/renderer/src/settings/FirstMatesSection.test.tsx` Leave on every other computer's row and a refused switch's words on its row; `src/core/devices/pairing.test.ts` the home's side of `controls`; `src/renderer/src/app/firstMateWords.test.ts` the message box's words put back for the first mate they were typed for.
 - `src/main/shell.signIn.test.ts`: a computer with no first mate of its own joins another by its address over a real SSH server, signing in with the shell's own store, which keeps the yes in `sign-in/`; the join keeps the first mate it controlled beside it, never starts its own first mate again, and the next ask goes straight to a link.
+- `tests/e2e/connect-first-mate.spec.ts`:
+  by keys alone,
+  a window on its own first mate and one that controls another each connect to a second one by its address from the menu at the top,
+  while the first keeps running;
+  the form names an organization's rule there and the kept first mate an account works for,
+  over a throwaway SSH server;
+  command search and the first mate open Add another first mate.
 - `tests/e2e/several-first-mates.spec.ts`: two apps in two homes - one whose own first mate was used joins the other's beside it, the other lists it as a computer that only controls, it switches to its own first mate and back by ⌘I and the arrows, a card from the first mate not shown posts a notification named for it whose click shows it with the card, Leave of the shown one shows its own again and takes it off the other's list, and a removal there while it is not shown forgets it alone; then a window opened beside the first mate its window started, under a stand-in service manager, reads the other first mate as answering, switches to it and back by ⌘I, and leaves it from its row while it is not shown.
 - `src/core/devices/remoteLoginLink.test.ts`, "asking a computer for a link by its address", and `src/core/devices/phoneDoor.test.ts`, "the computer link command": the key line then a link, a port kept with its key line, not open, this app's own link, the password once, and the command under each login shell with each reason it makes no link.
 - `tests/e2e/join-by-address.spec.ts`: a fresh app, by keys only, joins another app on the same computer by its address over a local SSH server, answers the key line, controls it and is listed as a Mac.

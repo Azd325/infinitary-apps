@@ -96,6 +96,20 @@ Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (C
 - Jede Frage mit Möglichkeiten endet mit **Etwas anderes**.
   Wähl es und schreib deine eigene Antwort in das Feld, das sich öffnet.
 
+## Eine Auswahl zurücknehmen {#taking-back-a-choice}
+
+Eine Auswahl, die ihre Karte schließt, wartet 4 Sekunden, bevor sie gesendet wird.
+Die Karte verschwindet sofort, und dort, wo die Kartennummern standen, steht **Rückgängig** mit dem Namen deiner Auswahl und einem Ring, der sich mit der Zeit leert.
+
+- Drück **Rückgängig** oder ⌘Z (Ctrl+Z unter Linux und Windows), und dieselbe Karte ist wieder da, mit deinen Antworten, deinem Text und deinen Dateien, und nichts wurde gesendet.
+  In einem Feld, in das du seitdem getippt hast, macht ⌘Z stattdessen deine Eingabe rückgängig.
+- Solange der Zeiger auf **Rückgängig** steht, bleibt die Zeit stehen.
+- Deine nächste Auswahl auf einer anderen Karte sendet die wartende sofort, ebenso das Schließen des Fensters oder das Beenden der App.
+
+Auch Zusammenführungen, Erlaubnisse, **Verstanden** und **Ablehnen** warten.
+Sofort gehen: **Beiseitelegen**, eine Auswahl, die etwas öffnet, eine, die dich erst um Bestätigung bittet, und jede Auswahl auf einer Secrets-Karte.
+Ändert sich die Karte oder ist der Computer deines ersten Offiziers außer Reichweite, während eine Auswahl wartet, wird sie nicht gesendet; die Karte kommt zurück und sagt, warum.
+
 ## Alte und neue Formulierung {#old-and-new-wording}
 
 Wenn eine Karte dich bittet, eine neue Formulierung für etwas zu bestätigen, das bereits gilt, etwa eine Vorgabe, die Nachricht einer Automatisierung, einen Leitfaden oder die Anweisungsdatei eines Projekts, zeigt sie die aktuelle Formulierung neben der vorgeschlagenen.

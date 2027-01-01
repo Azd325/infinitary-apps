@@ -1510,7 +1510,7 @@ The home's own working copies and each computer's that runs work go by the same 
   Asked again it answers the working copy that is there.
   A task with no project gets one of this computer's own default workspace, started at the commit of the home's that it was sent first (below, "Seeding").
   A task of a project the home keeps on itself, with no origin (`local`, `local-project-seed.md`), gets one of that project's own repository here, `repos/local-<project id>`, started at the commit of the home's that it was sent first the same way; it never clones and never fetches.
-  `inf:working-copy:install` installs its dependencies as the home installs a new one's.
+  `inf:working-copy:install` installs its dependencies as the home installs a new one's, and answers which Git hooks then run there (`copy-hooks.md`, `docs/forge.md`, "Hooks").
   A conversation opens only once its working copy is here.
   It opens with its shell carrying the connection’s explicit commit name, or the name Git resolves for that working copy (Infinitary when none is configured), on this computer (`sessionCommitName`, `src/core/workspace/commitName.ts`), as `GIT_AUTHOR_*` and `GIT_COMMITTER_*`, which outrank a `-c user.name` and every saved setting.
 - **Pushing.**
@@ -1637,7 +1637,10 @@ What it left goes by the rule this Mac's own leftover working copies follow (`do
   What its working copy holds that never merged is kept there as one commit, comes home as a bundle and is fetched onto the task's kept ref, `refs/infinitary/kept/<task>`, in the project here whose origin the copy was cloned from, the project kept on this Mac alone whose repository there it is in (`local`), or this Mac's own local workspace for one of that computer's own.
   Both sides name that origin by the address each saved, since each computer's git may rewrite the same address its own way.
   A computer not yet updated past the Infinitary rename keeps it under `refs/fm3000/kept/<task>`, and the home takes the bundle's kept ref under either name.
-  Only then is the working copy deleted there, and then the task's folder under `tasks/` (`inf:session:remove`), which the computer removes only once the conversation is closed and the working copy is gone.
+  Only then is the working copy deleted there,
+  and then the task's folder under `tasks/` (`inf:session:remove`),
+  which the computer removes only once the conversation is closed and the working copy is gone,
+  and only when Infinitary made it (`docs/helper/task-folders.md`).
   A working copy with nothing unmerged goes at once.
 - **When its work has nowhere to go here,** it stays there: no project here was cloned from where it came from, the task is one this Mac records elsewhere, whose own work owns its kept ref here, or the kept ref here already holds other work, which is never written over.
   The feed says so once each time this Mac starts, naming the copy by its task's saved branch, or by the branch it has checked out there when this Mac no longer records the task: "Mac mini keeps a leftover working copy, because its work could not be saved on this computer first: inf/blue-footer-a1b2."
@@ -1672,7 +1675,7 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
   for an eligible project,
   once a computer that runs work is on the list or cloud sandboxes can be connected,
   with one select:
-  Automatic where there is another computer to pick,
+  Automatic where there is another computer to pick or a cloud sandbox account is connected,
   This computer,
   then "Your computers",
   then "As another user",
@@ -1892,7 +1895,14 @@ so a task can wait while a direction keeps it off that computer;
 a task the captain started with Start now is never asked about one computer and never held for a direction.
 With the use off, nothing is asked and no kept answer counts: the ordinary rules choose alone, as below.
 The computers it may name are those a dry run of the comparison admits but for room or a better model elsewhere, and those out of reach whose last system the task allows; a computer that does not serve the model the captain named is never one of them.
-The question reads the task's title, goal, what it delivers and its kind, the standing directions that apply to its project, everywhere ones included (`StandingDirections.applying`), each whole or left out and counted, and one line per computer.
+The question reads the task's title,
+goal,
+what it delivers and its kind,
+the standing directions that apply to its project,
+everywhere ones included (`StandingDirections.applying`),
+each whole or left out and counted,
+and one line per computer,
+and for a cloud sandbox that could take it ([When Automatic picks it](helper/runs-on-a-cloud-sandbox.md#when-automatic-picks-it)).
 A chat model answers the signals (`cc19`,
 INF-10678,
 INF-14679,
@@ -1935,9 +1945,16 @@ and a normal task then waits for another computer,
 or for that one to be free,
 instead of taking the kept one's room.
 Nothing parses hours out of a direction: the first mate sets a computer's hours from the person's words with `device-hours`.
-Which answerers get the signals is `QUESTION_FOR`, set from the scored gate (`docs/decision-models.md`, "Scoring it"); a native decision model such as Jev has not passed it and keeps the two questions (`cc13`), whose computer lines add its room, the best model it serves and whether the work this task continues ran there: which computer the task belongs on, or usual when no standing direction says which computer runs that kind of task, and, only when some computer cannot start it now, keep it there, wait for it, or use another computer, which is left to the ordinary rules.
+Which question an answerer gets is `QUESTION_FOR`, set from the scored gate (`docs/decision-models.md`, "Scoring it");
+a native decision model such as Jev is asked narrow ones instead ([Each direction read alone](helper/each-direction-read-alone.md)).
 A task whose own title or goal needs one computer, such as its files, settings or logs, or "on this MacBook", belongs on that computer whatever the directions say about its kind of work, and is kept there while it is busy or out of reach.
-The answer is kept per task for what it was asked about: the computers in reach, the task's priority and the directions that apply (`computerAskKey`), so a later comparison asks again only when one of those changes, such as a waiting task raised to P0 or a direction saved.
+The answer is kept per task for what it was asked about:
+the computers in reach,
+the task's priority,
+the directions that apply and the chosen decision model (`askKey`),
+so a later comparison asks again only when one of those changes,
+such as a waiting task raised to P0,
+a direction saved or another model chosen.
 An answer with a computer not now is asked again once the local quarter hour it was asked in ends,
 whatever the model said it depends on (`readDepends`),
 so a held task is always asked about again,
@@ -1962,9 +1979,7 @@ the line goes once that direction is revised or retired,
 or,
 for an answer that keeps work off for now or depends on someone's use,
 once its quarter hour ends.
-A native decision model's two questions read no presence,
-so with it "not while I am using it" in a direction is not followed;
-with the use off,
+With the use off,
 the ordinary rules choose and a direction about where work runs reaches only the first mate (the `direction` action's line says both).
 
 Ordinary capacity waits are Activity lines, not cards or captain gates.
@@ -2140,7 +2155,11 @@ a heavy run waits too long ([Declared heavy runs](heavy-runs.md),
   A refusal is typed (`LandingRefusal`, kind `path`, `branch`, `repository`, `space`, `closed`, `reach`, `build`, `account`, `allowance` or `placement`) and its words say what lets the move pass.
   Refused when asked, the move is never recorded and the ask answers the refusal.
   Refused at the pause, the move ends with nothing let go: the conversation stays open, the runs that left the line for it go back to their place, nothing is made on the destination, the timeline and the feed say why ("its move to Mac mini did not start: …"), and the first mate hears it once as the same typed fact a move that does not finish sends (`computer-move-unfinished`), its reason the refusal's words, so its rule of asking again only once the reason changed reads them.
-  A destination that does not answer the order keeps the move waiting and says so on the move; one on a build without the order (`landing-rehearsal`) is moved to as before, and finds out only at its landing.
+  A destination that does not answer the order,
+  or what it runs,
+  keeps the move waiting and says so on the move;
+  one on a build without the order (`landing-rehearsal`) is moved to as before,
+  and finds out only at its landing.
   The landing keeps its own checks: a rehearsal that passed and a landing that still fails ends as below, "A move that does not finish".
 - **The work crossing** (`TaskMoves.runComputerMove`, phase `moving`).
   The crewmate's conversation is let go, never closed, so a move that does not finish reopens it where it was.
@@ -2585,14 +2604,16 @@ Terminal says which: "Infinitary signed this user out of the Claude login it mad
 A removal that leaves it to the run says "Infinitary signs this user out of the Claude login it made the next time it runs as this user.", and so does `status` while it waits.
 A home brings a computer's unmerged work home before it removes one in reach, so nothing is left to lose; one removed while out of reach could not, so a working copy that still holds edits or commits that never merged stays, with its clone, and Terminal says where: "Unmerged work it could not bring home stays here, in …".
 Otherwise it says "Infinitary removed what it set up here, with its sign-ins."
-An existing working-copy folder whose history cannot be read stays with its clone, even when Infinitary cannot tell whether it holds unmerged work.
+A task's working copy whose history cannot be read stays with its clone,
+even when Infinitary cannot tell whether it holds unmerged work;
+a folder that is not the task's stays by its own rule (`docs/helper/what-a-removal-leaves.md`).
 A working-copies folder that cannot be listed stays whole, with every clone, and the rest is removed all the same.
 Status, keep, bundle and retire refuse unreadable existing work rather than answer that it is absent or empty.
 Removal reports the unreadable folders separately: Terminal says why each stays, and `remove --from-home` includes an optional `unreadable` list alongside `kept` in its outcome.
 A failed connected removal leaves the computer on the list and its task's working copy present; after its history is repaired, retry brings its work home before retiring the copy.
 Once nothing is kept and the removal has finished, the route, the logs, Electron's own files, the display's key with any part file a start left beside it, the `launch-fact.json` protocol 9.0 kept and `left.json` go too, and `status` says this user has joined nothing.
 The route goes under its write lock (`HomeRoute.remove`), since the home's SSH connection may still be renewing or withdrawing it from its own process.
-A file the person put in the folder stays.
+A file or folder the person put there stays, in `worktrees/` and `tasks/` too, and Terminal names what stays in those two (`docs/helper/what-a-removal-leaves.md`).
 While unmerged work is kept, or the removal has not finished, `left.json` stays so `status` can say which home and what is left.
 
 **A removal that cannot finish at once.**

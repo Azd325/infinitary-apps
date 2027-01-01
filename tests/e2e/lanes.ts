@@ -120,6 +120,7 @@ export const APPLICATION_SUITES = [
   "card-effect-gate.spec.ts",
   "card-evidence.spec.ts",
   "card-facts-link.spec.ts",
+  "card-kept-words.spec.ts",
   "card-keyboard.spec.ts",
   "card-local-links.spec.ts",
   "card-maximize.spec.ts",
@@ -319,6 +320,7 @@ export const APPLICATION_SUITES = [
  * (docs/testing.md, "Each Linux job's kind").
  */
 export const FAR_LINUX_JOURNEYS = [
+  "connect-first-mate.spec.ts",
   "devices-address.spec.ts",
   "devices-reach-after-drop.spec.ts",
   "devices-ssh.spec.ts",

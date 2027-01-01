@@ -6,6 +6,10 @@
  * "holds no key"; and the maintainer's choice of Dec 30, 2026, "Improve it and test again": "a job
  * with no key runs main's own scripts on each change", "several readers each look for one kind of
  * fault", and "the reviews GitHub now makes every 30 minutes and posts nowhere" stop.
+ *
+ * And of main's checks a crew reviewer asks for (docs/outside-intake.md, "Main's checks from
+ * GitHub"), under INF-24649's approved plan: the same steps, "shared, not copied: hosted Ubuntu,
+ * read-only contents, no key, no model. Its own concurrency per version, so a trial never delays it".
  */
 
 import { describe, expect, it } from "vitest";
@@ -47,6 +51,11 @@ const workflow = loadYamlFile(".github/workflows/outside-review.yml") as {
   jobs: Record<string, Job>;
 };
 const jobs = Object.entries(workflow.jobs);
+const asked = loadYamlFile(".github/workflows/outside-checks.yml") as typeof workflow;
+const SHARED = "./.github/actions/outside-checks";
+const shared = (
+  loadYamlFile(".github/actions/outside-checks/action.yml") as { runs: { steps: Step[] } }
+).runs.steps;
 const TOKEN = "CLAUDE_CODE_OAUTH_TOKEN";
 /** The role each agent job names, as its command spells it. */
 const AGENTS = { review: "reviewer", look: '"$ROLE"', second: "confirmer" } as const;
@@ -79,11 +88,16 @@ describe("the workflow that reviews outside pull requests", () => {
       /^\.|cache/i.test(step.uses ?? "") || step.with?.cache !== undefined;
     expect(
       jobs.flatMap(([id, { steps }]) => steps.filter(reaches).map(({ uses }) => `${id} ${uses}`)),
-    ).toEqual(["checks ./.github/actions/pnpm"]);
-    const steps = workflow.jobs.checks!.steps;
-    const fetched = steps.findIndex((step) => step.name === "Fetch the version as git objects");
+    ).toEqual([`checks ${SHARED}`]);
+    expect(shared.filter(reaches).map(({ uses }) => uses)).toEqual(["./.github/actions/pnpm"]);
+    const at = (match: (step: Step) => boolean) => shared.findIndex(match);
+    const fetched = at((step) => step.name === "Fetch the version as git objects");
     expect(fetched).toBeGreaterThan(-1);
-    expect(steps.findIndex(reaches)).toBeLessThan(fetched);
+    expect(at(reaches)).toBeLessThan(fetched);
+    // Main's own packages, with no install script, before the change is there too.
+    const install = at((step) => /pnpm .*install/.test(step.run ?? ""));
+    expect(shared[install]!.run).toContain("install --frozen-lockfile --ignore-scripts");
+    expect(install).toBeLessThan(fetched);
   });
 
   it("gives a write to the posting job alone, on main alone, and only once something is to be said", () => {
@@ -151,5 +165,57 @@ describe("the workflow that reviews outside pull requests", () => {
     expect(named("review")).toMatch(JOBS.unit);
     for (const id of ["list", "checks", "look", "second", "decide", "post"])
       expect(named(id), id).not.toMatch(JOBS.unit);
+  });
+});
+
+describe("the workflow that runs main's checks for a crew reviewer", () => {
+  const steps = asked.jobs.checks!.steps;
+
+  it("starts by hand alone, in a line of its own for each version it is given whole", () => {
+    // tests/outside-review-checks.integration.test.ts runs this step.
+    expect(steps[0]!.name).toBe("Refuse a request that names no one version");
+    expect(Object.keys(asked.on)).toEqual(["workflow_dispatch"]);
+    expect(asked.concurrency).toEqual({
+      group: "outside-checks-${{ inputs.commit }}",
+      "cancel-in-progress": false,
+    });
+  });
+
+  it("holds a token that reads the code alone, no key and no agent, on GitHub's own Ubuntu", () => {
+    expect(Object.keys(asked.jobs)).toEqual(["checks"]);
+    expect(asked.permissions).toEqual({ contents: "read" });
+    const job = asked.jobs.checks!;
+    expect([job.permissions, job.environment]).toEqual([undefined, undefined]);
+    expect(job["runs-on"]).toBe("ubuntu-24.04");
+    expect(job["timeout-minutes"]).toBeGreaterThan(0);
+    expect(JSON.stringify([asked, shared])).not.toMatch(/secrets\.|agent\.mjs|claude/i);
+  });
+
+  it("checks out its own branch alone and takes the version through the steps the reviews use", () => {
+    for (const step of steps.filter(({ uses }) => uses?.startsWith("actions/checkout@")))
+      expect(step.with).toEqual({
+        "fetch-depth": 0,
+        filter: "blob:none",
+        "persist-credentials": false,
+      });
+    const using = (job: Job) => job.steps.filter(({ uses }) => uses === SHARED);
+    expect(using(asked.jobs.checks!).map((step) => step.with)).toEqual([
+      { head: "${{ inputs.commit }}", out: "${{ runner.temp }}/out/checks.json" },
+    ]);
+    expect(using(workflow.jobs.checks!)).toHaveLength(1);
+    for (const file of [asked, workflow])
+      expect(JSON.stringify(file)).not.toContain("review/checks.ts");
+  });
+
+  it("keeps its result under the version's name, as a review does unless it is a trial", () => {
+    const kept = (job: Job) =>
+      job.steps.filter(({ with: made }) => String(made?.name).startsWith("outside-checks-"));
+    expect(kept(asked.jobs.checks!).map((step) => step.with!.name)).toEqual([
+      "outside-checks-${{ inputs.commit }}",
+    ]);
+    const [step, ...more] = kept(workflow.jobs.checks!);
+    expect([step!.with!.name, more]).toEqual(["outside-checks-${{ matrix.pick.head }}", []]);
+    expect(workflowValue(step!.if!, { inputs: { versions: "" } })).toBe(true);
+    expect(workflowValue(step!.if!, { inputs: { versions: "50@…" } })).toBe(false);
   });
 });

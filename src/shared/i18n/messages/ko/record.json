@@ -567,6 +567,7 @@
   },
   "recordNoteCrewGuidanceDropped": "일등항해사가 선원에게 전달되기를 기다리던 안내를 버렸어요: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "안내가 전달되지 못함 - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "이 작업 사본에 프로젝트의 Git 훅이 빠져 있어, 여기서 커밋하거나 푸시하면 훅의 검사를 건너뛰어요. 선원에게 훅을 설정하라고 알려요",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "other": "커밋 시 린트: 문제 {count}개 - {summary}"
@@ -792,6 +793,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "일등항해사가 선원을 중단했어요",
   "recordNoteMergeWhyGuidanceChangedWork": "선원이 선장님의 새 안내가 승인된 작업을 바꾼다고 선언했어요",
   "recordNoteMergeWhyMergedOther": "끌어오기 요청이 다른 버전으로 병합됐어요",
+  "recordNoteMergeWhyNoLiveProof": "병합될 버전의 실제 검증이 아직 받아들여지지 않았어요",
   "recordNoteMergeWhyNoPullDelivery": "프로젝트가 더 이상 끌어오기 요청으로 전달하지 않아요",
   "recordNoteMergeWhyNotApprovedPull": "분기의 끌어오기 요청이 승인된 요청과 달라요",
   "recordNoteMergeWhyNotOwnMerge": "이 작업은 더 이상 알아서 병합하지 않아요",

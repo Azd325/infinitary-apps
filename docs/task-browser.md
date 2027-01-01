@@ -319,7 +319,7 @@ Every page answer opens with a short facts block: the page's title and address, 
 An action says whether the page stayed or changed; notices follow the facts, then the outline window or changed lines.
 Refusals without a page read, captures and closing the browser keep their own answers, and a refusal is typed (`BrowserAnswer.refused`), so the command prints it as an error.
 
-The outline is the browser's own accessibility tree folded into one line per heading, piece of text and control (`outlinePage`, `src/core/browser/outline.ts`).
+The outline is the browser's own accessibility tree folded into one line per heading, piece of text, control and row a page makes clickable (`outlinePage`, `src/core/browser/outline.ts`).
 A control the crewmate can use carries a ref such as `g3:e5`, which names its page's book (`g3`) as well as the control (`e5`); the same element keeps its ref until the page moves to a new address, including a move that does not load a new document.
 Each new document, each second page, and every page once the captain hands the browser back starts a new book (`RefBook`), numbered after every book its task's browsers have had in this run, and a book takes its number when a read first names a ref from it.
 The numbers start again when the app starts, by which time every browser has closed.
@@ -327,6 +327,61 @@ A ref is used only on the page whose book gave it, so an old ref never lands on 
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues, nor words shaped like a key ("A signed-in page").
 A line shows up to 2,000 characters.
+
+A page often makes a row, a card or an icon clickable without calling it a button or a link, and the accessibility tree says nothing of it.
+The host's page snapshot does (`src/core/browser/clickable.ts`): the outermost element that shows the hand pointer, and any element with a click listener of its own.
+Such an element reads as one line, `clickable "Morning $120" [g3:e7]`, with the words in it that belong to no control.
+A control,
+a frame,
+a named group,
+a field,
+a hidden key or another clickable part inside it keeps a line of its own beneath it,
+and a part of a control that a click on the control's middle would miss,
+such as the cross on a tab,
+gets a line beneath the control's.
+A heading or a picture that is itself clickable, and a dialog that shows the hand, keeps its role and name and gains the ref.
+What only looks clickable gets a ref too, whose click does nothing.
+
+An element that shows the hand may hold several rows that one listener serves, and one ref for them all would press the first.
+So each of these inside it reads as a line with its own ref:
+
+- each row of a table and each item of a list;
+- each part of one tag that stands one under another where two of them share their first class, as a menu's entries do; paragraphs do not count.
+
+What holds them then gets a ref only when it says something itself.
+A card whose title and text are of two classes stays one row, and so does one item of a list, however many lines it has.
+Under a hand the whole page shows, or a control's, none of them gets a ref for it.
+Where one line still holds several pieces of text, `snapshot --find` gives each piece that says the words a line and a ref of its own beneath it.
+A list of options the page draws itself (`role="listbox"`) has its options beneath it, each with its ref, and a combobox the same where its options stand in it.
+A list the browser draws (`select`) names its options on its own line, and `fill` chooses one.
+
+Where the tree has no node for such an element,
+such as a `span`,
+the host adds one (`applyClickable`):
+around the words it holds,
+or for an icon that holds none,
+where it stands in the nearest element around it that the tree has.
+An icon with no words reads as `clickable [g3:e8]`.
+An icon whose nearest such element is the document's root gets no line: behind an open dialog the tree keeps nothing else of the page.
+
+These get no such line and read as they would without it:
+
+- the page itself, `main`, a frame, and an element that covers more than half of the page or the whole window, since a page's own code often listens there for every click;
+- an element that only listens,
+  with no hand,
+  around controls and rows it adds no words to, or around several things:
+  lines one under another,
+  a table,
+  a list,
+  a form or a dialog;
+  one item of a list or one row of a table is one thing,
+  however many lines it has;
+- an element that takes no clicks (`pointer-events: none`), or is hidden from screen readers;
+- a label whose field can be clicked, and a wrapper that shows only one control or row as large as itself;
+- a part one writes in.
+
+A page can also listen for a row's click far above the row, with nothing on the row to tell of it, so each line `snapshot --find` names gets a ref, plain text included, and keeps it on later reads.
+
 Outside a control, a line whose own words read `[key hidden]` names a ref too, so the crewmate can point `infinitary-secrets-axi bring` at the key ("A signed-in page").
 A longer passage is marked cut short and names a ref, and `infinitary-browser-axi snapshot` with that ref reads it in full, up to 80,000 characters, still hiding a password and, once the captain has held the page, text the crewmate did not type and a key, in a known format or shaped like one.
 A wait for words, and a search, read the whole passage, not only the cut line.
@@ -341,6 +396,7 @@ Inside a frame, a field's value is hidden by the same rules as on the page ("A s
 
 A frame from a known issuer of human checks - Cloudflare's challenges, hCaptcha, reCAPTCHA, Arkose Labs and DataDome (`HUMAN_CHECKS`, `src/core/browser/outline.ts`) - says it is a human check, which only the captain answers, and that on a search engine's page the crewmate searches another way instead.
 Its controls still carry refs, and each ref carries the check's site (`RefEntry.check`): a click, hover, drag, typing or fill that names one is refused in words, before anything reaches the page.
+So is one that names a row or a dialog the page makes clickable around such a frame, or a piece of its words, since a press there is a press on what holds the check.
 The refusal names both ways on, since only the crewmate can tell whose page it is: on a search engine's page it asks no one and finds pages with its web search tool instead, or, when it has none, with another search engine or from addresses it knows; on a page its task needs it asks the captain with `browser_handoff`.
 The list is a floor, never a claim that nothing else is a check: a check drawn in the page itself, or from another issuer, reads as an ordinary control, and the crewmate's guidance still keeps it to the captain.
 
@@ -676,6 +732,20 @@ These observations do not retry a request or change the connection guard, final-
 The command still exposes no page script execution.
 
 ## Input actions
+
+A click is a real press of the pointer, at the middle of a control.
+On anything that may hold a control - a row,
+a heading,
+a found line of text,
+a control with another inside it - the host finds a point that is the element's own (`clearPoint`,
+`src/main/host/pageElements.ts`):
+the middle of its own words first,
+then other places on it.
+The browser's own hit test says what each point would press, so a click never lands on a control, a label, a frame or another row inside the element, nor on something drawn over it.
+The host moves the pointer there and looks again before the press, since a page may show a button only once the pointer is over its row, and tries up to four points.
+With no such point the click is refused, saying to use a ref inside the element or to close what is over it.
+A page that shows a control later than that, after a delay of its own, can still put it under the pointer.
+`drag` takes hold of its source at such a point too.
 
 `hover` moves the pointer onto the element a ref names, without clicking.
 `drag` names the source and then the destination; both refs must belong to the current page, and both elements must fit in the viewport together.
@@ -2280,6 +2350,13 @@ and the protocol attached to the frame alone.
 On Linux it also waits until the browser has slowed the hidden page.
 It then drags in a list on the page and in one inside a frame from another site.
 Each item lands, and the drag waits for no frame at each move.
+It also clicks what only the page's own script makes clickable:
+three rows,
+two of them around a button and around another site's frame,
+the button itself,
+the second row of a table whose body listens for them all,
+and an option of a list the page draws:
+each click reaches what its ref names (`tests/helpers/clickableRowsSite.ts`, outside issue #2065).
 Its second journey picks options from scrolled,
 closed,
 framed and native lists,
@@ -2288,6 +2365,20 @@ refuses a label held only by a list that another list controls,
 leaves a picked option of a list that takes several picked,
 stops a pick when the press that opens its list moves the page,
 and checks each refusal leaves the page unchanged.
+`taskBrowserRows.windows.integration.test.ts` (`src/main/host/`) clicks the same rows on Windows in a bare Electron,
+and `chromeRows.integration.test.ts` (`src/main/host/chrome/`) in the computer's own Chrome and Edge, on every system;
+on Linux `installed-browser-policy.yml` drives Edge (`docs/testing/linux-desktop-browsers.md`).
+`clickable.test.ts` holds which lines of a page get a ref, over one recorded from the engine (`tests/fixtures/clickable-rows/reading.json`).
+`clickable.bounded.test.ts` checks every page of up to four pieces, each a holder, a clickable part, a field, a key or a human check:
+all its words are read,
+no typed text or key is,
+each clickable part with words or with nothing in it has a ref,
+and each ref in or around a human check carries that check,
+a searched piece of a clickable part's words included.
+`taskBrowsers.rows.test.ts` holds a row's click aimed clear of its controls, a click and a drag refused where they leave no room,
+a human check's row refused, a long row read past its cut, a hidden key's own ref, and a found line's ref.
+`pageElements.bounded.test.ts` (`src/main/host/`) checks where a row's click lands for every kind of part over any one or two blocks of the row:
+on the row alone, and refused only where nothing of it is clear, as a drag of it is.
 `offscreenInput.test.ts` holds the input on a page drawn offscreen, through the host's own routing against a stand-in protocol.
 Every list of up to three inputs reaches the page in the order given, each in the document under it and a drag in the one it began in, whatever order the browser answers in.
 A click in a frame lands at the same place inside it across 1,000 generated moved, turned, slanted, scaled and flipped frames.

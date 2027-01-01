@@ -919,6 +919,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     `The window of a ${COMPUTER.one} sets up its own work half there; device-fix-work asks it from the first mate's computer`,
   ],
+  "inf:devices:set-record-aside": [
+    "window",
+    `The window of a ${COMPUTER.one} the first mate moved off tries again to set aside the record left there; the app tries by itself at each start`,
+  ],
   "inf:devices:local-tailscale:set": [
     "window",
     `Turns ${HERE.this}'s own built-in Tailscale device on or off from its window; device-tailscale asks for the home ${COMPUTER.one}'s`,

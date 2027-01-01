@@ -10,9 +10,12 @@ import { type CombineInput, combine, pushAhead, pushBatch } from "./combine";
 // run while a batch that came due waits for its tries. Any other practice run stays below the UI,
 // as does all git that has no time limit.
 
-/** Each git the app started: its arguments, and whether below the UI. */
+/**
+ * Each git the app started: its arguments, and whether below the UI. A fetch answers the commit it
+ * read and writes no ref, so the ref that commit is then kept at is added to its arguments.
+ */
 const { started, BELOW } = vi.hoisted(() => ({
-  started: [] as { belowUi: boolean; args: string }[],
+  started: [] as { belowUi: boolean; args: string; read?: string }[],
   BELOW: "/usr/bin/env",
 }));
 
@@ -25,8 +28,21 @@ vi.mock("../workspace/gitProcess", async (importOriginal) => {
   return {
     ...real,
     runGitProcess: (...call: Parameters<typeof real.runGitProcess>) => {
-      started.push({ belowUi: call[0] === BELOW, args: call[1].join(" ") });
-      return real.runGitProcess(...call);
+      const git: (typeof started)[number] = {
+        belowUi: call[0] === BELOW,
+        args: call[1].join(" "),
+      };
+      const [, ref, commit = ""] = / update-ref (\S+) (\w{40})$/.exec(git.args) ?? [];
+      const fetch = started.findLast(({ read }) => commit && read?.includes(commit));
+      if (fetch) Object.assign(fetch, { args: `${fetch.args}:${ref}`, read: undefined });
+      started.push(git);
+      const ran = real.runGitProcess(...call);
+      if (git.args.includes(" fetch "))
+        void ran.then(
+          (answer) => Object.assign(git, { read: answer }),
+          () => undefined,
+        );
+      return ran;
     },
   };
 });

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { applyClickable } from "@core/browser/clickable";
 import type { BrowserKey } from "@core/browser/keys";
 import {
   applyDrawn,
@@ -9,8 +10,6 @@ import {
   drawnText,
   fullPageClip,
   marksFromSnapshot,
-  type PageSnapshot,
-  SNAPSHOT_STYLES,
   screenFromSnapshot,
   unreadTyped,
 } from "@core/browser/reading";
@@ -23,6 +22,7 @@ import {
   type HostBrowserInputAnswer,
   type HostBrowserOpen,
   type HostBrowserPage,
+  type HostBrowserPoint,
   type HostBrowserViewport,
   type HostCookie,
   type HostDialogAnswer,
@@ -32,6 +32,7 @@ import {
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
 import { CHOOSE_OPTION, chosenWords } from "./pageChoose";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
+import { pageElements, snapshotOf } from "./pageElements";
 import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { leaveAsked } from "./pageLeaving";
@@ -1073,6 +1074,7 @@ export type ProtocolCommands = Pick<
   HostBrowserPage,
   | "nodes"
   | "box"
+  | "clearPoint"
   | "setFiles"
   | "click"
   | "hover"
@@ -1089,6 +1091,10 @@ export type ProtocolCommands = Pick<
   | "allowCopies"
   | "revokeAsks"
 >;
+
+function middleOf(box: HostBrowserBox | null): HostBrowserPoint | undefined {
+  return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : undefined;
+}
 
 export function protocolCommands(page: ProtocolPage, state: ProtocolState): ProtocolCommands {
   const sendTo = inputsBesideStill(page.sendTo, state);
@@ -1112,43 +1118,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     return resolved.object?.objectId;
   };
 
-  const boxOf = async (target: number, scroll = true): Promise<HostBrowserBox | null> => {
-    try {
-      const at = frames.placeOf(target);
-      if (!at) return null;
-      // A frame from another site measures in its own viewport: moved by
-      // where it sits on the page, and cut to the part of it the page shows.
-      const frame = at.chain.length > 0 ? await frames.offset(at.chain, scroll) : undefined;
-      if (frame === null) return null;
-      if (scroll) {
-        await sendTo("DOM.scrollIntoViewIfNeeded", { backendNodeId: at.node }, at.sessionId);
-      } else {
-        await frames.layOut(at.node, at.sessionId);
-      }
-      const { quads } = await sendTo<{ quads?: number[][] }>(
-        "DOM.getContentQuads",
-        { backendNodeId: at.node },
-        at.sessionId,
-      );
-      const quad = quads?.[0];
-      if (!quad || quad.length < 8) return null;
-      const dx = frame?.x ?? 0;
-      const dy = frame?.y ?? 0;
-      const xs = [quad[0], quad[2], quad[4], quad[6]].map((x) => (x ?? 0) + dx);
-      const ys = [quad[1], quad[3], quad[5], quad[7]].map((y) => (y ?? 0) + dy);
-      const { size } = state;
-      const clip = frame?.clip ?? { x: 0, y: 0, width: size.width, height: size.height };
-      // The part of it the window shows: a click lands there, never off the page.
-      const left = Math.max(0, clip.x, Math.min(...xs));
-      const top = Math.max(0, clip.y, Math.min(...ys));
-      const right = Math.min(size.width, clip.x + clip.width, Math.max(...xs));
-      const bottom = Math.min(size.height, clip.y + clip.height, Math.max(...ys));
-      if (right - left < 1 || bottom - top < 1) return null;
-      return { x: left, y: top, width: right - left, height: bottom - top };
-    } catch {
-      return null;
-    }
-  };
+  const { boxOf, clearPoint } = pageElements(sendTo, state);
 
   /** The captain's mouse buttons held now. */
   const buttonsHeld = new Set<string>();
@@ -1249,16 +1219,13 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // frame's read as where their frame is.
       return frames.nodes(async (nodes, sessionId, placed) => {
         try {
-          const snapshot = await sendTo<PageSnapshot>(
-            "DOMSnapshot.captureSnapshot",
-            { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
-            sessionId,
-          );
+          const snapshot = await snapshotOf(sendTo, sessionId);
           const drawn = applyDrawn(applyTyped(nodes, snapshot), {
             drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
             drawnText: drawnText(snapshot, placed ? nodes : []),
           });
-          const marked = applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot));
+          const rows = applyClickable(applyTextLayout(drawn, snapshot), snapshot, state.size);
+          const marked = applyMarks(rows, marksFromSnapshot(snapshot));
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
           return applyDrawn(applyTyped(nodes, undefined), { drawnTyped: ["unknown"] });
@@ -1266,6 +1233,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       });
     },
     box: boxOf,
+    clearPoint: (target) => clearPoint(target),
     setFiles: async (target, paths) => {
       const { sessionId, node } = placed(target);
       await sendTo("DOM.setFileInputFiles", { backendNodeId: node, files: [...paths] }, sessionId);
@@ -1281,21 +1249,23 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     hover: async ({ x, y }) => {
       await aim({ x, y });
     },
-    drag: async (source, destination) => {
+    drag: async (source, destination, options) => {
+      const hold = async (): Promise<HostBrowserPoint | undefined> => {
+        if (!options?.clear) return middleOf(await boxOf(source, false));
+        const point = await clearPoint(source, false);
+        return point && point !== "covered" ? point : undefined;
+      };
       // Scroll first, then measure both without moving the viewport again.
       await boxOf(destination);
-      let from = await boxOf(source, false);
-      let to = await boxOf(destination, false);
-      if (!from || !to) return false;
-      let a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+      let a = await hold();
+      let b = middleOf(await boxOf(destination, false));
+      if (!a || !b) return false;
       await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...a });
       // Hover can close a menu and move both elements. Measure after moving
       // the pointer, before pressing, rather than dragging from an old box.
-      from = await boxOf(source, false);
-      to = await boxOf(destination, false);
-      if (!from || !to) return false;
-      a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
-      const b = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
+      a = await hold();
+      b = middleOf(await boxOf(destination, false));
+      if (!a || !b) return false;
       const under = await aim(a);
       const held = { button: "left", buttons: 1 };
       const moves = Array.from({ length: 12 }, (_, step) => ({

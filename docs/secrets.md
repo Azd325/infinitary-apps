@@ -346,18 +346,33 @@ with that answer's own words:
 | `no-dialog` | macOS could not show a dialog, as outside the account's logged-in session or behind a locked screen. |
 | `refused-asks` | A saved item's dialog was shown and was not answered with Always Allow. |
 | `refused-silently` | macOS refused a saved item, and no dialog is known to have shown. |
+| `app-damaged` | No dialog is known to have shown, and macOS finds that Infinitary's own copy changed since it was signed. |
 
 Only the words of `refused-asks` name a button of a Keychain dialog.
 Its proof is macOS saying the person cancelled,
 or a value handed once that a silent read is still refused;
 errSecAuthFailed (-25293) is none,
 since macOS answers it for a rejected password and for a refusal with nothing on screen alike.
+The Keychain's service checks the asking app's signature before it shows a saved item's dialog, and refuses with no dialog when that check fails.
+It answers errSecAuthFailed, or the check's own failure for an item open to every program, and custody reads both as locked, so the ask card offers Unlock either way.
+The saved items are whole then, and no Unlock or restart opens them in that copy.
+So when storage stays locked and no dialog is known to have shown,
+Unlock makes the same check of the running app (`checkOwnCopy`,
+[`../src/main/host/darwinOwnCopy.ts`](../src/main/host/darwinOwnCopy.ts)).
+Only errSecCSSignatureFailed (-67061) and errSecCSInfoPlistFailed (-67030) call the copy damaged: a copy replaced while it runs, an unsigned one and a check macOS cannot make keep the answer they had.
+The words then name the first mate's computer and say to replace the copy in Applications,
+and the ask card and Settings (`appDownload` in the Secrets view) offer a whole copy:
+the downloads page,
+or for an alpha its own version's disk image,
+since the page's stable may refuse work an alpha has moved on (`macAppDownload`,
+[`../src/core/update/appDownload.ts`](../src/core/update/appDownload.ts)).
+Infinitary replaces nothing itself and changes no saved item's access.
 After a failed unlock of a file read as locked,
 the slots are read silently only:
 a read with dialogs allowed can open the unlock dialog in the app's process too, inside securityd's own access list request,
 and answering it, or ending the asking process under it, can abort securityd,
 which leaves the login keychain locked.
-Each Unlock writes one log line with the status codes of the lock, the unlock and each slot's two reads, never a value.
+Each Unlock writes one log line with the status codes of the check of the app's own copy, the lock, the unlock and each slot's two reads, never a value.
 The login keychain's lock is kept per session, so the store is unlocked only for a run in the account's logged-in session, where the log in unlocked it.
 `start-at-boot` starts the run there, as a login agent, at boot too once the Mac logs the account in automatically ([run](run.md), "Starting at boot").
 Where an installed Mac app's window starts that same run through that agent and opens beside it ([run](run.md), "The window starts it"), Secrets, their confirmations and the Unlock dialog come from the run, in the logged-in session; where the window runs its first mate itself, as when the command cannot start or after Start it here, they come from the window's own process.
@@ -635,6 +650,7 @@ The card reads the lock when it is raised, again after a restart, and when a Sav
 Once Unlock opens storage the card comes back with its fields and Save;
 an Unlock that leaves it locked keeps the warning and says to unlock again,
 on a Mac with what the Unlock came to ("In the app").
+Where that is a damaged copy of the app, which no Unlock opens, the warning says to replace it and links the download, and Unlock stays without the filled look or the default.
 A Linux store with no keyring, or no store at all, does the same with its own step ("When the store needs setting up"): Set up keyring, or Check again with what to install, holds Save's place, read when the card is raised, after a restart and when a Save meets it, and a press that leaves it missing says so on the card; no answer for these says to try Save again.
 What was kept stays kept, and the card asks again only for the rest.
 When the ask ends, its asker hears once, through its inbox (`secrets-ask-ended`), each kept secret's name, place, reference and version, that the captain chose Don't save, or that it was withdrawn; never a value.

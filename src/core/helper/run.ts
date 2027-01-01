@@ -1,6 +1,6 @@
 import { appendFileSync, existsSync } from "node:fs";
 import { homedir, type NetworkInterfaceInfo } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { AWAKE_ORDER } from "@shared/awake";
 import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
@@ -76,6 +76,7 @@ import { FileReach, protectedPlaces } from "../files/fileReach";
 import { type GitRouteHandle, openGitRoute } from "../forge/gitEndpoint/openGitRoute";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
 import { JOIN_SAVE_MS, joinNotedBeside } from "../homeMove/joinHere";
+import { finishRecordAside } from "../homeMove/leaveRecord";
 import { takeKeptFilesLeftHere } from "../homeMove/leavingKeptFiles";
 import { takeSignInsLeftHere } from "../homeMove/leavingSignIns";
 import { setAsideWordsOnWork } from "../homeMove/outsideWordsSetAside";
@@ -252,6 +253,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         log: guardLogOf(dataDir),
       })
     : undefined;
+  step("left-record");
+  // A record a first mate that moved away could not set aside, tried again before its sign-ins, which wait for it.
+  // Only the usual work folder stands in a main data folder.
+  if (basename(dataDir) === "work") finishRecordAside(dirname(dataDir), dataDir, log);
   step("left-sign-ins");
   // The sign-ins a first mate that moved away from here left, before any loads (docs/devices.md, "The computer it leaves").
   // One that throws is taken back from its journal at the next start; the
@@ -934,8 +939,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {
-          const { kept, unreadable, unremoved, claude } = await options.cleanUp();
-          say(helperWords.cleanedUp(kept, unreadable, unremoved, claude ? { claude } : {}));
+          const { kept, unreadable, unremoved, claude, left, needed } = await options.cleanUp();
+          say(helperWords.cleanedUp(kept, unreadable, unremoved, { claude, left, needed }));
         } catch (error) {
           log(`could not remove what was set up here: ${String(error)}`);
         }
@@ -1149,8 +1154,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       // Settings' marks on a project's Runs in (docs/worker-environments.md, "In the app").
       if (channel === CONTAINER_APPS_ORDER) {
-        const [guests] = containerAppOrders[CONTAINER_APPS_ORDER].request.parse(args);
-        return containerAppsHere(askRuntime, Boolean(guests));
+        const [more] = containerAppOrders[CONTAINER_APPS_ORDER].request.parse(args);
+        return containerAppsHere(askRuntime, more);
       }
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);
@@ -1462,12 +1467,11 @@ export async function finishRemoval(options: {
     if (joinedHome.read() || !joinedHome.unfinished()) return null;
     const result = await options.cleanUp();
     say(
-      helperWords.cleanedUp(
-        result.kept,
-        result.unreadable,
-        result.unremoved,
-        result.claude ? { claude: result.claude } : {},
-      ),
+      helperWords.cleanedUp(result.kept, result.unreadable, result.unremoved, {
+        claude: result.claude,
+        left: result.left,
+        needed: result.needed,
+      }),
     );
     return result;
   } finally {

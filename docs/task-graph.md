@@ -611,6 +611,12 @@ A merge step that later names such a task takes the link over as the host's, so 
 A detached follow-up must stay findable, so its origin is shown wherever the parent used to place it: `found on SCR-1` in the context-block index (`indexGraphNote`), `discovered_from` and `follow_ups` on a by-key `tasks` read, and rows under the settle card's strip, labelled "Filed while working on this", one per open follow-up with its key, title and one word (must close first, starts once this merges, “after this merges, waits for your Start”, working, queued, backlog) chosen from the links, status and start policy, never the title (`followupNotice`) - the one moment those follow-ups bear on the decision to land.
 A follow-up waiting for this merge reads its start policy first: on request it reads “after this merges, waits for your Start”, since the merge frees it for the captain's Start and never starts it; when ready it reads starts once this merges.
 The rows follow the links while the card is up: a card that went up with none gains them when a task is linked, and loses them as those tasks close (`settleCardFacts`).
+A card the app merges with no click does the same, before its merge and after it, for as long as it is open.
+Its merge line does not tell such a card apart,
+since a contribution,
+the merge of a pull request the task only reviewed and any note still up as its task merged carry one too,
+so `StoryNoteReads.mergesAlone` reads whether the app took the merge of the task's own change from that card;
+`src/core/orchestrator/settleFollowups.bounded.test.ts` checks every order of two filings, a close, the merge and a restart.
 Each row's hover sentence adds a crew filing's standing with the first mate,
 as its Backlog wait reads it (`crewFilingStateOf`):
 the first mate's verdict,

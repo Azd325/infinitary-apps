@@ -281,6 +281,8 @@ test("a press that was not made brings its card back with the words, and none is
       link.hold("to the home");
       await button(page, MERGE, PRESSED).click();
       await expect(shownCard(page, MERGE)).toHaveCount(0);
+      // On its way once Undo is gone; a drop before that is card-undo's.
+      await expect(page.locator("[data-card-undo]")).toHaveCount(0);
       link.cut();
       link.release();
       await expect(shownCard(page, MERGE)).toBeVisible({ timeout: 30_000 });
@@ -301,6 +303,8 @@ test("a press that was not made brings its card back with the words, and none is
       await expect(reply.pictures).toHaveCount(1);
       await button(page, MERGE, PRESSED).click();
       await expect(shownCard(page, MERGE)).toHaveCount(0);
+      // Sent once Undo is gone; the list alone would drop it before that.
+      await expect(page.locator("[data-card-undo]")).toHaveCount(0);
       link.release();
       await expect(page.locator('[data-composer-notice="press"]')).toContainText(
         new CardChoiceUnavailableError("closed").message,

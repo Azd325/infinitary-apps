@@ -109,7 +109,7 @@ export class BuildMenus {
           );
         // The home runs a cloud task's crewmate, so its models are the home's that may enter one.
         const here = await this.core.placement.placedModels(null, plan.id);
-        return here?.filter(({ ref }) => providerEnters(servedProviderOf(ref.provider)));
+        return here?.filter(({ ref }) => providerEnters(servedProviderOf(ref.provider), CLOUD));
       }),
     );
     const models = new Map<string, BuildModel>();

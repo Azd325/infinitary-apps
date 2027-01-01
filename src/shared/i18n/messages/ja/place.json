@@ -12,6 +12,7 @@
   "placeCloudNotAllowedWait": "このプロジェクトのコードを {provider} に送る前に、あなたの許可を待っています。カードに答えるか、プロジェクトの設定の「実行先」で許可してください。",
   "placeCloudNotServedWait": "クラウドサンドボックスを待っています。{provider} はこのプロジェクトでは使われません。設定 → 連携で「使用先」を変えると、自動で始まります。",
   "placeCloudPausedWait": "一時停止中の {provider} を待っています。設定 → 連携で再開すると、自動で始まります。",
+  "placeCloudSandbox": "クラウドサンドボックス",
   "placeCloudWindowsWait": "このコンピューターは Windows で動いていて、Infinitary はまだそこからクラウドサンドボックスでタスクを実行できません。「実行先」でコンピューターを選んでください。",
   "placeDirectedAwayWait": "方針どおり {computer} が戻るのを待っています:「{direction}」。既存の作業は始まった場所に残ります。",
   "placeDirectedChose": "自動は方針「{direction}」に従って {computer} を選びました。",

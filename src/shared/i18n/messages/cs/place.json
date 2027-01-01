@@ -12,6 +12,7 @@
   "placeCloudNotAllowedWait": "Čeká na váš souhlas, než kód tohoto projektu půjde k poskytovateli {provider}. Odpovězte na jeho kartu, nebo to povolte v nastavení projektu v řádku „Běží na“.",
   "placeCloudNotServedWait": "Čeká na cloudový sandbox. {provider} neslouží tomuto projektu. Změňte „Použít pro“ v Nastavení → Integrace a úkol začne sám.",
   "placeCloudPausedWait": "Čeká na účet {provider}, který má pauzu. Zapněte ho v Nastavení → Integrace a úkol začne sám.",
+  "placeCloudSandbox": "cloudový sandbox",
   "placeCloudWindowsWait": "Na tomto počítači běží Windows, odkud Infinitary zatím neumí spustit úkol v cloudovém sandboxu. Vyberte pro něj počítač v řádku „Běží na“.",
   "placeDirectedAwayWait": "Čeká, až se počítač {computer} vrátí, jak říká vaše trvalá zásada: „{direction}“. Rozpracovaná práce zůstává tam, kde začala.",
   "placeDirectedChose": "Režim „Automaticky“ vybral {computer} podle vaší trvalé zásady „{direction}“.",

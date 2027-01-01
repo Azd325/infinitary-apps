@@ -10,7 +10,7 @@
  * (tests/helpers/crewHarnessGit.ts), a real project folder.
  */
 
-import type { DecisionAnswer } from "@shared/decisions";
+import type { DecisionAnswer, DecisionQuestion, DecisionState } from "@shared/decisions";
 import { directionAsksIn } from "@shared/knowledge";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -68,6 +68,10 @@ const DOCS = {
   revision: 3,
 };
 
+type Answered = Pick<DecisionAnswer, "value" | "outcome">;
+/** The merge question's answer, or how a model that follows what the question asks answers it. */
+type MergeAnswer = Answered | ((question: DecisionQuestion, state: DecisionState) => Answered);
+
 /**
  * The merge question answering `merge`, each direction's risk reading
  * answering `reading`, and its words about merging read as `words` says, those
@@ -76,7 +80,7 @@ const DOCS = {
  */
 function directionsRead(
   reading: string,
-  merge: Pick<DecisionAnswer, "value" | "outcome">,
+  merge: MergeAnswer,
   words: Partial<Record<string, MergeWords | "failed">>,
   late = false,
 ) {
@@ -99,10 +103,13 @@ function directionsRead(
     if (said) return said;
     const serving = nativeServing(questions, "meter-decision-model");
     return Object.fromEntries(
-      Object.keys(questions).map((id) => [
+      Object.entries(questions).map(([id, question]) => [
         id,
         id === "merge"
-          ? { ...merge, version: serving.versions.merge ?? "" }
+          ? {
+              ...(typeof merge === "function" ? merge(question, state) : merge),
+              version: serving.versions.merge ?? "",
+            }
           : { value: reading, outcome: "answered" as const, version: serving.versions[id] ?? "" },
       ]),
     );
@@ -149,7 +156,7 @@ function directionsRead(
  */
 async function offered(
   reading: string,
-  merge: Pick<DecisionAnswer, "value" | "outcome">,
+  merge: MergeAnswer,
   words: Partial<Record<string, MergeWords | "failed">> = {},
   { waiting = false, unread = false, project = false, cited = FIXES.revision } = {},
 ) {
@@ -265,6 +272,39 @@ describe("a task set at its start to merge by itself under a direction", () => {
     expect(card()?.body).toContain(
       "Your direction d:d-meter-fixes does not say that changes may merge without you, so this merge asks you.",
     );
+    expect(h.forge.merges).toEqual([]);
+  });
+
+  // INF-24646: leave to merge only into a branch beside the main line leaves the merge to the captain.
+  it("keeps the card for the captain when the direction set at start lets changes merge only beside the main line", async () => {
+    const { h, card } = await offered(
+      "none",
+      { value: "none", outcome: "answered" },
+      { [FIXES.id]: "permits-elsewhere" },
+    );
+    await vi.waitFor(() => expect(card()?.actions.length).toBeGreaterThan(0));
+    expect(card()?.body).toContain(
+      "Your direction d:d-meter-fixes lets changes merge without you only into a branch other than the main branch. The app leaves every merge under it to you.",
+    );
+    expect(marked(card()?.body)).toEqual([{ id: "d:d-meter-fixes", revision: 2 }]);
+    expect(h.forge.merges).toEqual([]);
+  });
+
+  // INF-24682's goal: leave for a branch beside the main line never merges a change into main.
+  // Words naming develop read as permits, since develop is the main line in some projects, so
+  // only the merge question can hold this one, once told which direction set the merge.
+  it("keeps the card for the captain when a change into main was set at start under leave for develop", async () => {
+    const { h, card } = await offered("none", ({ instructions, criteria }, { facts }) => {
+      const under = /set at its start to merge by itself under direction (d:[\w-]+)/.exec(
+        instructions,
+      );
+      const ask = `ask:${under?.[1]}`;
+      const elsewhere = !String(facts.merge_goes_into).includes('the branch "develop"');
+      const value = elsewhere && Object.hasOwn(criteria, ask) ? ask : "none";
+      return { value, outcome: "answered" };
+    });
+    await vi.waitFor(() => expect(card()?.actions.length).toBeGreaterThan(0));
+    expect(card()?.body).toContain("Your direction d:d-meter-fixes leaves this merge to you.");
     expect(h.forge.merges).toEqual([]);
   });
 
@@ -550,6 +590,12 @@ describe("an approval standing at an update's first start, before any direction'
       "set at start",
       "says nothing about merging",
       "nothing",
+      ended("direction d:d-meter-fixes leaves this merge to you"),
+    ],
+    [
+      "set at start",
+      "permits merges only beside the main line",
+      "permits-elsewhere",
       ended("direction d:d-meter-fixes leaves this merge to you"),
     ],
     [

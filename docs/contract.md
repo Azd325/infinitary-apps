@@ -354,6 +354,10 @@ in place of any the crewmate named (`read-workflow-watch`,
 "The run watch").
 It may name several runs in `runIds` (`read-many-runs`); an older home would drop them and answer the first alone, so the computer refuses the call in words before sending it.
 A placed crewmate's `inf:work:github-write` may name an `allowance`, the captain's yes the write rests on, which the home checks (`docs/forge.md`, "A write that asks"); an older home drops the field and keeps the write for the captain's click.
+A placed crewmate's `tasks` read crosses as it was typed in `inf:work:read-tasks` (`read-tasks`),
+and the home answers only the words it shows;
+a home without the change is asked `inf:work:tasks` for the whole rows,
+which every home still answers for an older computer (`docs/helper/reading-tasks.md`).
 A placed crewmate's `inf:work:followup` may carry `issue` and `startAs` (`followup-build-rows`), its `inf:work:report` `waitsOn` (`report-waits-on`) and its `inf:work:tasks` `tag` (`tasks-tag`); an older home would drop each, so the computer refuses the call in words before sending it.
 
 The read-only `inf:working-copy:revision` order reads a task's committed revision.

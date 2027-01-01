@@ -213,7 +213,10 @@ export async function approvalHost(
   // disposable project the production branch and working-copy paths read (R5 of INF-1644).
   const committed = Object.values(test.tasks).some((task) => task.committed);
   const workspace = committed
-    ? new WorkspaceService(paths, { pool: false })
+    ? // No install, as in the isolated one: a first turn starts at once, with no real git to wait for.
+      Object.assign(new WorkspaceService(paths, { pool: false }), {
+        installDependencies: async () => ({ outcome: "skipped" as const }),
+      })
     : isolatedWorkspace(paths);
   // A builder's change is filed on a project, without which the app serves it the full text.
   const project =

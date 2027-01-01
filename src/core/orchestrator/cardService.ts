@@ -72,6 +72,7 @@ import {
   type StillAsking,
 } from "./keepsOpen";
 import type { AskingCards } from "./lostQuestions";
+import { refreshPlanCard } from "./planCritiques";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, outlivesReview, reviewedTaskOf } from "./reviewCard";
@@ -79,6 +80,7 @@ import { isRunCard, RunCards } from "./runCards";
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { hasMergeLine } from "./settleWords";
 import { StackOrder } from "./stackRanks";
+import { droppedWordsNotice } from "./unsentWords";
 
 /**
  * The card stack (the primitives review's P4 and P6, docs/card-threads.md):
@@ -224,6 +226,8 @@ export class CardService {
         // Its ended card still up holds the newer of the two, and `put` closes it.
         const left = this.ended.has(card.id) && host.keptDraft ? host.keptDraft(card.id) : draft;
         this.put({ ...card, priority: this.topPriority(card.priority) });
+        // A critique can end while its plan is put off, when no redraw reaches the card.
+        if (card.taskId) refreshPlanCard(host.tasks, this, card.taskId);
         const back = this.cards.get(card.id);
         if (left && back) host.giveBackDraft?.(card.id, back.lifecycleId, left);
       },
@@ -728,7 +732,7 @@ export class CardService {
     return card && !card.taskId ? this.shown(card.id) : undefined;
   }
 
-  /** A task that never started leaves no card rows behind. */
+  /** A task erased because its first start failed (`cleanupFailedSpawn`) leaves no card rows behind. */
   deleteRowsForTask(taskId: string): void {
     this.host.cardStore.deleteForTask(taskId);
     this.ended.drop(taskId);
@@ -871,6 +875,17 @@ export class CardService {
   /** The id the host's own offer card for an `app_change` ask goes up under (`CardEmits`). */
   offerCardId(stableId: string): string {
     return this.emits.offerCardId(stableId);
+  }
+
+  /**
+   * What the author of an open card's revision is told of the captain's
+   * unsent words it has no field for (`droppedWordsNotice`), read before the
+   * revision is written. Empty for a new card.
+   */
+  droppedWords(cardId: string | undefined, body: string | undefined): string {
+    const before = cardId === undefined ? undefined : this.cards.get(cardId)?.body;
+    if (cardId === undefined || !body || before === body) return "";
+    return droppedWordsNotice(before, body, this.host.unsentWords?.(cardId));
   }
 
   /** What an emit's id names for its caller (`CardThreads`). */

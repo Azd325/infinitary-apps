@@ -664,6 +664,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.showView("conversation");
   },
   "firstmate.interrupt": pressInterrupt,
+  "cards.undo": () => useShellStore.getState().undoPress(),
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
   "settings.community": () => {

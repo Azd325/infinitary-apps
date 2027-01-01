@@ -153,6 +153,12 @@ which focuses the target and presses Shift in its frame before dispatching its c
 A card's page keeps what it stages in the unsent draft only once the browser itself says the person did something there (`src/shared/plugins/frameFormScript.ts`),
 which it never says of a dispatched event,
 so a journey that dispatches a click itself reads no staged setting back from the draft.
+A card's page takes the highlight of a question step or a note's link away after one second,
+which a look from outside can miss on a busy computer,
+so a journey calls `keepHighlights` (`tests/e2e/highlights.ts`) before the press that lights it and reads what that kept.
+Copy reads Copied for a second and a half, which a look from outside can miss on a busy computer,
+so a test calls `keepNames` (`tests/helpers/keptNames.ts`) on the button before the press and reads the names that kept.
+The picture viewer's line says Copied or Saved for four seconds, so its test calls `keepNames` on that line the same way.
 The `e2e-frame-actions` lint follows frame locator chains and helpers and refuses native pointer actions; a journey whose subject is native input itself keeps a reason next to that action (`docs/testing.md`, "The lint").
 Such a native press, or a wheel turn, into the shown card right after the stage changed waits for `stageAtRest` (`tests/e2e/stack.ts`): as a stage move ends, Chromium can still aim a press by the window's earlier drawing and send it to the window's own page, on the frame's element, so the page inside never hears it.
 A card refuses its commands until its incoming move ends, so every journey key waits for `cardArrived` (`tests/e2e/cardArrival.ts`) on its own: `pressWindowKey`, `pressKey`, the keyboard of each page `launchApp` opens and every `locator.press` wait until nothing on the stage is leaving, the shown entry has drawn and nothing on it is moving.
@@ -257,6 +263,14 @@ Hover alone does not change Chromium's focus-visible modality, so scripted defau
 A `fill` moves focus the same way, so a window key a journey presses after filling a field inside a frame (`pressWindowKey`) waits on `focusOn(field)` first: a key that reaches the window before it hears focus moved finds the window's focus where it was before, and command search opened then gives focus back there (INF-1132).
 `focus()` on an inert element does nothing, and the stage keeps a card inert until it appears, as a task record does until its body draws (`docs/renderer.md`), so both first wait until neither the target nor a frame around it is inert.
 `focus()` on a disabled control does nothing either, and a control stays disabled while its value loads, as Settings' Start at login does until its saved setting is read, so both also wait until the target is enabled.
+A control marked off (`aria-disabled`) takes focus and drops a press,
+and an act marks its page's buttons off until its own answer arrives,
+as Secrets' Clear now is when Copy value's line is first drawn,
+so Enter and Space through `pressKey` also wait until the target is not marked off;
+any other key,
+and `focusOn`,
+go to a marked-off control at once.
+A journey whose subject is that a marked-off control does nothing presses it with `pressKey(target, key, { whileOff: true })`.
 They take their turn on the page's one input queue (`takeTurn`, `tests/e2e/inputQueue.ts`), the queue `expandDock` and `clickInBody` use, so a dock expanded in the background never overlaps them.
 A target that is a frame's body is not focusable by itself: press on the frame's element (`frameIn(scope)`), which is where the window's focus goes.
 The `e2e-bare-focus` Biome rule (`tests/lint/e2e-bare-focus.grit`) refuses an awaited `target.focus()` in a `*.spec.ts`.

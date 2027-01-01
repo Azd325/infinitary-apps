@@ -428,7 +428,7 @@ export type CoreServices = {
   /** How the container apps of the home (null) or a computer that runs work are now (docs/worker-environments.md). */
   containerApps: (
     deviceId: string | null,
-    guests?: { guests: true },
+    more?: import("@shared/runsIn").GuestsToo,
   ) => Promise<RuntimeFact[] | null>;
   /** The freeze recorder (docs/freeze-recorder.md); null outside an alpha build. Stopped at dispose. */
   freezeRecorder: FreezeRecorder | null;

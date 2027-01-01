@@ -5,7 +5,7 @@
  * Each test file that drives a supervisor imports what it needs from here.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { KnowledgeService } from "@core/knowledge/knowledgeService";
@@ -421,7 +421,8 @@ export type SetupExtras = {
    * computers that run work on the list (docs/helper.md,
    * "Automatic starts"); nothing asks those computers anything here.
    */
-  automatic?: Pick<AutomaticPlacement, "choose"> & Partial<Pick<AutomaticPlacement, "startRan">>;
+  automatic?: Pick<AutomaticPlacement, "choose"> &
+    Partial<Pick<AutomaticPlacement, "startRan" | "moveRefusal">>;
   /** What a project's host answers this computer's sign-in, for a task held on an organization. */
   projectReading?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["projectReading"];
   /** This computer's key and login for an account a project records. */
@@ -756,6 +757,14 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           ),
       })
     : undefined;
+  if (realWorkspace) {
+    // A first turn starts within a `tick()` here, and fake time never waits for the real git that
+    // reads a copy's hooks; that reading is copyHooks.integration.test.ts's.
+    const install = realWorkspace.installDependencies.bind(realWorkspace);
+    vi.spyOn(realWorkspace, "installDependencies").mockImplementation(async (cwd) =>
+      existsSync(join(cwd, "pnpm-lock.yaml")) ? install(cwd) : { outcome: "skipped" },
+    );
+  }
   const specs: CrewmateSpec[] = [];
   const sessionSpecs: SessionSpec[] = [];
   const open = vi.fn(async (spec: SessionSpec): Promise<ModelSession> => {
@@ -1026,6 +1035,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     },
     emptyCardField: (cardId) => cardDrafts.replied(cardId),
     keptCardDraft: (cardId) => cardDrafts.kept(cardId),
+    unsentCardWords: (cardId) => cardDrafts.unsentWords(cardId),
     endedCardDrafts: cardDrafts,
     giveBackCardDraft: (cardId, lifecycle, draft) =>
       void cardDrafts.giveBack(cardId, lifecycle, draft),
@@ -1042,6 +1052,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   };
   supervisor.setFirstmateHooks(hooks);
   return {
+    hostDefaultBranch,
     supervisor,
     events,
     ops,

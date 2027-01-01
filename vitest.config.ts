@@ -150,6 +150,9 @@ const isolatedUnit = [
   "src/main/view/adminSteps.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
+  // Stands in for Windows refusing to move an open file by mocking node:fs, which
+  // a shared worker may already hold through record.ts's other importers.
+  "src/core/homeMove/leaveRecord.bounded.test.ts",
   // Holds a probe's time limit by mocking node:timers, which a shared worker may
   // already hold unmocked through diskVolumes.ts's other importers.
   "src/core/placed/diskVolumes.test.ts",

@@ -567,6 +567,7 @@
   },
   "recordNoteCrewGuidanceDropped": "大副捨棄了排隊等著送給船員的引導訊息：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "引導訊息始終沒有送達（{why}）：{guidance}",
+  "recordNoteCrewHooksMissing": "此工作副本缺少專案的 Git Hook，因此在這裡提交或推送會略過它們的檢查；會告知船員設定好它們",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "other": "提交時的 lint 檢查有 {count} 項發現：{summary}"
@@ -792,6 +793,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "大副中斷了船員",
   "recordNoteMergeWhyGuidanceChangedWork": "它的船員宣告船長較新的引導訊息改變了已核准的工作",
   "recordNoteMergeWhyMergedOther": "pull request 以另一個版本合併了",
+  "recordNoteMergeWhyNoLiveProof": "將要合併的版本尚無獲得認可的實際驗證",
   "recordNoteMergeWhyNoPullDelivery": "專案不再以 pull request 的方式交付",
   "recordNoteMergeWhyNotApprovedPull": "該分支的 pull request 不是已核准的那一個",
   "recordNoteMergeWhyNotOwnMerge": "這項任務不再自行合併",

@@ -2,6 +2,7 @@ import type { Card } from "@shared/cards";
 import type { ThisMac } from "@shared/devices";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import { pressesGoAtOnce } from "../../src/renderer/src/app/storeTestKit";
 import { fakeBridge } from "./bridge";
 import { draftStandIn, seededHome, subscribed, untouchedDraft } from "./freshHome";
 import { bodyDrawn, inShown, stageAtRest } from "./stack";
@@ -44,6 +45,7 @@ test("a plan's approval has no arrow and presses as it did, whatever picks are s
   bridge.answer("inf:devices:this-mac", OLDER_HOME);
   await openSize();
   await openWindow(bridge);
+  pressesGoAtOnce();
   await bodyDrawn(TITLE);
   await stageAtRest();
 

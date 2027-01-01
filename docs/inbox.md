@@ -392,7 +392,8 @@ or that an update or a stop of its computer cut,
 acknowledges its own row,
 returns any row that rode beside it to the lane unspent,
 withdraws the `turn-resumed` row an update's pause left to carry it on,
-and wakes nobody,
+and wakes nobody unless it closed its crewmate's own unanswered consent card (`docs/report-sort.md`,
+"A consent card closed unanswered"),
 and the next timed wake meets any failure that still stands.
 A new conversation's reason (`conversation-restart`) rides the look's turn as it rides any other and leaves the task as it was,
 so the look stays quiet,
@@ -581,6 +582,7 @@ The rule is `src/core/orchestrator/routineWakes.ts`; `FirstmateLane` reads it fo
   an unstarted wait,
   an unread proof or Careful version,
   a stall,
+  a consent card its crewmate closed unanswered (`WakeWithdrawn.consent`, outside #2906),
   or the captain's own words.
   So do a blocked review, a missing verdict and an answer the first mate asked for.
   A wake kind or a report fact the rule does not know goes at once, so one added later never waits by accident.
@@ -660,6 +662,10 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   "An account that takes no turn");
   a running turn then stops at its next safe point.
   The wakes below read the same predicate, so a lane is held exactly when the first mate has been told.
+  A pass over the tasks,
+  such as the presentation refresh,
+  reads each account's hold once and shares it among the tasks on that account (`AccountHolds.shared`):
+  hundreds of started tasks share a few accounts.
   A held lane is not attempted at all - no attempt spent, no backoff advanced, no session resumed.
   Every path that delivers a lane checks it: the idle boundary, the tick's sweep, a steer (which answers `recorded-held`: kept, goes out when the account answers again, and the first mate will hear it; a captain reply's card thread says so in its waiting line, `docs/card-threads.md`), a job's result, and a resume.
   A resumed task keeps its account even when it is withheld (`AccountSelector.reselectForResume` reads only `connectedSync`), so the record's account is read too, and the durable fact holds from the first read after a restart.
@@ -1141,7 +1147,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   the client's final assistant text,
   never what its earlier messages streamed),
   never an earlier turn's text re-sent - so an empty-text end (job result,
-  card click) wakes nobody and the quiet watchdog covers a stuck turn;
+  card click) wakes nobody and the quiet watchdog covers a stuck turn,
+  unless that turn closed its crewmate's own unanswered consent card (`docs/report-sort.md`,
+  "A consent card closed unanswered");
   a report failing `reportPlausibility.ts` is a failed turn,
   never an outcome.
   Closing a task purges its lane and every wake whose `ref` names it (`InboxStore.purgeTask`, in the close's own transaction via `closeAndPurge`), a wake already in flight for a closed task is acked into a feed line, and a job outliving its task is a feed line; the replays in `tests/fixtures/replay/` pin the counts.

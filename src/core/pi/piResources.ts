@@ -358,7 +358,7 @@ function storyExample({ rigor, sectionAsks = [] }: Partial<CrewmateProcedureFact
     '"before": ["How it was, in one sentence, with what you measured"]',
     '"after": ["How it is now, in one sentence, with what you measured"]',
     '"noPicture": "Why no picture would show it"',
-    '"checked": [{"check": "What you ran or tried", "result": "What it showed"}]',
+    '"checked": [{"check": "What you ran or tried, 1-6 facts", "result": "What it showed"}]',
     ...(rigor === "reviewed"
       ? [
           '"validationRows": [{"id": "a-recorded-scenario", "scenario": "What it tries", "evidence": "What it showed"}]',

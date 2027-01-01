@@ -24,6 +24,7 @@ import {
 import { loadDemandSchema } from "./load";
 import { projectBlockSchema } from "./projectBlocks";
 import { computerResourceReadingSchema, RESOURCE_READ_TIMEOUT_MS } from "./resources";
+import { CLOUD } from "./runsIn";
 import { computerSignInsSchema } from "./signIns";
 
 /** How long a crewmate's words on what its sandbox lacks may be: they are quoted inside one line. */
@@ -321,6 +322,10 @@ export const committedPlacementSchema = z.object({
 });
 export type CommittedPlacement = z.infer<typeof committedPlacementSchema>;
 
+/** The computer a commitment binds its task to: null is the first mate's own, whose crewmate also runs work in a cloud sandbox. */
+export const placementDevice = ({ computerId }: Pick<PlacementSnapshot, "computerId">) =>
+  computerId === CLOUD ? null : computerId;
+
 type PlacementReasonOf = Pick<
   PlacementSnapshot,
   "computerId" | "computerName" | "basis" | "picked" | "oneTask" | "anyway"
@@ -334,7 +339,12 @@ type PlacementReasonOf = Pick<
  * names it (`placesAs`).
  */
 export function placementReasonSaid(snapshot: PlacementReasonOf): Said {
-  const computer = snapshot.computerId === null ? PLACE_SAID.this : snapshot.computerName;
+  const computer =
+    snapshot.computerId === null
+      ? PLACE_SAID.this
+      : snapshot.computerId === CLOUD
+        ? saidPart("placeCloudSandbox")
+        : snapshot.computerName;
   if (snapshot.picked?.direction)
     return said("placeDirectedChose", { computer, direction: snapshot.picked.direction });
   if (snapshot.anyway) return said("placeChoseAnyway", { computer });
@@ -946,7 +956,9 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
             ) ||
             (snapshot.basis
               ? "compatible; the basis computer was preferred"
-              : "compatible, with less room to start");
+              : snapshot.computerId === CLOUD
+                ? "compatible"
+                : "compatible, with less room to start");
       const capacity = candidate.remaining
         ? ` After pending work: ${candidate.remaining.cpu.toFixed(1)} CPUs and ${gib(candidate.remaining.memoryBytes)} GiB memory available.`
         : "";

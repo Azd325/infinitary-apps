@@ -5,7 +5,7 @@ The captain chose complete keyboard access with conventional controls and custom
 
 | Piece | Where |
 | --- | --- |
-| The catalog: each command's id, words, default keys, scope, repeat and risk | `src/shared/keyboardCommands.ts`, the message field's in `src/shared/keyboardMessageCommands.ts` (`KEYBOARD_COMMANDS`, `KeyboardCommand`, `KeyBinding`), read through `src/shared/keyboard.ts` |
+| The catalog: each command's id, words, default keys, scope, repeat and risk | `src/shared/keyboardCommands.ts`, the message field's in `src/shared/keyboardMessageCommands.ts` and those that take something back in `src/shared/keyboardTakeBackCommands.ts` (`KEYBOARD_COMMANDS`, `KeyboardCommand`, `KeyBinding`), read through `src/shared/keyboard.ts` |
 | Matching a press to a chord, scopes, the resolver, two-key shortcuts, menu accelerators and key hints | `src/shared/keyboard.ts` (`DEFAULT_BINDINGS`, `commandFor`, `chordMatches`, `startsTwoKeys`, `secondKeyCommand`, `menuAccelerator`, `keyHint`, `ariaKeyShortcuts`) |
 | The catalog's commands of the shown card | `src/shared/keyboardCardCommands.ts` (`CARD_BUTTON_COMMANDS`, `CARD_COMMANDS`), which `keyboardCommands.ts` puts at their places in the catalog |
 | The presets, their keys and which a profile is offered | `src/shared/keyPresets.ts` (`PRESET_IDS`, `presetKeys`, `presetsOffered`, `NEW_PROFILE_PRESET`) |
@@ -36,7 +36,7 @@ The captain chose complete keyboard access with conventional controls and custom
 | The card's reading keys | `src/renderer/src/cards/cardKeys.ts` (`readingScrollTop`), run by `StageEntry` (`cards/SurfaceReveal.tsx`) |
 | Focus given back into a frame, and a frame's gesture counted only from focus | `src/renderer/src/plugins/frames/frameFocus.ts` (`giveFocusBack`, `guardFrameFocus`, `giveHandedFocusBack`, `frameHoldsFocus`, `whenFrameHeld`); the frame's side is the bridge (`src/shared/plugins/frameScript.ts`: `keys`; `frameKeyboardScript.ts`: `focus`, `escape`) |
 | A frame's click or key spent as focus leaves it, and the window's own gesture | `src/renderer/src/plugins/frames/frameActivation.ts` (`guardFrameActivation`, `windowGesture`) |
-| A card pointed at takes focus once it appears, unless a press began since | `src/renderer/src/app/presses.ts` (`countPresses`, `pressesSoFar`), read by `focusCard` (`stackActions.ts`) and the stage's focus in `stage/CardLayer.tsx`; the frame's side is the bridge's `pressed` |
+| A card pointed at takes focus once it appears, unless a press began since | `src/renderer/src/app/presses.ts` (`countPresses`, `pressesSoFar`), read by `focusCard` (`stackActions.ts`) and the stage's focus in `stage/useCardFocusRequest.ts`; the frame's side is the bridge's `pressed` |
 | A held key presses a control once | `src/renderer/src/app/heldKeys.ts` (`guardHeldPresses`) and `enterAction`'s repeat (`src/shared/enterKeys.ts`) |
 | A message field's commands | `src/renderer/src/design/core/composerKeys.ts` (`messageKey`), run by `ComposerField` |
 | A panel's commands: told to the window, run and refused | `src/renderer/src/plugins/panelCommands.ts` (`startPanelCommands`, `runPanelCommand`, `panelCommandRefusal`), the `inf:keyboard:panels` request; their keys in `src/shared/keyboard.ts` (`PanelCommand`, `panelCommandFor`) and `src/shared/keymap.ts` (`resolveBindings`) |
@@ -157,6 +157,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `call.mute`, Mute or unmute yourself on a call | window, run by the shell page | none: chosen by name (microphone, mic, silence, quiet and voice find it too), or the Mute button, or a tap of the dictation key, during a call (`docs/live-voice.md`, "Mute"); with cards over other apps on, the call's mute key (Control+Shift+M) does the same from any app (`docs/live-voice/mute-key.md`) |
 | `firstmate.interrupt`, Interrupt your first mate | window, run by the shell page | none: chosen by name (stop, cancel, end, stuck and hung find it too), or ⌃C in the message box (Ctrl+C elsewhere, with nothing selected), or the Interrupt button there |
 | `message.take-back`, Revert your last message | window, run by the shell page | none: chosen by name (revert, undo, take back, unsend, retract and message find it too), or the revert icon beside the newest message |
+| `cards.undo`, Undo your last choice on a card | window, run by the shell page | none: chosen by name (take back, mistake, choice and press find it too), or ⌘Z (Ctrl+Z elsewhere) while the choice waits ("The undo key") |
 | `settings.runbooks`, Open Runbooks; `runbooks.open-folder`, Open your runbooks folder | window, run by the shell page | none: chosen by name |
 | `settings.community`, Open Community | window, run by the shell page | none: chosen by name (star, discord, twitter and chat find it too) |
 | `settings.usage`, Open Usage | window, run by the shell page | none: chosen by name (tokens, models, cost and dollars find it too) |
@@ -200,7 +201,11 @@ These keys are not commands and keep their own owners:
   which the window and each page take before any other owner (`docs/private-details.md`,
   "Showing a detail" and "Hidden secrets");
 - Enter, which `enterAction` decides and which has no setting (`docs/composer.md`);
-- ⌘Z and ⇧⌘Z in a message field, which `historyKey` reads and the field answers from its own undo history, with no setting (`docs/composer.md`, "Undo");
+- ⌘Z and ⇧⌘Z in a message field,
+  which `historyKey` reads and the field answers from its own undo history,
+  with no setting (`docs/composer.md`,
+  "Undo"),
+  except while a choice on a card waits ("The undo key");
 - Tab and Shift+Tab, which move focus the platform's way;
 - the Mac's own editing keys (Cmd+C, Option+Delete, Ctrl+A, ...);
 - the dictation key, a lone right-hand modifier with its own tap-or-hold rules, which leave a shortcut held with right ⌘ or right ⌃ to that shortcut (`dictationKey.ts`; `docs/composer.md`, "Voice"; Settings → General → Dictation);
@@ -468,6 +473,9 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses while the first mate is not working, and on a view of another computer whose changes are off or whose app is too old.
 - `message.take-back`, Revert your last message, takes back the newest message while it may be, as the revert icon beside it does (`docs/composer.md` "Taking back").
   It refuses past one minute after the message was sent, once it is taken back, and on a view of another Mac whose changes are off.
+- `cards.undo`, Undo your last choice on a card, takes back a choice that has not been sent yet, as Undo in the card count's place does.
+  It refuses while no choice waits, and says only that.
+  It refuses once 4 seconds have passed and the choice was sent.
 - `settings.community`,
   Open Community,
   opens Settings at its Community tab, on Find, with focus on its search field;
@@ -519,7 +527,14 @@ The main process's own commands, the size keys, are never refused by the page.
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
 - `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings and while there is only one project.
 - `project-focus.clear`, Show all projects, lets the window's project focus go; it refuses while every project is shown.
-- `first-mates.open`, Switch first mate, opens the top line's menu of the first mates this computer keeps with focus on the shown one, where the arrows move, Return or Space shows the one picked and Escape closes (`docs/view.md`, "Several first mates"); it refuses in Settings and while only one first mate is kept.
+- `first-mates.open`,
+  Switch first mate,
+  opens the top line's menu of the first mates this computer keeps with focus on the shown one,
+  where the arrows move,
+  Return or Space shows the one picked and Escape closes (`docs/view.md`,
+  "Several first mates");
+  it refuses in Settings and where the top line opens no menu,
+  such as on an untouched first mate.
   Command search also lists Show your first mate on each kept one by its computer's name.
 - On the iPhone and iPad, ⇧⌘P opens the Filter sheet with focus on the checked row, where the arrows move, Return or Space picks and Escape closes, and Show all projects is a View menu command with no key; holding ⌘ on an iPad lists both, and ⌘I still opens Settings at Your computer (`docs/ios.md`, "The project filter").
   Android has no menu bar, so its app gives Show all projects Ctrl+Alt+Shift+P and lists it with the other commands in Android's own shortcut list (`docs/android.md`, "Keyboard").
@@ -544,6 +559,17 @@ The main process's own commands, the size keys, are never refused by the page.
   A held key presses once, and with no turn the key goes to the field.
 - On the iPhone and iPad, Tab in the message box, a card's field or a task's steer box goes to its first photo waiting to be sent; Tab and the arrows move between them, Return or Space opens one full screen, and Escape closes it, or goes back to the field from the row (`docs/ios.md`, "Talk and tasks").
 - While Keyboard settings records a key every shell command refuses ("Settings is recording a key"), after the dictation key's pick.
+
+### The undo key
+
+⌘Z (Ctrl+Z elsewhere) takes back a choice that waits to be sent,
+wherever focus is (`followWaitingPress` in `src/renderer/src/app/waitingPress.ts`;
+`primitives/predicted-changes.md`,
+"The wait before a send").
+The page hears it first, in the capture phase, so a field's own history does not step back as well.
+A field typed in since the choice keeps the key for its own undo, and so does a field inside a card's or a panel's own page.
+With no choice waiting it is the field's, as always, so it is no command's key and Settings → Keyboard does not list it.
+Undo comes back with focus in the card's reply field, its caret where it was, except on a phone's screen, where the field would raise the keyboard over the card.
 
 ## Parts of the window
 

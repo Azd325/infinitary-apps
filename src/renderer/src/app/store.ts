@@ -46,7 +46,7 @@ import { type PredictionSlice, predictionSlice } from "./predictedCards";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorReviewModelPicks } from "./reviewModelPicks";
 import { mirrorCardAnswers } from "./savedCardAnswers";
-import { noteLink } from "./sentChanges";
+import { linkNow, noteLink } from "./sentChanges";
 import { shownEntry, withoutKey } from "./stack";
 import { holdOf, openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
 import { followStageBoard } from "./stageBoard";
@@ -232,8 +232,8 @@ type ShellCore = {
   browserDisabled: boolean;
   /**
    * The first mates this computer keeps and which one the window shows
-   * (docs/view.md, "Several first mates"); null until read. The top line is
-   * their switcher while more than one is kept.
+   * (docs/view.md, "Several first mates"); null until read. The top line
+   * opens their menu (`opensFirstMates`).
    */
   firstMates: FirstMatesView | null;
   /** The switcher's menu is open, from a press on the top line or its key. */
@@ -244,6 +244,11 @@ type ShellCore = {
    * the row clears it as it asks.
    */
   firstMateTakeOver: string | null;
+  /**
+   * Connect to an existing first mate was picked in the menu: Settings ->
+   * Devices opens Join by its address with its field focused, once.
+   */
+  firstMateConnect: boolean;
   /**
    * The first mate a switch to it was just refused for, with why, which its
    * item in the switcher and its row in Settings -> Devices say until the
@@ -511,6 +516,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   firstMates: null,
   firstMatesOpen: false,
   firstMateTakeOver: null,
+  firstMateConnect: false,
   firstMateRefused: null,
   secretsShown: false,
   secretsSitesOnly: false,
@@ -518,8 +524,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {
     const before = get().thisMac;
+    const { drops } = linkNow();
     set({ thisMac });
     noteLink(before, thisMac);
+    // A choice still waiting for Undo is never sent across a drop, however short.
+    if (linkNow().drops > drops || linkNow().off !== null) get().dropWaitingPress();
     // The window's own first reads cover what the first answer counts.
     if (get().rereadThrough < 0 && isView(thisMac)) set({ rereadThrough: thisMac.caughtUp });
     // A window whose control is off shows nothing of the first mate, command
@@ -700,7 +709,14 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       if (read < firstRunApplied) return;
       firstRunApplied = read;
       // In one update, so a gated profile's input never opens in between.
+      const was = get().firstRun;
       set({ firstRun, firstRunSettled: true });
+      // Something was done here now, so a join keeps this first mate and the top line names it.
+      if (was?.untouched && !firstRun?.untouched)
+        void window.infinitary.devices
+          .firstMates()
+          .then((firstMates) => set({ firstMates }))
+          .catch(() => {});
     } catch {
       // An unreadable core answer leaves the last known state in place. A
       // first read that fails still settles: sends go as they would with no

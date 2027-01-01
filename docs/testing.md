@@ -1496,7 +1496,7 @@ which GitHub refuses a hundred at a time,
 are read in shorter pages ([a rerun's job list](testing/rerun-job-lists.md)).
 When a failed file is a browser test file,
 under `tests/browser/`,
-or a journey of the browser door,
+or a journey that opens a browser of its own (the browser door's and `card-undo.spec.ts`),
 the confirm first installs the headless Chromium the Browser tests job installs (`.github/actions/browser-chromium`;
 "The browser layer"),
 so the file's rounds run its tests;
@@ -2122,7 +2122,7 @@ with no pending rows (`docs/android.md`,
 
 `installed-browser-policy.yml` runs `src/main/host/chrome/installedBrowserPolicy.integration.test.ts` on GitHub's hosted `ubuntu-24.04` under a virtual screen (`docs/task-browser.md`,
 "Under the organization's policy"),
-then drives Chrome and Edge beside a stand-in desktop (`docs/testing/linux-desktop-browsers.md`).
+then drives Chrome and Edge beside a stand-in desktop and clicks the rows a page makes clickable in both (`docs/testing/linux-desktop-browsers.md`).
 The policy test writes a real Chrome policy file in `/etc/opt/chrome/policies/managed` with `sudo`,
 which changes the computer for every Chrome on it,
 so it acts only where `RUNNER_ENVIRONMENT` is `github-hosted` and the workflow sets `INFINITARY_INSTALLED_BROWSER_POLICY=1`,
@@ -2626,13 +2626,26 @@ Where its parts run on GitHub's hosted Ubuntu (a hosted call, or no `LINUX_RUNNE
 The chooser's `hosted-timing-run` step reads the batch workflow's plain run list for the newest passing run from one of this project's own `infinitary-batch/` branches that kept a `journey-timing-Linux-source-*` report, writes the jobs of each of its attempts, and downloads those reports; a batch that ran the desktop sweep has a reading for every journey on hosted Ubuntu.
 `hostedPlacement` in `scripts/journey-budget.ts` reads them as the calibrated estimate below does, then cuts each lane into the fewest parts of at most six minutes, evened out, a parallel part's time being its files spread over the observed workers, so the serial lane splits as the parallel one does.
 When a chosen journey runs longer than six minutes, its time is the limit instead, since its part already sets when the request ends; an unread journey takes its lane's middle reading, and a part under two minutes joins its lane's lightest while that stays within the limit.
-A request starts at most `HOSTED_PARTS`, 20 parts; past it each lane takes parts by its share of the measured time.
+A request starts at most `HOSTED_PARTS`,
+20 parts,
+where every journey,
+each one edited,
+fits a part's time limits on a machine 13% slower than a passing batch's (`tests/journey-budget.test.ts`);
+past it each lane takes parts by its share of the measured time.
 GitHub documents 500 standard hosted jobs at once for the organization's Enterprise plan, 50 of them on macOS.
 This organization was measured holding at about 180, counting Linux, Mac and Windows together, with further jobs waiting (GitHub's job times, 2026-12-24); the cause is unknown.
 Size a limit on hosted jobs by the measured 180, not the documented 500.
 The summary names the batch run, and the placement's timing source reads `hosted`.
-With no such batch, a lost archive or no reading in a selected lane, the request keeps the PC's placement below, never losing a journey it named.
-So does a batch whose job list GitHub cannot serve past the retries, such as a server error at every read: the step leaves a warning naming the run and goes on, while an unreadable run or artifact list still fails it.
+A batch whose job list GitHub cannot serve past the retries leaves a warning naming the run,
+and the step goes on to the passing batch before it,
+while an unreadable run or artifact list still fails it.
+With no such batch,
+a lost archive or no reading in a selected lane,
+the parts are cut by the Mac's times as below,
+never losing a journey the request named,
+and still into up to `HOSTED_PARTS`:
+held to the PC's five,
+a part ran past its time limits (run 53042515234).
 On the PC's places it is at most five jobs, one per Linux place (`LINUX_PLACES`, INF-1720's plan).
 For modest selections the existing grouping and job count stay unchanged.
 For five-job candidate estimates, the chooser additionally reads compact observations from the newest successful default-branch run of each of `journeys.yml` and `verify.yml`.
@@ -2652,7 +2665,10 @@ An explicit `--apply-linux` request on `scripts/journey-budget.ts` runs the cand
 It never hard-codes a three-plus-two split.
 The conservative fallback still gives each lane places by its share of estimated work, at least one, and places a file into its lane's least loaded job, which may exceed six minutes.
 A new or previously skipped file uses the middle measured file in its lane, and the summary lists it as unmeasured (INF-2486).
-While the packing is not bound to the five places, a group under two minutes (`SMALL_BIN_MS`) joins its lane's lightest other group, since each job repeats the checkout, install and build before its first test (INF-2486).
+While the packing is not bound to its most parts,
+a group under two minutes (`SMALL_BIN_MS`) joins its lane's lightest other group,
+since each job repeats the checkout,
+install and build before its first test (INF-2486).
 Conservative Linux estimates use the plan's observed rates: one Mac minute of parallel work per Linux minute and 0.6 Mac minutes of desktop work.
 A file stays intact, so an indivisible slow file may exceed six minutes; conservative estimates exclude setup, and neither model predicts runner waits or shared-machine slowdown.
 Every selected file has ordinary Linux coverage once; only directly edited selected files receive two additional fresh rounds.

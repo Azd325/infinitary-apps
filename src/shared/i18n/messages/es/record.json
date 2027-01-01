@@ -609,6 +609,7 @@
   },
   "recordNoteCrewGuidanceDropped": "El primer oficial descartó orientaciones que esperaban a su tripulante: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "orientación nunca entregada - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "faltan hooks de Git del proyecto en esta copia de trabajo, así que una confirmación o una inserción aquí se salta sus comprobaciones; se le indica al tripulante que los configure",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint en la confirmación: {count} hallazgo - {summary}",
@@ -846,6 +847,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "el primer oficial interrumpió al tripulante",
   "recordNoteMergeWhyGuidanceChangedWork": "su tripulante declaró que la orientación más reciente del capitán cambia el trabajo aprobado",
   "recordNoteMergeWhyMergedOther": "la solicitud de incorporación de cambios se fusionó en otra versión",
+  "recordNoteMergeWhyNoLiveProof": "la versión que se fusionaría no tiene una validación en vivo aceptada",
   "recordNoteMergeWhyNoPullDelivery": "el proyecto ya no entrega como solicitud de incorporación de cambios",
   "recordNoteMergeWhyNotApprovedPull": "la solicitud de incorporación de cambios de la rama no es la aprobada",
   "recordNoteMergeWhyNotOwnMerge": "esta tarea ya no fusiona por su cuenta",

@@ -115,13 +115,14 @@ export type SettleFactsReading = {
   mergeAnyway?: (card: Card) => string | undefined;
   mergeWithoutApproval?: (card: Card) => string | undefined;
   /**
-   * Why a merge card no longer shows its task's current change
-   * (`MergeBehind`): null while it shows it, undefined when the card has
-   * no offer to compare.
+   * Why a merge card no longer shows its task's current change (`MergeBehind`): null while it
+   * shows it, undefined when the card has no offer to compare.
    */
   behind?: (card: Card) => MergeBehind | null | undefined;
   /** The rows of work filed under the task's name now (`SettleFacts.followupNotice`). */
   followups?: () => string | undefined;
+  /** Whether the app merges the task's own change from this card (`StoryNoteReads.mergesAlone`). */
+  mergesAlone?: (card: Card) => boolean;
   /** The titles of the review's questions about the task still waiting on the captain. */
   reviewQuestions?: () => readonly string[];
 };
@@ -228,31 +229,30 @@ const BESIDE_MERGE = {
 } as const;
 
 /**
- * A card with the facts the record holds now: its strip replaced in place,
- * its merge relabeled, and Merge anyway standing beside the merge or gone.
- * The same card back when nothing moved, and any card that takes no task
- * facts as it is.
+ * A card with the facts the record holds now: its strip replaced in place, its merge relabeled,
+ * and Merge anyway standing beside the merge or gone. The same card back when nothing moved.
  */
 export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
-  if (!takesTaskFacts(card)) return card;
-  // The merge of the task's current change, whose words the checks draw.
-  const merges = (action: Card["actions"][number]) => {
-    const merge = mergeEffectOf(action);
-    return merge !== undefined && !merge.review && !passesHold(action);
-  };
-  // The follow-up rows follow the record like the strip (INF-4031): a row
-  // whose task closed goes, and the rows go when none is open. A merge card
-  // that went up with none gains them where its emit would have put them,
-  // since what a change leaves open is filed only after its card is up. A
-  // card offering Send for review stands for the same change's merge.
-  if (read.followups) {
+  // The follow-up rows follow the record like the strip (INF-4031), and go when none is open. A
+  // card that went up with none gains them, since what a change leaves open is filed only after:
+  // one with any merge or a Send for review, and one the app merges alone for its task's change.
+  const takesFacts = takesTaskFacts(card);
+  const alone = read.mergesAlone?.(card) === true;
+  if (read.followups && (takesFacts || alone)) {
     const carried = FOLLOWUPS.test(card.body);
-    if (carried || mergeActionsOf(card).length > 0 || card.actions.some((a) => a.sendDraft)) {
+    const offers = mergeActionsOf(card).length > 0 || card.actions.some((a) => a.sendDraft);
+    if (carried || offers || alone) {
       const rows = read.followups() ?? "";
       const body = carried ? card.body.replace(FOLLOWUPS, () => rows) : `${card.body}${rows}`;
       if (body !== card.body) card = { ...card, body };
     }
   }
+  if (!takesFacts) return card;
+  // The merge of the task's current change, whose words the checks draw.
+  const merges = (action: Card["actions"][number]) => {
+    const merge = mergeEffectOf(action);
+    return merge !== undefined && !merge.review && !passesHold(action);
+  };
   // A card behind its change holds its Merge (INF-4031): the click would
   // only be refused, so no such button is left, and one line says why. A
   // card current again gets back the merge the line kept; a line on a card

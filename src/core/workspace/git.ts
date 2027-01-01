@@ -85,7 +85,9 @@ export async function git(
     ownSigning?: boolean;
     /**
      * Reads a task's clone by its own settings and not the app's
-     * (`cloneSettings.ts`). Only for one no container has had yet.
+     * (`cloneSettings.ts`). Only for one no container has had yet, or once
+     * the task's commands run on this computer, for a read that starts no
+     * program those settings name (`copyHooks.ts`).
      */
     cloneOwnSettings?: true;
   } = {},
@@ -492,8 +494,13 @@ async function unsetConfig(repo: string, args: string[]): Promise<void> {
   });
 }
 
-export async function configValues(repo: string, scope: string[], key: string): Promise<string[]> {
-  const data = await readConfig(repo, [...scope, "--null", "--get-all", key]);
+export async function configValues(
+  repo: string,
+  scope: string[],
+  key: string,
+  options: { cloneOwnSettings?: true } = {},
+): Promise<string[]> {
+  const data = await readConfig(repo, [...scope, "--null", "--get-all", key], options);
   return data ? data.split("\0").slice(0, -1) : [];
 }
 
@@ -525,7 +532,9 @@ export async function configMatching(
   limitMs?: number,
 ): Promise<ReadonlyMap<string, readonly string[]>> {
   const found = new Map<string, string[]>();
-  const data = await readConfig(repo, ["--null", "--get-regexp", pattern], limitMs);
+  const data = await readConfig(repo, ["--null", "--get-regexp", pattern], {
+    ...(limitMs ? { limitMs } : {}),
+  });
   for (const entry of data.split("\0").slice(0, -1)) {
     // A setting written with no value has no line of its own for one.
     const end = entry.indexOf("\n");
@@ -538,11 +547,12 @@ export async function configMatching(
 }
 
 /** What `git config` prints, or nothing where it ends 1: no such setting. */
-async function readConfig(repo: string, args: string[], limitMs?: number): Promise<string> {
-  return git(repo, ["config", ...args], {
-    trim: false,
-    ...(limitMs ? { limitMs } : {}),
-  }).catch((error: unknown) => {
+async function readConfig(
+  repo: string,
+  args: string[],
+  options: { limitMs?: number; cloneOwnSettings?: true },
+): Promise<string> {
+  return git(repo, ["config", ...args], { trim: false, ...options }).catch((error: unknown) => {
     if ((error as { code?: unknown }).code === 1) return "";
     throw error;
   });

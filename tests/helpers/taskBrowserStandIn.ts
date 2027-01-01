@@ -263,6 +263,16 @@ export class FakePage implements HostBrowserPage {
     await this.pendingBox;
     return this.boxes.get(target) ?? null;
   };
+  /** Elements a click has no clear part of, as one whose own controls cover it. */
+  covered = new Set<number>();
+  clearPoint = async (target: number) => {
+    const box = this.boxes.get(target);
+    if (!box) return null;
+    if (this.covered.has(target)) return "covered" as const;
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    this.effects.push(`clear ${target}`);
+    return point;
+  };
   click = async (point: { x: number; y: number }) => {
     this.effects.push(`click ${point.x},${point.y}`);
   };
@@ -272,8 +282,9 @@ export class FakePage implements HostBrowserPage {
   hover = async (point: { x: number; y: number }) => {
     this.effects.push(`hover ${point.x},${point.y}`);
   };
-  drag = async (source: number, destination: number) => {
-    this.effects.push(`drag ${source} ${destination}`);
+  drag = async (source: number, destination: number, options?: { clear?: boolean }) => {
+    if (options?.clear && this.covered.has(source)) return false;
+    this.effects.push(`drag ${source} ${destination}${options?.clear ? " clear" : ""}`);
     return this.boxes.has(source) && this.boxes.has(destination);
   };
   focus = async (target: number, options?: { selectAll?: boolean }) => {

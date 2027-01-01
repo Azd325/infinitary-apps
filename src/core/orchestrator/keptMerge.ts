@@ -245,11 +245,30 @@ export class KeptMerge {
       return true;
     }
     if (authorization.issuer !== "captain") {
-      const held = this.settle.mergeRefusal(record, "merge-pr", "app", undefined, {
-        review: authorization.review?.id,
-        head: authorization.approvedHead,
-        decision: authorization.direction?.row,
-      });
+      const { repoId, branch } = authorization.target;
+      const held = this.settle.mergeRefusal(
+        record,
+        "merge-pr",
+        "app",
+        undefined,
+        {
+          review: authorization.review?.id,
+          head: authorization.approvedHead,
+          decision: authorization.direction?.row,
+        },
+        { repoId, branch, head: candidateHead(authorization) },
+      );
+      if (held?.unproved) {
+        // The task still merges on its own, so its other approvals stand.
+        this.approvals.endAuthorization(
+          taskId,
+          "invalidated",
+          saidPart("recordNoteMergeWhyNoLiveProof"),
+          { givesBack: true },
+        );
+        this.reportEnded(taskId, title);
+        return true;
+      }
       if (held) {
         // An update that changed the question holds a setting's merge on what its answer never
         // weighed, so it is asked again at this version before anything ends.
@@ -269,7 +288,8 @@ export class KeptMerge {
         );
         const asks = now && now !== "checking" && answerAsks(now) ? now : undefined;
         const { start } = asks ?? {};
-        const named = asks?.direction ?? (start?.hold === "unpermitted" ? start : undefined);
+        const permitsNone = start?.hold === "unpermitted" || start?.hold === "elsewhere";
+        const named = asks?.direction ?? (permitsNone ? start : undefined);
         this.approvals.endAuthorization(
           taskId,
           "revoked",
@@ -440,8 +460,19 @@ export class KeptMerge {
     const whose = approvalOwner(ended?.issuer, true);
     const back =
       ended && this.host.cards.get(ended.card.id)?.actions.some((action) => mergeEffectOf(action));
+    // A repair carried the approval past the version its card offers.
+    const repaired =
+      ended && candidateHead(ended) !== ended.approvedHead ? candidateHead(ended) : undefined;
+    const next = !back
+      ? // i18n-exempt: served to the first mate, never shown to a person
+        "A new merge card is the way to merge it."
+      : repaired
+        ? // i18n-exempt: served to the first mate, never shown to a person
+          `Its merge card has its buttons back and says why, but it offers ${ended?.approvedHead}, the version before the repair: a new merge card at ${repaired} is the way to merge it.`
+        : // i18n-exempt: served to the first mate, never shown to a person
+          "Its merge card has its buttons back and says why, so the captain can merge or discard it from there; no new card is needed for this version.";
     // i18n-exempt: served to the first mate, never shown to a person
-    const text = `${whose} kept merge approval for "${title}" ended: ${reason ?? "it no longer stands"}. ${back ? "Its merge card has its buttons back and says why, so the captain can merge or discard it from there; no new card is needed for this version." : "A new merge card is the way to merge it."}`;
+    const text = `${whose} kept merge approval for "${title}" ended: ${reason ?? "it no longer stands"}. ${next}`;
     this.settle.wakeOnSettle(
       taskId,
       title,

@@ -26,6 +26,7 @@ import {
 import type { TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
+import { atOnce } from "../turnParts";
 import { whyUnread } from "../workspace/ownCopy";
 import type { WorktreeRetirement } from "../workspace/workspaceService";
 import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
@@ -534,7 +535,9 @@ export class CrewWatch {
         if (!republish && taskIds.length > 0) this.lookAtNamedTasks(taskIds);
       }),
       ticker.register("quiet-turns", WATCHDOG_TICK_MS, (now) => this.checkQuietTasks(now)),
-      ticker.register("idle-ladder", WATCHDOG_TICK_MS, (now) => this.reconcileIdle(now)),
+      ticker.registerParts("idle-ladder", WATCHDOG_TICK_MS, (now) =>
+        this.core.ladder.reconcileIdle(() => now),
+      ),
       ticker.register("firstmate-quiet", WATCHDOG_TICK_MS, (now) =>
         this.core.hooks().checkQuiet?.(now),
       ),
@@ -1300,12 +1303,13 @@ export class CrewWatch {
 
   /** The idle reconciler over every live idle record (docs/report-sort.md; idleLadder.ts). */
   reconcileIdle(now: number): void {
-    this.core.ladder.reconcileIdle(now);
+    atOnce(this.core.ladder.reconcileIdle(() => now));
   }
 
   /** The start's sweep: the same pass, a page of tasks per turn of the main thread. */
-  reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
-    return this.core.ladder.reconcileIdleInTurns(now, nextTurn);
+  async reconcileIdleInTurns(now: () => number, nextTurn: () => Promise<void>): Promise<void> {
+    const parts = this.core.ladder.reconcileIdle(now);
+    while (!parts.next().done) await nextTurn();
   }
 
   /**

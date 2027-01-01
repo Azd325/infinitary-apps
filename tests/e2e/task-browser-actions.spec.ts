@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 import type { CrewmateBrowser, TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { TASK_BROWSER_PAGE } from "../../src/shared/taskBrowser";
 import { importMetaOf } from "../helpers/cjsBundle";
+import { answerRows, clickEachRow, EACH_ROW_HEARD } from "../helpers/clickableRowsSite";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { closeSite, pageSays } from "./taskBrowser";
@@ -107,7 +108,9 @@ async function driveBrowser(site: (path: string, port: number) => string, eviden
     outfile: bundle,
   });
   let port = 0;
-  const server = createServer((req, res) => res.end(site(req.url ?? "/", port)));
+  const server = createServer((req, res) => {
+    if (!answerRows(req, res)) res.end(site(req.url ?? "/", port));
+  });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("no site address");
@@ -258,6 +261,10 @@ test("guarded browser actions use real input and photograph one element", async 
       ).text,
     ).toContain("ref");
     expect(await pageSays(app, url, "city", "value")).toBe("");
+
+    // Intent, outside issue #2065: a row a page makes clickable is clicked by
+    // its ref with real input, never through a button or a frame inside it.
+    expect(await clickEachRow(call, `${url}rows`)).toBe(EACH_ROW_HEARD);
 
     // Intent, INF-17519: a drag never waits for a frame at each of its moves,
     // on the page and in a frame from another site, and the page still draws

@@ -476,6 +476,11 @@ export function HookEntry({
         </div>
       ) : null}
       {hook.if !== undefined && !hook.notRun ? <IfIgnored rule={hook.if} /> : null}
+      {hook.mayRun !== undefined ? (
+        <div style={QUIET} data-hook-may-run="">
+          {m.settingsHooksMayRun({ program: hook.mayRun })}
+        </div>
+      ) : null}
       <HookRuns hook={hook} />
       {approved && state !== "on" ? <ApprovedCopy row={row} approved={approved} /> : null}
       <SettingError error={error ?? null} />

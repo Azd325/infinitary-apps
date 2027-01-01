@@ -3,13 +3,15 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
+import { deferred } from "../../tests/helpers/deferred";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { retireClosedCopy } from "./computers/copyClose";
 import { type Core, startCore } from "./index";
@@ -20,7 +22,8 @@ import { savedWorkPage } from "./storage/savedWork";
 import { seedTask } from "./tasks/seedTask";
 import { TaskService } from "./tasks/taskService";
 import { TIMELINE_CAP } from "./tasks/timelineCompaction";
-import { cleanupsSettled, git } from "./workspace/git";
+import * as workspaceGit from "./workspace/git";
+import * as gitCleanup from "./workspace/gitCleanup";
 import { seedProject } from "./workspace/seedProject";
 import { awayCopyRefFor, keptRefFor, OLDER_KEPT_REF_PREFIX } from "./workspace/workspaceService";
 
@@ -31,6 +34,8 @@ vi.mock("./utilityQos", async (importOriginal) =>
 );
 
 vi.setConfig({ testTimeout: 120_000 });
+
+const { git } = workspaceGit;
 
 let core: Core | undefined;
 let userDataDir: string;
@@ -89,7 +94,7 @@ async function movedTo(to: string, from: string): Promise<void> {
   ]);
   await git(to, ["remote", "remove", "origin"]);
   // That fetch asked for a cleanup, and a launch holds back none that already runs.
-  await cleanupsSettled();
+  await workspaceGit.cleanupsSettled();
 }
 
 // INF-13489, for INF-13480's finding: after a move of the first mate that
@@ -258,6 +263,52 @@ const cleaningUp = async (repo: string): Promise<string[]> =>
     .split("\n")
     .filter((lock) => existsSync(lock));
 
+async function moveWithHeldCleanup(to: string, from: string) {
+  const beforePrune = deferred<void>();
+  const release = deferred<void>();
+  const waitingForCleanup = deferred<void>();
+  const gitFolder = join(realpathSync(dirname(to)), basename(to), ".git");
+  const settleCleanups = workspaceGit.cleanupsSettled;
+  const runCleanup = gitCleanup.cleanUp;
+  const cleanup = vi.spyOn(gitCleanup, "cleanUp").mockImplementation((folder, steps) =>
+    runCleanup(
+      folder,
+      folder === gitFolder
+        ? {
+            ...steps,
+            queued: async (prune) => {
+              beforePrune.resolve();
+              await release.promise;
+              await steps.queued(prune);
+            },
+          }
+        : steps,
+    ),
+  );
+  const wait = vi.spyOn(workspaceGit, "cleanupsSettled").mockImplementationOnce(() => {
+    waitingForCleanup.resolve();
+    return settleCleanups();
+  });
+  let moved = false;
+  const move = movedTo(to, from).then(() => {
+    moved = true;
+  });
+  try {
+    await Promise.race([Promise.all([beforePrune.promise, waitingForCleanup.promise]), move]);
+    await new Promise<void>((turn) => setImmediate(turn));
+    expect(moved, "the move must wait for its own cleanup before launch is recorded").toBe(false);
+  } finally {
+    release.resolve();
+    wait.mockRestore();
+    cleanup.mockRestore();
+    try {
+      await move;
+    } finally {
+      await settleCleanups();
+    }
+  }
+}
+
 // INF-13489: a launch fetches and fast-forwards a project's folder and commits
 // files of its own, git cleans up after each, and a cleanup deletes what no ref
 // named for two weeks. The launch starts none until the saves are named again.
@@ -271,7 +322,7 @@ it("names a moved project's old saves before any cleanup its launch would start"
   const origin = join(root, "origin");
   const ref = keptRefFor("old");
   const sha = (await projectWith(before, [ref])).get(ref)?.[0] ?? "";
-  await movedTo(shop, before);
+  await moveWithHeldCleanup(shop, before);
   await git(root, ["clone", "--quiet", shop, origin]);
   for (const [name, value] of [
     ["remote.origin.url", origin],

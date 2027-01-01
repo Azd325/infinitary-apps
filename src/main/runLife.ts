@@ -162,11 +162,11 @@ export class RunLife {
   readonly endUpdated = () => this.endToStartAgain("updated");
 
   /** A run whose first mate moved away or was reset ends with 0, and nothing starts it again here. */
-  endForGood(line: string): void {
+  endForGood(lines: string[]): void {
     this.resets.forgetRunEntries();
-    process.stdout.write(`${line}\n`);
+    process.stdout.write(lines.map((line) => `${line}\n`).join(""));
     this.stops?.told();
-    this.end = { reason: "quit", exitCode: 0, lines: [line] };
+    this.end = { reason: "quit", exitCode: 0, lines };
     this.stop();
   }
 

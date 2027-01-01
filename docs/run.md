@@ -123,7 +123,14 @@ The folder moved and newer saved work stay until a person acts, so starting the 
 On a Mac, launchd cannot spare one exit code, so a run its own agent started (`startedByAgent`) ends these, and a settings file it cannot use ("A settings file" below), with 0 instead, and records 0 as its last stop with the same words (`agentRunExit`, `src/core/helper/background.ts`).
 Since launchd leaves a clean end as it is, nothing starts that run again until its agent's next start, such as the next login with Start at login on; the agent stays in place, as the Linux service does.
 
-A run whose first mate moved to another computer ends for good (`docs/devices.md`, "Moving the first mate"): it says "Your first mate moved to another computer, so this run ends for good.", forgets its background so nothing starts it again, and exits 0.
+A run whose first mate moved to another computer ends for good (`docs/devices.md`,
+"Moving the first mate"):
+it says "Your first mate moved to another computer,
+so this run ends for good.",
+then which file it could not set aside while another program holds one (`docs/devices.md`,
+"The computer it leaves"),
+forgets its background so nothing starts it again,
+and exits 0.
 A run reset from a computer that controls it ends for good the same way (`docs/reset.md`, "A first mate with no window"): it says "Infinitary here was reset, so this run ends for good, and Infinitary opens on the welcome screen next time.", and a window beside it starts again, which finishes the reset.
 A move that failed after the first mate stopped,
 or that the captain answered by choosing to start the first mate again on the old home,
@@ -261,6 +268,26 @@ one sentence with the address of the website's page that sends each phone to its
 which Settings -> Devices shows as a code instead of words.
 On Linux and Windows, when this computer's own firewall may keep the other computer out, it then prints what Settings -> Devices says of it, two lines and the one line to run, such as `sudo ufw allow 47623/tcp` (`firewallWords`; `docs/devices.md`, "A home's firewall"); a server started by a command has no window to show it.
 The phone's code is drawn from the same modules as the one in Settings -> Devices (`phoneCodeModules`, `src/shared/phoneCode.ts`), in half blocks, black on white whatever the terminal's own colors, with the margin a camera needs.
+A phone's code also says what is left before a phone away from here can use it (`PhoneLeft`), so one command shows all of it:
+
+- Above the code, when no address the link names is one a phone on another network reaches (`phoneReach`), a warning and the line that turns built-in Tailscale on ("Tailscale by command" below).
+  A Tailscale address,
+  a name other than a `.local` one and an address a window gave count as reached from away;
+  a `10.`,
+  `172.16.` to `172.31.` or `192.168.` address counts as this network's,
+  a VPN's own among them,
+  as Settings -> Devices counts it.
+  With no address but this computer's own, the warning says no phone can reach it yet.
+- Under it and the firewall's lines,
+  a start at boot this app does not find,
+  with `start-at-boot`'s line,
+  or one that waits for the administrator's `loginctl enable-linger` line ("Starting at boot" below;
+  `startLeft`,
+  `src/main/startAtBoot.ts`).
+  It reads the files `start-at-boot` writes, and a run started some other way may have a starter of its own, so the words allow for one.
+
+Each line names the command as this computer runs it: `infinitary` for a Linux package on the search path, else the app's full path (`ownCommandLine`, `src/main/startAtBootContext.ts`).
+
 `--json` prints one object instead, `schemaVersion` 1, `for` (`computer` or `phone`), `link` and `expiresAt`; it draws no code and reads no firewall.
 A link prints with exit 0; any other word exits 2 with the usage.
 With no link it exits 1 and says why on its error output:
@@ -275,6 +302,37 @@ With no link it exits 1 and says why on its error output:
 An app holds the folder when Chromium's lock there is held: on a Mac or Linux the lock names its process, which must be alive, and on Windows it is a file that names none, read as held while the app keeps it open (`lockHolder`, `src/main/runCommand.ts`).
 The link reaches this command's output alone: the door writes it to no log, and the command is this account's, as the door's key is.
 `src/main/linkCommand.ts` owns the command and its words.
+
+## Tailscale by command
+
+`<app> tailscale on`,
+`off` and `status` turn built-in Tailscale on this computer on and off and say how it stands,
+for a computer nobody opens a window on;
+Settings -> Devices has the same switch (`docs/devices.md`).
+Like `link`, it asks the Infinitary running in this account, starts nothing, opens no window, takes no lock and works on Linux without a display.
+It asks at the connection's local door with the door's key,
+a POST on `TAILSCALE_COMMAND_PATH` (`docs/connection.md`),
+and the door asks the app's own `inf:devices:tailscale` requests as the person (`tailscaleDoor`,
+`src/core/axi/tailscaleDoor.ts`),
+so an organization's policy refuses it in the words Settings has.
+It is never the crew's,
+by `infinitary-axi`'s two checks (`docs/axi-commands.md`,
+"Never the crew's"):
+the command refuses a shell that carries a task's key,
+and the door refuses a program Infinitary started and one it cannot name.
+It does not ask that command's switch in Integrations, which is off on a new server and has no window to turn it on.
+
+- **`on`** prints Tailscale's sign-in page as a link and as a code to scan, waits, says when this computer is on the network and under which name, and exits 0.
+  A new page is printed when Tailscale's first one ends.
+  A computer that is signed in and stands ten seconds without reaching the network may wait for the network's own approval of new devices, which it says; `status` says so too.
+  It waits half an hour, then says to run it again and exits 1; Tailscale stays on, as it does when the person ends the command early.
+  Already on the network, it says so and changes nothing, since turning it on again would cut off whoever is connected through it.
+  While a sign-in page stands, running it again prints that same page.
+- **`off`** turns it off and says so.
+- **`status`** says whether it is off, waiting for a sign-in, or on and as whom, and exits 0.
+
+A refusal, or no running app, goes to the error output with exit 1, in `link`'s words; any other word exits 2 with the usage.
+`src/main/tailscaleCommand.ts` owns the command and its words.
 
 ## Control from another computer
 
@@ -835,7 +893,18 @@ an installed app never reads it.
 On Linux it writes this user's own systemd service, `<bundle id>.run.service` (`.dev.run` for the local dev bundle and an isolated run from source, `runLabelOf`, `src/shared/codeNames.ts`) in `~/.config/systemd/user` (or `$XDG_CONFIG_HOME`), and the link in `default.target.wants` that `systemctl --user enable` makes, so the user's systemd starts `<app> run` at their login (`bootUnit`, `src/core/helper/background.ts`, written through `systemdLifecycle`, `src/core/helper/serviceLifecycle.ts`).
 Its command names Chromium's X11 platform (`--ozone-platform=x11` before `run`), as the work mode's does (`docs/helper.md`, "In the background"), so the run draws on its own display whatever session the user's systemd describes.
 A run this service started writes it again as it starts when it is not the one this version writes, keeping the settings file it names, and has systemd read it (`daemon-reload`) with no restart (`refreshRunAgentUnit`, `src/core/helper/runAgent.ts`): systemd starts the run again after an update under the service it already holds, so a setting a newer version adds, such as `OOMPolicy=continue` (#480), reaches a running service without waiting for the window to start the run.
-To start it at boot with nobody logged in, the user must linger: it asks `loginctl enable-linger --no-ask-password <user>`, which systemd allows some accounts, and otherwise prints "To start it whenever this computer starts, before anyone logs in, an administrator runs this once:" and `sudo loginctl enable-linger <user>`, the line the Linux join prints (`afterLogout`, `docs/devices.md`).
+To start it at boot with nobody logged in,
+the user must linger:
+it asks `loginctl enable-linger --no-ask-password <user>`,
+which systemd allows some accounts,
+and otherwise says "Infinitary stops about ten seconds after <user> logs out,
+and nothing starts it when this computer starts.",
+then "To keep it running,
+and to start it with this computer,
+an administrator runs this once:"
+and `sudo loginctl enable-linger <user>` (`lingerLeft`),
+the line the Linux join prints too (`afterLogout`,
+`docs/devices.md`).
 The service starts the run again ten seconds after a failure,
 so an update's exit 75 runs the new version and a run another program stopped comes back,
 but not after a clean stop (0),
@@ -901,6 +970,7 @@ The task this app registers runs `run --agent <label>`, since Task Scheduler set
 An installed app's window on a PC with no Git yet starts no command: a run cannot ask, so the window offers Git for Windows and runs its own first mate that time, and the next window starts the command (`docs/windows.md`, "Git for Windows").
 A development run may stand in `schtasks` with `INFINITARY_SCHTASKS`; an installed app reads `%SystemRoot%\System32\schtasks.exe`.
 
+On a Linux computer with no display, a word that names no command lists them too and exits 2 (`answerUnknownCommand`, `src/main/startAtBootContext.ts`).
 `<app> help` lists the commands, and `<app> help run` prints the run's usage and the ways to start it, each with this app's own path: by hand in a terminal, and `start-at-boot` (INF-1228's plan: "infinitary help run prints examples for other setups").
 On an Ubuntu or Fedora package that ships its own updater, `help run` also prints the one line that lets its updates install with no password (`updatePasswordFreeHelp`).
 On Windows both are lines for PowerShell, which reads a quoted path as a string, so each calls the program with `&` and quotes its path PowerShell's way, as in `& 'C:\Program Files\Infinitary\Infinitary.exe' run`; cmd.exe, which reads no single quotes, is not the shell these lines are for.
@@ -957,6 +1027,13 @@ and its log line;
 `src/main/runStatus.test.ts` owns the pure output contract, private retained stop, legacy marker compatibility, unknown readings, a Keychain reading that arrives after the note or after the run ended, and the platform capability mapping.
 `tests/e2e/link-command.spec.ts` starts the built commands in the same isolated environment: with nothing running `link` says so and makes no data, a word it does not take exits 2, and beside a run a computer's link joins once, a phone's printed code holds its printed link and joins, and `--json` answers a new link; once the run stops it says so again.
 `src/main/linkCommand.test.ts` holds the words after `link`, the readings with no answering door, the printed code read back module by module, and the output; `src/core/devices/phoneDoor.test.ts` holds the door's answer and refusals.
+`tests/e2e/tailscale-command.spec.ts` turns built-in Tailscale on by the command beside a run,
+with a stand-in for its helper:
+it prints the page and its code,
+ends once the sign-in does,
+and a phone joins with `link --phone`'s code over the Tailscale address and connects;
+an organization that turned remote access off refuses it.
+`src/main/tailscaleCommand.test.ts` holds what each word prints and how it ends, and `src/core/axi/tailscaleDoor.integration.test.ts` who may ask, for every caller, word, state and policy.
 `tests/e2e/run-control.spec.ts` starts the built app as `<app> run` with the mock provider and Google's stand-in, joins a second app at its first launch with the link `link --json` prints, and from it opens Intelligence with a card's Open settings button, Usage, Automation and Integrations by command, saves a projects folder typed as its path there after a missing one is refused, and signs in to Google, whose page that app's browser opens; once the run stops its own data holds both.
 Its second test, against a first mate with its window, also opens that computer's Knowledge from the second app and adds a stand-in computer to it from that app's Devices, then removes it.
 `src/main/startAtBoot.test.ts` holds `start-at-boot` against a stand-in systemd and logind: the service it writes, linger allowed, refused or already on, an Infinitary already open, a settings file, `--off`, no systemd, and `help run`; and on a Mac against a stand-in launchd: the login agent it writes, read back as launchd reads it, started now in a logged-in session or left for the next log in, an Infinitary already open, the window's own agent it takes the place of, a login agent saved by hand, an earlier version's system job and the administrator's line that takes it away, quoted where its folder has a space, a settings file and `--off` with and without that system job.

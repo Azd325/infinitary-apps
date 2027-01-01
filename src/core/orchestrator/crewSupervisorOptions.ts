@@ -1031,7 +1031,7 @@ export type CrewSupervisorOptions = {
   /** The accounts a task may run at in a cloud sandbox, on the first mate's own computer; absent, none does. */
   cloud?: Pick<
     import("../environments/cloudSandboxes").CloudSandboxes,
-    "offered" | "asks" | "spent" | "allow"
+    "offered" | "asks" | "automatic" | "spent" | "allow"
   >;
   /** This computer's task containers; absent, a task whose commands run in one is refused here. */
   environments?: Pick<
@@ -1203,6 +1203,8 @@ export type CrewSupervisorOptions = {
    * it off, through the drafts' one writer (`CardDrafts.kept`).
    */
   keptCardDraft?: (cardId: string) => import("@shared/putOff").KeptCardDraft | undefined;
+  /** Which fields of an open card hold words the captain has not sent, for the author whose revision drops one (`CardDrafts.unsentWords`). */
+  unsentCardWords?: (cardId: string) => import("./unsentWords").UnsentWords;
   /** The drafts' one writer, for a card that ends while it holds what the captain has not sent (`EndedCards`). */
   endedCardDrafts?: import("./cardDrafts").EndedDrafts;
   /**

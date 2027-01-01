@@ -12,6 +12,7 @@
   "placeCloudNotAllowedWait": "En attente de votre oui avant que le code de ce projet n’aille chez {provider}. Répondez à sa carte, ou autorisez-le dans les réglages du projet, sous « S’exécute sur ».",
   "placeCloudNotServedWait": "En attente d’une sandbox cloud. {provider} ne sert pas ce projet. Modifiez « Utiliser pour » dans Réglages → Intégrations et elle démarre d’elle-même.",
   "placeCloudPausedWait": "En attente de {provider}, qui est en pause. Reprenez-le dans Réglages → Intégrations et elle démarre d’elle-même.",
+  "placeCloudSandbox": "une sandbox cloud",
   "placeCloudWindowsWait": "Cet ordinateur utilise Windows, où Infinitary ne peut pas encore exécuter une tâche dans une sandbox cloud. Choisissez un ordinateur pour elle sous « S’exécute sur ».",
   "placeDirectedAwayWait": "En attente du retour de {computer}, comme le dit votre consigne permanente : « {direction} ». Le travail existant reste là où il a commencé.",
   "placeDirectedChose": "Automatique a choisi {computer}, selon votre consigne permanente « {direction} ».",
