@@ -1050,6 +1050,7 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(text({})).not.toContain(rule);
     expect(text({ pullRequestTemplate: false })).not.toContain("projectText");
     expect(text({ pullRequestTemplate: true, delivery: "local" })).not.toContain(rule);
+    expect(text({ pullRequestTemplate: true, builder: true })).toContain(rule);
   });
   it("removes delivery judgments from actual crew prompts on both backends without removing consent", () => {
     const { books } = fixture();
