@@ -250,7 +250,10 @@ The home then cuts its window at once with a `control-off` frame and `controlOff
 The window's link (`HomeLink`) reads that close as not allowed rather than out of reach: it says so on `thisMac` (`controlOff`), the window shows none of the home's board, its cards kept from before included, leaves Settings and shows only the note (`App`, `applyThisMac`), and the link dials again only at its slowest wait, so the window opens again by itself once control is back on.
 Its work keeps the home's word in `own-abilities.json` beside its grant (`docs/helper.md`), so Infinitary clicked there opens as its own app rather than a view of that home while control is off (`windowFromWork`).
 A window that turned off its own control is cut before its answer comes back, so it says nothing failed (`DeviceAbilities`).
-Settings -> Devices' first mates list says of that first mate "Cannot control it · This computer takes work for it", with no Switch, as soon as its work link says control is off there (`Shell.firstMatesView`, `WorkGrant.controlOffThere`).
+Settings -> Devices' first mates list says of that first mate "Cannot control it This computer takes work for it",
+with no Switch,
+as soon as its work link says control is off there (`Shell.firstMatesView`,
+`WorkGrant.controlOffThere`).
 That word marks only the entry holding the very grant the work keeps, matched by its device id; another entry this window keeps for the same home is a separate device, which still offers Switch.
 That own window carries the same words in a strip under the input (`thisMac.workFor`, read by `controlSaidThere` and again as the window comes to the front; `ControlOffNotice`).
 Once the switch is back on while it runs, the strip reads "This computer can control your first mate on MacBook Pro again." with Control it from here (`inf:devices:control-from-here`), which follows that grant with no new link, even when this window kept its own first mate beside it, which a launch never adopts.
@@ -360,6 +363,7 @@ It reads the door's address, pin and key from the door's folder at each dial, as
   A first mate that starts, or starts again, so welcomes the window within a tenth of a second of opening its door (`DOOR_RETRY_MS`, `src/main/view/localWindow.ts`).
   A welcome that could not replay what the window missed makes the window read everything again, as a view's does; with nothing paired the connection keeps no pushes to replay, so a window that missed any reads everything again (`docs/connection.md`, "The handshake and the numbering").
   Every welcome after the first, replayed or not, counts in `thisMac`'s `linkBack`; `linkCameBack` also recognizes a view coming into reach, including on its first reading.
+  In a paired browser only `linkBack` counts, since what its page asks before the first welcome waits for it (`docs/browser-door.md`, "What a visit reads first").
   `OneTimeReads` holds the window’s one-time reads (`windowReads.follow`) beside the catalog’s `ReadExecutor`.
   On either phone `session.follow` holds reads for the lifetime of the open screen.
   Each welcome asks again once per channel and argument list, even if the words stayed In reach.
@@ -447,8 +451,19 @@ this app's own process reads a library before it serves the card's page,
 and the window reads a binary file when the card's script asks for one its body names (`docs/card-authoring.md`,
 "Code and binary files by reference").
 An app part a card's body names by reference takes this window's own copy of the part's code, as on the window's own computer (`docs/card-authoring.md`, "Parts by reference").
-A proof log a merge card names is asked of the other Mac the same way (`inf:cards:log`, a `views` read of a kept log's name answering the home's own copy as base64), and the log reader shows the answer; a log the home cannot answer reads as one that could not be read (`docs/card-authoring.md`, "Proof logs").
-A card's file for the captain saves into this Mac's Downloads: the window's own process asks the other Mac for it a piece of 1 MB at a time (`inf:cards:file`, a `views` read of the card's file answering that piece as base64 with the whole file's size and sha256) and saves it here once it arrives whole (`docs/card-authoring.md`, "Files for the captain").
+A proof log a merge card names is asked of the other Mac the same way (`inf:cards:log`,
+a `views` read of a kept log's name answering the text of the home's kept file as base64 of UTF-8),
+and the log reader shows the answer;
+the digest in its name is of the kept file's bytes,
+and the answered bytes differ from those for a UTF-16 log or one with a byte order mark;
+a log the home cannot answer reads as one that could not be read (`docs/card-authoring.md`,
+"Proof logs").
+A card's file for the captain saves into this Mac's Downloads:
+the window's own process asks the other Mac for it a piece of 1 MB at a time (`inf:cards:file`,
+a `views` read of the card's file answering that piece as base64 with the whole file's size and sha256),
+or reads the pieces from the copy this Mac's own work keeps when the file was made here,
+and saves it here once it arrives whole (`docs/card-authoring.md`,
+"Files for the captain").
 A card's demo recording plays in this app's picture viewer a range at a time (a GIF demo is asked whole, in the same pieces, each time Play is pressed): each range is asked of the other Mac at most one piece of 1 MB at a time (`inf:cards:media`, a `views` read of a minted recording name, an offset and a length, answering that piece as base64 and the whole file's size), never kept, since the player asks again for what it needs.
 
 ## What the first mate asks of a window
@@ -930,10 +945,10 @@ The top line, at the top bar's left (`RemoteControlLine`), names the other compu
 The dot's words, on rest and focus, say what the short line leaves out: "Controlling MacBook Pro", or "MacBook Pro is out of reach".
 
 - **Live**: "MacBook Pro" alone after an `ok` dot, once every change there is shown here.
-- **Catching up**: "MacBook Pro · catching up" after a ring, while a replay's pushes arrive or a reload's reads are under way (`catchUpOf`).
+- **Catching up**: "MacBook Pro catching up" after a ring, while a replay's pushes arrive or a reload's reads are under way (`catchUpOf`).
   The window counts a reload read once `resync` has answered: the store's `rereadThrough` follows `caughtUp` only then.
   A reload is counted in the same word that says the Mac is in reach, so nothing reads live between out of reach and catching up.
-- **Out of reach**: "MacBook Pro is out of reach · since 14:32", the time in mono, and "since Nov 11 14:32" when that was not today (`sinceWhen`).
+- **Out of reach**: "MacBook Pro is out of reach since 14:32", the time in mono, and "since Nov 11 14:32" when that was not today (`sinceWhen`).
 
 The line carries `data-freshness` and, while catching up, `data-catch-up` (`replay` or `reload`).
 Catching up changes nothing about what is refused: changes are on as soon as the other Mac is in reach, and words typed while it was out of reach stay in the input, never sent.

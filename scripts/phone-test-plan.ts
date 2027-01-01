@@ -111,6 +111,8 @@ export const PHONE_PARTS = [
   { name: "task-files", test: "testTaskFiles", photos: false, devices: ["ipad"], why: "the iPad presents the system viewer and the full-screen picture viewer in layouts of their own" },
   { name: "cards-form", test: "testCardForm", photos: false },
   { name: "cards-media", test: "testCardMediaAndBody", photos: false },
+  // INF-17658: a card's code uses the camera and microphone behind the card's own row, over WebKit's stand-in devices.
+  { name: "cards-capture", test: "testCardCapture", photos: false },
   // INF-1183: joining a home by its address, against the Mac's own sshd beside the test home.
   { name: "address", test: "testJoinByAddress", photos: false, devices: ["ipad"], why: "the iPad's number keyboard opens as a pop-up panel that takes the next field's tap" },
   // INF-2095: the pager pick journey launches fresh, so it needs a simulator no other journey joined first.
@@ -154,10 +156,14 @@ export const PHONE_PARTS = [
   { name: "cards-run", test: "testRunCard", photos: false },
   // INF-5531 piece 2: a crewmate's card reads live app data through the panels' reads while it is open, and stops once ended.
   { name: "cards-reads", test: "testCardLiveReads", photos: false },
+  // A standing direction's id in a card opens its words beside the link, and Open in Knowledge opens it on Home.
+  { name: "cards-directions", test: "testCardDirections", photos: false, keys: true, devices: ["ipad"], why: "the iPad lays the words out beside a link in its wide card, and a keyboard's Tab, Return and Escape reach, open and close them" },
   // INF-14427's share-phones part: a card shared from its menu, a vote and a note from its link, and End link.
   { name: "cards-share", test: "testCardShare", photos: false, devices: ["ipad"], why: "the iPad shows the system share sheet as a popover from Create link, which iOS refuses to show without a place to point at" },
   // Outside request #501: a tap on Copy puts a card's whole block of text to take out on the device's clipboard.
   { name: "cards-copy", test: "testCardBlockCopy", photos: false },
+  // The note of a finished change offers a new version of the shared runbook it changed, on the home that lists it as shared.
+  { name: "cards-new-version", test: "testCardOffersNewVersion", photos: false },
   // INF-2568: the message box and a card's reply with the keyboard up; each launches fresh and the merge fixture runs once a home.
   { name: "keyboard-pinned", test: "testKeyboardOverPinnedCard", photos: false, devices: ["ipad"], why: "the iPad's keyboard and its taller suggestion row, upright and turned, over the message box and a reply" },
   { name: "keyboard-scrolling", test: "testKeyboardOverScrollingCard", photos: false, devices: ["ipad"], why: "a card that scrolls on the iPhone fits whole above the iPad's keyboard (INF-2737 held back a phone release)" },

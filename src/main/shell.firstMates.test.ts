@@ -54,6 +54,64 @@ describe("several first mates on one computer", () => {
     return air;
   }
 
+  // Outside issue #2904's approved plan: closing or quitting sends the waiting choice at once, and
+  // it goes to the first mate whose card was pressed.
+  it("has the windows send what they hold while the first mate they leave can take it", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const takes: unknown[] = [];
+    const air = used(undefined, {
+      windowsLeave: async () => {
+        const answer = (await air.shell.dispatch("inf:app:healthcheck", [])) as object;
+        takes.push("ownCore" in answer ? "this computer" : "MacBook Pro");
+      },
+    });
+    const asked = async (act: () => Promise<unknown>) => {
+      takes.length = 0;
+      await act();
+      return [...takes];
+    };
+    await air.shell.start();
+    const link = await pro.link("mac");
+    // A join answers its window before the switch it starts.
+    const joined = async () => {
+      await air.shell.join(link);
+      await air.until(() => air.restartWindows.mock.calls.length === 1);
+    };
+    expect(await asked(joined)).toEqual(["this computer"]);
+    await air.until(() => air.view().contact === "in-reach");
+    const proId = air.shell.firstMatesView().shown;
+    expect(await asked(() => air.shell.show(OWN_FIRST_MATE))).toEqual(["MacBook Pro"]);
+    expect(await asked(() => air.shell.showFirstMate(proId))).toEqual(["this computer"]);
+    await air.until(() => air.view().contact === "in-reach");
+    expect((await asked(() => air.shell.leave()))[0]).toBe("MacBook Pro");
+    expect(await asked(() => air.shell.dispose())).toEqual(["this computer"]);
+  });
+
+  // The same plan, on a computer whose own first mate was never used: it stops as the join shows
+  // the other computer's.
+  it("has the windows send what they hold before the first mate here stops, and before one of two others goes", async () => {
+    const pro = await otherMac();
+    const studio = await otherMac();
+    const probe = "inf:app:healthcheck";
+    const takes: string[] = [];
+    const air = shell(undefined, undefined, {
+      windowsLeave: async () => {
+        const asked = { MacBook: pro.asked.length, Studio: studio.asked.length };
+        const answer = (await air.shell.dispatch(probe, [])) as object;
+        if (pro.asked.slice(asked.MacBook).includes(probe)) takes.push("MacBook Pro");
+        else if (studio.asked.slice(asked.Studio).includes(probe)) takes.push("Mac Studio");
+        else if ("ownCore" in answer) takes.push("this computer");
+      },
+    });
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.restartWindows.mock.calls.length === 1);
+    await air.until(() => air.view().contact === "in-reach");
+    await air.shell.join(await studio.link("mac"));
+    await air.until(() => air.restartWindows.mock.calls.length === 2);
+    expect(takes).toEqual(["this computer", "MacBook Pro"]);
+  });
+
   // Several first mates share one computer's dictation, not the one currently shown (docs/view.md).
   it("keeps the microphone and model with the running local first mate while showing another", async () => {
     const pro = await otherMac({}, { joinsFromAnotherMac: true });
@@ -492,7 +550,7 @@ describe("several first mates on one computer", () => {
   });
 
   // The approved plan for outside request #341: "With several first mates, the list shows
-  // 'MacBook Pro · this computer takes work for it · cannot control it', with no way to switch to it."
+  // 'MacBook Pro this computer takes work for it cannot control it', with no way to switch to it."
   it("reads a first mate not shown that turned off this computer's control as one it cannot control", async () => {
     const pro = await otherMac({}, { joinsFromAnotherMac: true });
     const studio = await otherMac();

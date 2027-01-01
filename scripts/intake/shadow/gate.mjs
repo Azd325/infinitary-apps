@@ -303,7 +303,9 @@ export function gateBatch({ batch, digest, drafts, answers, verdicts, finds, met
     if (digest && newest !== null && Date.parse(actAt) !== Date.parse(newest)) {
       record(number, { number, actAt, decision: "unread", reasons: ["someone wrote on it after the reader read it, so a later run reads it again"] });
     } else if (!digest) {
-      const reason = batchRead ? `${leftOut.get(number) ?? "not in the digest"}; it is read at most twice in a Pacific day for each outside act` : "the batch's read left no digest";
+      const reason = batchRead
+        ? `${leftOut.get(number) ?? "not in the digest"}; it is read at most twice in a Pacific day for each outside act, and an issue is handed over unread once 6 hours old`
+        : "the batch's read left no digest";
       record(number, { number, actAt, decision: "unread", reasons: [reason] });
     } else if (draft) {
       const result = decide({ draft, digest, judged: judgedBy.get(number), verdict: verdictsBy.get(number), find: findsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
@@ -354,7 +356,7 @@ export async function readMetas(gh, numbers, { pulls = false } = {}) {
       for (const comment of comments) {
         const bot = comment.user?.type === "Bot" || /\[bot\]$/.test(comment.user?.login ?? "");
         const crewReply = isBotCrewReply(comment, crewmateLine) ? { crewReply: true } : {};
-        facts.push({ bot, canWrite: bot || relayedFor(comment, onDiscord) ? false : await canWrite(comment.user?.login ?? ""), createdAt: comment.created_at, ...crewReply });
+        facts.push({ bot, canWrite: bot || relayedFor(comment) ? false : await canWrite(comment.user?.login ?? ""), createdAt: comment.created_at, ...crewReply });
       }
       metas[number] = { kind: issue.pull_request ? "pull" : "issue", state: issue.state, author: onDiscord ?? issue.user?.login ?? "", ...(onDiscord ? { fromDiscord: true } : {}), labels: (issue.labels ?? []).map((label) => (typeof label === "string" ? label : label.name)), createdAt: issue.created_at, comments: facts };
       if (pulls && !issue.pull_request) metas[number].openPulls = await openPullsNaming(gh, { number, repositoryUrl: issue.repository_url });

@@ -54,6 +54,13 @@ Rien d’autre de votre projet ne les accompagne.
 Désactivez **Génération de vidéos** dans Réglages → **Intelligence** et rien ne part.
 Voir [Génération de vidéos](/fr/subscriptions-and-quota/#video-generation).
 
+## Le code dans une sandbox cloud {#code-in-a-cloud-sandbox}
+
+Quand vous laissez les tâches d’un projet, ou l’une d’elles, s’exécuter dans une sandbox cloud, le code du projet, les fichiers de la tâche et les commandes vont au fournisseur que vous avez autorisé : E2B, boat.dev ou Agent37.
+Ils vont dans votre propre compte chez lui, et seulement après votre autorisation pour ce projet.
+Vos connexions restent sur votre ordinateur, et un secret n’entre dans une sandbox que pour une exécution que vous autorisez.
+Voir [Sandbox cloud](/fr/projects/#cloud-sandboxes).
+
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 
 Un équipier travaille dans une copie de travail de votre projet sur votre ordinateur.
@@ -66,7 +73,8 @@ Quand un équipier prépare une copie de travail ou fait sa tâche, il peut réc
 
 Les ordinateurs et téléphones que vous ajoutez communiquent avec l’ordinateur où vit votre second.
 Réglages → **Appareils** indique comment ils le trouvent.
-**Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
+**Par Internet** indique qu’Infinitary n’ouvre cet ordinateur à Internet que lorsque **Autoriser tout appareil à ouvrir votre adresse web** est activé.
+C’est désactivé tant que vous ne l’activez pas ; une fois activé, des inconnus peuvent atteindre cette page, mais seul un navigateur que vous connectez avec un code à usage unique peut entrer.
 
 Quand vous activez les notifications dans un navigateur associé, votre ordinateur envoie le titre et les premiers mots de chaque nouvelle carte au service de notifications de ce navigateur, exploité par Google, Mozilla, Microsoft ou Apple.
 Elles sont chiffrées de bout en bout, donc seul ce navigateur peut les lire : le service sait qu’une notification est arrivée, mais jamais ce qu’elle dit.
@@ -181,7 +189,7 @@ Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son 
 
 ## Une carte qui utilise votre caméra ou votre micro {#a-card-that-uses-your-camera-or-microphone}
 
-Ce qu’une carte voit ou entend par une caméra ou un micro que vous avez autorisé reste sur cet ordinateur jusqu’à ce que vous appuyiez sur un élément de la carte.
+Ce qu’une carte voit ou entend par une caméra ou un micro que vous avez autorisé reste sur cet ordinateur ou ce téléphone jusqu’à ce que vous appuyiez sur un élément de la carte.
 Cet appui peut en envoyer une petite partie avec votre réponse, comme un score, un mouvement ou un instant de son.
 Elle va à votre second ou à l’équipier qui a écrit la carte, et donc au fournisseur avec lequel ils réfléchissent.
 Voir [Une carte qui utilise votre caméra ou votre micro](/fr/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).

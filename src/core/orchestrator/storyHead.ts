@@ -53,3 +53,35 @@ export async function storyHead(
   };
   return { head, measure };
 }
+
+/**
+ * The base a story is measured from before there is a story to measure: what `ends.truerBase` gives
+ * for the checked-out head, so a crewmate's instructions and its first publication read the same
+ * project files. A commit of a copy on another computer that this clone lacks is never fetched for a
+ * guess: the saved base stands where this clone holds it, and the target's tip otherwise. A task with
+ * no head yet starts at the tip of the branch its work goes into.
+ */
+export async function storyBaseFor(
+  from: Parameters<typeof storyHead>[0],
+  ends: {
+    truerBase: (staged: {
+      base: string | (() => Promise<string>);
+      head: string;
+    }) => Promise<string>;
+    savedBase: () => Promise<string | undefined>;
+  },
+  record: TaskRecord,
+  repo: Pick<RepoView, "workingBranch"> | undefined,
+  dir: string,
+): Promise<string> {
+  const { head, measure } = await storyHead(from, record, repo, dir);
+  if (!head) {
+    const tip = await measure();
+    return ends.truerBase({ base: tip, head: tip });
+  }
+  if (record.deviceId && (await lacking(dir, [head])).length) {
+    const saved = await ends.savedBase();
+    return saved && !(await lacking(dir, [saved])).length ? saved : measure();
+  }
+  return ends.truerBase({ head, base: measure });
+}

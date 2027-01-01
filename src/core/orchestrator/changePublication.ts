@@ -5,8 +5,7 @@ import type {
   StagedChangePresentation,
 } from "@shared/changePresentation";
 import { contributesUpstream } from "@shared/contributions";
-import { type ForgeKind, forgeOf, hasChangeRequests } from "@shared/forge";
-import { changeHostOf } from "@shared/forgeKinds";
+import { forgeOf, hasChangeRequests } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
 import {
   hostedPresentation,
@@ -43,7 +42,6 @@ import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation
 import { reviewDiffBase } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
-import { lacking } from "../workspace/localFetch";
 import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
@@ -60,9 +58,10 @@ import type { StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
+import { goesElsewhere, openElsewhereWords } from "./otherBranch";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
-import { storyHead } from "./storyHead";
+import { storyBaseFor } from "./storyHead";
 import { batchSquash } from "./storySquash";
 import { templateWords } from "./templateWords";
 import { followsPullRequestTemplate } from "./workShape";
@@ -344,18 +343,11 @@ export class ChangePublication {
     };
   }
 
-  /**
-   * The base a story is measured from before there is a story to measure: the one `truerBase` gives
-   * for the task's checked-out branch, so a crewmate's instructions and its first publication read the
-   * same project files; for a copy on another computer it is this computer's reading of that copy's commit,
-   * which the first story, measured where the work runs, can differ from. A task with no branch yet starts at the tip of the branch its work goes into.
-   */
+  /** The base a story is measured from before there is a story (`storyBaseFor`). */
   async storyBase(taskId: string): Promise<string> {
     const record = this.options.tasks.get(taskId);
     if (!record) throw new Error("No such task.");
-    const dir = this.context.projectDir(record.repoId, record.repoDir);
-    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const { head, measure } = await storyHead(
+    return storyBaseFor(
       {
         machines: { checkedOut: async (id) => (await this.options.checkedOut?.(id)) ?? null },
         workspace: {
@@ -364,25 +356,20 @@ export class ChangePublication {
         },
         branchOf: () => this.presentationBranch(taskId, "own"),
       },
+      {
+        truerBase: (staged) => this.truerBase(taskId, staged),
+        savedBase: async () =>
+          this.options.tasks.delivery
+            .changePresentation(
+              taskId,
+              await this.presentationBranch(taskId).catch(() => undefined),
+            )
+            ?.revisions.at(-1)?.base,
+      },
       record,
-      repo,
-      dir,
+      record.repoId ? this.options.repos.get(record.repoId) : undefined,
+      this.context.projectDir(record.repoId, record.repoDir),
     );
-    // The target is read only where no saved or approved base answers first.
-    if (!head) {
-      const tip = await measure();
-      return this.truerBase(taskId, { base: tip, head: tip });
-    }
-    // A commit of a copy on another computer that this clone lacks is never fetched for a guess: the
-    // saved base stands where this clone holds it, and the target's tip otherwise.
-    if (record.deviceId && (await lacking(dir, [head])).length) {
-      const branch = await this.presentationBranch(taskId).catch(() => undefined);
-      const saved = this.options.tasks.delivery
-        .changePresentation(taskId, branch)
-        ?.revisions.at(-1)?.base;
-      return saved && !(await lacking(dir, [saved])).length ? saved : measure();
-    }
-    return this.truerBase(taskId, { head, base: measure });
   }
 
   private async truerBase(
@@ -391,7 +378,7 @@ export class ChangePublication {
   ): Promise<string> {
     const { head } = staged;
     const measuredBase = async () =>
-      typeof staged.base === "string" ? staged.base : await staged.base();
+      typeof staged.base === "string" ? staged.base : staged.base();
     // The branch's own first base stands for every later revision (`ChangePresentations.prepare`).
     const branch = await this.presentationBranch(taskId).catch(() => undefined);
     const first = this.options.tasks.delivery
@@ -516,21 +503,13 @@ export class ChangePublication {
     );
   }
 
-  /**
-   * What the crewmate is told of the project's pull request template at the
-   * story's `base`, for a change that opens a pull request of its own;
-   * `show_merge_card` gives it too, since it prepares the story itself.
-   */
+  /** What the crewmate is told of the project's pull request template at the story's `base`. */
   async templateNote(taskId: string, base: string, found?: Located): Promise<string> {
     const located = found ?? this.context.locate(taskId, "open", "own");
-    if ("said" in located) return "";
-    if (!followsPullRequestTemplate(located.record, located.repo)) return "";
+    if ("said" in located || !followsPullRequestTemplate(located.record, located.repo)) return "";
+    const { record, forge } = located;
     return (
-      await templateWords(
-        this.context.projectDir(located.record.repoId, located.record.repoDir),
-        located.forge.kind,
-        base,
-      )
+      await templateWords(this.context.projectDir(record.repoId, record.repoDir), forge.kind, base)
     ).words;
   }
 
@@ -572,12 +551,7 @@ export class ChangePublication {
     const own = record?.branch;
     if (!record || !own || branch === own || !this.context.ownBatch(taskId, "own"))
       return undefined;
-    let former: readonly string[] | undefined;
-    if (record.deviceId) {
-      const there = await this.options.checkedOut?.(taskId).catch(() => null);
-      former = there?.branch === branch ? there.renamedFrom : undefined;
-    } else if (record.worktreeDir) former = await renamedFrom(record.worktreeDir, branch);
-    if (former?.includes(own)) return BATCH_OPEN_WORDS.renamed(own, branch);
+    if (await this.renamedTaskBranch(record, branch)) return BATCH_OPEN_WORDS.renamed(own, branch);
     if (record.delivery?.checkTarget?.branch === branch) return undefined;
     return BATCH_OPEN_WORDS.undeclared(own, branch);
   }
@@ -717,6 +691,14 @@ export class ChangePublication {
         `The story's pull request is not open: no open pull request was found for ${branch}${checkedOut ? ", the branch the working copy has checked out" : ""}. ${elsewhere ?? `Publish its story with ${appTool("open_change")}, which opens one.`}`,
       );
     }
+    const elsewhere = fork
+      ? undefined
+      : goesElsewhere(this.options.tasks.get(taskId), {
+          branch: change.branch,
+          base: change.base,
+          head: change.headSha,
+        });
+    if (elsewhere) throw new Error(openElsewhereWords(elsewhere, forge.label(change)));
     // INF-2509: a pull request that moved past its published story shows it
     // republished at the pushed version, with the same words.
     const shown = await this.options.presentations.atPushedVersion(
@@ -868,6 +850,14 @@ export class ChangePublication {
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
       const onto = base ? { base } : await this.openRequestBase(record, forge, branch, existing);
       if ("said" in onto) return onto.said;
+      const version = () => git(dir, ["rev-parse", read]);
+      const elsewhere = goesElsewhere(this.options.tasks.get(taskId), {
+        branch,
+        base: onto.base,
+        head: existing?.headSha ?? (await version().catch(() => undefined)),
+      });
+      if (elsewhere)
+        return openElsewhereWords(elsewhere, existing ? forge.label(existing) : undefined);
 
       const current = this.options.tasks.get(taskId);
       const policy =
@@ -895,7 +885,7 @@ export class ChangePublication {
       // version is read where the range was checked: the project's folder,
       // where a branch from another computer came home.
       if (current.delivery?.reviewVerdict || current.delivery?.liveValidation) {
-        const head = existing?.headSha ?? (await git(dir, ["rev-parse", read]));
+        const head = existing?.headSha ?? (await version());
         await carryPassedReview({
           tasks: this.options.tasks,
           taskId,
@@ -1140,7 +1130,7 @@ export class ChangePublication {
         ledger.publication.number === undefined &&
         !ledger.published;
       const reviewDraft =
-        own &&
+        (own || (await this.renamedTaskBranch(current, branch))) &&
         (!existing || unansweredOpening) &&
         !prerequisite &&
         !contributesUpstream(current.delivery?.contribution) &&
@@ -1289,6 +1279,17 @@ export class ChangePublication {
     } catch (caught) {
       return this.openFailure(record, forge, located.repo, caught);
     }
+  }
+
+  private async renamedTaskBranch(record: TaskRecord, branch: string): Promise<boolean> {
+    const own = record.branch;
+    if (!own || branch === own) return false;
+    if (record.deviceId) {
+      const checkedOut = await this.options.checkedOut?.(record.id).catch(() => null);
+      return checkedOut?.branch === branch && checkedOut.renamedFrom?.includes(own) === true;
+    }
+    if (!record.worktreeDir) return false;
+    return (await renamedFrom(record.worktreeDir, branch)).includes(own);
   }
 
   /**
@@ -1772,16 +1773,27 @@ function sameDescription(held: string | undefined, body: string): boolean {
   return plain(held ?? "") === plain(body);
 }
 
+// A builder's own instructions leave these to the answer that comes back when a story is prepared.
+// i18n-exempt: served to a model
+const STORY_LEAVES_OUT =
+  "no address, clock time, time zone, other project or record of this app. Name a person who must act by their handle there, such as @name, which notifies them.";
+
 /**
  * Who reads a story, from the visibility the host read when it was prepared
  * (INF-2142's approved plan): the crewmate is told the audience it writes for.
  */
 function storyAudience(destination: PresentationDestination): string {
-  if (hostedPresentation(destination))
-    return destination.visibility === "public"
-      ? `${destination.fullName} is public: anyone can read this story, so it names nothing personal or local.`
-      : `${destination.fullName} is ${destination.visibility}: everyone with access can read this story, and the project can turn public, so it names nothing personal or local.`;
+  if (hostedPresentation(destination)) {
+    // i18n-exempt: served to a model
+    const readers =
+      destination.visibility === "public"
+        ? "public: anyone can read this story"
+        : `${destination.visibility}: everyone with access can read this story, and the project can turn public`;
+    // i18n-exempt: served to a model
+    return `${destination.fullName} is ${readers}, so it names nothing personal or local: ${STORY_LEAVES_OUT}`;
+  }
   return destination.kind === "branch"
-    ? "Everyone who can reach the branch where the project lives can read its commits; write them for a stranger."
+    ? // i18n-exempt: served to a model
+      `Everyone who can reach the branch where the project lives can read its commits; write them for a stranger, naming nothing personal or local: ${STORY_LEAVES_OUT}`
     : "";
 }

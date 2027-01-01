@@ -1129,7 +1129,10 @@ describe("the window beside a command's first mate", () => {
     const at = besideShell(command.doorDir, { starts: true });
     await at.start();
     await expect(at.shell.join(await pro.link())).resolves.toEqual({ ok: true });
-    await expect.poll(() => at.shell.thisMac().role).toBe("view");
+    // Leave takes this computer off the other's list only over an open link.
+    await expect
+      .poll(() => at.shell.thisMac(), { timeout: 5_000 })
+      .toMatchObject({ role: "view", contact: "in-reach" });
     await expect(at.shell.leave()).resolves.toBe(true);
     expect(pro.pairing.list()).toEqual([]);
     expect(at.relaunch).toHaveBeenCalledTimes(1);
