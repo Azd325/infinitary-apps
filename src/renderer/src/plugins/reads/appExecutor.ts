@@ -1,21 +1,20 @@
+import { applyTaskBoardDelta } from "@shared/boardDelta";
 import { computerPresenceOf } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
 import { currentLanguage } from "@shared/i18n/current";
 import { wordedLine } from "@shared/i18n/said";
 import { wordedActivity, wordedCardEndings, wordedRunsOn } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
+import { isLostAnswer } from "@shared/lostAnswer";
+import { panelQuotaSnapshot } from "@shared/panelQuota";
+import { panelComputerResources } from "@shared/panelResources";
 import type { PanelFeedLine } from "@shared/personal/contracts";
-import { panelQuotaSnapshot, type QuotaSnapshotView } from "@shared/quota";
-import { type ComputerResourcesView, panelComputerResources } from "@shared/resources";
-import {
-  applyTaskBoardDelta,
-  type ProjectView,
-  type TaskBoard,
-  type TaskBoardDelta,
-  type TaskDetail,
-  type TaskView,
-} from "@shared/tasks";
+import type { QuotaSnapshotView } from "@shared/quota";
+import type { ComputerResourcesView } from "@shared/resources";
+import type { ProjectView, TaskBoard, TaskBoardDelta, TaskDetail, TaskView } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
+import { windowSeen } from "../../ambient/windowSeen";
+import { firstReads } from "../../app/firstReads";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
 import { ReadRound } from "./oneTime";
@@ -58,6 +57,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:policy:worker": (_channel, listener) => window.infinitary.policy.onWorkerChange(listener),
   "inf:models:changed": (_channel, listener) =>
     window.infinitary.models.onChanged(() => listener({ ok: true })),
+  // The turn a window can interrupt: the store subscribes directly.
+  "inf:firstmate:turn": (_channel, listener) =>
+    window.infinitary.conversation.onTurn((turn) => listener({ turn })),
   "inf:cards": (_channel, listener) => window.infinitary.cards.onCards(listener),
   // One card's thread (cards-as-threads phase 1): no read names it - the
   // card layer subscribes directly, because a thread belongs to the card
@@ -83,6 +85,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:browser:frame": (_channel, listener) => window.infinitary.browser.onFrame(listener),
   // A call's speech goes to the window that started it (docs/live-voice.md): no read names it.
   "inf:call:live": (_channel, listener) => window.infinitary.voice.onCall(listener),
+  // Which call is on, on any device: the call's own follower subscribes directly.
+  "inf:call:now": (_channel, listener) => window.infinitary.voice.onCallNow(listener),
   // The app's own panels a phone draws (docs/view.md, "The app's own panels
   // on the phone"): a window draws them from its own build, so none hears it.
   "inf:plugins:app-panels": () => () => {},
@@ -208,10 +212,14 @@ function rememberFound(tasks: readonly TaskView[]): void {
  * argument, and is asked for the whole board instead.
  */
 export function readBoardWithoutClosed(round = new ReadRound()): Promise<TaskBoard> {
-  return round.ask("inf:tasks:board", [{ closed: false }], () =>
+  const ask = () =>
     window.infinitary.tasks
       .board({ closed: false })
-      .catch(() => round.ask("inf:tasks:board", [], () => window.infinitary.tasks.board())),
+      .catch(() => round.ask("inf:tasks:board", [], () => window.infinitary.tasks.board()));
+  return round.ask(
+    "inf:tasks:board",
+    [{ closed: false }],
+    () => firstReads.boardTurn()?.then(ask) ?? ask(),
   );
 }
 
@@ -267,7 +275,12 @@ export function firstmateReadApi(): ReadApi {
         // An older home refuses the lesser read: the whole board answers it.
         return window.infinitary.plugins
           .read(name, args as never, grant)
-          .catch(() => window.infinitary.plugins.read(name, {}, grant));
+          .catch(() => window.infinitary.plugins.read(name, {}, grant))
+          .catch((error: unknown) => {
+            // A lost answer is asked again once the link is back, so what waits for the board still does.
+            if (!isLostAnswer(error, "inf:plugins:read")) firstReads.boardSettled();
+            throw error;
+          });
       }
       const value = await window.infinitary.plugins.read(name, args as never, grant, held);
       if (name === "projects.list") {
@@ -276,6 +289,7 @@ export function firstmateReadApi(): ReadApi {
       }
       return value;
     },
+    turn: (name) => (name === "tasks.board" ? firstReads.boardTurn() : null),
     present: (name, value, grant) => {
       const { cards } = useShellStore.getState();
       if (name === "tasks.board") {
@@ -316,6 +330,7 @@ export function firstmateReadApi(): ReadApi {
     onPush: (channel, listener) => PUSHES[channel](channel, listener),
     onResync,
     onRetryFailed,
+    seen: windowSeen,
   };
 }
 

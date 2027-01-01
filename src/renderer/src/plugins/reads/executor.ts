@@ -1,9 +1,11 @@
 import type { FmEvent } from "@shared/events";
 import type { CorePushChannel } from "@shared/ipc";
 import type { FrameError } from "@shared/plugins/bridge";
-import { type ReadEntry, type ReadGrant, type ReadName, readCatalog } from "@shared/reads";
+import type { ReadGrant } from "@shared/plugins/frameReads";
+import { type ReadEntry, type ReadName, readCatalog } from "@shared/reads";
 import type { z } from "zod";
 import type { ReadRound } from "./oneTime";
+import { renewWhileSeen, type Seen } from "./renewWhileSeen";
 
 /**
  * Executes read-catalog subscriptions for the plugin host (docs/ui-plugins.md,
@@ -31,7 +33,7 @@ export type ReadApi = {
   /** Local presentation overlay; the raw value remains the delta base. `grant` is the read's own. */
   present?: (name: ReadName, value: unknown, grant?: ReadGrant) => unknown;
   onPresentation?: (listener: () => void) => () => void;
-  /** `grant` is what the host adds for the plugin (src/shared/reads.ts ReadGrant). */
+  /** `grant` is what the host adds for the plugin (src/shared/plugins/frameReads.ts ReadGrant). */
   /** `held` names the value the reader holds, for a read that declares `held` (src/shared/reads.ts). */
   read: (
     name: ReadName,
@@ -40,6 +42,8 @@ export type ReadApi = {
     held?: string,
     round?: ReadRound,
   ) => Promise<unknown>;
+  /** Resolves once this read may be asked for at all; null while it may be now. What is heard meanwhile costs no read of its own. */
+  turn?: (name: ReadName) => Promise<void> | null;
   onEvent: (listener: (event: FmEvent) => void) => () => void;
   onPush: (
     channel: Exclude<CorePushChannel, "inf:event">,
@@ -49,6 +53,8 @@ export type ReadApi = {
   onResync?: (listener: (round?: ReadRound) => void) => () => void;
   /** Every read whose last run failed runs again (./resync.ts): the link came back, or the person asked. */
   onRetryFailed?: (listener: (round?: ReadRound) => void) => () => void;
+  /** Whether this window can be seen, for a poll that rests while it cannot (`pollWhileSeen`); without it such a poll never rests. */
+  seen?: Seen;
 };
 
 export type ReadListener = {
@@ -179,6 +185,7 @@ export class ReadExecutor {
     // The next read was asked for by a resync: it brings changes no push will, so it is asked until an answer counts.
     let resynced = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let awaitsTurn = false;
     // Counts every value delivered. A read that started before a pushed
     // value landed resolves to an older snapshot than the subscriber
     // already holds, so its result is dropped rather than delivered late.
@@ -210,6 +217,17 @@ export class ReadExecutor {
       if (disposed) return;
       if (inFlight) {
         dirty = true;
+        return;
+      }
+      if (awaitsTurn) return;
+      const turn = this.api.turn?.(readName);
+      if (turn) {
+        awaitsTurn = true;
+        void turn.then(() => {
+          awaitsTurn = false;
+          clearTimeout(timer);
+          run();
+        });
         return;
       }
       inFlight = true;
@@ -366,8 +384,12 @@ export class ReadExecutor {
       );
     }
     if (invalidate.pollMs) {
-      const poll = setInterval(refresh, invalidate.pollMs);
-      detach.push(() => clearInterval(poll));
+      if (invalidate.pollWhileSeen && this.api.seen) {
+        detach.push(renewWhileSeen(this.api.seen, refresh, invalidate.pollMs));
+      } else {
+        const poll = setInterval(refresh, invalidate.pollMs);
+        detach.push(() => clearInterval(poll));
+      }
     }
     if (this.api.onResync)
       detach.push(
