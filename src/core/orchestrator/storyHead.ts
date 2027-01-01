@@ -4,6 +4,8 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { reviewDiffBase } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { lacking } from "../workspace/localFetch";
+import type { ChangeDeliveryOptions } from "./changeContext";
+import type { StartingCommit } from "./changePresentations";
 import { checkedOutHead } from "./checkedOutHead";
 
 /**
@@ -54,35 +56,86 @@ export async function storyHead(
   return { head, measure };
 }
 
+export type StagedBase = { base: string | (() => Promise<string>); head: string };
+
+/** What the two bases read of a task: its record, its project folder, its branch and its commits. */
+export type BaseReads = {
+  options: Pick<ChangeDeliveryOptions, "checkedOut" | "workspace" | "tasks" | "repos">;
+  repoDir: (record: TaskRecord) => string;
+  branchOf: (target?: "own") => Promise<string | undefined>;
+  startingCommit: (base: string, head: string) => Promise<StartingCommit>;
+};
+
+const savedBaseOf = async (taskId: string, reads: BaseReads) =>
+  reads.options.tasks.delivery
+    .changePresentation(taskId, await reads.branchOf().catch(() => undefined))
+    ?.revisions.at(-1)?.base;
+
 /**
- * The base a story is measured from before there is a story to measure: what `ends.truerBase` gives
+ * The base a story is measured from before there is a story to measure: what `truerBaseFor` gives
  * for the checked-out head, so a crewmate's instructions and its first publication read the same
  * project files, except for a copy on another computer: there this is this clone's reading, which the
- * first story, measured where the work runs, can differ from. A commit of a copy on another computer that this clone lacks is never fetched for a
- * guess: the saved base stands where this clone holds it, and the target's tip otherwise. A task with
- * no head yet starts at the tip of the branch its work goes into.
+ * first story, measured where the work runs, can differ from. A commit of a copy on another computer
+ * that this clone lacks is never fetched for a guess: the saved base stands where this clone holds
+ * it, and the target's tip otherwise. A task with no head yet starts at the tip of the branch its
+ * work goes into.
  */
-export async function storyBaseFor(
-  from: Parameters<typeof storyHead>[0],
-  ends: {
-    truerBase: (staged: {
-      base: string | (() => Promise<string>);
-      head: string;
-    }) => Promise<string>;
-    savedBase: () => Promise<string | undefined>;
-  },
-  record: TaskRecord,
-  repo: Pick<RepoView, "workingBranch"> | undefined,
-  dir: string,
-): Promise<string> {
-  const { head, measure } = await storyHead(from, record, repo, dir);
+export async function storyBaseFor(taskId: string, reads: BaseReads): Promise<string> {
+  const { options } = reads;
+  const record = options.tasks.get(taskId);
+  if (!record) throw new Error("No such task.");
+  const repo = record.repoId ? options.repos.get(record.repoId) : undefined;
+  const dir = reads.repoDir(record);
+  const { head, measure } = await storyHead(
+    {
+      machines: { checkedOut: async (id) => (await options.checkedOut?.(id)) ?? null },
+      workspace: {
+        branchHead: async (repoDir, branch) =>
+          (await options.workspace?.branchHead?.(repoDir, branch)) ?? null,
+      },
+      branchOf: () => reads.branchOf("own"),
+    },
+    record,
+    repo,
+    dir,
+  );
   if (!head) {
     const tip = await measure();
-    return ends.truerBase({ base: tip, head: tip });
+    return truerBaseFor(taskId, reads, { base: tip, head: tip });
   }
   if (record.deviceId && (await lacking(dir, [head])).length) {
-    const saved = await ends.savedBase();
+    const saved = await savedBaseOf(taskId, reads);
     return saved && !(await lacking(dir, [saved])).length ? saved : measure();
   }
-  return ends.truerBase({ head, base: measure });
+  return truerBaseFor(taskId, reads, { head, base: measure });
+}
+
+/** The base a story starts from: the branch's first saved base, the approved version it was built on, or where it left the branch it goes into. */
+export async function truerBaseFor(
+  taskId: string,
+  reads: BaseReads,
+  staged: StagedBase,
+): Promise<string> {
+  const { head } = staged;
+  const { options } = reads;
+  const measuredBase = async () => (typeof staged.base === "string" ? staged.base : staged.base());
+  // The branch's own first base stands for every later revision (`ChangePresentations.prepare`).
+  const first = await savedBaseOf(taskId, reads);
+  if (first && (await reads.startingCommit(first, head)) !== "missing") return first;
+  const record = options.tasks.get(taskId);
+  // Once the branch work goes into holds the approved version, the measured base is past it and is the truer start.
+  const builtOn = options.tasks.graph.startedOn(record)?.head;
+  if (
+    builtOn &&
+    (await reads.startingCommit(builtOn, head)) === "descends" &&
+    (await reads.startingCommit(await measuredBase(), builtOn)) === "descends"
+  )
+    return builtOn;
+  const repo = record?.repoId ? options.repos.get(record.repoId) : undefined;
+  const goesInto = branchWorkGoesInto(record, repo);
+  if (!repo || !goesInto) return measuredBase();
+  const measured = await reviewDiffBase(repo.path, undefined, goesInto)
+    .then((onto) => git(repo.path, ["merge-base", onto, head]))
+    .catch(() => "");
+  return measured.trim() || (await measuredBase());
 }

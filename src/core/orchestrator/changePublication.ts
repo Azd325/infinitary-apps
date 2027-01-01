@@ -39,7 +39,6 @@ import { noteStep } from "../session/requestLimit";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
-import { reviewDiffBase } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
 import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
@@ -61,7 +60,7 @@ import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords
 import { goesElsewhere, openElsewhereWords } from "./otherBranch";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
-import { storyBaseFor } from "./storyHead";
+import { type BaseReads, storyBaseFor, truerBaseFor } from "./storyHead";
 import { batchSquash } from "./storySquash";
 import { templateWords } from "./templateWords";
 import { followsPullRequestTemplate } from "./workShape";
@@ -329,7 +328,7 @@ export class ChangePublication {
     taskId: string,
     staged: StagedChangePresentation,
   ): Promise<StagedChangePresentation> {
-    const base = await this.truerBase(taskId, staged);
+    const base = await truerBaseFor(taskId, this.baseReads(taskId), staged);
     if (base === staged.base) return staged;
     return {
       ...staged,
@@ -343,65 +342,17 @@ export class ChangePublication {
     };
   }
 
-  /** The base a story is measured from before there is a story (`storyBaseFor`). */
   async storyBase(taskId: string): Promise<string> {
-    const record = this.options.tasks.get(taskId);
-    if (!record) throw new Error("No such task.");
-    return storyBaseFor(
-      {
-        machines: { checkedOut: async (id) => (await this.options.checkedOut?.(id)) ?? null },
-        workspace: {
-          branchHead: async (repoDir, branch) =>
-            (await this.options.workspace?.branchHead?.(repoDir, branch)) ?? null,
-        },
-        branchOf: () => this.presentationBranch(taskId, "own"),
-      },
-      {
-        truerBase: (staged) => this.truerBase(taskId, staged),
-        savedBase: async () =>
-          this.options.tasks.delivery
-            .changePresentation(
-              taskId,
-              await this.presentationBranch(taskId).catch(() => undefined),
-            )
-            ?.revisions.at(-1)?.base,
-      },
-      record,
-      record.repoId ? this.options.repos.get(record.repoId) : undefined,
-      this.context.projectDir(record.repoId, record.repoDir),
-    );
+    return storyBaseFor(taskId, this.baseReads(taskId));
   }
 
-  private async truerBase(
-    taskId: string,
-    staged: { base: string | (() => Promise<string>); head: string },
-  ): Promise<string> {
-    const { head } = staged;
-    const measuredBase = async () =>
-      typeof staged.base === "string" ? staged.base : staged.base();
-    // The branch's own first base stands for every later revision (`ChangePresentations.prepare`).
-    const branch = await this.presentationBranch(taskId).catch(() => undefined);
-    const first = this.options.tasks.delivery
-      .changePresentation(taskId, branch)
-      ?.revisions.at(-1)?.base;
-    if (first && (await this.startingCommit(taskId, first, head)) !== "missing") return first;
-    const record = this.options.tasks.get(taskId);
-    // Once the branch work goes into holds the approved version, the
-    // measured base is past it and is the truer start.
-    const builtOn = this.options.tasks.graph.startedOn(record)?.head;
-    if (
-      builtOn &&
-      (await this.startingCommit(taskId, builtOn, head)) === "descends" &&
-      (await this.startingCommit(taskId, await measuredBase(), builtOn)) === "descends"
-    )
-      return builtOn;
-    const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
-    const goesInto = branchWorkGoesInto(record, repo);
-    if (!repo || !goesInto) return measuredBase();
-    const measured = await reviewDiffBase(repo.path, undefined, goesInto)
-      .then((onto) => git(repo.path, ["merge-base", onto, head]))
-      .catch(() => "");
-    return measured.trim() || (await measuredBase());
+  private baseReads(taskId: string): BaseReads {
+    return {
+      options: this.options,
+      repoDir: (record) => this.context.projectDir(record.repoId, record.repoDir),
+      branchOf: (target) => this.presentationBranch(taskId, target),
+      startingCommit: (base, head) => this.startingCommit(taskId, base, head),
+    };
   }
 
   /**
