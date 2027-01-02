@@ -260,7 +260,7 @@ export function startHomeRouting(options: {
     contained: options.contained,
     availableModels,
     servedProviders: () => {
-      const listed = new Set(homeFacts.served.map((row) => row.accountId));
+      const listed = new Set((homeFacts.served ?? []).map((row) => row.accountId));
       return new Set(
         homeFacts.accounts.filter((row) => listed.has(row.id)).map((row) => row.providerId),
       );

@@ -1290,3 +1290,35 @@ describe("Mistral's starting levels", () => {
     }
   });
 });
+
+describe("Mistral's listing for a route written in models.json (issue #692)", () => {
+  const route: AccountModels["models"] = [
+    { provider: "mistral", id: "mistral-large-2512" },
+    { provider: "mistral", id: "mistral-large-4" },
+  ];
+  const viaCodex: AccountModels = { ...codex, models: [...codex.models, ...route] };
+
+  it("lists and names every model of the route while no Mistral account serves it", () => {
+    const { slots } = build([viaCodex]);
+    expect(slots.listedOf(route).map((model) => model.id)).toEqual(route.map((m) => m.id));
+    const view = slots.view();
+    expect(view.models.filter((row) => row.provider === "mistral")).toHaveLength(2);
+    expect(view.byName.filter((row) => row.provider === "mistral")).toHaveLength(0);
+  });
+
+  it("gives a route-only install a first mate model", () => {
+    const { slots } = build([{ ...viaCodex, models: route }]);
+    expect(slots.listedOf(route)).toHaveLength(2);
+  });
+
+  it("lists Mistral by its own rule once an account serves it", () => {
+    const account: AccountModels = {
+      accountId: "acct-mistral",
+      accountLabel: "key",
+      providerId: "mistral",
+      models: route,
+    };
+    const { slots } = build([viaCodex, account]);
+    expect(slots.listedOf(route).map((model) => model.id)).toEqual(["mistral-large-4"]);
+  });
+});

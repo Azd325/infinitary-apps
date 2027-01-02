@@ -348,12 +348,17 @@ export class ModelSlots {
   /**
    * `available` narrowed to what is listed (docs/model-lists.md). A model
    * from a provider the listing does not track - the user's own models.json
-   * providers - is always listed.
+   * providers - is always listed, and so is a Mistral model while no Mistral
+   * account serves it: then it can only be the person's own route.
    */
   listedOf<T extends PiModelRef>(available: readonly T[]): T[] {
     const listed = this.listedKeysOf(this.options.accounts());
+    const accounted = this.servesMistral();
     return available.filter(
-      (model) => listed.has(offeringKey(model)) || !isTrackedProvider(model.provider),
+      (model) =>
+        listed.has(offeringKey(model)) ||
+        !isTrackedProvider(model.provider) ||
+        (model.provider === MISTRAL_PROVIDER_ID && !accounted),
     );
   }
 
@@ -776,6 +781,13 @@ export class ModelSlots {
     for (const account of accounts) {
       for (const key of listedKeysIn(account.models, kept)) listed.add(key);
     }
+    if (!this.servesMistral()) {
+      for (const account of accounts) {
+        for (const model of account.models) {
+          if (model.provider === MISTRAL_PROVIDER_ID) listed.add(offeringKey(model));
+        }
+      }
+    }
     return listed;
   }
 
@@ -840,7 +852,7 @@ export class ModelSlots {
    * where a Mistral account serves it: a route the person wrote in models.json
    * has no account to budget or pause, so it is never placed for them.
    */
-  private starterOf(): (provider: string, id: string) => Slot[] {
+  private starterOf(): (provider: string, id: string) => readonly Slot[] {
     const accounted = this.servesMistral();
     return (provider, id) =>
       provider === MISTRAL_PROVIDER_ID && !accounted ? [] : starterSlots(provider, id);
