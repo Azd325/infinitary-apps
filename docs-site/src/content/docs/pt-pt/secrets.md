@@ -319,6 +319,7 @@ A **Atividade** indica então o computador que confirmou.
 Se os Segredos ainda estiverem bloqueados quando o seu imediato arrancar no Linux, aparece um cartão em todas as janelas.
 Até os desbloquear, a tripulação não pode usar os segredos guardados, os inícios de sessão das Integrações nem as chaves da Google e do MCP.
 Com o GNOME Keyring, escreva a palavra-passe do porta-chaves no cartão, mesmo a partir de outro computador.
+Num telemóvel ou tablet, prima **Desbloquear** no aviso por baixo da caixa de mensagem e escreva aí a palavra-passe.
 Com o KWallet ou o KeePassXC, desbloqueie o armazenamento no próprio computador Linux.
 O cartão desaparece de todas as janelas assim que os Segredos abrem.
 
@@ -342,6 +343,8 @@ Um cartão que lhe pede que adicione um segredo mostra o mesmo passo em vez de *
 
 Se o seu imediato está num computador Linux sem ecrã, o pedido do próprio armazenamento de segredos não tem onde aparecer.
 Se esse armazenamento for o GNOME Keyring, abra **Definições** e depois **Segredos** no computador a partir do qual controla o seu imediato. **Configurar porta-chaves** pede duas vezes a palavra-passe do novo porta-chaves, e **Desbloquear** pede a palavra-passe do porta-chaves.
+Num telemóvel ou tablet, abra **Definições** e depois **Aprovações de Segredos**: aí é pedida a mesma palavra-passe, ou aparece a linha a executar nesse computador quando ele não tem armazenamento de segredos.
+Antes de a palavra-passe sair do seu telemóvel ou tablet, o dispositivo confirma a sua identidade.
 A palavra-passe vai uma única vez para o computador sem ecrã e não fica guardada em lado nenhum.
 Com outro armazenamento de segredos, os Segredos dizem que só o ecrã desse computador o abre.
 Se esse computador tiver um TPM a funcionar e ainda não tiver porta-chaves, o Infinitary usa o TPM, e não há nenhum porta-chaves para configurar.

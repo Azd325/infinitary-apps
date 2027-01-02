@@ -131,3 +131,12 @@ reviewed pt-pt/cards-and-decisions.md #choose-settings-as-you-approve-a-plan rea
 reviewed pt-pt/iphone-and-ipad.md #group-the-crew-animation read=0c5bda2fc867da7b lines=a1360a06
 reviewed pt-pt/projects.md #cloud-sandboxes read=baf9525e70520b15 lines=9018642a
 reviewed pt-pt/settings.md #appearance read=6b5497d32b7892ee lines=94435559,957f25af,e8afa6a3
+reviewed pt-pt/a-computer-with-no-screen.md #when-something-goes-wrong read=7f5cc20991ecfbba lines=12d85a82
+reviewed pt-pt/cards-and-decisions.md #the-reply-field-and-the-thread read=b022afc653fa4160 lines=523a1185,11d406f7,19ec7a12
+reviewed pt-pt/cards-and-decisions.md #choose-which-yes read=22168e8145131511 lines=851334cd,6735d01f,0f5ea6fc
+reviewed pt-pt/cards-and-decisions.md #critique-a-plan read=a1c4d5d5560ba4a3 lines=e48ec280,ced7cc62,2387e8f2,fc1927ae
+reviewed pt-pt/secrets.md #when-secrets-cannot-open read=7494d3d45d4d4955 lines=12d85a82,9bb2fefa,1cf794b7
+reviewed pt-pt/subscriptions-and-quota.md #your-google-ai-plan-through-antigravity read=9eee453f5f69ac8d lines=a8e001ae,3a84f98f,1e3451fb
+reviewed pt-pt/subscriptions-and-quota.md #new-models read=9eb91871d24ebcac lines=6a68cdbf
+reviewed pt-pt/your-other-computers.md #keep-several-first-mates read=a64fcfce00f2c40b lines=a0426439,59f2070e,6334a8b2,12e47688,342c363b,a87c4c0d,35c504e6
+reviewed pt-pt/your-other-computers.md #move-a-task-to-another-computer read=9669b3814ab6aa8d lines=d9966578,e9dd8f8a

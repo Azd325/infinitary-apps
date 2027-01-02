@@ -20,6 +20,7 @@
   "buildMenuMergesOnItsOwnDetail": "Assim que as verificações passarem, seja qual for o risco",
   "buildMenuMerging": "Merge",
   "buildMenuNone": "Este botão não tem definições para escolher agora",
+  "buildMenuOffNoCrewmate": "Isto não inicia nenhum tripulante, por isso não há nada para definir.",
   "buildMenuReading": "A ler as definições",
   "buildMenuSet": "Definir",
   "buildMenuStart": "Início",

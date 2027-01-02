@@ -97,7 +97,8 @@ O Infinitary pergunta ao Antigravity que modelos o seu plano oferece logo depois
 Os modelos Orchestrator do Antigravity ficam de fora, porque são as definições do próprio Antigravity que escolhem o planeador, o executor e os níveis de raciocínio deles. O Infinitary não os pode escolher nem mostrar.
 Os modelos Claude que o seu plano oferece começam em **Não usados**, em **Modelos**. Assim, a sua tripulação só gasta o plafond do Claude do seu plano depois de colocar um deles num nível.
 No quadro **Modelos**, o menu de raciocínio de cada modelo do Antigravity lista os níveis que o Antigravity oferece para esse modelo, incluindo **Muito alto** e **Máximo**. Um modelo que não oferece nenhum mostra **O do modelo**.
-O plafond é lido de cinco em cinco minutos enquanto a sua tripulação o usa, e quando abre **Inteligência** ou prime **Atualizar**.
+O plafond é lido quando o Infinitary arranca e, depois, de cinco em cinco minutos, como o do Claude e o do Codex, e também quando abre **Inteligência** ou prime **Atualizar**.
+Num Mac, essa leitura periódica precisa do Antigravity CLI 1.6.1 ou posterior; com uma versão mais antiga, só a leitura periódica não é feita.
 A Google dá a cada grupo de modelos limites próprios: um semanal e, em alguns planos, um de cinco horas.
 A linha mostra um medidor para cada limite, com os modelos Gemini separados dos modelos Claude e GPT.
 Quando um grupo se esgota, só os tripulantes com modelos desse grupo ficam em pausa até à renovação, e o outro grupo continua a trabalhar.
@@ -201,6 +202,7 @@ As ligações do Amazon Bedrock e de APIs personalizadas não são verificadas d
 Para verificar uma conta de imediato, abra o menu **⋯** dela e escolha **Procurar novos modelos**.
 Isso não gasta plafond, e a linha diz depois **Verificado agora mesmo** ou a razão por que não foi possível verificar.
 A verificação faz-se mesmo enquanto o seu imediato ou a tripulação trabalham nessa conta. Só espera enquanto o início de sessão da conta está a ser atualizado, e depois volta a verificar automaticamente.
+Numa conta do Antigravity, espera também que termine uma leitura periódica do plafond já iniciada pelo Infinitary, e só depois verifica.
 Numa conta Codex ou Grok, indica também a data da lista de modelos que o Infinitary pode executar.
 Numa conta Codex, indica a versão do Codex com que o Infinitary perguntou e os modelos que a sua conta oferece mas que o Infinitary ainda não pode executar. Indica também os que nunca funcionam com uma conta do ChatGPT, como o GPT-5.5.
 Numa conta do Claude, indica a versão do Claude Code que respondeu.

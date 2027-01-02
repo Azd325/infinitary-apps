@@ -125,6 +125,10 @@ Uma resposta num cartão mostrado enquanto o seu imediato está em baixo espera 
 - Escreva no campo e prima **Chat** para enviar uma resposta sem escolher.
 - Escreva no campo e prima uma escolha para enviar as suas palavras com essa escolha.
 
+Uma imagem ou um ficheiro que anexe fica onde o adicionou até o enviar.
+O mesmo cartão nos seus outros computadores, ou noutra janela, diz por cima do campo quantos estão à espera e onde.
+Uma resposta enviada de lá vai sem eles.
+
 Uma resposta vai para quem escreveu o cartão.
 Num cartão mostrado pelo próprio Infinitary, a resposta vai para o tripulante que o pediu ou, se nenhum o pediu, para o seu imediato.
 A primeira resposta abre uma conversa ao lado do cartão, e é aí que o autor responde.
@@ -368,7 +372,8 @@ A seta abre um menu com as opções, da mais curta para a mais longa, cada uma c
 A sua escolha muda o texto do botão e a linha por cima dos botões, e não executa nada até premir o botão.
 Vale só para esse cartão, e as suas outras janelas também a mostram.
 Prima Delete na seta para voltar à opção com que o cartão veio.
-Nas apps para iPhone, iPad e Android, cada opção é um botão próprio.
+Nas apps para iPhone, iPad e Android, toque na seta, ou mantenha o botão premido, para abrir o mesmo menu.
+Uma opção que não pode escolher no telemóvel continua no menu, esbatida, e pede-lhe que a escolha num computador.
 
 ## Escolher definições ao aprovar um plano {#choose-settings-as-you-approve-a-plan}
 
@@ -390,15 +395,15 @@ Nas apps para iPhone, iPad e Android, toque na seta, ou mantenha o botão premid
 
 ## Criticar um plano {#critique-a-plan}
 
-Um cartão de plano pronto para aprovar tem um botão **Criticar** à esquerda do botão principal.
-Prima-o para que um revisor independente leia o plano antes de o aprovar. Lê o cartão, as suas palavras e o relatório do planeador, nunca a conversa do planeador, e vê se a direção e a forma do plano estão certas.
+Todos os cartões de plano têm os mesmos quatro botões, pela mesma ordem: **Guardar e adiar**, **Abandonar**, **Criticar** e, por fim, o botão principal, **Aprovar e implementar**, ou **Iniciar o próximo passo** quando nada do que o plano lista altera o projeto.
+Prima **Criticar** para que um revisor independente leia o plano antes de o aprovar. Lê o cartão, as suas palavras e o relatório do planeador, nunca a conversa do planeador, e vê se a direção e a forma do plano estão certas.
 Nada é aprovado nem fechado.
 O cartão sai logo da sua pilha e aparece o seguinte; a conversa dele e a Atividade dizem que a crítica começou, e a linha do planeador diz que modelo está a ler o plano.
 O cartão volta quando a crítica tiver chegado e o planeador lhe tiver respondido, ou logo, se não tiver sido possível fazer a crítica. Pode na mesma abri-lo antes, a partir da linha ou do registo da tarefa, na pesquisa de comandos, num telemóvel, numa chamada ou pedindo ao imediato, e aprová-lo.
 O planeador revê o mesmo cartão: altera o plano onde concorda, pergunta-lhe onde só a sua escolha resolve e reúne no cartão o que fez em relação a cada constatação.
 O cartão abre então com o que a crítica encontrou: quantos problemas são graves e quantos são a considerar, cada um numa frase, e se o plano foi revisto desde então.
 O que o revisor faria em alternativa fica recolhido por baixo deles, e tudo isso se mantém em cada versão posterior do cartão até voltar a premir Criticar.
-Depois de o plano mudar, o botão diz **Criticar novamente**.
+Enquanto uma crítica está em curso, o botão fica esbatido e di-lo; depois de uma terminar, passa a dizer **Criticar novamente**.
 Decidir automaticamente e deslizar nunca premem este botão.
 
 **Criticar**, **Aconselhar** e **Rever com cuidado** têm, ao lado do texto, uma pequena seta que escolhe o modelo que faz a revisão.

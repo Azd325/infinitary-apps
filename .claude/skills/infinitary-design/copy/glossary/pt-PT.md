@@ -20,6 +20,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | a panel by <name> | um painel de <nome> |  |
 | A phone (the item under Devices) | Um telemóvel |  |
 | a stronger model | um modelo mais forte |  |
+| Abandon (a plan card's button) | Abandonar | Closes the plan and files none of it; never the word for Cancel. |
 | About (the phone's Settings row) | Sobre | Under This phone; holds the app's version and the privacy policy. |
 | account | conta |  |
 | administrative template (Windows) | modelo administrativo | Windows' own word in Portugal; the Group Policy editor's folder is “Modelos Administrativos”. |
@@ -36,6 +37,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | any device (who the web address's switch lets in to the page) | qualquer dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
 | app | app | Feminine: "a app", "outras apps". |
 | Appearance | Aparência |  |
+| Approve and build / Save and defer (a plan card's buttons) | Aprovar e implementar / Guardar e adiar |  |
 | Approves secret uses (switch) | Aprova usos de segredos | The computer's Settings → Devices should show the same words. |
 | Ask first | Perguntar primeiro | a Crew actions mode |
 | Asks you (the other choice of that setting) | “Pergunta-lhe” |  |

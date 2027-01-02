@@ -235,6 +235,7 @@ O trabalho guardado do seu imediato fica nesse computador.
 Se os Segredos ainda estiverem bloqueados quando o seu imediato arrancar no Linux, aparece um cartão em todas as janelas.
 Até os desbloquear, a tripulação não pode usar os segredos guardados, os inícios de sessão das Integrações nem as chaves do Google e de MCP.
 Com o GNOME Keyring, introduza a palavra-passe do porta-chaves no cartão, mesmo a partir de outro computador.
+Num telemóvel ou tablet, prima **Desbloquear** no aviso por baixo da caixa de mensagem e escreva aí a palavra-passe.
 Com o KWallet ou o KeePassXC, desbloqueie o armazenamento no próprio computador Linux.
 O cartão desaparece de todas as janelas assim que os Segredos abrirem.
 
