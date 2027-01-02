@@ -83,6 +83,7 @@ export function setupWithFlagship(options: {
   availableModels?: { provider: string; id: string }[];
   /** Whether the seat's connection opens a model, as the composition root reads it (`slots.openableHere`). */
   openableModel?: (ref: { provider: string; id: string }) => boolean;
+  openableOn?: (ref: { provider: string; id: string }, accountId: string) => boolean;
   /** The providers only a key set on the computer could ever have served; none unless a test names one. */
   onlyComputerKeyServed?: readonly string[];
   catalog?: {
@@ -242,6 +243,7 @@ export function setupWithFlagship(options: {
     ...(options.scheduler ? { scheduler: options.scheduler } : {}),
     availableModels: () => options.availableModels ?? [{ provider: "openai-codex", id: "gpt-5.5" }],
     ...(options.openableModel ? { openableModel: options.openableModel } : {}),
+    ...(options.openableOn ? { openableOn: options.openableOn } : {}),
     onlyComputerKeyServed: (provider) => options.onlyComputerKeyServed?.includes(provider) === true,
     quotaModels: () => (options.catalog ? { generatedAt: "", models: options.catalog } : undefined),
     quotaLine: () => "quota",

@@ -191,6 +191,17 @@ export function modelHandlers(services: CoreServices, emit: CoreEventSink): Mode
           `${services.flagship.labelOf(accountId) ?? "That account"} is a ${name} account, and your first mate answers with ${services.flagship.providerNameOf(model.provider)}. Choose a ${name} model for your first mate first.`,
         );
       }
+      if (
+        accountId !== null &&
+        model?.provider === MISTRAL_PROVIDER_ID &&
+        !services.slots.openableHere(model, accountId)
+      ) {
+        throw new Error(
+          m.accountsMistralNotOpenable({
+            provider: services.flagship.providerNameOf(model.provider),
+          }),
+        );
+      }
       const from = services.settings.getFirstmateAccount();
       services.settings.setFirstmateAccount(accountId);
       // An explicit pin is a policy rebind: applied now if idle, else at the

@@ -1692,11 +1692,13 @@ describe("a fresh Mistral first mate choice uses the connection that admitted it
 
   it("refuses a named model the connection cannot open or that has gone, and changes nothing", async () => {
     const t = mistralSeatOf();
-    await t.agent.applyModelSetting(mistralLarge);
+    const kept = { provider: "openai-codex", id: "gpt-5.5" };
+    t.settings.setFirstmateBinding(kept, null);
     for (const target of [`mistral/${mistralRoute.id}`, "mistral/gone-model"]) {
       await mistralSeatHooks(t.agent).moveFlagship(target);
-      expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
-      expect(t.settings.getFirstmateAccount()).toBe("acct_pin");
+      expect(t.settings.getFirstmateModel()).toEqual(kept);
+      expect(t.settings.getFirstmateAccount()).toBeNull();
+      expect(t.specs).toHaveLength(0);
     }
   });
 
@@ -1705,5 +1707,35 @@ describe("a fresh Mistral first mate choice uses the connection that admitted it
     t.account("acct_all").enabled = false;
     await mistralSeatHooks(t.agent).moveFlagship(`mistral/${mistralLarge.id}`);
     expect(t.settings.getFirstmateModel()).not.toEqual(mistralLarge);
+  });
+
+  it("keeps the saved model on the account that lists it when a sibling pin lacks it", async () => {
+    const t = setupWithFlagship({
+      accounts: [
+        { id: "acct_a", providerId: "mistral", label: "A", enabled: true, connected: true },
+        { id: "acct_b", providerId: "mistral", label: "B", enabled: true, connected: true },
+      ],
+      availableModels: [mistralLarge],
+      openableModel: () => true,
+      openableOn: (_model, accountId) => accountId === "acct_a",
+    });
+    t.setHeadroom("acct_a", 80);
+    t.setHeadroom("acct_b", 70);
+    t.settings.setFirstmateBinding(mistralLarge, "acct_a");
+    await t.agent.converse("first");
+    const seat = t.sessions[0] as FakeSession;
+    seat.emitTurnEnd("Hi.");
+    seat.resolveNextPrompt();
+    await tick();
+    expect(t.agent.boundAccount()).toBe("acct_a");
+    t.settings.setFirstmateAccount("acct_b");
+    await t.agent.applyAccountSetting();
+    await t.agent.converse("second");
+    await tick();
+    expect(t.agent.boundAccount()).toBe("acct_a");
+    expect(t.specs.map((spec) => spec.binding)).toEqual(
+      t.specs.map(() => expect.objectContaining({ accountId: "acct_a" })),
+    );
+    expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
   });
 });

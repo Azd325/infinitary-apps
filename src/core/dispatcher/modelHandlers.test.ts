@@ -24,26 +24,35 @@ function handlers(
     baseModels: () => [route],
   });
   const saved: { provider: string; id: string }[] = [];
+  const pinned: (string | null)[] = [];
   const services = {
     slots,
     saved,
     availableModels: () => [large, route],
     vault: { list: () => [{ id: "acct-mistral", enabled: serves }] },
     firstRun: { reconcile: () => {} },
-    settings: { getFirstmateModel: () => saved.at(-1) ?? null },
+    settings: {
+      getFirstmateModel: () => saved.at(-1) ?? null,
+      getFirstmateAccount: () => pinned.at(-1) ?? null,
+      setFirstmateAccount: (id: string | null) => pinned.push(id),
+    },
     firstmate: {
+      applyAccountSetting: async () => {},
       applyModelSetting: async (model: { provider: string; id: string } | null) => {
         if (model) saved.push(model);
       },
     },
     flagship: {
       ineligibilityReason: () => "Mistral is paused.",
+      isEligible: () => true,
+      providerOf: () => "mistral",
+      labelOf: (id: string) => id,
       seatAccountFor: () => boundAccount,
       servesFirstmate: () => serves,
       providerNameOf: () => "Mistral",
     },
   };
-  return { ...modelHandlers(services as unknown as CoreServices, () => {}), saved };
+  return { ...modelHandlers(services as unknown as CoreServices, () => {}), saved, pinned };
 }
 
 describe("the first mate's Mistral choices share one admission rule (issue #692)", () => {
@@ -80,5 +89,24 @@ describe("the first mate's Mistral choices share one admission rule (issue #692)
       blocked["inf:settings:firstmate-model:set"]({ provider: "mistral", id: route.id }),
     ).rejects.toThrow("Mistral is paused.");
     expect(blocked.saved).toEqual([]);
+  });
+
+  it("pins only an account whose own list holds the saved model", async () => {
+    const siblings: AccountModels[] = [
+      { accountId: "acct-a", accountLabel: "a", providerId: "mistral", models: [large] },
+      {
+        accountId: "acct-b",
+        accountLabel: "b",
+        providerId: "mistral",
+        models: [{ provider: "mistral", id: "mistral-small-2603" }],
+      },
+    ];
+    const bound = handlers("acct-a", true, siblings);
+    await bound["inf:settings:firstmate-model:set"](large);
+    await expect(bound["inf:settings:firstmate-account:set"]("acct-b")).rejects.toThrow(
+      m.accountsMistralNotOpenable({ provider: "Mistral" }),
+    );
+    expect(bound.pinned).toEqual([]);
+    await expect(bound["inf:settings:firstmate-account:set"]("acct-a")).resolves.toBe("acct-a");
   });
 });

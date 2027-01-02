@@ -137,6 +137,8 @@ export type FirstmateAgentOptions = {
   listedModels?: () => { provider: string; id: string }[];
   /** Whether this computer's connection can open a model as the first mate: a Mistral route outside its Mistral account's list cannot. */
   openableModel?: (ref: { provider: string; id: string }) => boolean;
+  /** Whether one named account's connection opens a model, for a move between accounts. */
+  openableOn?: (ref: { provider: string; id: string }, accountId: string) => boolean;
   /** The slots an offering sits in; omitted means treat as medium. */
   slotsOf?: (ref: { provider: string; id: string }) => Slot[];
   /**

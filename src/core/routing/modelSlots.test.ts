@@ -1449,6 +1449,16 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
       0,
       choiceOver("work", signIns(false), () => 0),
     );
+    // Another provider's account reporting the shared route never offers it while a Mistral account there lists other models.
+    const offline = actualComputerPool(
+      "work",
+      signIns(true),
+      [{ provider: "mistral", id: small.id, name: "Small 4" }],
+      0,
+      choiceOver("work", signIns(true), () => 0),
+    );
+    expect(offline?.available).toEqual([{ provider: "mistral", id: small.id }]);
+    expect(offline?.modelAccounts.has(`mistral/${own.id}`)).toBe(false);
     const pool = withLeftOut(task as NonNullable<typeof task>, whole);
     // The shared route has no Mistral account to open it there, so no binding is offered for it.
     expect(pool.available).toEqual([]);

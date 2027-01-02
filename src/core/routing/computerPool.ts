@@ -272,6 +272,10 @@ export function computerPool(
     if (!account || !offering(account)) continue;
     for (const model of row.models) {
       if (isCustomApiProvider(model.provider)) continue;
+      // A Mistral model another provider's account reports is a shared route
+      // its own runtime cannot open, so only a Mistral account's list offers it.
+      if (model.provider === MISTRAL_PROVIDER_ID && account.providerId !== MISTRAL_PROVIDER_ID)
+        continue;
       add(model.provider, model.id, model.name ?? model.id);
     }
   }

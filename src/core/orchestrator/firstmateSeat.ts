@@ -809,7 +809,7 @@ export class FirstmateSeat {
     if (this.host.running() || this.session?.isStreaming()) return;
     const persisted = this.options.settings.getFirstmateAccount();
     if (!persisted || persisted === (this.boundAccountId ?? from)) return;
-    if (!flagship.isEligible(persisted)) return;
+    if (!flagship.isEligible(persisted) || !this.canOpenOn(persisted)) return;
     this.refusals.leave();
     if (!this.session) {
       void this.host.drain();
@@ -991,7 +991,12 @@ export class FirstmateSeat {
     if (this.boundAccountId && this.storeHolds.has(this.boundAccountId)) return undefined;
     // An explicit pin change in Settings applies at this idle boundary.
     const persisted = this.options.settings.getFirstmateAccount();
-    if (persisted && persisted !== this.boundAccountId && flagship.isEligible(persisted)) {
+    if (
+      persisted &&
+      persisted !== this.boundAccountId &&
+      flagship.isEligible(persisted) &&
+      this.canOpenOn(persisted)
+    ) {
       flagship.record("pinned", persisted, [
         `the setting names ${flagship.labelOf(persisted) ?? persisted}`,
       ]);
@@ -1003,9 +1008,10 @@ export class FirstmateSeat {
     if (!pause) {
       // Credits come after every included allowance: a seat on credits
       // moves first to a sibling of the same provider that still has some.
-      const sibling = flagship.onCredits(accountId)
+      const measured = flagship.onCredits(accountId)
         ? flagship.sibling(accountId, "measured")
         : undefined;
+      const sibling = measured && this.canOpenOn(measured.id) ? measured : undefined;
       if (sibling) {
         const label = flagship.labelOf(accountId) ?? accountId;
         flagship.record("rebound", sibling.id, [
@@ -1047,9 +1053,10 @@ export class FirstmateSeat {
     // A removed account has no siblings of its own: the model's provider does.
     const provider = this.options.settings.getFirstmateModel()?.provider;
     const derived = !label && provider ? flagship.deriveForProvider(provider) : undefined;
-    const sibling =
+    const next =
       flagship.sibling(accountId) ??
       (derived ? { id: derived, label: flagship.labelOf(derived) ?? derived } : undefined);
+    const sibling = next && this.canOpenOn(next.id) ? next : undefined;
     if (sibling) {
       flagship.record("rebound", sibling.id, [
         `${label ?? accountId}: ${pause.class}`,
@@ -1359,6 +1366,13 @@ export class FirstmateSeat {
         "stopped serving",
       );
     }
+  }
+
+  /** A Mistral model opens only on a connection whose own list holds it; the saved model never changes to fit one. */
+  private canOpenOn(accountId: string): boolean {
+    const model = this.options.settings.getFirstmateModel();
+    if (model?.provider !== MISTRAL_PROVIDER_ID) return true;
+    return this.options.openableOn?.(model, accountId) !== false;
   }
 
   private seatAccount(): string | undefined {

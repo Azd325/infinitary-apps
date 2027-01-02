@@ -298,6 +298,7 @@ export function startHomeFirstmate({
     onlyComputerKeyServed: (providerId) => onlyComputerKeyServed(auth.modelRuntime, providerId),
     listedModels: () => slots.listedOf(routing.availableModels()),
     openableModel: (ref) => slots.openableHere(ref, flagship.seatAccountFor(ref.provider)),
+    openableOn: (ref, accountId) => slots.openableHere(ref, accountId),
     slotsOf: (ref) => slots.slotsOf(ref),
     offeredModels: () => slots.view(),
     routingRung: () => slots.routable(routing.availableModels()).rung,
