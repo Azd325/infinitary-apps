@@ -1344,4 +1344,63 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
     const here = build([managedOf([own, small])]).slots.routable([small]);
     expect(here.rung).toBe("starter");
   });
+
+  it("reads each computer's own Mistral list for the fallback (issue #692)", () => {
+    const routeSmall = { ...codex, models: [...codex.models, small] };
+    // A work computer's pool: its account serves Small 4 and a model outside the lean list.
+    const large3 = { provider: "mistral", id: "mistral-large-2512" };
+    const { slots } = build([routeSmall]);
+    const there = slots.routable([small, large3], [], true);
+    expect(there.rung).toBe("starter");
+    expect(there.models).toEqual([{ ...small, slot: "low" }]);
+    // The same ids at home with no Mistral account: a route, given no starter and listed whole.
+    const here = slots.routable([small, large3]);
+    expect(here.rung).toBe("listed");
+    expect(here.models.map((model) => model.id)).toEqual([small.id, large3.id]);
+    // A work computer's list follows the lean rule: Large 3 alone is not listed there, and is at home.
+    expect(slots.routable([large3], [], true).rung).toBe("signed-in");
+    expect(slots.routable([large3]).rung).toBe("listed");
+  });
+
+  it("keeps a work computer's seeded level off a home route of the same id (issue #692)", () => {
+    const routeSmall = { ...codex, models: [...codex.models, small] };
+    const { slots } = build([routeSmall, managedOf([small], "work")]);
+    slots.reconcile();
+    expect(slots.slotsOf(small)).toEqual(["low"]);
+    expect(slots.slotsHere(small)).toEqual([]);
+    expect(slots.routable([small]).placed).not.toBe(true);
+    expect(slots.routable([small], [], true).models).toEqual([{ ...small, slot: "low" }]);
+    // A level the person set stays theirs, and a home account's own level counts.
+    slots.setSlotMembership("mistral/mistral-small-2603", "high", true);
+    expect(slots.slotsHere(small)).toContain("high");
+    const homeAccount = build([managedOf([small])]);
+    homeAccount.slots.reconcile();
+    expect(homeAccount.slots.slotsHere(small)).toEqual(["low"]);
+  });
+
+  it("opens a Mistral model as first mate only through the connection that serves it (issue #692)", () => {
+    expect(build([]).slots.openableHere(own)).toBe(true);
+    expect(build([managedOf([large])]).slots.openableHere(own)).toBe(false);
+    expect(build([managedOf([large])]).slots.openableHere(large)).toBe(true);
+    expect(build([managedOf([own], "work")]).slots.openableHere(own)).toBe(true);
+    expect(build([managedOf([large])]).slots.openableHere(codex.models[0] as typeof own)).toBe(
+      true,
+    );
+  });
+
+  it("does not pick a first mate model the home Mistral account cannot open (issue #692)", () => {
+    const { slots, settings } = build([managedOf([large])]);
+    const picked = resolveModel(
+      {
+        availableModels: () => [own, large],
+        openableModel: (model) => slots.openableHere(model),
+        listedModels: () => [own, large],
+        slotsOf: (model: { provider: string; id: string }) => (model.id === own.id ? ["high"] : []),
+        quotaModels: () => undefined,
+        settings,
+      },
+      undefined,
+    );
+    expect(picked).toEqual(large);
+  });
 });

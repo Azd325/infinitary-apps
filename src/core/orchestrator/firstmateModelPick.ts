@@ -19,6 +19,7 @@ type ModelPickOptions = Pick<
   | "availableModels"
   | "onlyComputerKeyServed"
   | "listedModels"
+  | "openableModel"
   | "slotsOf"
   | "quotaModels"
   | "settings"
@@ -197,7 +198,8 @@ function firstmateCandidates(options: ModelPickOptions): ModelRef[] {
       (model) =>
         model.provider !== "anthropic" &&
         providerServesRole(model.provider, "firstmate") &&
-        servesFirstmate(model.provider),
+        servesFirstmate(model.provider) &&
+        options.openableModel?.(model) !== false,
     );
 }
 

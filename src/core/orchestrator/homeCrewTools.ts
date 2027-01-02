@@ -67,7 +67,7 @@ export function openHomeCrewTools({
     poolThere: async (deviceId, taskId) => {
       const pool = await placed.served(deviceId, false, taskId);
       return {
-        available: slots.routable(pool.available, pool.leftOut).models,
+        available: slots.routable(pool.available, pool.leftOut, true).models,
         catalog: pool.catalog,
       };
     },

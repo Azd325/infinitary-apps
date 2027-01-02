@@ -277,17 +277,18 @@ export class ModelSlots {
   routable(
     available: PiModelRef[],
     leftOut: readonly PiModelRef[] = [],
+    there = false,
   ): RoutableLevels & { leftOut?: SlottedRef[] } {
-    if (leftOut.length === 0) return this.ladder(available);
-    const levels = this.ladder([...available, ...leftOut]);
+    if (leftOut.length === 0) return this.ladder(available, there);
+    const levels = this.ladder([...available, ...leftOut], there);
     const usable = new Set(available.map(offeringKey));
     const [models, out]: [SlottedRef[], SlottedRef[]] = [[], []];
     for (const model of levels.models) (usable.has(offeringKey(model)) ? models : out).push(model);
     return { ...levels, models, leftOut: out };
   }
 
-  private ladder(available: PiModelRef[]): RoutableLevels {
-    const assigned = this.slottedOf(available);
+  private ladder(available: PiModelRef[], there = false): RoutableLevels {
+    const assigned = this.slottedOf(available, there);
     const own = this.read().own ? { own: true as const } : {};
     if (assigned.length > 0) {
       return {
@@ -308,15 +309,13 @@ export class ModelSlots {
         note: "no model in the person's own levels is available; waiting for one",
       };
     }
-    return this.fallback(available);
+    return this.fallback(available, there);
   }
 
   /** The rungs that stand in for levels nobody set: the starter map, the listed models, then every signed-in one. */
-  private fallback(available: PiModelRef[]): RoutableLevels {
+  private fallback(available: PiModelRef[], there = false): RoutableLevels {
     const approved = new Set(allStarterKeys());
-    const starters = this.starterOf(
-      mistralServedKeys(this.options.accounts().filter((row) => !row.place)),
-    );
+    const starters = this.starterOf(this.mistralKeysOf(available, there));
     const defaults = available.flatMap((model) => {
       const key = offeringKey(model);
       if (!approved.has(key)) return [];
@@ -334,7 +333,7 @@ export class ModelSlots {
       };
     }
     const fallback = available.filter((model) => !isCustomApiProvider(model.provider));
-    const listed = this.listedOf(fallback);
+    const listed = this.listedOf(fallback, there);
     if (listed.length > 0) {
       return {
         models: listed.map((model) => ({ ...model, slot: "medium" as const })),
@@ -353,22 +352,53 @@ export class ModelSlots {
    * `available` narrowed to what is listed (docs/model-lists.md). A model
    * from a provider the listing does not track - the user's own models.json
    * providers - is always listed. A Mistral model is listed by the lean rule
-   * over this computer's own Mistral accounts, and whole while it has none:
-   * then the base runtime serves it, a route the person wrote. Once this
-   * computer has a Mistral account, that account's runtime serves the
-   * provider and cannot open a route outside its catalog, so none is offered.
+   * over the Mistral accounts of the computer that runs it, and whole while
+   * this computer has none: then the base runtime serves it, a route the
+   * person wrote. Once this computer has a Mistral account, that account's
+   * runtime serves the provider and cannot open a route outside its catalog,
+   * so none is offered. `there`: `available` is a work computer's pool, whose
+   * Mistral models are all that computer's account's.
    */
-  listedOf<T extends PiModelRef>(available: readonly T[]): T[] {
+  listedOf<T extends PiModelRef>(available: readonly T[], there = false): T[] {
     const accounts = this.options.accounts();
     const state = this.read();
     const listed = this.listedKeysOf(accounts, state, undefined, false);
-    const mine = accounts.filter((row) => !row.place && row.providerId === MISTRAL_PROVIDER_ID);
-    const mineListed = mine.length > 0 ? this.listedKeysOf(mine, state, undefined, false) : undefined;
+    const mine = there
+      ? [{ models: available.filter((model) => model.provider === MISTRAL_PROVIDER_ID) }]
+      : accounts.filter((row) => !row.place && row.providerId === MISTRAL_PROVIDER_ID);
+    const mineListed =
+      mine.length > 0
+        ? this.listedKeysOf(mine as AccountModels[], state, undefined, false)
+        : undefined;
     return available.filter((model) => {
       const key = offeringKey(model);
       if (model.provider === MISTRAL_PROVIDER_ID) return mineListed ? mineListed.has(key) : true;
       return listed.has(key) || !isTrackedProvider(model.provider);
     });
+  }
+
+  /**
+   * Whether the first mate's connection on this computer can open a model: a
+   * Mistral model only through this computer's own Mistral account when it has
+   * one (its runtime leaves out the shared models.json route), else through
+   * the base runtime. Every other provider opens as before.
+   */
+  openableHere(model: PiModelRef): boolean {
+    if (model.provider !== MISTRAL_PROVIDER_ID) return true;
+    const mine = this.options
+      .accounts()
+      .filter((row) => !row.place && row.providerId === MISTRAL_PROVIDER_ID);
+    return mine.length === 0 || mistralServedKeys(mine).has(offeringKey(model));
+  }
+
+  /** The levels of a model as this computer's own routing reads them: `slotsOf`, less a Mistral placement only a work computer's account made. */
+  slotsHere(model: PiModelRef): Slot[] {
+    const state = this.read();
+    const key = offeringKey(model);
+    if (model.provider === MISTRAL_PROVIDER_ID && !state.own && !this.homeServed().has(key)) {
+      return [];
+    }
+    return state.assignments[key] ? [...state.assignments[key]] : [];
   }
 
   /**
@@ -837,9 +867,30 @@ export class ModelSlots {
   }
 
   /** One row per membership - an offering in two slots returns two rows. */
-  private slottedOf(available: PiModelRef[]): SlottedRef[] {
+  /** The Mistral models this computer's own Mistral accounts serve. */
+  private homeServed(): Set<string> {
+    return mistralServedKeys(this.options.accounts().filter((row) => !row.place));
+  }
+
+  /** The Mistral models a Mistral account serves where `available` runs: a work computer's pool is all its own account's. */
+  private mistralKeysOf(available: readonly PiModelRef[], there: boolean): Set<string> {
+    if (!there) return this.homeServed();
+    return new Set(
+      available.filter((model) => model.provider === MISTRAL_PROVIDER_ID).map(offeringKey),
+    );
+  }
+
+  /**
+   * The models with a level. A Mistral level nobody set, seeded for a work
+   * computer's account, is no placement of a route this computer alone serves.
+   */
+  private slottedOf(available: PiModelRef[], there = false): SlottedRef[] {
     const state = this.read();
+    const served = state.own || there ? undefined : this.homeServed();
     return available.flatMap((model) => {
+      if (served && model.provider === MISTRAL_PROVIDER_ID && !served.has(offeringKey(model))) {
+        return [];
+      }
       const slots = state.assignments[offeringKey(model)] ?? [];
       return slots.map((slot) => ({ ...model, slot }));
     });

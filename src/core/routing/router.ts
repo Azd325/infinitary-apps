@@ -545,6 +545,7 @@ export class Router {
         : forTask
           ? pooled.filter((model) => !forTask(model))
           : [],
+      options.pool !== undefined,
     );
     const routable =
       levels && only ? { ...levels, models: levels.models.filter((model) => only(model)) } : levels;
@@ -885,7 +886,7 @@ export class Router {
     // Nothing read here yet: not known; a pool known to be empty holds it not.
     if (models.length === 0)
       return pool === undefined && this.options.poolRead?.() !== true ? undefined : false;
-    const routable = slots.routable(models, pool?.leftOut);
+    const routable = slots.routable(models, pool?.leftOut, pool !== undefined);
     if (routable.placed === true) return false;
     if (routable.models.some((model) => servedModelKey(model) === key)) return true;
     // Left out while an account here has not said what it serves: not known.

@@ -1,6 +1,6 @@
 import { isCustomApiProvider } from "@shared/customApi";
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
-import { providerServesRole } from "@shared/providers";
+import { MISTRAL_PROVIDER_ID, providerServesRole } from "@shared/providers";
 import type { CoreServices } from "../coreServices";
 import type { CoreEventSink } from "../events";
 
@@ -52,6 +52,20 @@ export function modelHandlers(services: CoreServices, emit: CoreEventSink): Mode
             : providerServesRole(model.provider, "firstmate")
               ? `${name} is not connected.`
               : `${name} cannot run your first mate.`,
+        );
+      }
+      // A Mistral route outside this computer's Mistral account list is
+      // served by the base runtime, which that account's seat never binds.
+      if (
+        model !== null &&
+        model.provider === MISTRAL_PROVIDER_ID &&
+        (!services.slots.openableHere(model) ||
+          !services
+            .availableModels()
+            .some((held) => held.provider === model.provider && held.id === model.id))
+      ) {
+        throw new Error(
+          `${services.flagship.providerNameOf(model.provider)} cannot run this model as your first mate.`,
         );
       }
       // Choosing a checked custom model is the explicit seat placement. Its
