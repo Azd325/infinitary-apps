@@ -19,11 +19,13 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 | `disableCardSharing` | 以連結分享卡片。沒有卡片會提供 **分享**，開啟中的連結仍列在設定中，可以複製或結束。 |
 | `disableUsageConnection` | 個人自己的用量回報。無法在設定中新增或編輯回報連線，已儲存的連線不再傳送任何內容，但仍提供 **移除**。Claude Code 受管理設定中的公司回報設定不屬於這種連線，會繼續回報。 |
 | `disableSecretsWithoutAsking` | 保存機密的 **一律允許** 和 **在此專案中允許**。設定 → **機密** 中這個選項顯示為關閉，機密的卡片不提供這兩項，每項設為一律允許或已為專案允許的機密在每次使用前都會再次詢問。兩者仍會保存，政策解除後會再次生效。 |
+| `disableTerminal` | 使用者自己的終端機。那台電腦上不再開啟終端機，已開啟的會結束。 |
 
 每台電腦讀取自己的原則。
 任務在這個人的另一台電腦上執行時，會遵循兩台電腦的原則中較嚴格的那一個，所以大副所在電腦上的原則，對它送到別處的工作同樣有效。
 診斷、用量回報連線和分享的卡片只從大副所在的電腦傳送，所以 `disableDiagnostics`、`disableUsageConnection` 和 `disableCardSharing` 在那台電腦上生效。
 機密也在那台電腦上決定每一次使用，所以 `disableSecretsWithoutAsking` 在那台電腦上生效。
+在大副所在的電腦上，`disableTerminal` 涵蓋透過它連線的每台電腦；在其他電腦上，只涵蓋那台電腦。
 
 不認識某個鍵的 Infinitary 版本會在設定中列出它，但不會因它關閉任何東西。
 
@@ -58,7 +60,7 @@ Infinitary 無法可靠地分辨這兩種情況，因此如果不允許任何其
 另一個開關 `requireLocalApproval` 會讓遠端存取保持開啟，但會先詢問。
 在自己的原則把它設為 `true` 的電腦上，在那台電腦前的人同意之前，其他裝置都不能在那裡操作 Infinitary：
 
-- 另一台電腦上的大副在那裡開啟船員對話、傳訊息給它、從那裡複製檔案，或在那裡更新 Infinitary；
+- 另一台電腦上的大副在那裡開啟船員對話、傳訊息給它、從那裡複製檔案、在那裡開啟或使用終端機，或在那裡更新 Infinitary；
 - 另一台電腦上的視窗，或手機、平板，操作住在那裡的大副。
 
 那個人可以在那台電腦的 Infinitary 視窗中回答，也可以在有 **允許** 和 **暫時不要** 的系統通知中回答；在沒有螢幕的電腦上，則在終端機中用 `work allow` 和 `work end` 回答。
@@ -245,6 +247,7 @@ Antigravity 會自行載入專案自己的技能，所以在 `disableRepositoryS
 | `browserRequestHeaders` | 瀏覽器對每條規則列出的網址發出的每個要求都會加上的標頭。 |
 | `disableBrowserDownloads` | `true` 會讓瀏覽器不儲存網站提供的任何檔案。 |
 | `disableBrowserHttpOverride` | `true` 會移除 **透過 http 開啟**，所以瀏覽器絕不會透過一般 http 開啟公開網站。 |
+| `disableOwnChrome` | `true` 會關閉使用者自己的 Chrome：任務開啟的每個頁面都留在 Infinitary 自己的瀏覽器中，不論對方的設定為何。 |
 
 依照 Chrome 的 `URLBlocklist` 原則的寫法寫每個網址，這樣你為 Chrome 維護的清單就能原樣貼上：
 

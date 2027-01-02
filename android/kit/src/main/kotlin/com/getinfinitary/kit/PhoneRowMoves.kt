@@ -105,7 +105,11 @@ object PhoneRowMoves {
         if (from == Lane.waiting) {
             return Move.refused(if (task.waitingCardId != null) PhoneMessages.phoneRowMoveAnswerCardFirst() else PhoneMessages.phoneRowMoveWaitsForYou())
         }
-        if (from == Lane.queued && PhoneTaskFacts.status(task).mark == "starting") return Move.refused(PhoneMessages.phoneRowMoveIsStarting())
+        if (from == Lane.queued && PhoneTaskFacts.status(task).mark == "starting") {
+            // Back to backlog ends the copy of its project that a start waits for (`taskMovesOf`).
+            val back = if (task.copying == true && to == Target.backlog) task.moves?.get("unqueue-task") else null
+            if (back?.ok != true) return Move.refused(back?.text ?: PhoneMessages.phoneRowMoveIsStarting())
+        }
         if (task.status == "active") return startedMove(task, from, to)
         if (from == Lane.working || !PhoneRecord.unstartedWork(task)) return Move.refused(PhoneMessages.phoneRowMoveAlreadyStarted())
         val waitsOn = keyList(task.blockedBy)

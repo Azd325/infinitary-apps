@@ -55,6 +55,12 @@ export const commandNoticeSchema = z.strictObject({
    * it stays stopped (docs/run.md, "A stop nobody asked for").
    */
   held: z.literal(true).optional(),
+  /**
+   * Set on a waiting `updated` while a Windows update is being installed
+   * (docs/alpha.md, "While an update installs"): nothing can start the first
+   * mate until it is done, so Start it here is never offered with it.
+   */
+  installing: z.literal(true).optional(),
   /** Set on `start-failed`: why, in the words the run ended with. */
   reason: z.string().optional(),
   /**
@@ -151,6 +157,7 @@ export const COMMAND_NOTICE_WORDS = {
       return m.commandNoticeStopping();
     if (notice.ending === "not-answering" && notice.retries)
       return m.commandNoticeNotAnsweringRetry();
+    if (notice.installing) return m.commandNoticeInstalling();
     if (notice.byWindow) return byWindowLine(notice);
     if (notice.state === "waiting" && notice.reason)
       return m.commandNoticeStartFailedRetry({ reason: notice.reason });

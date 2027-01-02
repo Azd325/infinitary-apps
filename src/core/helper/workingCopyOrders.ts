@@ -18,16 +18,21 @@ import type { MovedFolders } from "../workspace/workMove";
 import type { PlacedTaskState, PlacedTasks } from "./placedTasks";
 import { RuntimeNotReady, type WorkingCopies } from "./workingCopies";
 
+/** One of the working copy's orders being done: its answer, and what ends a preparation. */
+export type CopyOrderRun = { answer: Promise<unknown>; stop?: AbortController };
+
 /** What a working copy's order reads and writes of a conversation `SessionHost` holds here. */
 export type CopyingConversation = {
   readonly task: string;
   state: PlacedTaskState;
   session: ModelSession | null;
   opening: Promise<void> | null;
+  /** Ends `opening` while it copies the project into a new virtual machine or WSL (`Held.entering`). */
+  entering?: AbortController;
   /** Each order applied, by id, with its answer. */
   readonly orders: Map<string, unknown>;
   /** The working copy's orders being done now, by id: one asked again waits for the same. */
-  copying: Map<string, Promise<unknown>>;
+  copying: Map<string, CopyOrderRun>;
 };
 
 /** What a working copy's order asks of `SessionHost`, which holds the conversations. */
@@ -42,6 +47,8 @@ export type WorkingCopyHost<H extends CopyingConversation> = {
   busy(held: H): boolean;
   /** Lets go of the open conversation without closing it, so it can open again. */
   releaseConversation(held: H): Promise<void>;
+  /** Ends the container a task's commands ran in here, if it still has one. */
+  endContainer(task: string): Promise<void>;
 };
 
 /**
@@ -135,6 +142,15 @@ export async function workingCopyOrder<H extends CopyingConversation>(
         } satisfies WorkOrderResponse<"inf:working-copy:move-check">;
       return copies.rehearseMoveIn(check);
     }
+    case "inf:working-copy:stop": {
+      const [{ task }] = request as WorkOrderRequest<"inf:working-copy:stop">;
+      const { copying, entering, opening } = host.hold(task);
+      const preparing = [...copying.values()].filter(({ stop }) => stop);
+      for (const { stop } of preparing) stop?.abort();
+      entering?.abort();
+      await Promise.allSettled([...preparing.map(({ answer }) => answer), entering && opening]);
+      return { ok: true } satisfies WorkOrderResponse<"inf:working-copy:stop">;
+    }
     default:
       break;
   }
@@ -148,7 +164,8 @@ export async function workingCopyOrder<H extends CopyingConversation>(
   const keeping = channel === "inf:working-copy:keep";
   if (held.orders.has(fields.orderId) && !retryingPreparation && !keeping) return saved;
   const running = held.copying.get(fields.orderId);
-  if (running) return running;
+  if (running) return running.answer;
+  const stop = channel === "inf:working-copy:prepare" ? new AbortController() : undefined;
   const run = (async () => {
     let answer: unknown;
     switch (channel) {
@@ -172,6 +189,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
             prepare.local,
             prepare.runsIn,
             followsProjectAddress(fields.orderId),
+            stop?.signal,
           );
         } catch (caught) {
           // The host wants this computer's own sign-in: a typed answer, so
@@ -240,6 +258,9 @@ export async function workingCopyOrder<H extends CopyingConversation>(
             return { ok: true, mounts: mountsAsked(retire, caught) };
           }
         }
+        // One its close left for what the copy held holds nothing anybody waits for now. It stays
+        // when another folder stands in its clone's place, unless this was the person's discard.
+        await host.endContainer(held.task);
         answer = { ok: true, ...(left ? { left: true } : {}) };
         break;
       }
@@ -281,7 +302,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
     host.remember(held, fields.orderId, answer);
     return answer;
   })();
-  held.copying.set(fields.orderId, run);
+  held.copying.set(fields.orderId, { answer: run, ...(stop ? { stop } : {}) });
   try {
     return await run;
   } finally {

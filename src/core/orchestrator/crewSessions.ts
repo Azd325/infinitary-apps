@@ -57,6 +57,8 @@ import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
+import { openConsentWords } from "./consentStanding";
+import { copyRunOf, reopeningStopped } from "./copyRun";
 import { withAppCommands } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { waitsForItsOpen } from "./crewFacts";
@@ -75,7 +77,7 @@ import {
   isUnsavedConversation,
   unsavedConversation,
 } from "./crewSession";
-import { CrewStops } from "./crewStops";
+import { CrewStops, type StopEnded } from "./crewStops";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
 import { customConnectionGone } from "./customConnection";
@@ -83,6 +85,8 @@ import { dueLaneRows } from "./laneSelection";
 import { folderGone, folderGoneError } from "./missingFolder";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
+import { standingDirectionsOf } from "./promptContext";
+import { withReaderDataReminder } from "./readerData";
 import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
@@ -93,6 +97,7 @@ import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } fro
 import { conversationRestartWake } from "./turnWakes";
 import { noteUnstagedRunbookSkills } from "./unstagedRunbookSkills";
 import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } from "./useOnHold";
+import { passesAgentWords } from "./wakes";
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
@@ -275,6 +280,10 @@ export class CrewSessions {
         : {}),
       ...(lists(CODEX_WEB_SEARCH) ? {} : { noAppSearch: true as const }),
       ...crewHostedTools(this.core.options, task.id, crewmate, binding),
+      // Only Claude's client starts helpers that read none of this (`claudeHelperRules.ts`).
+      ...(binding.backend === "claude" && !crewmate.fenced
+        ? { helperDirections: () => standingDirectionsOf(this.core, task.id) }
+        : {}),
     };
     const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
     const policy = ownPolicy();
@@ -371,7 +380,10 @@ export class CrewSessions {
       if (!spec.runsIn) Object.assign(spec, withCloneCommits(spec));
       spec.shell = await this.core.toolHooks.homeShell(task.id, spec, commitName);
       const { environments, paths } = this.core.options;
-      opening = () => containedOpen(environments, spec, containedFolders(paths, task.id));
+      opening = () =>
+        containedOpen(environments, spec, containedFolders(paths, task.id), () =>
+          copyRunOf(this.core, task),
+        );
     }
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     spec.projectFilesSkipped = (files) => noteSkippedProjectFiles(this.core, task.id, files);
@@ -755,13 +767,18 @@ export class CrewSessions {
    * `rows` as the turn composed now serves them: each restart's row with the
    * task's list and policies (`restartStanding`), its goal and what it was
    * told since its brief (`restartTold`) read at this moment, so the
-   * conversation that replaced the earlier one reads them after its brief.
-   * The copies are never written back.
+   * conversation that replaced the earlier one reads them after its brief;
+   * and each hand-off and first mate message with the record of the task's
+   * unanswered consents (`onRecord`). The copies are never written back.
    */
-  withStandingNow<Row extends Pick<InboxRow, "facts">>(
+  withStandingNow<Row extends Pick<InboxRow, "facts" | "fromFirstmate" | "onRecord">>(
     taskId: string,
-    rows: readonly Row[],
+    given: readonly Row[],
   ): Row[] {
+    const onRecord = given.some(passesAgentWords) ? this.onRecord(taskId) : undefined;
+    const rows = onRecord
+      ? given.map((row) => (passesAgentWords(row) ? { ...row, onRecord } : row))
+      : given;
     if (!rows.some((row) => row.facts?.kind === "conversation-restart")) return [...rows];
     const { tasks, inbox } = this.core.options;
     const record = tasks.get(taskId);
@@ -773,6 +790,31 @@ export class CrewSessions {
       this.standingNow(taskId),
       restartTold(tasks, record, new Set(unread.map((row) => row.id))),
     );
+  }
+
+  /**
+   * What the record says of the consents the captain has not answered on a
+   * task, or for a reviewer on its builder's too, for the words another agent
+   * sent it (outside request #4042); undefined when none waits.
+   */
+  onRecord(taskId: string): string | undefined {
+    const { consents } = this.core.cards.threads;
+    const builder = this.core.reviewBuilderOf(this.core.options.tasks.get(taskId));
+    const words = openConsentWords([
+      ...(builder ? consents.openFor(builder.id) : []),
+      ...consents.openFor(taskId),
+    ]);
+    return words && withReaderDataReminder(words);
+  }
+
+  /**
+   * That record as it follows a lane row's words steered into a running turn,
+   * empty when they are no agent's; the timeline keeps the words as sent.
+   */
+  recordBeside(taskId: string, inboxId: number): string {
+    const row = this.core.options.inbox.get(inboxId);
+    const onRecord = row && passesAgentWords(row) ? this.onRecord(taskId) : undefined;
+    return onRecord ? `\n\n${onRecord}` : "";
   }
 
   /**
@@ -1200,6 +1242,7 @@ export class CrewSessions {
           : undefined,
       );
     } catch (caught) {
+      if (task.turn.end === "stop") return this.endStoppedReopening(task, caught);
       if (this.core.tasks.get(record.id) === task) this.core.tasks.delete(record.id);
       if (caught instanceof ModelWaitError) throw caught;
       // Its computer must be updated before it opens the conversation: the
@@ -1285,6 +1328,11 @@ export class CrewSessions {
       refuse();
       if (caught instanceof ModelWaitError || caught instanceof NotAcceptedError) throw caught;
       throw notAccepted(caught);
+    }
+    // The stop came as the copy of its project had just ended: no turn runs, and the copy stays.
+    if (task.turn.end === "stop") {
+      refuse();
+      throw reopeningStopped();
     }
     if (verdict !== "committed") {
       refuse();
@@ -1391,6 +1439,16 @@ export class CrewSessions {
     return task;
   }
 
+  /**
+   * A stop ended this reopening while its project was copied (`copyRunOf`), and the task's own copy
+   * keeps its work.
+   */
+  private endStoppedReopening(task: TaskRuntime, caught: unknown): never {
+    if (this.core.tasks.get(task.id) === task) this.core.tasks.delete(task.id);
+    this.core.facts.broadcastCrewCounts();
+    throw reopeningStopped(caught);
+  }
+
   /** Writes what a reopened conversation the task took replaced (`carries`). */
   private acceptOpened(session: ModelSession): void {
     const carry = this.carries.get(session);
@@ -1414,7 +1472,7 @@ export class CrewSessions {
     mode: "interrupt" | "cancel",
     source?: InterruptSource,
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true }> {
+  ): Promise<StopEnded> {
     return this.stops.interruptCrewmate(taskId, mode, source, closingSentence);
   }
 
@@ -1450,6 +1508,18 @@ export class CrewSessions {
   releaseSession(runtime: TaskRuntime, ended = false): void {
     this.core.turns.turnOver(runtime.id);
     this.disposeSession(runtime, ended);
+  }
+
+  /** Whether the task's conversation is opening now. */
+  opening(taskId: string): boolean {
+    return this.resuming.has(taskId);
+  }
+
+  /** A turn that ended without its record: a session at rest takes the next one, any other goes (`UnsavedWrites`). */
+  releaseLost(runtime: TaskRuntime): void {
+    if (runtime.session && !runtime.session.isStreaming()) return;
+    this.releaseSession(runtime);
+    this.core.tasks.delete(runtime.id);
   }
 
   /**
@@ -1501,7 +1571,10 @@ export class CrewSessions {
         .catch(() => {})
         .then(() => {
           unsubscribe();
-          if (hears) this.core.jobEnds.clientEnded(runtime.id);
+          if (hears)
+            this.core.unsaved.attempt(runtime.id, "job-ends", () =>
+              this.core.jobEnds.clientEnded(runtime.id),
+            );
           this.releasing.delete(released);
         });
       this.releasing.add(released);
@@ -1514,8 +1587,12 @@ export class CrewSessions {
     // told its client's background tasks ended, and one that stops or
     // closes has nobody waiting, so their rows go (`JobEnds`). A quit marked
     // them first (`CrewSupervisor.disposeAll`).
-    if (ended || runtime.turn.closing) this.core.jobEnds.clientClosed(runtime.id);
-    else if (!hears) this.core.jobEnds.clientEnded(runtime.id);
+    if (!hears || ended || runtime.turn.closing)
+      this.core.unsaved.attempt(runtime.id, "job-ends", () =>
+        ended || runtime.turn.closing
+          ? this.core.jobEnds.clientClosed(runtime.id)
+          : this.core.jobEnds.clientEnded(runtime.id),
+      );
     if (following) {
       const released = following.finally(() => this.releasing.delete(released));
       this.releasing.add(released);

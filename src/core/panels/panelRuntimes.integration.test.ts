@@ -249,6 +249,37 @@ export const background = {
   });
 });
 
+// INF-25851: what ended it is told by the process's own word, so a code of the
+// panel's own that equals a signal's number (15) never reads as that signal.
+describe("what ended a panel's process", () => {
+  it.each<[how: string, source: string, stop: Partial<PanelStop>]>([
+    ...[0, 3, 15].map((code): [string, string, Partial<PanelStop>] => [
+      `its own exit ${code}`,
+      `process.exit(${code})`,
+      { ownExit: true, signal: null, exitCode: code },
+    ]),
+    ...(["SIGTERM", "SIGKILL"] as const).map((signal): [string, string, Partial<PanelStop>] => [
+      signal,
+      `process.kill(process.pid, "${signal}")`,
+      { ownExit: false, signal, exitCode: null },
+    ]),
+  ])("is kept on its stop: %s", async (_how, source, stop) => {
+    const { runtimes, stops, servicesFor, module } = setup();
+    const identity: PanelRuntimeIdentity = {
+      source: "yours",
+      id: "ends",
+      runtime: "live",
+      version: "v1",
+    };
+    const entry = module("ends", `export const actions = { end: () => { ${source}; } };`);
+    const runtime = await runtimes.start(identity, entry, servicesFor("ends"));
+    // A signal may land after the answer; the stop is the subject.
+    await runtime.invoke("end", null).catch(() => null);
+    await until(() => stops.holding(identity) !== null);
+    expect(stops.holding(identity)).toMatchObject(stop);
+  });
+});
+
 // A process's start runs none of the panel's code, so it is not held to the
 // silence deadline the panel's loop is: on a machine short of memory a start
 // outlasted it and the panel's first call was refused.

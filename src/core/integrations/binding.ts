@@ -293,6 +293,8 @@ export type IntegrationConnection = {
   outOfCredits?: true;
   /** A Discord row's bot, for Settings alone (`IntegrationView.discord`). */
   discord?: IntegrationDiscordView;
+  /** A cloud sandbox account whose provider makes no sandbox for it (`IntegrationView.noSandboxes`). */
+  noSandboxes?: IntegrationView["noSandboxes"];
   /** An account at a cloud sandbox provider, for Settings alone (`IntegrationView.cloud`). */
   cloud?: IntegrationCloudView;
 };

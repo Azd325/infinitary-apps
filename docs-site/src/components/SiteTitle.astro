@@ -4,9 +4,12 @@
 // reduced to its two hexagons, without the icon's dark tile.
 // It leads to getinfinitary.com's landing page, not this site's home, in the
 // page's language: the landing page serves each language under the same
-// segment this site does (/fr/, /zh-hans/), and English at its root.
-const { siteTitle, locale } = Astro.locals.starlightRoute;
-const landingPage = new URL(locale ? `${locale}/` : "", "https://getinfinitary.com/").href;
+// segment this site does (/fr/, /zh-hans/), and English at its root, where a language with no landing
+// page yet leads too (NO_LANDING_PAGE).
+import { NO_LANDING_PAGE } from "../../languages.ts";
+
+const { siteTitle, locale, lang } = Astro.locals.starlightRoute;
+const landingPage = new URL(locale && !NO_LANDING_PAGE.includes(lang ?? "") ? `${locale}/` : "", "https://getinfinitary.com/").href;
 ---
 
 <a href={landingPage} class="wordmark">

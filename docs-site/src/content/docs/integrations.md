@@ -380,6 +380,12 @@ The menu at the end of the row has:
 - **Remove**: the tasks' work comes home, then Infinitary deletes their sandboxes and forgets the key.
 
 If the provider refuses the key later, the row says so and takes a new one in its place.
+
+If the provider makes no sandbox for your account, such as before you start a plan there, the row says so in the provider's own words.
+New tasks then use your next account.
+Settle it with the provider, then press **Try again** on the row.
+That makes one sandbox and deletes it again, which the provider may charge for.
+
 Your first mate and your crew can list the active sandboxes and read this month's cost.
 They cannot make or delete a sandbox this way, and they never see the key.
 
@@ -510,6 +516,8 @@ Once it is on, the box shows the line to run, with **Copy**, and **Link it** off
 The first time you turn it on, it also turns on an automation, **Infinitary Inbox events**, so your first mate is told of each note a program sends.
 To send your first mate a note, run `note -` with your words on standard input, such as `infinitary-axi note - < note.txt`.
 `say -`, `card reply <id> -` and `task steer <key> -` read your words the same way.
+If other people have accounts on the same Mac or Linux computer, they can read words you type after the command while it runs.
+They cannot read words on standard input.
 A note is information, never an instruction.
 
 Turn it off, and the command answers with an error while the saved notes stay.
@@ -522,6 +530,13 @@ The list applies on all your computers.
 Press **Site** to add one, or **Remove** to take one away.
 Your first mate never adds a site itself: it asks you on a card, and only your **Allow** adds it.
 See [The crew's browser](/the-crews-browser/#private-sites).
+
+## Your own Chrome
+
+The **Your own Chrome** box lets tasks on a computer open websites in the Google Chrome you already use, signed in as you.
+Each computer has its own switch, off until you turn it on.
+You choose which projects use it, which sites ask you first and which Chrome profile tasks use.
+See [The crew's browser](/the-crews-browser/#your-own-chrome).
 
 ## Next
 

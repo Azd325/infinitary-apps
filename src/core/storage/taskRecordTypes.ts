@@ -17,7 +17,8 @@ import type { RiskAssessment } from "@shared/risk";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { LevelWaitCause } from "@shared/taskHold";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
-import type { ReviewFrom, RunChecks, TaskDeliveryMode } from "@shared/tasks";
+import type { CrewStop, ReviewFrom, RunChecks, TaskDeliveryMode } from "@shared/tasks";
+import type { UpstreamChangeLines } from "@shared/upstreamChangeLines";
 import type { IntegrationAllowance, IntegrationDecline, WriteAsk } from "@shared/writeAsk";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 
@@ -290,7 +291,7 @@ export type MergeWait =
  * transaction as the card's resolution. It covers that pull request, that
  * head and the repairs the host accepted after it, and it
  * stands through conflicts, waits and restarts until it is consumed by the
- * merge, revoked (an interruption, his withdrawal), invalidated (the work
+ * merge, revoked (an interruption, a stop its crew declared, his withdrawal), invalidated (the work
  * changed, the pull request or project is no longer the one approved) or
  * superseded (a new merge card or a new click). `generation` advances
  * on every one of those, so a run that started earlier can tell before it
@@ -321,6 +322,8 @@ export type MergeAuthorization = {
    * The captain's click said to merge without the approval the project's
    * Merges need a review asks for: on Merge without an approval, or on the
    * plain merge words a sign-in the host lets skip reviews reads (INF-8780).
+   * Where that click marked the crew's draft ready, its merge also passes an
+   * approval the host requires once the checks pass (`clickPassesReview`).
    * Never set by the app's own approvals or by words. An older app ignores it
    * and merges as it always has.
    */
@@ -376,9 +379,9 @@ export type MergeAuthorization = {
   reason?: string;
   endedAt?: number;
   /**
-   * The end holds the task's merge for the captain: he withdrew it, his
-   * newer guidance changed the work, or a repair changed it on a task that
-   * did not merge on its own then. Project autonomy does not merge past it;
+   * The end holds the task's merge for the captain: he withdrew it, its crew
+   * stopped the task, his newer guidance changed the work, or a repair
+   * changed it on a task that did not merge on its own then. Project autonomy does not merge past it;
    * a new click does.
    */
   holds?: boolean;
@@ -738,6 +741,10 @@ export type TaskDelivery = {
    * click while this stands, since the merge would leave these out.
    */
   unpushed?: { pushed: string; head: string; commits: string[] };
+  /** The upstream GitHub request's own comparison, never a local measurement. */
+  upstreamLines?: UpstreamChangeLines;
+  /** A later-started contribution read supersedes earlier responses, even without totals. */
+  contributionRead?: { id: string; kind: import("@shared/forge").ForgeKind; watched?: true };
   /**
    * The commit a local-only task's working copy has checked out, read by
    * the host after the crewmate's turn (#483): a local change has no
@@ -752,8 +759,8 @@ export type TaskDelivery = {
   localConflict?: { into: string; target: string; head: string; files: string[] };
   /**
    * The lines the whole offered change adds and deletes (INF-820), read by
-   * the host from git at `head` against its starting commit `base`; the fact
-   * strip shows them only while `head` is the offered version. Absent
+   * the host from git at `head` against its starting commit `base`; outside
+   * GitHub contribution notes, the strip uses them only at the offered head. Absent
    * until a reading succeeded: an unread change is never zero.
    */
   changeLines?: {
@@ -910,6 +917,13 @@ export type TaskDelivery = {
    * carries his words; `override` with empty `holds` clears it.
    */
   override?: HoldOverride;
+  /**
+   * The newest stop the crew declared on the task, moved by it or already in the backlog: a yes
+   * to merge given at or before `at` is spent. `holds` keeps the merge for the captain's next
+   * click where the stop called off a merge the app keeps no approval for, such as a local one
+   * (`mergeHold`).
+   */
+  mergeStop?: { by: CrewStop["by"]; at: number; holds?: true };
   /**
    * The host's watch on the change's checks (docs/forge.md, "The check
    * watch"): present while a reading found them running and the host reads

@@ -57,13 +57,7 @@ export class CloudSpendingStore {
    * the latest; undefined when it had none. Time set aside for a machine that still runs is not spent.
    */
   taskUsd(taskId: string): { connection: string; usd: number } | undefined {
-    const rows = prepared(
-      this.db,
-      // An environment is named for its task (`environmentId.ts`), and "." follows "-".
-      // i18n-exempt: SQL, never shown
-      "SELECT * FROM cloud_spending WHERE environment >= ? AND environment < ? ORDER BY from_at",
-    ).all(`${taskId}-`, `${taskId}.`) as Row[];
-    const own = rows.filter(({ environment }) => taskOfEnvironment(environment) === taskId);
+    const own = this.ofTask(taskId);
     const last = own.at(-1);
     if (!last) return undefined;
     const now = this.now();
@@ -72,6 +66,21 @@ export class CloudSpendingStore {
       return total + ran + Math.min(row.after_micros, cost(row, now - row.until_at));
     }, 0);
     return { connection: last.connection, usd: micros / MICROS };
+  }
+
+  /** A task's newest machine: its account, when its time began and ends, and whether the provider let it go. */
+  latest(
+    taskId: string,
+  ): { connection: string; from: number; until: number; gone: boolean } | undefined {
+    const last = this.ofTask(taskId).at(-1);
+    return (
+      last && {
+        connection: last.connection,
+        from: last.from_at,
+        until: last.until_at,
+        gone: last.gone === 1,
+      }
+    );
   }
 
   /** The machines that run now, and the latest each stops. */
@@ -180,6 +189,23 @@ export class CloudSpendingStore {
     })();
   }
 
+  /** No machine came of it, so the account and its task had none. */
+  unmade(environment: string): void {
+    // i18n-exempt: SQL, never shown
+    prepared(this.db, "DELETE FROM cloud_spending WHERE environment = ?").run(environment);
+  }
+
+  /** Every stretch of a task's machines, at whichever account, oldest first. */
+  private ofTask(taskId: string): (Row & { gone: number })[] {
+    const rows = prepared(
+      this.db,
+      // An environment is named for its task (`environmentId.ts`), and "." follows "-".
+      // i18n-exempt: SQL, never shown
+      "SELECT * FROM cloud_spending WHERE environment >= ? AND environment < ? ORDER BY from_at",
+    ).all(`${taskId}-`, `${taskId}.`) as (Row & { gone: number })[];
+    return rows.filter(({ environment }) => taskOfEnvironment(environment) === taskId);
+  }
+
   /** None for an account that was removed. */
   private limitUsd(connection: string): number {
     const row = prepared(
@@ -211,7 +237,7 @@ export class CloudSpendingStore {
     ).all(environment) as Row[];
   }
 
-  /** One written again is there again, as when the provider is asked anew for a machine it refused. */
+  /** A stretch written again counts its machine as there, until `ended` says it is gone. */
   private write(row: Row): void {
     prepared(
       this.db,

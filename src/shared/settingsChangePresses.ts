@@ -61,6 +61,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:devices:rename": SAVED_VIEW,
   "inf:devices:set-ability": SAVED_VIEW,
   "inf:devices:set-scheduler": SAVED_VIEW,
+  "inf:devices:set-terminal": SAVED_VIEW,
   "inf:devices:set-hours": SAVED_VIEW,
   "inf:devices:remove": SAVED_VIEW,
   "inf:devices:keep": SAVED_VIEW,
@@ -159,6 +160,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:browser:sign-ins:remove-all": working(
     "It signs out of websites the list does not hold too, so only its answer says it is done",
   ),
+  "inf:browser:own-chrome:change": SAVED_VIEW,
   "inf:browser:private-sites:add": SAVED_VIEW,
   "inf:browser:private-sites:remove": SAVED_VIEW,
 
@@ -275,6 +277,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:secrets:action": NEEDS_CONFIRMING,
   "inf:secrets:entry": NEEDS_CONFIRMING,
   "inf:secrets:keep": NEEDS_CONFIRMING,
+  "inf:secrets:keyring": NEEDS_CONFIRMING,
   "inf:secrets:bring": NEEDS_CONFIRMING,
   "inf:secrets:enroll": APP_ITSELF,
   "inf:secrets:enroll-confirm": APP_ITSELF,

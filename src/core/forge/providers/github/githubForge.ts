@@ -5,6 +5,7 @@ import { branchComparePage, forgePlace, GITHUB_COM, isGitHubEnterpriseCloud } fr
 import { notSignedInText } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PullReviewer } from "@shared/pullReview";
+import { pullDiffSchema } from "@shared/upstreamChangeLines";
 import { requestAbort } from "../../../session/requestLimit";
 import {
   type ApiProject,
@@ -16,6 +17,7 @@ import {
   parseApiRequest,
 } from "../../api";
 import { keptAnswers } from "../../callOwners";
+import { DraftRuns } from "../../draftRuns";
 import { FirstReads } from "../../firstReads";
 import {
   type Forge,
@@ -160,6 +162,8 @@ export type GitHubForgeOptions = {
   waitingAnswers?: GitHubWaitingAnswers;
   /** When the app first read each pull request version; absent, this client keeps its own. */
   firstReads?: FirstReads;
+  /** What each pull request version ran as a draft; absent, this client keeps its own. */
+  draftRuns?: DraftRuns;
 };
 
 /**
@@ -186,6 +190,7 @@ export class GitHubForge implements Forge {
   private readonly waitingAnswers: GitHubWaitingAnswers;
   private readonly runCalls: GitHubRunCalls;
   private readonly firstReads: FirstReads;
+  private readonly draftRuns: DraftRuns;
   private readonly merges: GitHubMerges;
   private readonly mergeRules: GitHubMergeRules;
 
@@ -212,6 +217,7 @@ export class GitHubForge implements Forge {
     this.watchFacts = options.watchFacts ?? new GitHubWatchFacts();
     this.waitingAnswers = options.waitingAnswers ?? new GitHubWaitingAnswers();
     this.firstReads = options.firstReads ?? new FirstReads();
+    this.draftRuns = options.draftRuns ?? new DraftRuns();
     const wire = {
       base: this.base,
       place: this.place,
@@ -433,6 +439,7 @@ export class GitHubForge implements Forge {
   }
 
   private checkReads(change: Pick<ForgeChange, "headRepo">): GitHubChecks {
+    const project = `${this.host ?? GITHUB_COM}${this.repoPath()}`;
     return new GitHubChecks({
       place: this.place,
       repoPath: this.repoPath(),
@@ -442,15 +449,22 @@ export class GitHubForge implements Forge {
         `${this.owner()}/${this.location.name}`,
       read: (path) => this.request("GET", path),
       pages: (path, itemsOf) => this.pages(path, itemsOf),
-      firstRead: (version, now) =>
-        this.firstReads.of(`${this.host ?? GITHUB_COM}${this.repoPath()}#${version}`, now),
+      firstRead: (version, now) => this.firstReads.of(`${project}#${version}`, now),
+      draftRuns: {
+        of: (version) => this.draftRuns.of(`${project}#${version}`),
+        keep: (version, entry) => this.draftRuns.keep(`${project}#${version}`, entry),
+      },
     });
   }
 
-  checks(change: ForgeChange, movedPast?: string): Promise<ForgeChecks> {
+  checks(
+    change: ForgeChange,
+    movedPast?: string,
+    readPull?: () => Promise<ForgePull>,
+  ): Promise<ForgeChecks> {
     const { batch, branch, headRepo, base, headSha } = change;
     const call = ["checks", batch, branch, headRepo, base, headSha, movedPast];
-    const read = () => this.checkReads(change).read(change, movedPast);
+    const read = () => this.checkReads(change).read(change, movedPast, readPull);
     return this.unlessKept(change.number, call, read, keepsChecks);
   }
 
@@ -497,7 +511,8 @@ export class GitHubForge implements Forge {
           "GET",
           `${this.repoPath()}/actions/runs?head_sha=${encodeURIComponent(sha)}&per_page=100`,
         )) as Awaited<ReturnType<ConstructorParameters<typeof GitHubWatchReads>[0]["runsAt"]>>,
-      checks: (change, facts) => this.checkReads(change).read(change, undefined, facts),
+      checks: (change, facts, readPull) =>
+        this.checkReads(change).read(change, undefined, readPull, facts),
     });
   }
 
@@ -774,6 +789,7 @@ export class GitHubForge implements Forge {
     if (!pull.draft) return changeOf(pull, change.branch);
     if (!pull.node_id)
       throw new ForgeError("refused", "GitHub did not identify the draft pull request.");
+    await this.checkReads(change).beforeReady(change, pull.number, pull);
     let status: number | undefined;
     const answer = (await this.request(
       "POST",
@@ -853,6 +869,12 @@ export class GitHubForge implements Forge {
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
     const review = read && asks ? { ...read, asks } : read;
+    const diff = pullDiffSchema.safeParse({
+      target: pull.base.sha,
+      added: pull.additions,
+      deleted: pull.deletions,
+      files: pull.changed_files,
+    });
     return {
       number: pull.number,
       ...(options?.recipients ? { requestedReviewers: read?.waitsOn } : {}),
@@ -863,6 +885,8 @@ export class GitHubForge implements Forge {
       ...(pull.updated_at ? { updatedAt: pull.updated_at } : {}),
       headSha: pull.head.sha,
       base: pull.base.ref,
+      ...(pull.base.repo?.id !== undefined ? { baseRepoId: pull.base.repo.id } : {}),
+      ...(diff.success ? { diff: diff.data } : {}),
       ...(pull.head.ref ? { branch: pull.head.ref } : {}),
       ...(pull.title ? { title: pull.title } : {}),
       ...(options?.description ? { description: pull.body ?? "" } : {}),

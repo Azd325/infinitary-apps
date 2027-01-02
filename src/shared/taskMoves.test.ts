@@ -174,6 +174,13 @@ describe("taskMovesOf", () => {
     expect(taskMovesOf(task({ kind: "decision" }))).toBeUndefined();
   });
 
+  // INF-25173's goal: "Stopping or closing a task while its copy is being made ends the copy".
+  it("lets a start that copies the project be dropped or go back to the backlog", () => {
+    const starting = task({ status: "active", activity: "starting", startedAt: 5 });
+    expect(allowed(starting)).toEqual([]);
+    expect(allowed({ ...starting, copying: true })).toEqual(["stop-task", "unqueue-task"]);
+  });
+
   it("knows a card that merges by its settle action", () => {
     expect(
       cardMerges({

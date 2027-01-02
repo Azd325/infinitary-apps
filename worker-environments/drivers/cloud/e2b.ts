@@ -4,8 +4,10 @@ import { setTimeout as pause } from "node:timers/promises";
 import { type EnvironmentSpec, providerFailed, refused } from "../../lib/protocol.ts";
 import {
   Api,
+  accountRefusal,
   type Found,
   KEPT_SECONDS,
+  machineAnswer,
   messageIn,
   type NewMachine,
   type Price,
@@ -38,6 +40,12 @@ const BUILD_POLL_MS = 1000;
 const BUILD_MS = 2 * 60_000;
 /** One message to a command's input holds this much at most. */
 const INPUT_BYTES = 1024 * 1024;
+
+/** E2B takes the key of a team it blocked, and then answers 403 to whatever it asks. */
+const blocked = ({ status }: { status: number }) => status === 403;
+const STARTS = machineAnswer(blocked);
+/** For a call that makes no machine, so that only its refusal says something of the account. */
+const STANDS = accountRefusal(blocked);
 
 type Listed = {
   sandboxID: string;
@@ -113,6 +121,7 @@ export class E2b implements Provider {
           network: { allowPublicTraffic: false },
         },
         allow,
+        account: STARTS,
       });
     const from = this.#templateOf(template, size);
     let { status, body } = await make(from, key, [404]);
@@ -158,18 +167,23 @@ export class E2b implements Provider {
 
   async #built(name: string, template: string, { cpus, memoryMiB }: Size): Promise<string> {
     const until = Date.now() + BUILD_MS;
-    const { status, body } = await this.#api.ask(`/v2/templates/${name}`, { allow: [404] });
+    const { status, body } = await this.#api.ask(`/v2/templates/${name}`, {
+      allow: [404],
+      account: STANDS,
+    });
     if (status === 404 || !(body as { defaultBuild?: object }).defaultBuild) {
       const made = await this.#api.ask("/v3/templates", {
         method: "POST",
         headers: { "Idempotency-Key": randomUUID() },
         body: { name, cpuCount: cpus, memoryMB: memoryMiB },
+        account: STANDS,
       });
       const { templateID, buildID } = made.body as { templateID: string; buildID: string };
       await this.#api.ask(`/v2/templates/${templateID}/builds/${buildID}`, {
         method: "POST",
         headers: { "Idempotency-Key": randomUUID() },
         body: { fromTemplate: template },
+        account: STANDS,
       });
       const path = `/templates/${templateID}/builds/${buildID}/status`;
       for (let build: Build = { status: "waiting" }; build.status !== "ready"; ) {
@@ -221,7 +235,7 @@ export class E2b implements Provider {
   }
 
   async #page(path: string): Promise<{ body: unknown; next?: string }> {
-    const { body, headers } = await this.#api.ask(path);
+    const { body, headers } = await this.#api.ask(path, { account: STANDS });
     const next = headers.get("x-next-token");
     return { body, ...(next && { next }) };
   }
@@ -238,6 +252,7 @@ export class E2b implements Provider {
     await this.#api.ask(`/v2/sandboxes/${encodeURIComponent(handle)}/connect`, {
       method: "POST",
       body: { timeout: leaseSeconds },
+      account: STARTS,
     });
     this.#tokens.delete(handle);
   }

@@ -17,6 +17,7 @@ import {
   restoreChannelMarker,
   UpdateInstallProblem,
 } from "./updateDownload";
+import { handOverHold } from "./windowsInstalling";
 
 /**
  * How an installed Windows app updates itself (docs/alpha.md "Updates on
@@ -102,12 +103,16 @@ const literal = powerShellWord;
  * is plain PowerShell, compiling nothing, so a computer that refuses code
  * compiled as it runs still updates. An update let go after the hand-over
  * started takes its `wanted` file away: that hand-over then installs, puts
- * back and opens nothing, whenever this program ends.
+ * back and opens nothing, whenever this program ends. It holds its own file
+ * open until it opens a copy again, so a window still open beside an ended
+ * command waits for it (`heldOpen`, ./windowsInstalling.ts).
  */
 export function windowsHandOverScript(values: {
   pid: number;
   /** The file that stands while this hand-over's update is still wanted. */
   wanted: string;
+  /** The file it holds open while it works (`handOverHold`). */
+  hold: string;
   installer: string;
   executable: string;
   /** The data folder the copy was opened on, absent for the person's own. */
@@ -141,6 +146,8 @@ export function windowsHandOverScript(values: {
     `$marker = ${literal(values.marker.file)}`,
     `$earlier = ${values.marker.earlier === null ? "$null" : literal(values.marker.earlier)}`,
     `$page = ${literal(values.page)}`,
+    `$hold = $null; try { $hold = [IO.File]::Open(${literal(values.hold)}, 'OpenOrCreate', 'ReadWrite', 'Read') } catch {}`,
+    `function LetHoldGo { if ($hold) { $hold.Dispose(); $script:hold = $null; Remove-Item -LiteralPath ${literal(values.hold)} -Force -ErrorAction SilentlyContinue } }`,
     "$channelKept = $true",
     "function PutChannelBack {",
     "  try {",
@@ -240,6 +247,7 @@ export function windowsHandOverScript(values: {
     "  Start-Process $page",
     "}",
     "function Reopen {",
+    "  LetHoldGo",
     "  $before = @(OnThisFolder | ForEach-Object { $_.Id })",
     // The old window ends before the copy opens again, or the new one
     // would hand itself to it, as a second window on one folder does.
@@ -271,7 +279,7 @@ export function windowsHandOverScript(values: {
       : []),
     // The installer's own --force-run opens the person's own folder; a
     // fresh window there shows it did, and none gets the recovery message.
-    "if ($code -eq 0) { if ($dataDir) { Reopen } elseif (-not (OpenedAgain $beforeInstall)) { Recover }; exit }",
+    "if ($code -eq 0) { LetHoldGo; if ($dataDir) { Reopen } elseif (-not (OpenedAgain $beforeInstall)) { Recover }; exit }",
     "PutChannelBack",
     "Say 'install-failed'",
     "Reopen",
@@ -422,6 +430,7 @@ export function createWindowsInstaller(options: WindowsInstallerOptions): Window
                 windowsHandOverScript({
                   pid: options.pid ?? process.pid,
                   wanted,
+                  hold: handOverHold(options.dataRoot),
                   installer: file,
                   executable: options.executable,
                   ...(options.openedOn ? { dataDir: options.openedOn } : {}),

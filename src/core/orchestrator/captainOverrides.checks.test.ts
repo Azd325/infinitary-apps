@@ -700,7 +700,10 @@ describe("CrewSupervisor", () => {
         expect(h.supervisor.overrides.citedCaptainWords(h.taskId, h.card.id)).toEqual({
           ok: true,
           words: clicked,
+          said: [MERGE_WORDS.whenChecksPass, ""],
+          cardWords: [{ text: MERGE_WORDS.whenChecksPass, card: h.card.id, typed: [] }],
           mergeClick: true,
+          heardAt: expect.any(Number),
         });
         expect(
           h.supervisor.overrides.declareOverride(h.taskId, {

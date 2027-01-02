@@ -6,6 +6,7 @@ import { heldTools } from "../../../tests/helpers/fakeSession";
 import {
   admissionClock,
   bindDirections,
+  carriedOut,
   crewCard,
   decodeContext,
   directionsIn,
@@ -18,6 +19,8 @@ import {
   tick,
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
+import { NO_CLOUD_SANDBOX } from "../../../tests/helpers/noCloudSandbox";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { asTheCommand } from "../askedFromTheCommand";
@@ -26,6 +29,9 @@ import { STOP_ENDED_APPROVAL } from "../pi/crewTools";
 import { piToolsOf } from "../pi/toolSpec";
 import { CardStore } from "../storage/cardStore";
 import { FIRSTMATE_RECIPIENT, InboxStore, WAKE_COALESCE_MS } from "../storage/inboxStore";
+import { seedTask } from "../tasks/seedTask";
+import { seedProject } from "../workspace/seedProject";
+import type { CopyRun } from "../workspace/taskClone";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -1281,7 +1287,7 @@ describe("FirstmateAgent", () => {
   });
 
   it("a premium click authorizes the fresh attempt with the original goal and failed report", async () => {
-    const { session, supervisor, specs, tasks } = setup({
+    const { session, supervisor, specs, tasks, settings, db } = setup({
       seedTasks: [
         {
           id: "attempt",
@@ -1324,8 +1330,8 @@ describe("FirstmateAgent", () => {
         user_words: "Try an on demand model",
         shape: { escalate_from: "attempt", premium_ask: true, kind: "fix" },
       });
-    // Recorded at once, started behind the answer (INF-3060).
-    expect(result?.content[0]?.text).toContain("it is starting now");
+    expect(result?.content[0]?.text).toContain("SCR-1 is starting another attempt since");
+    expect(await carriedOut({ settings, db })).toBeUndefined();
     const fresh = tasks.list().find((task) => task.id !== "attempt");
     expect(fresh?.shape).toMatchObject({
       premium_ask: true,
@@ -1341,7 +1347,7 @@ describe("FirstmateAgent", () => {
   });
 
   it("a stronger-model fallback click authorizes the next rung without a premium ask", async () => {
-    const { session, supervisor, specs, tasks } = setup({
+    const { session, supervisor, specs, tasks, settings, db } = setup({
       seedTasks: [
         {
           id: "attempt",
@@ -1379,8 +1385,8 @@ describe("FirstmateAgent", () => {
         user_words: "Try a stronger model",
         shape: { escalate_from: "attempt", kind: "fix" },
       });
-    // Recorded at once, started behind the answer (INF-3060).
-    expect(result?.content[0]?.text).toContain("it is starting now");
+    expect(result?.content[0]?.text).toContain("SCR-1 is starting another attempt since");
+    expect(await carriedOut({ settings, db })).toBeUndefined();
     const fresh = tasks.list().find((task) => task.id !== "attempt");
     expect(fresh?.shape?.premium_ask).toBeUndefined();
     expect(fresh?.shape?.escalation).toMatchObject({ attempt: 1, floor: "high" });
@@ -1713,4 +1719,68 @@ describe("FirstmateAgent", () => {
     expect(tasks.get("kept")?.delivery?.mergeAuthorization?.status).toBe("revoked");
     expect(await said("plain")).toBe("Interrupted task plain; it remains steerable.");
   });
+
+  // INF-25379's review: a stop that ended the copy of a task's project was answered "it remains
+  // steerable", while the task waited in the backlog, where a message starts nothing.
+  it.each(["a first start", "a reopening"] as const)(
+    "tells the first mate its stop ended the copy of the project of %s, whose task waits in the backlog",
+    async (which) => {
+      const { agent, db, repos, specs, supervisor, tasks } = setup({
+        environments: {
+          ...NO_CLOUD_SANDBOX,
+          refusal: async () => undefined,
+          open: async ({ run }) => {
+            const copyRun: CopyRun = run?.() ?? {};
+            const { signal, during = (copy) => copy() } = copyRun;
+            return during(
+              () =>
+                new Promise((_, stop) =>
+                  signal?.addEventListener("abort", () => stop(signal.reason)),
+                ),
+            );
+          },
+        },
+      });
+      seedProject(db, { id: "almanac", name: "Almanac", path: scratchDir("almanac-") });
+      repos.configure("almanac", { runsIn: "cloud" });
+      await agent.converse("chart the tides, then stop that for now");
+      let id = "tides";
+      let opening: Promise<unknown> | undefined;
+      if (which === "a first start") {
+        const words = "Chart the tides";
+        const intent = { goal: words, userWords: words };
+        const begun = await supervisor.intake.commission({
+          title: words,
+          intent,
+          repoId: "almanac",
+        });
+        id = begun.taskId;
+        opening = begun.started?.catch(() => undefined);
+      } else {
+        seedTask(tasks, {
+          id,
+          title: "Chart the tides",
+          repoId: "almanac",
+          runsIn: "cloud",
+          status: "idle",
+          branch: "fm/task-tides",
+          worktreeDir: "/work/tides",
+        });
+        opening = supervisor.steer.steerCrewmate(id, "Chart the harbour too.");
+      }
+      await vi.waitFor(() => expect(tasks.starts.copying(id)).toBe(true));
+      const answer = await toolsOf(specs)
+        .get("interrupt_crewmate")
+        ?.execute("stop", { task_id: id, mode: "interrupt" });
+      expect(answer?.content[0]?.text).toBe(
+        `Interrupted task ${id} while its project was being copied: the copy ended, and the task waits in the backlog for a start.`,
+      );
+      await opening;
+      expect(tasks.get(id)).toMatchObject(
+        which === "a first start"
+          ? { status: "open", startPolicy: "on-request" }
+          : { status: "active", backlogSince: expect.any(Number) },
+      );
+    },
+  );
 });

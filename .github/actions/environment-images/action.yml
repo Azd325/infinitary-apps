@@ -1,0 +1,42 @@
+name: The worker environment kit's images
+description: >-
+  Put the pinned Docker Hub images the kit and its drivers start from on the
+  runner before the checks, so no check asks Docker Hub for one. They come from the
+  Actions cache; where it holds none for these pins, this downloads them from
+  Docker Hub or another registry (scripts/environment-images.ts), and only a
+  run on main saves them (docs/worker-environments.md, "The checks' images").
+inputs:
+  into:
+    description: docker, podman, or the folder a Windows driver keeps its images in; empty only fills the cache
+    default: ""
+runs:
+  using: composite
+  steps:
+    - id: kept
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: .actions-cache/environment-images
+        # These files read the same on Linux and in a Windows checkout (.gitattributes), so both systems read one entry.
+        key: environment-images-v1-${{ hashFiles('worker-environments/kit/images.ts', 'worker-environments/drivers/windows/registry.ts', 'worker-environments/drivers/windows/wsl.ts') }}
+        enableCrossOsArchive: true
+        lookup-only: ${{ inputs.into == '' }}
+    - id: keep
+      if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: node scripts/environment-images.ts keep .actions-cache/environment-images
+    # Another ref restores only its own entries and main's (docs/testing.md, "The Actions cache's room").
+    - if: steps.keep.outcome == 'success' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: .actions-cache/environment-images
+        key: ${{ steps.kept.outputs.cache-primary-key }}
+        enableCrossOsArchive: true
+    - if: inputs.into != ''
+      shell: bash
+      env:
+        INTO: ${{ inputs.into }}
+      run: node scripts/environment-images.ts load .actions-cache/environment-images "$INTO"
+    - shell: bash
+      run: |
+        rm -rf .actions-cache/environment-images
+        rmdir .actions-cache 2>/dev/null || true

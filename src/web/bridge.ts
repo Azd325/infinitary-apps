@@ -9,10 +9,11 @@ import {
   browserPairRefusalSchema,
 } from "@shared/browsers";
 import { replayedPointing } from "@shared/events";
+import type { WaitingPage } from "@shared/filesWaiting";
 import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { computerLanguage, defaultLanguage, startLanguage } from "@shared/i18n/start";
-import { boundCommand, isShellCommand, type KeyPress } from "@shared/keyboard";
+import { boundCommand, isShellCommand, type KeyPress, pressInTerminal } from "@shared/keyboard";
 import { desktopConventions, IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
 import { CallsOverLink } from "../main/callsHere";
@@ -28,6 +29,7 @@ import { askForLink, onHomeScreen } from "./homeScreen";
 import { inOpeningLanguage, startOpening } from "./openingScreen";
 import { cardInAddress, onPressedCard, PageNotifications } from "./pageNotifications";
 import { PagePresence } from "./pagePresence";
+import { PageWaiting } from "./pageWaiting";
 import { answerHere, installedKeymap, type StandInContext } from "./standIns";
 import { browserThisMac } from "./thisMac";
 
@@ -233,6 +235,7 @@ async function start(): Promise<void> {
       // A new connection: the first mate forgot every watch with the last one.
       watches.again();
       presence.connected();
+      waiting.connected();
       notifications.connected();
     },
     onBehind: (now) => {
@@ -257,6 +260,10 @@ async function start(): Promise<void> {
   });
   const notifications = new PageNotifications((channel, args) => link.invoke(channel, args));
   const presence = new PagePresence((here) => link.invoke("inf:window:someone-here", [here]));
+  const waiting = new PageWaiting(
+    (pages) => link.invoke("inf:cards:waiting", [pages]),
+    () => welcome?.changes,
+  );
   onPressedCard((cardId) => {
     notified = cardId;
     push("inf:cards:notified", {});
@@ -280,6 +287,8 @@ async function start(): Promise<void> {
     },
     notifications,
   };
+  // Keys a terminal on this page has are its shell's, as on the desktop.
+  let inTerminal = false;
   const api = createApi(
     {
       invoke: async (channel, ...args) => {
@@ -289,12 +298,18 @@ async function start(): Promise<void> {
           queueMicrotask(() => push("inf:window:fence", { token }));
           return { ok: true };
         }
+        if (channel === "inf:cards:waiting-here") {
+          const [here] = args as [WaitingPage];
+          waiting.say(here);
+          return { ok: true };
+        }
         if (channel === "inf:keyboard:offer") {
           const [offered] = args as [KeyPress];
           const id = boundCommand(offered, { notTyping: true }, installedKeymap(system).bindings);
           if (id !== undefined && isShellCommand(id)) push("inf:keyboard:command", { command: id });
           return { ok: true };
         }
+        if (channel === "inf:keyboard:terminal") inTerminal = args[0] === true;
         const here = answerHere(channel, args, context);
         if (here) return here.value;
         if (isBrowserWatchChannel(channel)) return watches.view(channel, args, thisWindow);
@@ -323,7 +338,9 @@ async function start(): Promise<void> {
   window.addEventListener(
     "keydown",
     (event) => {
-      const press = pressOf(event);
+      const pressed = pressOf(event);
+      const press = inTerminal ? pressInTerminal(pressed, system) : pressed;
+      if (!press) return;
       const id = boundCommand(press, { notTyping: false }, installedKeymap(system).bindings);
       if (id === undefined || !isShellCommand(id)) return;
       event.preventDefault();

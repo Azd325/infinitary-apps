@@ -253,7 +253,8 @@ Without the optional structured waits it keeps the previous reason and recorded-
 A crew filing's wait words wrap onto the status area's second line instead of ending in an ellipsis, so the reason reads whole on the tile.
 A crew filing the first mate has judged adds one dim line under its status, `First mate: <verdict>`, cut with an ellipsis (`crewFiling`, `docs/task-record.md`, "A task waiting to start"); the tile's description carries it, its summary and record show it whole, and a list row never shows it, so the row stays one line.
 Pressing Start, or dragging a tile to Working, shows it in Queued at once, labeled Starting, and moves it to Working when its crewmate begins.
-A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.".
+Every move shows at the press on the board, the row and the record together, before the home answers, and one the home refuses goes back (`primitives/predicted-changes.md`).
+A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.", save that Back to backlog ends the copy of one reading Copying the project.
 Dragging a tile to Queued that nothing holds is a Start.
 A Start tells the first mate first (`captain-start`, `docs/inbox.md`): it applies the standing directions that bear on the task, then starts it.
 A task assigned to the first mate is the exception (`docs/task-graph.md`, "A task assigned to the first mate"): its Start hands it to the first mate at once, with no Starting label and no crewmate, since the first mate does the work with its own tools.
@@ -316,6 +317,7 @@ Back to backlog on started work (INF-2062), from the board, the stall card (INF-
 The task stays active: `TaskService.starts.setQueued` records when it went (`backlogSince`, on its running work's row) and who moved it with one sentence why, and its idle ladder starts over.
 Its running turn stops, as an interrupt does; its working copy, branch, conversation, pull request and background jobs stay.
 A kept merge approval stays (INF-2114, the captain's choice): a merge needs no turn, so it goes ahead while the task waits there, once its checks allow.
+A stop the crew declared ends it instead ("A stop the crew declared").
 While it waits there,
 the host's own rows - a job's end,
 a check's result,
@@ -365,13 +367,35 @@ While the linked work is open, the next-move check reads the link as the wait's 
 A stop saved before owners were typed has none and reads as before, and its wake lists every move.
 `ReportIntake` applies it when the report is made, through `HostOps.crewStop`: the task goes to the backlog as the crew's own move, its line by its crewmate with the stop's why and until (`crewStop` on the event's data).
 A reviewer's stop moves the change it reads instead, names the review, and stops that change's running turn as any move to the backlog does; a crewmate's own stop leaves its turn to end with its report.
+The stop ends every merge approval given before it (#4003),
+the captain's,
+a direction's or the app's own,
+and each approval waiting for another of the task's pull requests (`KeptApproval.endForCrewStop`);
+a merge clicked earlier in the same turn is called off.
+A merge the app keeps no approval for, such as a local one or one on a plain Git host, is held for the captain's next click once called off (`TaskDelivery.mergeStop`, read by `mergeHold`).
+Words of the captain's recorded as passing asking first end their pass on it too, and citing words given before the stop again is refused ([delivery rigor](delivery-rigor.md), "The holds").
+That holds too for a task someone had already moved to the backlog, which the stop does not move: that move kept the approval, and the stop ends it.
+Nothing merges until the captain clicks Merge again, and a start alone brings no approval back; where the app gave its own, its card has its buttons again.
+A merge already sent to the project's host,
+the task's own or that of the batch carrying its change,
+cannot be called back:
+the app never sends it again,
+reads how it ended,
+and the stop's receipt says it may still go in.
+While the stop stands, the first mate and the app merge nothing on the task, whatever autonomy says (`mergeGate`).
 While it waits, `Reviews.returnToReview` returns none of its versions to its reviewer, and every handoff the host sends it waits on its lane, a busy turn's included (`CrewSteer`).
 The stop clears what earlier sends let through, and no delivery takes a review handoff to it until a recorded start, not even a turn on the captain's or the first mate's words (`CrewFacts.deliverableRows`); the captain's choice on its reviewer's card is a review handoff too, and waits there, recorded as held, with whatever pictures or files it carries.
 A stop beside a validation record applies as on any report, and the `backlog-news` wake names the stop, the starts it takes and the link to the work whose close it waits on.
 The host never infers a stop from a wait on the captain, and counts no rounds.
 The tile's status reads "Stopped by its crewmate" or "Stopped by its review" with the why, from `TaskView.backlogStop` (`TaskStarts.crewStopOf`); the record's Activity carries the stop's line, `crew_status` names who, why and until, and the next-move wake and card name the stop.
 The captain's Start takes it out at once.
-The first mate's `start_now` rests on the captain's words, this turn's or cited with `from`, or on `reason` naming what cleared, and its start line names that basis; a start with none is refused (the captain's answer "You, or the first mate citing your words or a cleared reason").
+The first mate's `start_now` rests on the captain's exact words,
+passed as `quote` from this turn or the source `from` names (`docs/delivery-rigor.md`,
+"The override"),
+or on `reason` naming what cleared,
+and its start line names that basis;
+a start with none is refused (the captain's answer "You,
+or the first mate citing your words or a cleared reason").
 
 A drag works as the Models board's does (`useTileDrag`): a press becomes a drag after 5 px, a ghost of the tile follows the pointer while the tile stays at 40%, Esc lets go and writes nothing, and the body scrolls while the pointer rests near one of its edges.
 While a tile is in the air, each lane that takes it is tinted, the one under the pointer has an accent hairline, and one that refuses has a warn hairline, with its reason on the live line.
@@ -415,9 +439,12 @@ On the record, here and on both phones, Cancel takes the spot Start now was pres
 
 The live line under the body (`role="status"`) says what each move did or why it was refused.
 A Start the host refuses comes back to it as well as to the feed.
-Focus follows an accepted move to the tile's new lane when the view draws it, else to the row now nearest where it was, and comes back to the tile after a refusal or a cancel.
-An accepted move follows focus at once when its result is already drawn; changing the view or a lane's page forgets a follow still waiting for that result, so it never takes focus later in the place you chose next.
+Focus follows a move to the tile's new lane when the view draws it, at the press, else to the row now nearest where it was, and goes back with the tile after a refusal or a cancel.
+A move follows focus at once when its result is already drawn;
+changing the view or a lane's page forgets a follow still waiting for that result,
+so it never takes focus later in the place you chose next.
 When a live change takes the focused tile away - another surface moved its task, or a page shrank under it - focus goes to the task where the view draws it now, turning its lane's page, or else to the row now nearest its old place, and the live line says where the task went.
+When that task's move was just refused, or cancelled because the task changed, the reason stays and where the task went follows it.
 
 ## Keys
 

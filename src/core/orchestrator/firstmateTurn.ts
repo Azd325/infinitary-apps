@@ -5,7 +5,7 @@ import type { TurnFailureReason } from "@shared/diagnostics";
 import { said, saidLine } from "@shared/i18n/said";
 import { commandWaitedOn, isRunawayProviderError, type TypedFailure } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
-import type { TurnOrigin } from "./askCapture";
+import type { AskSource, TurnOrigin } from "./askCapture";
 import type { InterruptedRun } from "./firstmateInterrupt";
 import type { ReplyFacts } from "./replyLine";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
@@ -31,6 +31,8 @@ export type FirstmateTurn = {
   replyRefused?: ReplyRefused;
   /** The running turn's failure text, for the ask it files. */
   error?: string;
+  /** The service's own reason beside `error` (`turn_failed`'s `serverReason`). */
+  serverReason?: string;
   /** The coarse kind of this turn's first failure, for Diagnostics; never its text. */
   failureKind?: TurnFailureReason;
   /** The closing assistant text of the running turn: its reply line, a card-thread answer, a fallback question's answer. */
@@ -58,6 +60,8 @@ export type FirstmateTurn = {
    * an idle runTurn so closing prose can land in that card's thread.
    */
   aboutCardId?: string;
+  /** The one card that asks the captain to confirm every rule this turn cites, named when the first is saved. */
+  directionsCard?: string;
   /** The tools the running turn called, for the digest. */
   tools: string[];
   cutOff?: CutOff;
@@ -84,6 +88,7 @@ export function beginTurn(turn: FirstmateTurn): void {
     summaryRefused: undefined,
     replyRefused: undefined,
     error: undefined,
+    serverReason: undefined,
     failureKind: undefined,
     closingText: undefined,
     delivered: false,
@@ -91,6 +96,7 @@ export function beginTurn(turn: FirstmateTurn): void {
     pendingReads: [],
     sourcesRead: [],
     toldChoices: [],
+    directionsCard: undefined,
     tools: [],
     cutOff: undefined,
     refusal: undefined,
@@ -119,6 +125,59 @@ export function keptTurn(turn: FirstmateTurn, messages: readonly string[]): Late
   };
 }
 
+/** What a saved ask keeps of its turn (`savedAsks.ts`), as the record holds it. */
+export type SavedTurn = {
+  messages: readonly string[];
+  read: readonly string[];
+  sourcesRead: readonly HeldRead[];
+  toldChoices: readonly TurnOrigin[];
+  aboutCardId?: string;
+};
+
+export function savedTurn({ turn, messages }: LateTurn): SavedTurn {
+  return {
+    messages,
+    read: [...turn.read],
+    sourcesRead: turn.sourcesRead,
+    toldChoices: turn.toldChoices,
+    ...(turn.aboutCardId ? { aboutCardId: turn.aboutCardId } : {}),
+  };
+}
+
+/** The turn a saved ask runs in: what its own turn held, and nothing of a later one's. */
+export function restoredTurn(saved: SavedTurn): LateTurn {
+  return {
+    messages: saved.messages,
+    turn: {
+      failed: false,
+      contextOverflow: false,
+      delivered: false,
+      replyFacts: {},
+      pendingReads: [],
+      read: new Set(saved.read),
+      sourcesRead: [...saved.sourcesRead],
+      toldChoices: [...saved.toldChoices],
+      ...(saved.aboutCardId ? { aboutCardId: saved.aboutCardId } : {}),
+      tools: [],
+      pausing: false,
+    },
+  };
+}
+
+/**
+ * The source an ask was saved with, naming the origin its turn holds: an
+ * action's authority is its source's only when the turn read that very one.
+ */
+export function sourceIn(saved: SavedTurn, source: AskSource | undefined): AskSource | undefined {
+  if (!source?.origin) return source;
+  const wanted = JSON.stringify(source.origin);
+  const held = [...saved.sourcesRead.map((read) => read.turnOrigin), ...saved.toldChoices];
+  return {
+    ...source,
+    origin: held.find((origin) => JSON.stringify(origin) === wanted) ?? source.origin,
+  };
+}
+
 /** The captain's messages accepted as steers that the session has not marked read, each once. */
 export function unreadSteerAsks(
   steers: readonly { askId?: string }[],
@@ -136,6 +195,7 @@ export type TurnEnd =
       failure: {
         reason: TurnFailureReason;
         error: string | undefined;
+        serverReason: string | undefined;
         cutOff: CutOff | undefined;
         /** Absent when something else explains the failure, such as a cut-off or a full conversation. */
         refusal: FirstmateTurn["refusal"];
@@ -199,8 +259,11 @@ export function endedTurn(
   return {
     kind: threw ? "broke" : "failed",
     failure: {
-      reason: turn.failureKind ?? turnFailureReason(turn.error, turn.failed, turn.summaryRefused),
+      reason:
+        turn.failureKind ??
+        turnFailureReason(turn.error, turn.failed, turn.summaryRefused, turn.cutOff),
       error: turn.error,
+      serverReason: threw ? undefined : turn.serverReason,
       cutOff: turn.cutOff,
       refusal:
         threw || turn.cutOff || turn.contextOverflow || recoverContext ? undefined : turn.refusal,
@@ -223,8 +286,10 @@ export function turnFailureReason(
   error: string | undefined,
   providerFailed: boolean,
   summaryRefused?: true,
+  cutOff?: CutOff,
 ): TurnFailureReason {
   if (summaryRefused) return "provider";
+  if (cutOff?.class === "signed_out") return "sign_in";
   // Classified from the raw message: the model-labelled one moves a status
   // code out of the position the auth classifier reads.
   const message = error ?? "";

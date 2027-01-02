@@ -11,7 +11,7 @@ import { liveGates } from "../tasks/taskHolds";
 import { CAPTURE_DEVICES } from "@shared/captureDevices";
 import { formatDurationShort } from "@shared/durationWords";
 import { englishOf } from "@shared/i18n/said";
-import { LOAD_COMMAND, type LoadRun } from "@shared/load";
+import { LOAD_COMMAND, type LoadDemand, type LoadRun } from "@shared/load";
 import { isMacosQuestion, MACOS_QUESTIONS } from "@shared/macosQuestions";
 import { clockTime } from "@shared/quota";
 import { JOB_ID } from "../jobs/jobManager";
@@ -19,6 +19,7 @@ import { capWithOverflow } from "../overflow";
 import type { CaptureStopFacts } from "../placed/captureStopNotices";
 import type { CrewMemoryFacts } from "../placed/crewMemoryNotices";
 import type { GraphicsRunFacts } from "../placed/graphicsRunNotice";
+import type { LinkFacts } from "../placed/linkNotice";
 import type { MemoryStopFacts } from "../placed/memoryStopNotices";
 import { ASK_TIMES, overMemoryBytes } from "../placed/overAsk";
 import type { OverAskFacts } from "../placed/overAskNotice";
@@ -43,6 +44,8 @@ export type JobFacts =
    * someone uses (INF-17878); nothing stopped it.
    */
   | GraphicsRunFacts
+  /** The crewmate's download filled the link of a computer someone uses (INF-24956); nothing stopped it. */
+  | LinkFacts
   /**
    * The kernel held the crewmate's programs at the crew's memory ceiling, or
    * stopped one of them, on a Linux computer (#480); the app stopped nothing.
@@ -330,10 +333,22 @@ function jobWords(job: {
   if (job.waiting) {
     const { waitedMs, computer, ahead } = job.waiting;
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
-    return `background job ${id}has not started yet: its heavy run "${job.command}" has waited ${formatDurationShort(waitedMs)} in ${computer}'s heavy-run line, with ${ahead === 0 ? "no" : ahead} run${ahead === 1 ? "" : "s"} ahead, and starts once ${startsOnce(job.waiting)}.`;
+    return `background job ${id}has not started yet: its heavy run "${job.command}" has waited ${formatDurationShort(waitedMs)} in ${computer}'s heavy-run line, with ${runsAhead(ahead)}, and starts once ${startsOnce(job.waiting)}.`;
   }
   // i18n-exempt: a wake served to the crewmate's model, never shown to a person
   return `background job ${id}is still running after ${formatDurationShort(job.runMs)}: "${job.command}".`;
+}
+
+/** How many runs wait ahead of a waiting one, as its crewmate's words say it. */
+export function runsAhead(ahead: number): string {
+  // i18n-exempt: words served to the crewmate's model, never shown to a person
+  return `${ahead === 0 ? "no" : ahead} run${ahead === 1 ? "" : "s"} ahead`;
+}
+
+/** What a heavy run declared, as its crewmate's words say it. */
+export function declaredWords(demand: LoadDemand): string {
+  // i18n-exempt: words served to the crewmate's model, never shown to a person
+  return `${demand.cpu} ${demand.cpu === 1 ? "processor" : "processors"} and ${gigabytes(demand.memoryBytes)} declared`;
 }
 
 /** What a waiting run's line waits for, by the reason its line gave (`LoadRun.reason`). */
@@ -490,6 +505,7 @@ export const JOB_WORDS: KindWords<JobFacts> = {
   "heavy-run-quiet": (facts) => renderQuietRun(facts),
   "heavy-run-over-ask": (facts) => renderOverAsk(facts),
   "heavy-run-graphics": (facts) => renderGraphicsRun(facts),
+  "download-fills-link": (facts) => renderLink(facts),
   "crew-memory": (facts) => renderCrewMemory(facts),
   "memory-stopped": (facts) => renderMemoryStop(facts),
   "capture-stopped": (facts) => renderCaptureStop(facts),
@@ -640,15 +656,27 @@ function renderGraphicsRun(facts: GraphicsRunFacts): string {
   return `Your heavy run ${facts.hold} on ${facts.label} has kept the graphics chip ${percent(facts.busyFraction)} busy for ${formatDurationShort(facts.overMs)} while someone uses that computer, so its screen may lag for them. Its programs made up ${percent(facts.runPart)} of that use. If this work can wait, stop it with \`${LOAD_COMMAND} cancel ${facts.hold}\` where it loses little, and set a check-back for a time they are likely away. If the person asked for it now, keep going. Say which in your next report. The app stopped nothing.${movedWords(facts)}`;
 }
 
+/** A download that fills the link as its crewmate hears it: how full, how late that makes the rest, and the ways on. */
+function renderLink(facts: LinkFacts): string {
+  const speed = (facts.receivedBytesPerSecond / 1e6).toFixed(1);
+  const part = `${Math.round(facts.part * 100)}%`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const using = facts.someoneUsing ? "someone uses" : "someone may be using";
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const paced = facts.paced
+    ? "It already runs with `--download`, which does not give way enough on this link, so if it can wait, pause or stop it"
+    : `If it can wait, stop it and start it again with \`${LOAD_COMMAND} run --download -- <program> [arguments]\`, which gives way while they are there. Where its program takes no proxy, such as Tart or Docker, or starting over loses too much, pause it`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return `Your download on ${facts.label} has filled its link for ${formatDurationShort(facts.overMs)} while ${using} that computer: it took ${part} of what arrived there, ${speed} MB/s, and answers to everything else came ${Math.round(facts.lateMs)} ms late. ${paced} and set a check-back for a time nobody is likely there. If the person asked for it now, keep going. Say which in your next report. The app stopped nothing.${movedWords(facts)}`;
+}
+
 /** A quiet heavy run as its crewmate hears it: what it holds, how long, and how many wait. */
 function renderQuietRun(facts: QuietRunFacts): string {
-  const processors = `${facts.demand.cpu} ${facts.demand.cpu === 1 ? "processor" : "processors"}`;
-  const memory = `${(facts.demand.memoryBytes / 1024 ** 3).toFixed(2)} GB`;
   // i18n-exempt: a wake served to the crewmate, never shown to a person
   const ran =
     facts.runningMs === undefined ? "" : ` and has run ${formatDurationShort(facts.runningMs)}`;
   // i18n-exempt: a wake served to the crewmate, never shown to a person
   const waits = facts.waiting === 1 ? "1 other run waits" : `${facts.waiting} other runs wait`;
   // i18n-exempt: a wake served to the crewmate, never shown to a person
-  return `Your heavy run ${facts.hold} on ${facts.label} has used almost no processor for ${formatDurationShort(facts.quietMs)} while ${waits} in its line. It holds ${processors} and ${memory} declared${ran}. If its program is stuck or waiting on something that will not come, end it with \`${LOAD_COMMAND} cancel ${facts.hold}\` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.`;
+  return `Your heavy run ${facts.hold} on ${facts.label} has used almost no processor for ${formatDurationShort(facts.quietMs)} while ${waits} in its line. It holds ${declaredWords(facts.demand)}${ran}. If its program is stuck or waiting on something that will not come, end it with \`${LOAD_COMMAND} cancel ${facts.hold}\` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.`;
 }

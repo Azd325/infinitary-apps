@@ -20,10 +20,10 @@ export function forkChildProcess(entryPath: string): HostChildSpawner {
         stopped = true;
         child.kill("SIGKILL");
       };
-      const exitListeners: ((code: number | null) => void)[] = [];
-      child.once("exit", (code) => {
+      const exitListeners: Parameters<HostChildProcess["onExit"]>[0][] = [];
+      child.once("exit", (code, signal) => {
         stopped = true;
-        for (const listener of exitListeners) listener(code);
+        for (const listener of exitListeners) listener(code, signal);
       });
       return {
         pid: child.pid,

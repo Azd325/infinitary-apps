@@ -16,6 +16,7 @@ import {
   stopLinesOf,
 } from "./boardMoves";
 import { type BoardLane, boardLaneOf } from "./boardTiles";
+import type { StartMarks } from "./rows";
 
 /**
  * What the task board does with a tile dropped on a lane, and what its ⋯
@@ -26,7 +27,7 @@ import { type BoardLane, boardLaneOf } from "./boardTiles";
  * tests/e2e/task-board-moves.spec.ts.
  */
 
-function task(overrides: Partial<PanelTaskRow> = {}): PanelTaskRow {
+function task(overrides: Partial<PanelTaskRow> & StartMarks = {}): PanelTaskRow {
   const { moves: _given, ...rest } = overrides;
   const row: PanelTaskRow = {
     id: "t1",
@@ -171,6 +172,29 @@ describe("the task board's moves", () => {
     });
     expect(move(parked, "backlog").kind).toBe("none");
     expect(labels(boardMenuOf(parked, "backlog", NO_CARD))).not.toContain("Back to backlog");
+  });
+
+  // INF-25379's review: the board said "It is starting." where the record ends the copy.
+  it("moves a start that copies the project to Backlog, and refuses it every other move as any start", () => {
+    const starting: Partial<PanelTaskRow> & StartMarks = {
+      startPolicy: "when-ready",
+      startAttempt: { phase: "preparing" },
+    };
+    const copying = task({ ...starting, copying: true });
+    expect(lane(copying)).toBe("queued");
+    expect(move(copying, "backlog")).toMatchObject({ kind: "now", op: "unqueue-task" });
+    expect(move(copying, "working")).toEqual({ kind: "refused", text: "It is starting." });
+    const entry = (row: PanelTaskRow, id: string) =>
+      boardMenuOf(row, lane(row), NO_CARD).find((found) => "id" in found && found.id === id);
+    expect(entry(copying, "unqueue")).toMatchObject({ disabled: false });
+    expect(entry(copying, "start")).toMatchObject({ disabled: true });
+    expect(move(task(starting), "backlog")).toEqual({
+      kind: "refused",
+      text: "It is starting.",
+    });
+    // A started task that opens again copies too.
+    const again = task({ ...working, activity: "starting", copying: true });
+    expect(move(again, "backlog")).toMatchObject({ kind: "now", op: "unqueue-task" });
   });
 
   // The captain, 2026-12-29: starting a saved plan reactivates its own task and builds nothing.

@@ -141,6 +141,15 @@ public struct PhoneTaskFacts: Sendable {
     /// draw it, and the Tasks list, the summary and the record name only the task waited on.
     public static func status(_ task: PhoneTask, now: Double = Date().timeIntervalSince1970 * 1000, followParts: Bool = true,
                               namesWaitEnd: Bool = false) -> Status {
+        let standing = standingStatus(task, now: now, followParts: followParts, namesWaitEnd: namesWaitEnd)
+        guard let ask = task.savedAsk, standing.mark != "done", standing.mark != "dropped" else { return standing }
+        // What its home is doing to it now is the reason, whatever its status waits on.
+        return Status(mark: standing.mark, word: standing.word, reason: ask.line, outOfReach: standing.outOfReach,
+                      wait: nil, since: nil, waitsOn: nil)
+    }
+
+    /// The reading a task's own state gives it, whatever is being done to it.
+    private static func standingStatus(_ task: PhoneTask, now: Double, followParts: Bool, namesWaitEnd: Bool) -> Status {
         func reading(_ mark: String, _ reason: String, outOfReach: Bool = false, wait: String? = nil,
                      since: Double? = nil, waitsOn: [String]? = nil) -> Status {
             let word = statusWords[mark] ?? mark
@@ -172,8 +181,8 @@ public struct PhoneTaskFacts: Sendable {
         // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
         if let required = task.requiredAction { return reading("queued", stepStatusWords(required)) }
         if task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking"
-            || (task.status == "active" && task.activity == "starting") {
-            return reading("starting", "")
+            || (task.status == "active" && (task.copying == true || task.activity == "starting")) {
+            return reading("starting", task.copying == true ? PhoneMessages.taskStatusCopyingProject() : "")
         }
         // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
         if task.status == "active", let since = task.backlogSince {
@@ -350,6 +359,9 @@ public struct PhoneTaskFacts: Sendable {
     static var allowedToFailWords: CheckWords {
         CheckWords(one: PhoneMessages.taskChecksAllowedToFail, counted: PhoneMessages.taskChecksAllowedToFailCount(count:))
     }
+    static var startOnReadyWords: CheckWords {
+        CheckWords(one: PhoneMessages.taskChecksStartOnReady, counted: PhoneMessages.taskChecksStartOnReadyCount(count:))
+    }
     /// A state a newer Mac reads that this phone has no words for keeps the state's own name.
     static func unknownStateWords(_ state: String) -> CheckWords {
         CheckWords(one: { state }, counted: { PhoneMessages.phoneChecksCounted(count: $0, word: state) })
@@ -377,6 +389,7 @@ public struct PhoneTaskFacts: Sendable {
         for check in reading.items where !(waiting && check.name == batchCheck) {
             let (kind, said) = check.manual == true ? ("manual", waitingToStartWords)
                 : check.failureAllowed == true ? ("allowedToFail", allowedToFailWords)
+                : startsOnReady(check) ? ("onReady", startOnReadyWords)
                 : (check.state, checkStateWords[check.state] ?? unknownStateWords(check.state))
             if counts[kind] == nil { order.append(kind); kinds[kind] = said }
             counts[kind, default: 0] += 1
@@ -394,11 +407,12 @@ public struct PhoneTaskFacts: Sendable {
         }
         // A check a person must start holds; a finished neutral one does not (`checkSnapshotSummary`).
         if reading.items.contains(where: { $0.manual == true }) { return CheckSummary(overall: "pending", words: words, dot: "warn", problem: nil) }
+        let later = reading.items.contains(where: startsOnReady)
         // Only skipped checks: none has run yet, so it waits as an empty reading does (INF-3915).
         if noCheckRan(reading) && reading.absenceDeclared != true {
-            return CheckSummary(overall: "pending", words: words, dot: "running", problem: nil)
+            return CheckSummary(overall: "pending", words: words, dot: later ? "idle" : "running", problem: nil)
         }
-        return CheckSummary(overall: "green", words: words, dot: "ok", problem: nil)
+        return CheckSummary(overall: "green", words: words, dot: later ? "idle" : "ok", problem: nil)
     }
 
     /// The checks as one state, as the summary says them (`checkSnapshotState`, INF-2528): `running`, `passed`, `failed`.
@@ -408,6 +422,10 @@ public struct PhoneTaskFacts: Sendable {
         if summary.overall == "red" { return PhoneMessages.phoneChecksFailed() }
         if reading.problem != nil { return PhoneMessages.phoneTaskFactsChecksUnreadable() }
         if reading.items.isEmpty { return summary.words }
+        // Checks still to come once the draft is marked ready never read passed (`checkSnapshotState`, #3747).
+        if reading.items.contains(where: startsOnReady) && (summary.overall == "green" || (noCheckRan(reading) && reading.complete != false)) {
+            return PhoneMessages.taskChecksStartOnReadyCount(count: reading.items.filter(startsOnReady).count)
+        }
         // Only skipped checks never read passed, even once declared (INF-3915).
         if noCheckRan(reading) && reading.complete != false { return PhoneMessages.phoneChecksSkipped() }
         if summary.overall == "green" { return PhoneMessages.phoneChecksPassed() }
@@ -430,6 +448,9 @@ public struct PhoneTaskFacts: Sendable {
     static func noCheckRan(_ reading: PhoneTask.Delivery.CheckSnapshot) -> Bool {
         reading.items.allSatisfy { $0.state == "skipped" }
     }
+
+    /// A draft's check that has not run and starts once it is marked ready (`startsOnReady`).
+    static func startsOnReady(_ check: PhoneTask.Delivery.CheckSnapshot.Item) -> Bool { check.onReady == true && check.state == "skipped" }
 
     /// The reading for the change's current version; one of an earlier version says so.
     public static func currentCheckSummary(_ delivery: PhoneTask.Delivery) -> CheckSummary? {
@@ -460,7 +481,8 @@ public struct PhoneTaskFacts: Sendable {
         } ?? delivery.ci
         if ci == "pending" { return Span(startedAt: startedAt, finishedAt: nil, joint: "for") }
         guard let finishedAt = delivery.ciFinishedAt else { return nil }
-        if ci == "green" { return Span(startedAt: startedAt, finishedAt: finishedAt, joint: "in") }
+        // How long a draft's checks took says nothing of those still to come (`checksSpanOf`).
+        if ci == "green" { return delivery.checks?.items.contains(where: startsOnReady) == true ? nil : Span(startedAt: startedAt, finishedAt: finishedAt, joint: "in") }
         if ci == "red" { return Span(startedAt: startedAt, finishedAt: finishedAt, joint: "after") }
         return nil
     }

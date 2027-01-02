@@ -181,8 +181,8 @@ export type Standing =
   | { state: "refused"; reason: string; number?: number; url?: string | null };
 
 /**
- * The receipt a merged batch left for a task's change at `head`, kept while the task is open
- * (`pruned`): what that change's own merge reads first, and answers merged from (`standing`).
+ * The receipt a merged batch left for a task's change at `head`, kept at least while the task is
+ * open (`pruned`): what that change's own merge reads first, and answers merged from (`standing`).
  */
 export function receiptAt(
   record: BatchRecord,
@@ -247,7 +247,8 @@ export function standing(
 ): Standing | undefined;
 /**
  * A change's place at `head`; undefined when the record holds none for that version.
- * `closed` says whether a task closed, merged or not; absent, none has.
+ * `closed` says whether a task holds the changes built on it no longer (`letsGo`): it closed, or a
+ * batch merged it with no other version approved. Absent, each holds them.
  */
 export function standing(
   record: BatchRecord,
@@ -787,7 +788,7 @@ export function resumed(record: BatchRecord): BatchRecord {
 export function carried(
   record: BatchRecord,
   join: "none" | "fixes" | "line" = "none",
-  /** Whether a task closed, merged or not; absent, none has. */
+  /** Whether a task holds the changes built on it no longer (`letsGo`); absent, each does. */
   closed: (taskId: string) => boolean = () => false,
 ): BatchChange[] {
   const rs = record.repairSet;
@@ -883,7 +884,8 @@ function placed(line: readonly BatchChange[], rebuilt: readonly BatchChange[]): 
  * "Batches of your own"): a change built on another task's approved
  * version (`after`), or stacked on the branch of another change in
  * `changes` (`goesBehind`), comes once that task's change is carried ahead
- * of it, whatever order the approvals came in, or once that task closed; the
+ * of it, whatever order the approvals came in, or once that task closed or a
+ * batch merged it with no other version of it approved (`letsGo`); the
  * combine checks it builds on the version that merged, or leaves it out
  * while it carries the work of a task that closed without merging. The
  * rest wait in line, with no left-out note, since nothing is wrong with them.
@@ -1495,12 +1497,13 @@ export function batchBaseCarries(
     ...(fixes.length ? heldVersions(record) : []),
   ];
   if (carriedFrom.includes(on)) return [];
+  // The change's own mark first: the record may only name that version by now. One with no changes
+  // is one whose work nobody can name, never one with none.
   const members = [
-    ...recordedVersions(record),
     ...own.flatMap((entry) => (entry.onBatch ? [entry.onBatch] : [])),
-  ].find(({ head }) => head === on)?.members;
-  // A version recorded with no changes is one whose work nobody can name, never one with none.
-  return members?.length ? members.filter((member) => member.taskId !== taskId) : undefined;
+    ...recordedVersions(record),
+  ].find((version) => version.head === on && version.members.length > 0)?.members;
+  return members ? members.filter((member) => member.taskId !== taskId) : undefined;
 }
 
 /** The pending or already verified batch boundaries for the count at an offered version. */
@@ -1675,7 +1678,9 @@ export function versionsCarrying(
  * A merged receipt a live task's rebuild instruction or rebuilt version still
  * names stays: it is how that instruction reads as standing once the batch
  * ahead merged (`practiceStands`), so dropping it would tell the crewmate
- * again while it rebuilds.
+ * again while it rebuilds. One that a version the record can name carried stays
+ * as long as that version does: it says whether all of that version's work
+ * merged (`recordedVersions`), whichever batch took each change.
  */
 export function pruned(record: BatchRecord, live: (taskId: string) => boolean): BatchRecord {
   const rebuilds = record.rebuilds?.filter((entry) => live(entry.taskId));
@@ -1688,6 +1693,7 @@ export function pruned(record: BatchRecord, live: (taskId: string) => boolean): 
       ...[...record.line, ...(record.open?.members ?? [])]
         .filter((entry) => live(entry.taskId))
         .flatMap((entry) => entry.onBatch?.members ?? []),
+      ...recordedVersions(record).flatMap((version) => version.members),
     ].map((member) => `${member.taskId}:${member.head}`),
   );
   const receipts = record.receipts.filter(

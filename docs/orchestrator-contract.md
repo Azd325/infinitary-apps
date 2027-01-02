@@ -87,7 +87,8 @@ A summary of its conversation drops what it read, so the prompt tells it to read
 - **Its own guides** (`src/core/prompts/firstmateGuides.ts`):
   `plans`,
   the hand-over's parts for a plan's choice,
-  a saved plan or build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`,
+  a saved plan or build and authorized work to file or start,
+  with the word a piece in the backlog waits for and the whole specification each builder keeps (`FIRSTMATE_PLANS_GUIDE`,
   the `plans` reader of `HANDOFF_PARTS`);
   `escalation`,
   how a rejected result or a stronger-model click is answered and offered;
@@ -109,6 +110,7 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   motion,
   demos,
   pictures and previews,
+  a button that starts the captain's message,
   with where a first mate card's files and reads come from (the readers of the same names);
   `delivery`,
   holds (including `update_task`'s `hold` and `override` fields and wake rules,
@@ -118,7 +120,10 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   a branch the captain names for one piece of work,
   and that it wins over the project's working branch,
   beyond the core's checks,
-  merge and rigor rules, and how standing directions set merging at start (`DELIVERY_GUIDE`);
+  merge and rigor rules,
+  how standing directions set merging at start,
+  what a change to a task's own delivery, autonomy or rigor does,
+  and how `update_task`'s `start_policy` parks started work (`DELIVERY_GUIDE`);
   `outside-actions`,
   an outside action that waits on work finishing (including `create_task`'s `side_effect` and `moment` rules),
   a side-effect task whose waits closed with nothing merged,
@@ -142,7 +147,7 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   the `terminal` and `site` fields,
   a step's wait and its own card (`src/core/prompts/requiredActionWords.ts`,
   which a crewmate's `required_actions` serves whole),
-  and what `update_task`'s `revise_required_action` takes to correct a step's words;
+  and what `update_task`'s `revise_required_action` takes to correct a step's words or command;
   `schedules`,
   when a clock is the wrong rule and what hears sooner (`src/core/prompts/scheduleWords.ts`,
   which the refusal of an interval under the floor carries too),
@@ -152,7 +157,14 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   one direction kept for several projects,
   what goes in a project's instructions instead,
   the Retire or Keep offer for an expired or built-in direction,
-  and where a skill for every crewmate is kept.
+  where a skill for every crewmate is kept,
+  and the figure a card shows reworded guidance in (`FIRSTMATE_WORDING_GUIDE`,
+  the `directions` reader of `CARD_AUTHORING_PARTS`);
+  `knowledge`,
+  what `record_knowledge` takes and where other facts go (`src/core/prompts/knowledgeWords.ts`,
+  which a crewmate's `record_knowledge` description serves whole);
+  `secrets`,
+  what `ask_secret` and `give_secret` take and how each ends.
   HANDOFF keeps the consent lines every turn needs: what acceptance authorizes, the latest answers, whom to steer and that nothing grants merge permission.
 - **Its runbooks' guides**: every enabled runbook's first-mate section, Common workflows included, under one index line each (`docs/runbooks.md`, "Serving and switches").
 
@@ -199,7 +211,12 @@ This follows the captain's ask to fix the rigidness, the same way INF-638 lets t
 A message typed on a paired view is a captain message (the captain's pick on FI3-709, `docs/devices.md`).
 `hands` delegates to the captain, and `yours` is captain-only.
 `judgment` is the first mate's at any wake too, on its own judgment: its evidence is its reason, which the change keeps, never the captain's ask.
-`direction` (INF-638, `judgment`) adds, revises and retires one of the captain's standing directions through `inf:knowledge:direction:set`, and lists them as its current value from `inf:knowledge:directions`.
+`direction` (INF-638,
+`judgment`) adds,
+revises,
+retires,
+pauses and resumes one of the captain's standing directions through `inf:knowledge:direction:set`,
+and lists them as its current value from `inf:knowledge:directions`.
 The captain's ruling made it the first mate's judgment rather than a tier of the captain's words: "why not just give first mate a tool to freely read and write standing directions, and then rely on the agent's judgment on when/how to do it?"
 Its line names the three scopes and who reads each: everywhere (Everywhere, the first mate and every crewmate, for how work is done), captain (First mate only, for how the first mate runs the work, such as routing, merges and starts) and a project; a revise may move a direction's scope, and widening one to everywhere needs the captain's words cited with `from` (`docs/knowledge.md`, "Collections and who reads them").
 A direction is a setting like the rest, not a second store of its own: each change leaves the same feed line and operation, and `record_knowledge` refuses one (`docs/knowledge.md`, "Directions are the first mate's to keep").
@@ -340,6 +357,15 @@ A rule that the core, a tool description and a parameter each stated is said onc
   It also leaves out a string's length, an array's item count and an object's closed flag: the tool parses the argument with the same zod schema, which refuses a value past one and names it.
   The app's own check (`validateToolArgs`) refuses a field no object inside a call lists, by name, on every kind of model (`src/core/session/toolArgs.nested.bounded.test.ts`).
   A pattern, a number's bound, an enum, a constant and the required fields stay, since a model writes a value from them; a count a model must plan around is said in the parameter's description.
+- **A shape its field's words or a guide already spell is served open** (`servedOpen` on `boundTool` and `crewmateTool`, `src/core/session/tools.ts`).
+  The schema then says only that the field is an object or a list of them, and the whole shape stays in `BoundTool.wholeFields`.
+  The argument check and the command's template and help read that shape (`commandSchema`,
+  `src/core/session/toolArgs.ts`),
+  so a call is taken and refused,
+  and a session on commands is shown the shape,
+  as if the schema carried it (`src/core/session/servedOpen.bounded.test.ts`).
+  Opening a shape lowers the budget's reading, which counts every schema, and not what a session on commands is served.
+  A field whose guide is the only place its shape is shown is checked in the tool's own run instead, by `openedField`.
 - **emit_card describes only its top-level parameters.**
   A Claude seat was served no nested description until INF-744,
   so each nested rule rides its top-level parameter's description,
@@ -518,7 +544,13 @@ Each input the first mate is served opens with one context, and a context carrie
 - **What decides a change.**
   A row or whole section may declare what decides it (`same`), so a part that only moves with the clock is not sent alone.
   A crew row's report time, the since-times in `line_wait` and `job`, and the time in `check_back` decide nothing by their time: each is sent again only when its own words move or the row comes whole, and `crew_status` reads it now.
-  `quota` goes again only when an account's state changes - running out, coming back, a held reading, a reader offer - so its percentages in between are as of when it was sent, and `app_state` with action `refresh-usage` reads current usage.
+  `quota` goes again only when an account's state changes - its sign-in,
+  a reading that fails or answers again,
+  running out,
+  coming back,
+  a held reading,
+  a reader offer - so its percentages in between are as of when it was sent,
+  and `app_state` with action `refresh-usage` reads current usage.
   `recent_fleet_outcomes` is rolling: each new outcome goes once, and the oldest drops off with no `removed` id.
 - **The read witness moves the view.**
   What the model holds moves only when the backend reports the input read (`input_read`), never when an input is built or queued.

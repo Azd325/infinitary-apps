@@ -13,6 +13,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { AUTONOMY_ASK_MARKER, MERGE_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
+import { lateAnswers } from "./providerRequest";
 import { feedLine, putInLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
 import {
@@ -108,6 +109,12 @@ test.beforeEach(async ({ directedMerge }) => {
       DIRECTION,
       { from: "turn" },
     );
+    knowledge.confirmDirection("d-meter", 1, {
+      from: "card",
+      card: "card-meter-merges",
+      title: "Is this rule your yes?",
+      at: now,
+    });
     knowledge.close();
   }
   launched = await launchApp({
@@ -171,10 +178,15 @@ test("the host holds a Firstmate merge where autonomy is off, and the captain's 
   await expect(card.getByRole("button", { name: MERGE_NOT_NOW_WORDS, exact: true })).toHaveCount(0);
 
   // The Firstmate reaches for the merge, and the host refuses. The refusal
-  // is a tool result, not a feed line - there is nothing to announce, since
-  // the decision it hands back is the button already on screen.
+  // goes to the first mate, not a feed line - there is nothing to announce,
+  // since the decision it hands back is the button already on screen.
   await send(`${MERGE_PROMPT_MARKER}${HELD_TITLE}`);
   await expect(feedLine(page, new RegExp(MERGE_PROMPT_MARKER))).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() => lateAnswers(launched.mockProvider?.requestBodies() ?? []).length, {
+      timeout: 30_000,
+    })
+    .toBeGreaterThan(0);
 
   await expect
     .poll(
@@ -293,7 +305,7 @@ test("a pull request the captain merged on GitHub himself closes its task as mer
   await page.screenshot({ path: test.info().outputPath("merged-by-hand-closed.png") });
 });
 
-// The merge-offer ruling: a heard direction can approve one version without changing the task's policy or receiving a captain click.
+// The merge-offer ruling: a confirmed direction can approve one version without changing the task's policy or receiving a captain click.
 test.describe("direction at the merge offer", () => {
   test.use({ directedMerge: true });
   test("keeps the project's ask-first setting and records the direction that merged this head", async () => {

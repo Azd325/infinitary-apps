@@ -264,6 +264,46 @@ describe("whether an event changes Activity", () => {
     { type: "device_left", deviceId: "air", name: "MacBook Air", kind: "mac" },
     { type: "device_ability", deviceId: "air", name: "MacBook Air", ability: "work", on: false },
     { type: "device_scheduler", deviceId: "air", name: "MacBook Air", on: true },
+    { type: "device_terminal", name: "MacBook Air", on: false, changedOn: "Phone" },
+    {
+      type: "terminal_opened",
+      computer: "Build box",
+      folder: "/srv/shop",
+      home: false,
+      device: "MacBook Air",
+    },
+    {
+      type: "terminal_ended",
+      computer: "Build box",
+      folder: "/srv/shop",
+      home: false,
+      startedAt: 1,
+      end: { how: "exited", exit: 1 },
+    },
+    {
+      type: "terminal_ended",
+      computer: "Build box",
+      folder: "/srv/shop",
+      home: false,
+      startedAt: 1,
+      end: { how: "closed" },
+    },
+    {
+      type: "terminal_ended",
+      computer: "Build box",
+      folder: "/srv/shop",
+      home: false,
+      startedAt: 1,
+      end: { how: "policy" },
+    },
+    {
+      type: "terminal_ended",
+      computer: "Build box",
+      folder: "/srv/shop",
+      home: false,
+      startedAt: 1,
+      end: { how: "lost" },
+    },
     { type: "device_reset_removal", deviceId: "air", name: "MacBook Air", outcome: "stayed" },
     { type: "device_signed_in", deviceId: "air", who: "Sam", provider: "Claude" },
     { type: "device_signed_out", deviceId: "air", who: "Sam", provider: "Claude" },
@@ -297,12 +337,13 @@ describe("whether an event changes Activity", () => {
     },
     { type: "turn_failed", taskId: "t1", error: "overloaded" },
     { type: "past_card_shown", cardId: "card-1" },
+    { type: "terminal_shown" },
   ];
   const events = [...writesLine, ...writesNoLine];
 
   it("covers every feed event type", () => {
     expect(new Set(events.map((event) => event.type))).toEqual(
-      new Set([...FEED_EVENT_TYPES, "past_card_shown"]),
+      new Set([...FEED_EVENT_TYPES, "past_card_shown", "terminal_shown"]),
     );
   });
 

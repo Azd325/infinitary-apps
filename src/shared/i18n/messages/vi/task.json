@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "không ai đang điều khiển",
   "taskBrowserDriverTaking": "bạn đang tiếp quản",
   "taskBrowserDriverWaiting": "đang tạm dừng chờ bạn giúp",
+  "taskBrowserExtension": "Cho phép tác vụ trong Infinitary trên máy tính này dùng các tab mà chúng mở trong Chrome này, trong nhóm tab riêng.",
   "taskBrowserStaleAttachment": "trình duyệt của thẻ này đã dừng",
   "taskBrowserStoppedCaptain": "bạn đã dừng trình duyệt",
   "taskBrowserStoppedCrewmate": "thủy thủ đã đóng trình duyệt",
@@ -48,6 +49,10 @@
   },
   "taskChecksIncomplete": "đọc chưa đầy đủ",
   "taskChecksMergedOutside": "đã gộp bên ngoài ứng dụng",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names} bắt đầu khi được đánh dấu sẵn sàng"
+  },
   "taskChecksNeedsDecision": "cần quyết định",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -86,6 +91,11 @@
   "taskChecksSkippedCount": {
     "plural": "count",
     "other": "{count} đã bỏ qua"
+  },
+  "taskChecksStartOnReady": "bắt đầu khi được đánh dấu sẵn sàng",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "{count} bắt đầu khi được đánh dấu sẵn sàng"
   },
   "taskChecksTimedOut": "hết thời gian chờ",
   "taskChecksTimedOutCount": {
@@ -166,7 +176,9 @@
   "taskNoteSameFiles": "{head} có cùng các tệp với {reviewed}, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.",
   "taskNoteStepPutOff": "Bạn đã hoãn bước này bằng “Để sau”. {back}.",
   "taskNoteStepPutOffNothing": "Bạn đã hoãn bước này bằng “Để sau”. Chưa đặt gì để đưa thẻ trở lại; “Hiện thẻ” trong nhiệm vụ này sẽ hiện lại thẻ.",
+  "taskOverrideCrewStopped": "Lời của bạn không còn vượt qua {holds} trên tác vụ này: {why}.",
   "taskOverrideDirectionGone": "Chỉ dẫn d:{direction} của bạn không còn hiệu lực, nên nó ngừng vượt qua {holds} trên tác vụ này.",
+  "taskOverrideDirectionPaused": "Chỉ dẫn d:{direction} của bạn đang tạm dừng hoặc chưa được bạn nhấp xác nhận, nên nó ngừng vượt qua {holds} trên tác vụ này.",
   "taskOverrideDirectionRevised": "Chỉ dẫn d:{direction} của bạn có phiên bản mới, nên nó ngừng vượt qua {holds} trên tác vụ này.",
   "taskOverrideDirectionTask": "Chỉ dẫn d:{direction} của bạn vượt qua {holds} trong phần còn lại của tác vụ này, cho đến khi được sửa đổi hoặc ngừng dùng: “{words}”",
   "taskOverrideDirectionVersion": "Chỉ dẫn d:{direction} của bạn vượt qua {holds} cho phiên bản này, cho đến khi được sửa đổi hoặc ngừng dùng: “{words}”",
@@ -249,6 +261,20 @@
   "taskReopenPlanFirst": "Kế hoạch này đã được lưu. Hãy mở lại kế hoạch để tiếp tục.",
   "taskReopenedPlanFirstmate": "Thuyền phó của bạn đã mở lại kế hoạch này. Thẻ của nó đã trở lại, và chưa có gì được xây dựng cho đến khi bạn chọn trên thẻ.",
   "taskReopenedPlanYou": "Bạn đã mở lại kế hoạch này. Thẻ của nó đã trở lại, và chưa có gì được xây dựng cho đến khi bạn chọn trên thẻ.",
+  "taskSavedAskClosing": "Đang đóng",
+  "taskSavedAskDiscarding": "Đang hủy bỏ",
+  "taskSavedAskMerging": "Đang gộp",
+  "taskSavedAskMoveCancelling": "Đang hủy chuyển",
+  "taskSavedAskMoveStarting": "Đang bắt đầu chuyển",
+  "taskSavedAskNotClosed": "Chưa được đóng. {why}",
+  "taskSavedAskNotDiscarded": "Chưa được hủy bỏ. {why}",
+  "taskSavedAskNotMerged": "Chưa được hợp nhất. {why}",
+  "taskSavedAskNotMoveCancelled": "Việc chuyển chưa được hủy. {why}",
+  "taskSavedAskNotMoveStarted": "Việc chuyển chưa bắt đầu. {why}",
+  "taskSavedAskNotReplaced": "Lần thử khác chưa bắt đầu. {why}",
+  "taskSavedAskNotReviewed": "Việc đánh giá chưa bắt đầu. {why}",
+  "taskSavedAskReplacing": "Đang bắt đầu lần thử khác",
+  "taskSavedAskReviewing": "Đang bắt đầu đánh giá",
   "taskStartAnywayCritical": "{computer} còn cực ít bộ nhớ. Bắt đầu tác vụ này có thể làm máy chậm lại.",
   "taskStartAnywayMemory": "{computer} còn ít bộ nhớ trống. Bắt đầu tác vụ này có thể làm máy chậm lại.",
   "taskStartAnywayProcessor": "{computer} đang bận việc khác. Bắt đầu tác vụ này có thể làm máy chậm lại.",
@@ -267,6 +293,7 @@
   "taskStatusComputerOutOfReach": "Ngoài tầm với: {computer}",
   "taskStatusComputerRestarting": "Đang khởi động lại: {computer}",
   "taskStatusComputerUpdating": "Đang cập nhật: {computer}",
+  "taskStatusCopyingProject": "Đang sao chép dự án",
   "taskStatusCouldNotStart": "Không khởi chạy được",
   "taskStatusDecisionReady": "Đã có thẻ quyết định",
   "taskStatusFirstmateOnStart": "Thuyền phó của bạn sẽ thực hiện khi bạn nhấn Bắt đầu",

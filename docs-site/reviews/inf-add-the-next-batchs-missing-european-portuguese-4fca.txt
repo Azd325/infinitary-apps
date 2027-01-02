@@ -1,0 +1,5 @@
+reviewed pt-pt/cards-and-decisions.md #things-only-you-can-do read=9845e39355793cd3 lines=78f62a90,3842601e
+reviewed pt-pt/manage-in-your-organization.md #what-you-can-turn-off read=85ac59bb8b0b3a9a lines=f2a33e70,6682c17e
+reviewed pt-pt/manage-in-your-organization.md #ask-the-person-before-another-device-drives-a-computer read=ebbd897526947a0f lines=683f7296,8e27ba30
+reviewed pt-pt/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed pt-pt/your-other-computers.md #open-a-terminal read=5f80a5fdef826e4d lines=aed33932,5da84887,295e0a74,4d427baa,a4ed75b0,d4c47ada,2ea610eb,49240a4e,c676257b,9a08c49b,82413050,09cf977a,17fd29ee,69ad84df,37fc801e

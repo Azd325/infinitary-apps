@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "open-terminal",
+      "kind": "feature",
+      "area": "devices",
+      "title": "Open a terminal on any of your computers",
+      "body": "Press ⌃` (Ctrl+` on Linux and Windows) to open a shell in Infinitary's window, on this computer or another of yours. Each terminal is a tab, keeps running when you put it away, and shows on your other computers. Select lines to send them to your first mate. To keep your other devices out of a computer's terminal, turn off its switch in Settings → Devices.",
+      "picture": {
+        "dark": "open-terminal-dark.webp",
+        "light": "open-terminal-light.webp",
+        "alt": "Two terminals as tabs above the message box, one on each of two computers, with a command's output showing"
+      },
+      "docsSite": ["your-other-computers", "manage-in-your-organization"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

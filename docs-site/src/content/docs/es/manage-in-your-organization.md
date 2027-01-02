@@ -19,11 +19,13 @@ Cada ajuste es un interruptor: `true` desactiva su parte, y `false`, o dejarlo f
 | `disableCardSharing` | Compartir tarjetas como enlaces. Ninguna tarjeta ofrece **Compartir**, y los enlaces abiertos siguen listados en Configuración para copiarlos o terminarlos. |
 | `disableUsageConnection` | Los informes de uso propios de la persona. No se puede agregar ni editar ninguna conexión de informes en Configuración, y una ya guardada no envía nada, mientras **Quitar** se sigue ofreciendo. Una configuración de informes de la empresa en los ajustes administrados de Claude Code no es esta conexión y sigue informando. |
 | `disableSecretsWithoutAsking` | **Siempre permitida** y **Permitir para este proyecto** para los secretos guardados. Configuración → **Secretos** muestra la opción desactivada, la tarjeta de un secreto no ofrece ninguna de las dos, y cada secreto en Siempre permitida o permitido en un proyecto vuelve a preguntar antes de cada uso. Ambas siguen guardadas y vuelven a aplicarse cuando se levanta la política. |
+| `disableTerminal` | Los terminales de la propia persona. No se abre ninguno en esa computadora, y los abiertos terminan. |
 
 Cada computadora lee su propia directiva.
 Cuando una tarea se ejecuta en otra de las computadoras de la persona, sigue la más estricta de las directivas de las dos computadoras, así que una directiva en la computadora donde vive el primer oficial también rige el trabajo que envía a otro lugar.
 Los Diagnósticos, la conexión de informes de uso y las tarjetas compartidas solo envían desde la computadora donde vive el primer oficial, así que `disableDiagnostics`, `disableUsageConnection` y `disableCardSharing` se aplican ahí.
 Secretos también decide cada uso en esa computadora, así que `disableSecretsWithoutAsking` se aplica ahí.
+En la computadora donde vive el primer oficial, `disableTerminal` abarca todas las computadoras a las que se llega a través de ella; en cualquier otra, solo esa computadora.
 
 Una versión de Infinitary que no conoce una clave la muestra en Configuración y no desactiva nada por ella.
 
@@ -58,7 +60,7 @@ En Windows, poner esa directiva en **Deshabilitada**, o habilitarla sin ninguna 
 Un interruptor más, `requireLocalApproval`, mantiene el acceso remoto activado, pero pregunta antes.
 En una computadora cuya propia directiva lo pone en `true`, ningún otro dispositivo controla Infinitary allí hasta que la persona frente a esa computadora lo permita:
 
-- el primer oficial de otra computadora que abre allí una conversación de la tripulación, le envía mensajes, copia un archivo desde ella o actualiza Infinitary allí;
+- el primer oficial de otra computadora que abre allí una conversación de la tripulación, le envía mensajes, copia un archivo desde ella, abre o usa un terminal allí o actualiza Infinitary allí;
 - una ventana en otra computadora, o un teléfono o una tableta, que controla al primer oficial que vive allí.
 
 La persona responde en la ventana de Infinitary en esa computadora, en una notificación del sistema con **Permitir** y **Ahora no**, o, en una computadora sin pantalla, con `work allow` y `work end` en una terminal.
@@ -245,6 +247,7 @@ Una tarea en otra de las computadoras de la persona sigue también para estas cl
 | `browserRequestHeaders` | Encabezados que el navegador agrega a cada solicitud a las direcciones que nombra cada regla. |
 | `disableBrowserDownloads` | `true` impide que el navegador guarde cualquier archivo que ofrezca un sitio web. |
 | `disableBrowserHttpOverride` | `true` quita **Abrir por http**, así que el navegador nunca abre un sitio web público por http simple. |
+| `disableOwnChrome` | `true` desactiva el Chrome propio de la persona: cada página que abre una tarea se queda en el navegador de Infinitary, sea cual sea su ajuste. |
 
 Escribe cada dirección como lo hace la directiva `URLBlocklist` de Chrome, así una lista que mantienes para Chrome se puede pegar tal cual:
 

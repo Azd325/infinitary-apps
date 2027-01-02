@@ -13,7 +13,9 @@ import { CHATTY_LINES, seedChattyPanel } from "./personalFixtures";
  * panel whose saves were refused looked as if GitHub had stopped answering.
  * Now every panel's lines reach one file in the app's data folder: what its
  * code hands `context.log`, what its process prints on either stream, the
- * last thing a process prints as it ends, and the host's own line about it.
+ * last thing a process prints as it ends, and the host's own line about it,
+ * with what ended it: a signal from outside, after which the panel starts
+ * again by itself, or its own code.
  *
  * Data: a panel of the captain's whose code writes each kind of line, in a
  * fresh data folder. Done when the file holds each line on a line naming
@@ -56,6 +58,25 @@ test("a panel's own lines, what its process prints and the host's line about it 
         .toEqual([]);
     });
 
+    await test.step("what ended it from outside, and it runs again by itself", async () => {
+      const pid = async () => {
+        const said = await page.evaluate(() =>
+          window.infinitary.plugins.invoke("chatty", "pid", null),
+        );
+        return said.ok ? (said.result as number) : null;
+      };
+      const first = await pid();
+      process.kill(first as number, "SIGTERM");
+      await expect
+        .poll(() =>
+          holding(chattyLines(paths.panelLogPath), "ended by SIGTERM; the app is starting"),
+        )
+        .toBe(true);
+      // The first wait is 5 s, then the process starts.
+      await expect.poll(pid, { timeout: 30_000 }).not.toBeNull();
+      expect(await pid()).not.toBe(first);
+    });
+
     await test.step("what a process that ends on its own prints last, and the host's line", async () => {
       // Its answer may or may not arrive before the process ends; the log is the subject.
       await page.evaluate(() => window.infinitary.plugins.invoke("chatty", "end", null));
@@ -66,6 +87,8 @@ test("a panel's own lines, what its process prints and the host's line about it 
         silentMs: null,
         termination: "confirmed",
         version: "",
+        ownExit: true,
+        exitCode: 3,
       });
       await expect
         .poll(() => {

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "step-command-corrected",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A step's wrong command is put right on its card",
+      "body": "When the command on a step only you can do is wrong, your first mate or a crewmate now corrects it in place. The card says who changed it and why, and keeps the earlier command folded under it. A button or an open prompt from before the change runs nothing, and a command never changes while it runs. Each new command also names its folder, or says it runs the same from any folder.",
+      "picture": {
+        "dark": "step-command-corrected-dark.webp",
+        "light": "step-command-corrected-light.webp",
+        "alt": "A step's card with its corrected command, a line saying the first mate corrected it and why, and the earlier command unfolded below"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

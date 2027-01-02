@@ -12,7 +12,6 @@ import { BATCH_CHECK, type BatchHold } from "@shared/batches";
 import {
   type AlreadyAllowed,
   allowanceTakenBackWords,
-  alreadyAllowedWords,
   type CaptainAllowance,
   NOTHING_ALREADY_ALLOWED,
 } from "@shared/captainAllowances";
@@ -20,6 +19,7 @@ import { HERE } from "@shared/deviceNames";
 import type { DiskGrowth, DiskPause } from "@shared/diskResources";
 import { formatDurationShort } from "@shared/durationWords";
 import {
+  crewStopOverrideEndedWords,
   directionOverrideEndedWords,
   directionOverrideWords,
   type HoldOverride,
@@ -58,10 +58,11 @@ import type {
   PressureMachine,
   PressureTaskShare,
 } from "../placed/resourcePressure";
+import { servedAllowedWords } from "../tasks/servedCaptainWords";
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
 import { crossingTold } from "./moveCrossing";
 import { critiqueFindingsWords } from "./planCritiqueWords";
-import { readerSavedAnswer } from "./readerData";
+import { readerSavedAnswer, withReaderDataReminder } from "./readerData";
 import { reviewAdviceWords } from "./reviewAdviceWords";
 import type { SeatPauseClass } from "./seat";
 import type { SeatDigestTurn } from "./seatDigest";
@@ -604,6 +605,8 @@ export type NoticeFacts =
       withdrawn?: true;
       /** It ended because the direction it cited was revised or retired (INF-7021). */
       directionChanged?: true;
+      /** It ended because the crew stopped the task after the words were given. */
+      crewStopped?: true;
     }
   | {
       /**
@@ -737,8 +740,9 @@ export type NoticeFacts =
   | {
       /**
        * The standing directions saved before heard marks were kept, by `d:`
-       * id, which the captain is asked once to confirm on one card
-       * (`directionsToConfirm.ts`).
+       * id, which the first mate was asked once to put on one card.
+       * The app asks on its own card now (`directionsUpgrade.ts`), so this
+       * kind stays only so a wake saved by an earlier version still renders.
        */
       kind: "directions-to-confirm";
       directions: string[];
@@ -1002,7 +1006,7 @@ function renderBatchHeld(facts: Extract<WakeFacts, { kind: "batch-held" }>): str
     : "";
   const unstarted = facts.notStarted ? ` ${notStartedCause(facts.notStarted)}` : "";
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `${BATCH_HELD_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head} failed ${facts.checks.length ? facts.checks.join(", ") : "its checks"}.${unstarted} It carries, in order: ${members}.${earlier} Changes approved meanwhile wait in line behind it. ${facts.repair ? `${facts.repair} is recorded as this batch's repair and is still open: steer it with this pull request and version, and start no other task.` : `Start one task in that project now, with no card first and repairs_batch true in its shape, whose brief names the batch-repair skill, that pull request and that version: it accounts for every failed test against every change in the batch, then sends back the change or changes at fault, each with its reason, or fixes forward with a change it declares the batch's fix, or does both in one declaration, or runs the failed checks again when it judges a flake, which still gets an owner. While the merge decision use is on and a standing direction heard from the captain lets a held batch's fix merge on its own, spawn it with autonomy_ask true, passing direction with that direction's id and direction_item with its item; when none does, pass leave_merging_to_project true. If a task is already repairing this batch, start nothing.`} Put up no card about the hold: the Batches panel and Settings show who is repairing it, and Settings keeps Try again and Send back with a reason.`;
+  return `${BATCH_HELD_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head} failed ${facts.checks.length ? facts.checks.join(", ") : "its checks"}.${unstarted} It carries, in order: ${members}.${earlier} Changes approved meanwhile wait in line behind it. ${facts.repair ? `${facts.repair} is recorded as this batch's repair and is still open: steer it with this pull request and version, and start no other task.` : `Start one task in that project now, with no card first and repairs_batch true in its shape, whose brief names the batch-repair skill, that pull request and that version: it accounts for every failed test against every change in the batch, then sends back the change or changes at fault, each with its reason, or fixes forward with a change it declares the batch's fix, or does both in one declaration, or runs the failed checks again when it judges a flake, which still gets an owner. While the merge decision use is on and a standing direction the captain confirmed lets a held batch's fix merge on its own, spawn it with autonomy_ask true, passing direction with that direction's id and direction_item with its item; when none does, pass leave_merging_to_project true. If a task is already repairing this batch, start nothing.`} Put up no card about the hold: the Batches panel and Settings show who is repairing it, and Settings keeps Try again and Send back with a reason.`;
 }
 
 export const BATCH_STALLED_OPENING =
@@ -1151,7 +1155,7 @@ function renderDirectionsToConfirm(
   facts: Extract<WakeFacts, { kind: "directions-to-confirm" }>,
 ): string {
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return `[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: ${facts.directions.join(", ")}. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each by its whole d: id, with its exact wording and project, as a checkbox whose value is that id, none ticked, asking which are the captain's own. This card is an exception to the card rule against quoting a direction: its words are what the captain confirms. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.`;
+  return `[fm-op] These standing directions were saved before the captain's click was needed: ${facts.directions.join(", ")}. The app asks the captain about them itself on one card, so raise none; until they click, each is guidance and no yes.`;
 }
 
 // i18n-exempt: typed operational guidance served to the first mate.
@@ -1186,9 +1190,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     facts.saved
       ? `A verified direction awaits your affected-work judgment. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}, then guide only affected running task ids, or an empty list: any running task may be affected by an everywhere direction, only its project's by a project one, and none by a First mate only one. Do not offer or save it again.`
       : facts.retry
-        ? `The captain's chosen instruction is still not saved after your turn on it. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so the revision is heard from the captain. If it cannot, use ${seatTool("correction_case")} ignore with a reply telling the captain why it was not kept. The app does not ask again.`
+        ? `The captain's chosen instruction is still not saved after your turn on it. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so that click confirms the revision. If it cannot, use ${seatTool("correction_case")} ignore with a reply telling the captain why it was not kept. The app does not ask again.`
         : facts.selected
-          ? `The captain requested this instruction. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. Read before retrying an uncertain write. If it is not kept, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so the revision is heard from the captain. No second choice is needed. Do not say kept before verified readback; keep failures pending. Then declare affected work with guide.`
+          ? `The captain clicked to keep this instruction. Use ${seatTool("correction_case")} inspect and recover with inputId ${facts.inputId}. Read before retrying an uncertain write. If it is not kept, use the existing ${seatTool("app_change")} direction writer with the offer's stable identifier, exact wording, scope as the offer's projectId (the reach of the Keep the captain pressed), until when the offer has one, expected revision, and from set to the offer's cardId so that click confirms the revision. No second choice is needed. Do not say kept before verified readback; keep failures pending. Then declare affected work with guide.`
           : [
               `A decision model flagged one possible lasting correction. Source: ${facts.source.key}; input: ${facts.inputId}.`,
               "Only this flagged case needs consideration; the flag is not permission to save or start work. The original author handles the current correction normally.",
@@ -1199,8 +1203,8 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
               // i18n-exempt: wake guidance served only to the first mate's model
               "When the correction changes what a kept direction in inspect's keptDirections says, offer its whole new wording with that directionId and expectedRevision, on the same card, instead of a second rule beside it; add a separate rule only when the captain asks for one. When the captain replies on the offer card asking to change a kept direction instead, offer again with its directionId, expectedRevision, reply and answersMessage.",
               "Keep the offer separate from the original task's approval and merge. Reuse an unresolved offer. A declined offer stays declined without new evidence. A correction with no project may be offered for everywhere or First mate only; never invent a project.",
-              `After Keep, use the existing ${seatTool("app_change")} direction writer with the offered stable identifier, exact wording, scope at the reach of the Keep the captain pressed (inspect's offer.projectId once pressed), until when offered, and from set to the offer's cardId so the revision is heard from the captain. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.`,
-              `Explicit requests to keep a rule retain your existing authority and require no extra confirmation. Tell only running crewmates whose work the saved change affects; use ${seatTool("correction_case")} guide with their ids after saving. Saving grants no other permission.`,
+              `After Keep, use the existing ${seatTool("app_change")} direction writer with the offered stable identifier, exact wording, scope at the reach of the Keep the captain pressed (inspect's offer.projectId once pressed), until when offered, and from set to the offer's cardId so that click confirms the revision. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.`,
+              `Only the captain's click on the offer card keeps it, never words they write: leave the card up when they ask in words, and tell them that click keeps it. Tell only running crewmates whose work the saved change affects; use ${seatTool("correction_case")} guide with their ids after saving. Saving grants no other permission.`,
             ].join("\n"),
   // i18n-exempt: typed operational wake served to the first mate, not a person.
   "fseventsd-high-footprint": (facts) =>
@@ -1273,21 +1277,24 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       : `The captain pressed Review carefully on your merge card, and the app could not start its review: ${undone?.trim() || "no reason was given."} The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.`,
   "plan-critique-findings": (facts) => critiqueFindingsWords(facts),
   "review-advice": (facts) => reviewAdviceWords(facts),
-  "task-override-changed": ({ override, withdrawn, directionChanged }) => {
+  "task-override-changed": ({ override, withdrawn, directionChanged, crewStopped }) => {
     const direction = override.direction;
+    if (withdrawn && crewStopped) return crewStopOverrideEndedWords(override);
     if (withdrawn)
       return directionChanged && direction
         ? directionOverrideEndedWords({ holds: override.holds, direction })
         : overrideTakenBackWords(override);
     const words = standingOverrideWords(override, appTool("github_write"));
-    return direction ? `${words} ${directionOverrideWords(direction)}` : words;
+    return withReaderDataReminder(
+      direction ? `${words} ${directionOverrideWords(direction)}` : words,
+    );
   },
   "task-allowed-changed": (facts) =>
     [
-      ...(facts.takenBackBefore ?? []).map(allowanceTakenBackWords),
-      ...(facts.takenBack ? [allowanceTakenBackWords(facts.takenBack)] : []),
-      alreadyAllowedWords(facts.allowed, "crewmate", appTool("github_write")) ||
-        NOTHING_ALREADY_ALLOWED,
+      ...[...(facts.takenBackBefore ?? []), ...(facts.takenBack ? [facts.takenBack] : [])].map(
+        (taken) => withReaderDataReminder(allowanceTakenBackWords(taken)),
+      ),
+      servedAllowedWords(facts.allowed, "crewmate") || NOTHING_ALREADY_ALLOWED,
     ].join("\n\n"),
   scheduled: (facts) => {
     if (facts.events)

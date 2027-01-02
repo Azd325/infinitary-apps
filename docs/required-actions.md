@@ -182,13 +182,33 @@ A required action may carry `terminal` (`requiredActionTerminalSchema`, `src/sha
 - `command`: the exact text to run, newlines and tabs allowed.
 - `on`: the ids of the computers where it may open: `this-mac` for the first mate's own computer and a paired computer that runs work by its device id.
   A phone is never one.
-- `folder`: optional, an absolute folder it runs in.
+- `folder`: the absolute folder it runs in, or `anywhere: true` when it runs the same from any folder ("Where it runs").
 - `version`: optional, the full commit the folder must be at; it needs `folder`.
 
 Its completion can be `{ kind: "terminal" }`, which the command's exit status 0 completes, as the captain's I ran it myself also does; a step with manual completion and a `terminal` has the same one completion button and offers Run in Terminal beside it.
 The declaration check refuses, naming the character's position and code, any control character other than newline and tab, any direction-changing or other invisible (Unicode default-ignorable) character and any lone surrogate in the command, and the same, newline and tab included, in the folder: such a character would let a terminal show something other than what runs.
 It also refuses a relative folder, a version without a folder or that is not a full commit id, a computer named twice, completion `terminal` without a `terminal`, and a computer id the first mate's device list does not hold, listing every id it does with its name (`TaskDeliveries.validateRequiredActions`).
-A correction of a step's words never changes its `terminal`, and two filings of one shared step must declare the same one.
+One step has one command:
+two filings of one shared step declare the same one,
+and a filing that names another is refused with the command in force,
+so its author files that one or a step of its own ("Correcting the command").
+
+### Where it runs
+
+A command that works in one folder and fails in another leaves the person to find the right one.
+So whoever writes a command, on a new step or in a correction, says where it runs: `folder`, or `anywhere: true`, never both (`writtenTerminalSchema`, `src/shared/terminalStep.ts`).
+A command that says neither is refused, naming both.
+No code guesses from the command's text which one is right.
+
+The card says it under the command:
+the folder with the version it must be at,
+the folder with no version named,
+or that the command runs the same from any folder and starts in the home folder (`whereItRuns`,
+`requiredActionCard.ts`).
+A plan's step says it in the same words inside its fold.
+Only writing a command asks: a step or a plan card saved before it keeps working, and its card says nothing of a folder it was not told.
+`anywhere` changes nothing that runs, so a filing that says it still joins a step saved without it (`sameTerminal`).
+An older window, and an older home a computer that runs work sends a step to, gets the command without it (`src/shared/contract-changes/step-command-corrected.md`).
 
 ### The card
 
@@ -196,19 +216,61 @@ The step's card shows the command whole, in mono, with Copy, then where to press
 The command sits in a block marked `data-inf-copy`, so its Copy is the card frame's own (docs/card-authoring.md, "Text to take out"); the card carries no script of its own.
 A window or phone app from before that Copy shows the command with no Copy, where selecting it by hand still copies it.
 Every step with a command has one completion button, I ran it myself, in every window and on the phones, so a step someone ran by hand, or from a window where Run in Terminal does not show, finishes there (INF-14990).
-For completion `terminal` the card says the step completes when the command exits with status 0 or when the captain chooses I ran it myself, and Run in Terminal stays its default; for manual completion I ran it myself takes the place of the step's own label and is the default, unless the step names a site, whose crew's browser button is.
+Run here opens a terminal in the card itself, in every desktop window, on any computer the step names (`docs/terminals.md`, "A step in its card").
+Run here is the default in every window that draws it, and Run in Terminal stands beside it where that shows; a window offering only one of the two leads with that one (`terminalStepFor`).
+For completion `terminal` the card says the step completes when the command exits with status 0 or when the captain chooses I ran it myself.
+For manual completion I ran it myself takes the place of the step's own label until the command succeeded ("The last run"), and a window or phone that offers no run button leads with it.
+A step that names a site leads with its crew's browser button throughout.
 
 Run in Terminal shows only in a window in front of a computer the step names (`terminalStepFor`, `src/core/connection/terminalStepCompatibility.ts`):
 
 | Where the captain is | What the card offers | Why |
 | --- | --- | --- |
-| Infinitary's window on a named computer, or a view on the first mate's Mac when `this-mac` is named | Run in Terminal, I ran it myself, the command and Copy | The terminal opens where the captain sits. |
-| A window on another computer | The command, Copy, I ran it myself, where Run in Terminal opens it, and Run over SSH when the step names the first mate’s computer | An SSH session needs no terminal on either screen. |
+| Infinitary's window on a named computer, or a view on the first mate's Mac when `this-mac` is named | Run in Terminal, Run here, I ran it myself, the command and Copy | The terminal opens where the captain sits. |
+| A window on another computer | Run here, the command, Copy, I ran it myself, where Run in Terminal opens it, and Run over SSH when the step names the first mate’s computer | The terminal in the card reaches the computer the step names; an SSH session needs no terminal on either screen. |
 | A phone | The command, Copy, I ran it myself, and where to press | A phone runs no terminal step. |
+| A window from an Infinitary without Run here | Everything else its place offers | It draws no terminal (`src/shared/contract-changes/step-terminal-here.md`). |
 | A window from an Infinitary before this change | The command and I ran it myself, with no Run in Terminal, and with Copy only from a version that draws a marked block's Copy | It cannot read the step's `terminal` (`src/shared/contract-changes/terminal-step.md`). |
-| A named computer with no display of the person's own, or no terminal the app can find | Copy and I ran it myself, after a host line says no terminal opened | Nothing can show the command there. |
+| A named computer with no display of the person's own, or no terminal the app can find | Run here, Copy and I ran it myself, after a host line says no terminal opened | Nothing can show the command there; the card can. |
 
-The press is checked again before the card closes (`TerminalSteps.check`): the step must be the generation the card shows, the window must stand in front of one of its computers (`askedInFrontOf`, the same check the file change service's restart uses), and a computer that runs work must list the change; otherwise the card stays up and says where to press, or to update that computer.
+The press is checked again before the card closes (`TerminalSteps.check`):
+the step must be the generation the card shows,
+the window must stand in front of one of its computers (`askedInFrontOf`,
+the same check the file change service's restart uses),
+and a computer that runs work must list the change and be in reach;
+otherwise the card stays up and says where to press,
+to update that computer,
+or that it is out of reach.
+
+### The last run
+
+The step keeps how its command's last run ended (`CaptainAction.lastRun`), whichever of Run here, Run in Terminal and Run over SSH started it.
+Its card shows that run in the open,
+above the step's own words:
+the exit status or why nothing ran,
+where and when,
+and the last 20 lines the command printed in a block with Copy (`lastRunBlock`,
+`requiredActionCard.ts`).
+Those lines are plain text:
+a terminal's color and cursor codes are left out,
+a line drawn over itself shows as it ended,
+and a hidden character shows as one that was there (`lastLines`,
+`src/shared/terminalStep.ts`).
+A run over SSH brings back only its exit status, which the card says; the thread keeps the last 200 lines of every other run.
+A step filed again with the same command,
+computers,
+folder and version keeps its last run;
+with any other, and with a corrected command, it starts with none,
+since a run of another command says nothing of this one ("Correcting the command").
+Each end redraws an open card's body and buttons (`refreshRequiredActionWaiters`).
+
+A step with manual completion goes on after its command, so once a run of that command exits 0 its card asks for what is left.
+The step's own completion label comes back and leads,
+one Run again is left beside it,
+in the card where the window draws a terminal there and in the person's own otherwise,
+and a later run that fails does not take that back.
+Only the captain's word completes such a step.
+A run that failed or never started leaves the buttons as they were.
 
 ### Running from another computer
 
@@ -261,7 +323,7 @@ A step that did not run names its own reason (`adminResultSchema`, `src/shared/a
 | `changed` | The offer changed since the review, or the shell that signed in belongs to another account. |
 | `timeout` | That computer answered, but the sign-in did not finish, as when OpenSSH turns a computer away for a while after several refused sign-ins. |
 
-The same shell runs the command without standard input, so a command that needs an interactive terminal or whose sudo policy requires a terminal still needs the manual route.
+The same shell runs the command without standard input, so a command that needs an interactive terminal or whose sudo policy requires a terminal needs Run here or the manual route.
 
 After authentication the window checks it still controls the same first mate and asks that computer to check the exact offer again (`HomeAdminSteps`).
 The first mate checks the presenting card, generation, named computers and waits, and accepts a result only from the same paired computer for that outstanding run.
@@ -280,7 +342,15 @@ each with its own current offer (`docs/fseventsd.md`,
 
 ### Opening it
 
-The home opens the step itself when `this-mac` was pressed, and sends a computer that runs work the `inf:computer:terminal-step` order with the step's generation and a fresh run id (`startTerminalSteps`).
+The home opens the step itself when `this-mac` was pressed, and orders a computer that runs work to, with the step's generation and a fresh run id (`startTerminalSteps`).
+That order comes in two parts (`src/shared/contract-changes/step-terminal-opened.md`):
+a start,
+which answers once the step's own script started in a terminal there or why none did,
+and a wait for the end,
+which that computer's service holds and which is asked again after a lost link or a restart of the home (`StepRuns`,
+`askUntilEnded`).
+A start is never sent twice: when its answer is lost, the thread says only that the computer was asked, and for 30 seconds the home asks that computer what became of it.
+A computer on an older Infinitary takes the one order that answers only the end, so the thread says it was asked, never that a terminal opened.
 The opener writes a fixed wrapper, the command embedded as data, into a fresh private folder only the person can read, and hands it to the system's own opener, with no Apple Events, typed keys or administrator prompt of its own (`runInTerminal`, `src/core/terminalStep/opener.ts`):
 
 - A Mac opens the `.command` file through `/usr/bin/open`, which LaunchServices hands to the person's terminal for that kind of file.
@@ -290,18 +360,30 @@ The opener writes a fixed wrapper, the command embedded as data, into a fresh pr
   A command that needs elevation carries it in its own text, such as `Start-Process -Verb RunAs`.
   The terminal gets no module path, so Windows PowerShell builds its own, the person's own module folders included, as when they open it themselves; one handed down from PowerShell 7 would name PowerShell 7's own copies of the modules both ship, and Windows PowerShell cannot load its Security module from there (`docs/windows.md`, "Windows PowerShell").
   The wrapper starts with a UTF-8 byte-order mark, sets its console to UTF-8 and appends the output as UTF-8, since Windows PowerShell 5.1 reads a script without the mark in the system's code page.
-  Both ways of opening wait up to 30 seconds for the wrapper to write its pid or its status; with neither, the app reports that no terminal opened and the step's card comes back.
-  A stricter execution policy that stops PowerShell before the wrapper runs is one such case.
-  A PowerShell window that starts after that wait cannot write its pid into the folder and ends without running the command.
+
+On every system the word of the program that opens the terminal is never taken for an open terminal: only the wrapper's own mark in the folder, its process number in `pid`, is.
+Without one within 30 seconds,
+or once the opening program failed,
+the thread says no terminal opened and the step's card comes back;
+a PowerShell execution policy that stops the wrapper,
+and a terminal program that drops the file,
+are such cases.
+The app then takes `pid` itself (`givenUp`), and the wrapper creates `pid` only where none is, so of a window that starts at that moment and the app exactly one wins.
+A window that lost runs nothing and says it opened too late and to press the button on the card again.
+It reads its script and those words from the folder, so a run given up leaves its folder, and a later run removes the ones this account left more than two days ago (`removeLeft`).
 
 The wrapper is one function called on its last line, so the shell has read all of it before anything runs (`posixWrapper`, `powershellWrapper`).
 It prints the step's title, folder and version, refuses a folder that is missing, at another commit or with uncommitted edits before asking anything, prints the command and runs exactly that text in the person's login shell only after Return.
 End of input, a closed window or anything typed before Return runs nothing.
-The thread hears that it opened, then how it ended: the exit status and the last 200 lines of output, or why nothing ran; the private folder goes once the result is read.
+What is typed while the command runs, and the command did not read, is dropped before the closing prompt, so a second Return never closes the window before its result is read.
+The thread hears that it opened, then how it ended: the exit status and the last 200 lines of output, or why nothing ran; the private folder goes once that result is read.
 Exit 0 in a local terminal completes a step with completion `terminal` as “Ran in your terminal” (`TaskDeliveries.completeCaptainAction`); a card shown again during the run, by Show the card or once a wait set and cleared during it, comes down with it, as an observed completion's does.
 Any other outcome offers the step again, as It failed does; a non-zero exit and a folder that was not ready also wake the first mate once with the outcome (the `terminal-step` wake), while the captain's own no, a closed window or typed text, wakes no one.
 A terminal that ends with no word of its own, such as a killed one or a window closed without a hang-up signal, reads as a closed window before Return and as unknown once the command started; the wrapper's process number and a mark it leaves before the command tell the two apart.
-A run whose result can no longer arrive, because the app restarted while it waited, is offered again at the next start with an unknown outcome.
+A run whose result can no longer arrive,
+because the app that opened it restarted while it waited,
+is offered again at the next start with an unknown outcome;
+one another computer's service holds is waited for again.
 I ran it myself pressed while a run is still out, on the card Show the card puts up again, finishes the step on the captain's word, as "Confirmed by you", and the step keeps no run (`TaskDeliveries.completeCaptainAction`).
 When that run ends, a command that ran, or one the captain or its folder stopped before it ran, still says so in the thread, and nothing else happens: the step stays finished on the captain's word, its card stays down and no one is woken (`TerminalSteps.heard`).
 A terminal that never opened, a result that never came back and a run a restart lost add nothing, since their lines tell the captain what to do next.
@@ -312,9 +394,9 @@ A wait the first mate puts on the step while its run is out, such as work it nee
 
 `CardService` presents the first confirmation card and records its presented generation in one transaction.
 Its host button records manual completion of that generation in the closing interaction's transaction.
-A submitted stale or remounted offer refuses confirmation, a step's Decline or consequential merging before anything closes.
+A submitted stale or remounted offer refuses confirmation, Run in Terminal, a step's Decline or consequential merging before anything closes.
 The captain's own confirmation reads “Confirmed by you”, even for a terminal step.
-When exit 0 completes a terminal step, the record reads “Ran in your terminal” for a local run and “Ran over SSH” for an SSH run.
+When exit 0 completes a terminal step, the record reads “Ran in your terminal” for a local run, “Ran in its card” for Run here and “Ran over SSH” for an SSH run.
 Instructions are inert text; a confirmation runs nothing.
 Not now, the close control, navigation, replies and opening Devices do not complete the action.
 Deferred actions stay under Waiting on you in Tasks, with Show the card on the record.
@@ -375,7 +457,7 @@ The captain approved that the words stay correctable, with who corrected them an
 
 The first mate corrects them with `update_task revise_required_action`, a crewmate with its own `revise_required_action` output, and both go through `CardService.reviseRequiredAction` to `TaskService.delivery.reviseRequiredAction`.
 The writer names the requirement by its source task and action id, the generation it read, only the fields it changes, a reason, a stable operation id, and `same_action` true, declaring it is still the same intended action.
-Only the title, consequence, instructions and criterion change, and only on that requirement.
+Only the title, consequence, instructions and criterion change, and only on that requirement; its command has a section of its own, below.
 Its target, ids, source filing, prerequisites and completion mode stay, as do the other requirements of a shared action, its state (blocked, ready or deferred) and its card's thread.
 A different action is a cancellation and a new declaration instead.
 
@@ -389,6 +471,47 @@ A card on the stack shows the new words and generation at once, with a host line
 Under each requirement the card says where it came from and every correction in its small print: "Filed from …", then "Corrected by …: why".
 The writer verifies the right words itself on the target first, and never asks the captain to find them.
 `correct_required_action` stays separate: it reopens a mistaken confirmation, while a correction of the words reopens nothing.
+
+## Correcting the command
+
+A step's command can be wrong as its words can, and a person who must find, copy and check the right one by hand is doing the fleet's work.
+The captain approved that the first mate and any crewmate may put it right in place (INF-19812).
+
+The same `revise_required_action` takes the whole `terminal` in its patch, never a part of it, beside any words it corrects.
+One write gives it to every filing of the step that names a command, whichever filing the writer names (`withCommand`, `src/core/tasks/stepCommand.ts`).
+Everything "Correcting the words" says of the generation,
+the operation id and a refusal holds,
+so a press,
+an open prompt or a review over SSH from before the correction runs nothing and is told the step changed.
+A prompt open in the card keeps the command,
+folder,
+version and computers it showed rather than take corrected ones under the person's Return (`shownPress`,
+`src/renderer/src/terminals/stepTerminals.ts`).
+A correction is refused,
+and nothing is written,
+when the step has no command,
+when the command says nothing of where it runs,
+when it names a computer the first mate does not have,
+and while the command runs,
+naming the computer.
+
+**A running command never changes.**
+An author may file the step again with another command during a run.
+The step keeps the one that runs, holds the other (`CaptainAction.commandNext`) and takes it once the run ends, whose exit 0 then completes nothing (`afterRun`).
+A change's steps are checked when its merge card goes up and filed when it merges,
+with nobody to ask:
+where another task filed the shared step meanwhile with another command,
+the step keeps its own,
+and its timeline says so.
+
+**What the card says.**
+The card says in the open, under the command, that it changed: who corrected it and why, or which task filed the step again (`changeBlock`, `requiredActionCard.ts`).
+The one before stands in a fold, closed, with no Copy and no button that runs it.
+The newest change is the one the card says; the earlier ones stay in the small print, with who and why, and on the task's timeline.
+A filing carries no reason, so a step filed again names only its task.
+The first mate's read of the card gives each requirement's command and the computer a run is out on.
+
+`src/core/terminalStep/stepCommand.test.ts` plays every order of a filing and up to three more filings, corrections, presses and run ends on the real record, card and starts.
 
 ## Observed completion
 

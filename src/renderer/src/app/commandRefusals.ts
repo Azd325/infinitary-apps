@@ -1,5 +1,5 @@
 import { cardTakesReplies } from "@shared/cards";
-import { switches } from "@shared/firstMates";
+import { opensFirstMates } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CARD_CHOICE_COMMANDS,
@@ -98,6 +98,10 @@ export type WindowFacts = {
   dialogOpen: boolean;
   /** A call with the first mate is on or connecting. */
   onCall?: boolean;
+  /** The terminals view is the shown entry, on a terminal. */
+  terminalShown?: boolean;
+  /** Why the shown terminal's selection cannot be sent, null when it can. */
+  terminalSelection?: string | null;
   /** A call is on another device. */
   callElsewhere?: boolean;
   /** The open picture viewer offers Point at on its picture: the one command a viewer lets through. */
@@ -404,7 +408,7 @@ const REFUSALS: Readonly<
   "first-mates.open": (s) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
-      : !switches(s.firstMates ?? null)
+      : !opensFirstMates(s.firstMates ?? null)
         ? m.refuseOnlyOneFirstMate()
         : null,
   "project-focus.open": (s, facts) =>
@@ -684,6 +688,11 @@ const REFUSALS: Readonly<
   // Lists are read where the first mate lives, from any Mac.
   "models.check": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).
+  "terminal.open": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
+  "terminal.new": (s) => (s.recording ? m.refuseARecordingIsRunning() : null),
+  "terminal.end": (_s, facts) => (facts.terminalShown ? null : m.refuseNoTerminalIsShown()),
+  "terminal.send-selection": (_s, facts) =>
+    facts.terminalSelection === undefined ? m.refuseNoTerminalIsShown() : facts.terminalSelection,
   "devices.try-again": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
 };
 

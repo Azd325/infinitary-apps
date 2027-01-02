@@ -18,7 +18,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { awkwardWord } from "../../../tests/helpers/awkwardWords";
 import { mulberry32 } from "../../../tests/helpers/generatedCalls";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { gitSsh, HyperV, sshLaunch } from "../../../worker-environments/drivers/windows/hyperv.ts";
+import { gitSsh } from "../../../worker-environments/drivers/windows/gitForWindows.ts";
+import { HyperV, sshLaunch } from "../../../worker-environments/drivers/windows/hyperv.ts";
 import { WINDOWS_RUNTIMES } from "../../../worker-environments/drivers/windows/runtimes.ts";
 import { CONTAINER_RUNTIMES, isWindowsRuntime } from "../../shared/runsIn";
 import { configureGitRoute, hostEnv } from "../hostEnv";
@@ -100,7 +101,7 @@ describe.skipIf(process.platform !== "win32" || !RUNTIME)("a task in a Windows P
     const folder = join(root, "tasks", TASK);
     cwd = join(folder, "copy");
     mkdirSync(folder, { recursive: true });
-    await makeTaskClone({ cwd, repoDir: repo, branch: "inf/task", taskId: TASK });
+    await makeTaskClone({ cwd, repoDir: repo, branch: "inf/task", taskId: TASK, borrows: true });
     evidence = join(folder, "evidence");
     temp = join(folder, "temp");
     for (const one of [evidence, temp]) mkdirSync(one);
@@ -310,6 +311,40 @@ echo "$seen"`;
     expect(await here.copyInside(TASK)).toBeUndefined();
   });
 });
+
+// INF-25173's goal: a stop "ends the copy and removes the partial folder". On Windows a program that
+// has just ended can still hold its files open.
+it.skipIf(process.platform !== "win32" || !RUNTIME)(
+  "leaves nothing of a working copy that is stopped while Git makes it",
+  async () => {
+    const root = scratchDir("windows-stopped-");
+    const repo = join(root, "website");
+    mkdirSync(repo);
+    await git(repo, ["init", "--quiet", "-b", "inf/task"]);
+    writeFileSync(join(repo, "film.bin"), Buffer.alloc(64_000_000, "film"));
+    await git(repo, ["add", "-A"]);
+    const me = ["-c", "user.name=Crew", "-c", "user.email=crew@example.test"];
+    await git(repo, [...me, "commit", "--quiet", "-m", "base"]);
+    const folder = join(root, "tasks");
+    const made = join(folder, `.cloning-${TASK}`, "film.bin");
+    const stop = new AbortController();
+    const looks = setInterval(() => existsSync(made) && stop.abort(), 1);
+    await expect(
+      makeTaskClone({
+        cwd: join(folder, TASK),
+        repoDir: repo,
+        branch: "inf/task",
+        taskId: TASK,
+        borrows: true,
+        signal: stop.signal,
+      }),
+    )
+      .rejects.toMatchObject({ name: "AbortError" })
+      .finally(() => clearInterval(looks));
+    expect(readdirSync(folder)).toEqual([]);
+    expect(await git(repo, ["for-each-ref", "--format=%(refname)"])).toBe("refs/heads/inf/task");
+  },
+);
 
 const GUEST = new URL(`${pathToFileURL(resolve("worker-environments/drivers/windows/guest"))}/`);
 

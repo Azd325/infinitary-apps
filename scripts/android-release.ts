@@ -50,6 +50,10 @@ export function resolveRequest(env: Environment) {
   const move = env.MOVE ?? "none";
   // A replacement's own source, which android-fix-source.ts checks against main before anything is built.
   const fix = env.SOURCE ?? "";
+  if (env.IPHONE_SUBMISSION && (
+    !/^[1-9]\d*$/.test(env.IPHONE_SUBMISSION) || !Number.isSafeInteger(Number(env.IPHONE_SUBMISSION)) ||
+    move !== "none" || fix || env.HAND_UPLOAD === "true" || env.LISTING_RUN
+  )) throw new Error("An iPhone submission comment ID belongs only on a regular upload from main.");
   if (env.LISTING_RUN) {
     captureRun(env.LISTING_RUN);
     const build = [env.ANDROID_VERSION, env.BUILD, fix, env.THINGS_TO_TRY, env.REPLACES].some(Boolean) || env.HAND_UPLOAD === "true";
@@ -129,7 +133,7 @@ export const LISTING_LANGUAGES = [
   ["en-US", "en-US", "en"], ["ar", "ar", "ar"], ["cs-CZ", "cs-CZ", "cs"], ["de-DE", "de-DE", "de"],
   ["es-ES", "es-ES", "es"], ["fr-FR", "fr-FR", "fr"], ["ja-JP", "ja-JP", "ja"],
   ["ko-KR", "ko-KR", "ko"], ["pl-PL", "pl-PL", "pl"], ["pt-BR", "pt-BR", "pt-BR"],
-  ["ru-RU", "ru-RU", "ru"], ["vi", "vi", "vi"], ["zh-CN", "zh-Hans-CN", "zh-Hans"],
+  ["pt-PT", "pt-PT", "pt-PT"], ["ru-RU", "ru-RU", "ru"], ["vi", "vi", "vi"], ["zh-CN", "zh-Hans-CN", "zh-Hans"],
   ["zh-TW", "zh-Hant-TW", "zh-Hant"],
 ] as const;
 export const LISTING_LOCALES = LISTING_LANGUAGES.map(([locale]) => locale);

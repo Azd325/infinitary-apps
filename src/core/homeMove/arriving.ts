@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { mkdir, open, rm, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
-import { dirname, join, sep } from "node:path";
+import { dirname, join } from "node:path";
 import { LOCAL_DOOR_FOLDER } from "@shared/connection";
 import { PAIRING_LINK_ALSO_MAX } from "@shared/devices";
 import {
@@ -46,7 +46,7 @@ import { HOME_NUMBER_FILE, readHomeNumber, writeHomeNumber } from "../devices/ho
 import { writePrivate } from "../devices/identity";
 import { PairingAdded } from "../devices/pairingAdded";
 import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
-import { movedPath, pathRulesOf } from "../folderMove/pathRules";
+import { pathRulesOf } from "../folderMove/pathRules";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import { hostEnv } from "../hostEnv";
 import { findProgram } from "../integrations/providers/mcp/program";
@@ -82,6 +82,7 @@ import {
   undoHandOver,
 } from "./handOverJournal";
 import { heldFile, heldIn } from "./heldFile";
+import { forgetLeft, keepLeftToTell, type WorkLeft } from "./leftToTell";
 import { forgetMoved, keepMovedToTell } from "./movedToTell";
 import {
   type ManifestReader,
@@ -108,7 +109,7 @@ import {
 } from "./record";
 import { keepSignInsToAsk, SIGN_IN_AGAIN_FILE } from "./signInAgain";
 import { type FreeBytes, freeAt, oneDisk } from "./space";
-import { bringBackStartedWork, type WorkLeft } from "./startedWork";
+import { bringBackStartedWork, leftAtFirst } from "./startedWork";
 import { clearCutWrites, setFileAside, setProjectAside } from "./undoPlaced";
 
 export { ARRIVED_FILE, ARRIVING_FILE, arriveNeeds, arriveUnderWay } from "./arrivingState";
@@ -1070,6 +1071,7 @@ export class IncomingHomeMove {
       void this.setAtLogin(state.login.was);
       forgetMoved(homeData);
     }
+    if (state.left) await forgetLeft(homeData);
     // What a first mate wrote here is nowhere else; what only the move wrote, the old home still has.
     const written = mayBeWrittenOn(state);
     // Its database first: one a first mate still has open stays, and then so does all it works on.
@@ -1396,7 +1398,7 @@ export class IncomingHomeMove {
       }
       // The old home's paths in its own form: a Windows home's on Linux or a Mac, or back (#1550).
       const fromSep = pathRulesOf(manifest.from.userData).sep;
-      rewriteDatabases(homeData, [manifest.from.userData], homeData, fromSep);
+      const projectPaths = new Map<string, string>();
       // The new home asks for each sign-in the old one had: none crossed.
       if (manifest.signIns) keepSignInsToAsk(homeData, manifest.name, manifest.signIns);
       const projects: Parameters<typeof bringBackStartedWork>[0]["projects"][number][] = [];
@@ -1408,12 +1410,7 @@ export class IncomingHomeMove {
         state.copying = { pid, at: Date.now() };
         keep();
       };
-      // Where the record just placed names each project: one in the old data folder reads as here.
-      const recorded = manifest.projects.map(
-        ({ path }) => movedPath(path, [manifest.from.userData], homeData, fromSep) ?? path,
-      );
       for (const [index, project] of manifest.projects.entries()) {
-        const at = recorded[index] as string;
         this.steps.set(order.move, {
           phase: "clone",
           done: index + 1,
@@ -1422,20 +1419,22 @@ export class IncomingHomeMove {
         const { to, cloned } = await this.cloneProject(
           project,
           manifest,
-          recorded.filter((_, other) => other !== index),
           files,
           made,
           copying,
           this.fromCopy.has(order.move),
         );
+        projectPaths.set(project.path, to);
         projects.push({
           path: to,
           name: pathRulesOf(project.path).basename(project.path),
           cloned,
           remotes: project.remotes,
         });
-        if (to !== at) rewriteDatabases(homeData, [at], to, at === project.path ? fromSep : sep);
       }
+      // Resolve the original values: translating the data root first would lose the project
+      // path, and applying each clone in turn could mistake its suffix for another project.
+      rewriteDatabases(homeData, [manifest.from.userData], homeData, fromSep, projectPaths);
       if (this.fromCopy.has(order.move)) {
         state.left = await bringBackStartedWork({
           homeData,
@@ -1448,7 +1447,7 @@ export class IncomingHomeMove {
         }).catch((caught: unknown) => {
           // i18n-exempt: a line of the work log, never shown
           this.options.log(`could not bring back the started work: ${String(caught)}`);
-          return undefined;
+          return leftAtFirst({ manifest, projects });
         });
         keep();
       }
@@ -1467,6 +1466,8 @@ export class IncomingHomeMove {
         added.add(checked.at, checked.by, Date.now(), ownAddresses);
       }
       await this.handOver(order.move, state, keep);
+      // Before any start, this one or the one after a restart: whichever comes first says it.
+      if (state.left) keepLeftToTell(homeData, state.left);
       state.starting = true;
       const atLogin = this.options.homeAtLogin;
       // A takeover asks nothing of Start at login, and is no move to tell.
@@ -1542,16 +1543,14 @@ export class IncomingHomeMove {
   private async cloneProject(
     project: HomeMoveManifestHead["projects"][number],
     manifest: HomeMoveManifestHead,
-    others: readonly string[],
     files: string,
     made: (clone: string) => void,
     copying: (pid: number) => void,
     fromRemotes = false,
   ): Promise<{ to: string; cloned: boolean }> {
     let to = this.landingOfProject(project.path, manifest);
-    // A folder already there is never written over: the project lands beside it, and beside the
-    // path another project's record still names, whose own rewrite would take this one's tasks too.
-    for (let n = 2; existsSync(to) || others.includes(to); n++)
+    // A folder already there is never written over: the project lands beside it.
+    for (let n = 2; existsSync(to); n++)
       to = `${this.landingOfProject(project.path, manifest)}-${n}`;
     made(to);
     mkdirSync(dirname(to), { recursive: true });

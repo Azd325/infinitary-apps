@@ -2,6 +2,7 @@ import { FILE_ORDER_CHANNELS } from "@shared/files";
 import { LEFT_BEHIND_ORDER } from "@shared/leftoverPrograms";
 import { LOAD_ORDER, STOP_WAITING_ORDER } from "@shared/load";
 import { LOCAL_NOT_NOW_MS, LOCAL_YES_MS, type LocalYesVersions } from "@shared/localYes";
+import { personTerminalOrders } from "@shared/personTerminals";
 import { WORK_ORDER_CHANNELS } from "@shared/work";
 import {
   WORK_DOWNLOAD_ORDER,
@@ -14,14 +15,14 @@ import {
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createLocalYes, type LocalYes, localYesRefusalOf } from "./localYes";
-import { gateHomeOrder } from "./localYesOrders";
+import { gateHomeOrder, gateTerminalUse } from "./localYesOrders";
 
 /**
  * The rule (INF-10846's approved plan; docs/managed-policy.md, "A yes on
  * this computer"): on a computer whose own policy sets
  * `requireLocalApproval`, no order from its home that opens a crew
- * conversation or gives one words, reaches a file, or replaces Infinitary
- * there runs until the person at that computer said yes to that home; an
+ * conversation or gives one words, reaches a file, opens a terminal, or
+ * replaces Infinitary there runs until the person at that computer said yes to that home; an
  * update runs only on a yes to that very update, naming its two versions,
  * and that yes is spent by it; while the policy does not ask, and for every
  * other order, nothing waits.
@@ -31,9 +32,13 @@ import { gateHomeOrder } from "./localYesOrders";
  * off and each state the yes can be in for the asking home: none, its own
  * yes, a yes for another device only, its yes run out, a Not now still
  * holding and one run out, a yes ended early, an update yes for these
- * versions and for another pair, and an update yes already spent. The
- * expected answer is worked out here from the rule's sentences: which orders
- * wait is typed below by name, never read from the gate's own list.
+ * versions and for another pair, and an update yes already spent.
+ * Reading, typing in and sizing a terminal the person opened hold to the same
+ * yes: they share their channels with a step's terminal, which waits for none,
+ * so the computer asks `gateTerminalUse` for them, checked here over the same
+ * states. Listing and ending a terminal never wait.
+ * The expected answer is worked out here from the rule's sentences: which
+ * orders wait is typed below by name, never read from the gate's own list.
  */
 
 /** The orders the rule names, typed from its words. */
@@ -54,11 +59,15 @@ const UPDATES = [
   "inf:package:install",
 ];
 
+/** A terminal there is a shell of that computer's account; listing or ending one reaches nothing in it. */
+const TERMINALS = ["inf:computer-terminal:open"];
+
 /** Every order a home sends a computer that runs work. */
 const EVERY_ORDER = [
   ...new Set([
     ...WORK_ORDER_CHANNELS,
     ...FILE_ORDER_CHANNELS,
+    ...Object.keys(personTerminalOrders),
     WORK_UPDATE_ORDER,
     WORK_RESTART_ORDER,
     WORK_DOWNLOAD_ORDER,
@@ -171,13 +180,17 @@ function reach(state: YesState, required: boolean): LocalYes {
 function expected(channel: string, state: YesState, required: boolean): boolean {
   if (!required) return true;
   if (UPDATES.includes(channel)) return state === "update-yes";
-  if (SESSION.includes(channel) || FILES.includes(channel)) return state === "yes";
+  if ([...SESSION, ...FILES, ...TERMINALS, USE].includes(channel)) return state === "yes";
   return true;
 }
 
+const USE = "using an open terminal";
+
 function runs(yes: LocalYes, channel: string): boolean {
   try {
-    gateHomeOrder(yes, channel, { ...HOME, versions: VERSIONS });
+    const home = { ...HOME, versions: VERSIONS };
+    if (channel === USE) gateTerminalUse(yes, home);
+    else gateHomeOrder(yes, channel, home);
     return true;
   } catch (caught) {
     if (!localYesRefusalOf(caught)) throw caught;
@@ -194,7 +207,7 @@ describe("no order that drives a computer runs there without its person's yes", 
     let cases = 0;
     for (const required of [true, false])
       for (const state of STATES)
-        for (const channel of EVERY_ORDER) {
+        for (const channel of [...EVERY_ORDER, USE]) {
           cases += 1;
           const ran = runs(reach(state, required), channel);
           const should = expected(channel, state, required);
@@ -202,7 +215,7 @@ describe("no order that drives a computer runs there without its person's yes", 
             wrong.push(`${channel} ${state} policy ${required ? "on" : "off"}: ran ${ran}`);
         }
     expect(wrong).toEqual([]);
-    expect(cases).toBe(2 * STATES.length * EVERY_ORDER.length);
+    expect(cases).toBe(2 * STATES.length * (EVERY_ORDER.length + 1));
   });
 
   it("knows every file order a home can send", () => {

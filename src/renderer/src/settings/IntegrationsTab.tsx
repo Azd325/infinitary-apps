@@ -36,6 +36,7 @@ import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shar
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ChipLead } from "../accounts/BrandMark";
 import { choicesForUseOn, UseOnPanel, useUseOnProjects } from "../accounts/UseOnPanel";
+import { sendForAnswer } from "../app/predictedCards";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
@@ -49,6 +50,7 @@ import {
   CloudRemoveConfirm,
   CloudRowDetail,
   CloudSetup,
+  CloudUnable,
 } from "./CloudIntegration";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
@@ -93,6 +95,7 @@ import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from 
 import { McpCommandEditor } from "./McpCommandEditor";
 import { type McpLeftover, mcpLeftover, mcpLeftoverWords } from "./mcpLeftover";
 import { OutsideDataRow } from "./OutsideDataRow";
+import { OwnChromeSection } from "./OwnChromeSection";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -727,7 +730,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       return;
     }
     void ask(rowAt(row, "other"), async () => {
-      const { id, view: next } = await answer();
+      const { id, view: next } = await sendForAnswer(answer);
       if (id) setOpen(id);
       take(next);
     });
@@ -750,7 +753,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   // The tasks' work comes home before the row goes, which can take long and can be refused.
   const removeCloud = (id: string) => {
     setCloudRemoving(null);
-    void ask(rowAt(id, "remove"), () => window.infinitary.integrations.remove(id).then(take));
+    void ask(rowAt(id, "remove"), () =>
+      sendForAnswer(() => window.infinitary.integrations.remove(id)).then(take),
+    );
   };
 
   const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
@@ -1026,6 +1031,11 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         {isCloudRow(integration) && integration.health === "needs_reauth" && (
           <CloudNewKey row={integration} onView={take} />
         )}
+        {isCloudRow(integration) &&
+          integration.noSandboxes &&
+          integration.health !== "needs_reauth" && (
+            <CloudUnable row={integration} unable={integration.noSandboxes} onView={take} />
+          )}
         {isCloudRow(integration) && cloudRemoving === integration.id && (
           <CloudRemoveConfirm
             row={integration}
@@ -1050,7 +1060,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
               onAllow={(repoIds) =>
                 void ask(rowAt(integration.id, "allow"), async () => {
                   const request = { ask: "allow" as const, ids: [integration.id], repoIds };
-                  take((await window.infinitary.integrations.cloud(request)).view);
+                  take(
+                    (await sendForAnswer(() => window.infinitary.integrations.cloud(request))).view,
+                  );
                   setCloudAllowing(null);
                 })
               }
@@ -1163,10 +1175,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                 focusWithRing(editing.trigger);
               }}
               onSave={async (runs, expected) => {
-                const next = await window.infinitary.integrations.configure(integration.id, {
-                  runs,
-                  expected,
-                });
+                const next = await sendForAnswer(() =>
+                  window.infinitary.integrations.configure(integration.id, { runs, expected }),
+                );
                 if (!next.refreshPending) take(next);
                 setError(next.refreshPending ? m.integrationsMcpEditRefreshPending() : null);
               }}
@@ -1681,6 +1692,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       />
       {/* What task browsers may reach beyond public websites (docs/task-browser.md). */}
       <PrivateSitesSection />
+      <OwnChromeSection />
       {(kept.length > 0 || inbox) && (
         // A section is 32 above, and the tab's column already spaces each child by 12.
         <div data-integrations-data="" style={{ marginTop: `calc(${SECTION_GAP} - ${ROW_GAP})` }}>
@@ -1694,7 +1706,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
           )}
           {inbox && (
             <InboxDeleteRow
-              onDelete={() => window.infinitary.integrations.remove(inbox.id).then(take)}
+              onDelete={() =>
+                sendForAnswer(() => window.infinitary.integrations.remove(inbox.id)).then(take)
+              }
             />
           )}
         </div>

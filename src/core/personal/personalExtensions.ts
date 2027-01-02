@@ -255,6 +255,8 @@ export class PersonalExtensions {
   private generation = 0;
   private refreshing: Promise<void> | null = null;
   private refreshAgain = false;
+  /** The start's own pass over the panels is done. */
+  private started = false;
   /** The workspace's git writes, one at a time (`serialWrite`). */
   private writes: Promise<unknown> = Promise.resolve();
   private lastSnapshot: PersonalSnapshot = { extensions: [] };
@@ -358,8 +360,19 @@ export class PersonalExtensions {
     options.store.setSliceCap(
       (slice) => service.ownerOf(slice)?.granted.storage?.kv.maxBytes ?? PERSONAL_STORE_MAX_BYTES,
     );
+    // Heard before any panel loads: one that ends while the others still load is marked as ended.
+    if (options.runtimes) {
+      service.unsubscribe.push(
+        options.runtimes.onStop((runtime, stop) => service.stoppedRuntime(runtime, stop)),
+        // The refresh starts it, and its panel reads as starting again until that start answers.
+        options.runtimes.onStartAgain(() => void service.refresh()),
+      );
+    }
     if (service.enabled) await service.activate();
     else await service.offered.readResting();
+    service.started = true;
+    // One may have ended since that pass sent its list.
+    service.pushIfChanged();
     if (options.integrations) {
       service.events = new PanelEvents({
         panels: () => service.listening(),
@@ -380,8 +393,6 @@ export class PersonalExtensions {
       options.tasks.onChange(() => service.pushIfChanged()),
       options.panelAsks?.subscribe(() => service.pushIfChanged()) ?? (() => {}),
       ...service.reads.watch(() => service.pushIfChanged()),
-      options.runtimes?.onStop((runtime, stop) => service.stoppedRuntime(runtime, stop)) ??
-        (() => {}),
     );
     return service;
   }
@@ -439,10 +450,13 @@ export class PersonalExtensions {
       this.refreshAgain = false;
       this.offered.rest();
       this.unloadAll();
+      this.options.runtimes?.endWaits();
       this.push();
       if (this.refreshing) await this.refreshing;
       if (!this.enabled && !this.disposed) {
         this.unloadAll();
+        // One whose process ended while that pass was loading it began a wait of its own.
+        this.options.runtimes?.endWaits();
         await this.offered.readResting();
       }
       return;
@@ -1341,6 +1355,8 @@ export class PersonalExtensions {
           parsed: next.parsed,
         });
         const wanted = generation === this.generation;
+        // It ended while this pass read the panel's files: starting it again says why it cannot.
+        if (next.server?.state === "stopped") next.server = null;
         if (wanted && (compiled.hash !== next.serverHash || !next.server)) {
           next.server?.dispose();
           next.server = null;
@@ -1511,9 +1527,10 @@ export class PersonalExtensions {
       if (entry.server !== runtime) continue;
       entry.server = null;
       entry.stopped = stop;
-      this.log(`personal: ${entry.id}: ${stoppedLine(stop)}`);
     }
-    this.pushIfChanged();
+    this.log(`personal: ${runtime.identity.id}: ${stoppedLine(stop)}`);
+    // The first pass pushes every panel at once, as it ends.
+    if (this.started) this.pushIfChanged();
   }
 
   /**
@@ -1661,7 +1678,8 @@ export class PersonalExtensions {
         : {}),
       ...this.askLines(entry),
       ...this.reads.lines(entry),
-      ...(entry.stopped
+      // Nothing to say or press while the app starts it again by itself.
+      ...(entry.stopped && !entry.stopped.startsAgain
         ? {
             stopped: {
               reason: entry.stopped.reason,

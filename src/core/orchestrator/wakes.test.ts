@@ -169,6 +169,11 @@ describe("renderWake", () => {
       idleNudge(false, undefined, true),
       idleNudge(false, undefined, false, [], true),
       idleNudge(false, undefined, false, [], false, false, stop),
+      idleNudge(false, note, false, [], false, false, stop, {
+        hold: "5d1e9c07",
+        demand: { cpu: 4, memoryBytes: 12 * 1024 ** 3 },
+        ahead: 3,
+      }),
     ];
     expect(forms.filter((nudge) => !isIdleNudge(renderWake(nudge)))).toEqual([]);
     const card = { id: "card-t1-answer", title: "The answer" };
@@ -385,7 +390,9 @@ describe("renderWake", () => {
       providerCutOffWake(account, { class: "signed_out", since: 5 }, tasks),
     );
     expect(signedOut).toContain(paused);
-    expect(signedOut).toContain("until the captain signs in again;");
+    expect(signedOut).toContain(
+      "until the captain signs in again on the app's own card, so ask on none of yours;",
+    );
     const spent = providerCutOffWake(
       account,
       { class: "no_headroom", since: 5, resetsAt: Date.parse("2026-09-27T18:00:00Z") },

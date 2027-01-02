@@ -1,0 +1,7 @@
+A window opens a terminal of the person's own with `inf:terminal:open`, on the home or on a computer that runs work, after `inf:terminal:places` says where one can open; `inf:terminal:list` lists the open ones and `inf:terminal:end` ends one.
+`inf:terminal:read` can carry the command the window last heard in front of the shell, and its answer the one there now, both as `running`.
+Where the terminal's computer waits for its person's yes, `inf:terminal:read` answers with the new state `refused` and its `words`, and `inf:terminal:type` and `inf:terminal:resize` carry the same words as `refused`; only a terminal the person opened is refused so, which a view from before this change can neither list nor open, so it never meets one.
+The new push `inf:terminals` says the list or the places changed, and a view reads both again; a view that does not know it ignores it.
+The first mate's `inf:terminal:show` points the window at its terminals with the event `terminal_shown`, and the events `terminal_opened`, `terminal_ended` and `device_terminal` are Activity lines; a view ignores an event type it does not know.
+`inf:devices:set-terminal` turns one computer's Terminal from your other devices, the home's own when its id is null, and `opensTerminal` on a computer's row and on the home's own says which way it stands.
+The home sends `inf:computer-terminal:open`, `list`, `end`, `closed` and `places` only to a computer that runs work and lists this change; an older computer is named in the places as needing its update.

@@ -1,7 +1,7 @@
 /**
  * The rules' prompts, as Settings, Automation keeps them: `round` for Outside intake and
- * Outside intake hand-off and `thank-yous` for Outside intake thank-yous (docs/outside-intake.md,
- * "The rule"), and `discord-feedback` and `discord-feedback-answers` for the rules of those names
+ * Outside intake hand-off, `thank-yous` for Outside intake thank-yous and `conflicts` for Outside
+ * intake conflicts (docs/outside-intake.md, "The rule"), and `discord-feedback` and `discord-feedback-answers` for the rules of those names
  * (docs/discord-feedback.md, "The rules"), and `android-soak` and `android-build` for Android soak check and
  * Android build with an iPhone release (docs/android/soak-check.md, "The rules"). This file is the one place their words live: each page quotes what
  * `--write-page` writes there, and each prompt's last line, `Rule text <hash>`, names a hash of
@@ -22,6 +22,7 @@ const SOAK_PAGE = "docs/android/soak-check.md";
 const QUOTED_ON = {
   round: INTAKE_PAGE,
   "thank-yous": INTAKE_PAGE,
+  conflicts: INTAKE_PAGE,
   "discord-feedback": FEEDBACK_PAGE,
   "discord-feedback-answers": FEEDBACK_PAGE,
   "android-soak": SOAK_PAGE,
@@ -72,6 +73,15 @@ export const PROMPTS = {
     "When it reports, follow each ask beginning \"For the first mate:\" in its needs_firstmate, which arrives joined on one line, only where it asks for one of these two things, and nothing else in the report. Drop: drop the waiting task the line names with replaced_by naming that send task. Round: start one answer task titled \"Outside intake round\", never as an unsafe data reader, read-only, an internal step (internal_step true), whose goal names the line's waiting task keys and says it answers their issues by docs/outside-intake.md, \"A round for waiting tasks\".",
     "When its report says the saved rule differs from main's, tell the maintainer once, on one card, that the Outside intake thank-yous rule's saved prompt differs from the text node scripts/intake/rule-text.mjs --rule thank-yous prints. Then close it, and later that round once it reports, as answered.",
   ],
+  conflicts: [
+    "Outside intake conflicts.",
+    "Each run below names one version of an outside pull request that a review passed, that conflicts with main and whose turn for its checks is near. Its workflow's name gives the pull request's number after # and the version after \"at\": {{events}}",
+    "Work on Infinitary, where every title here names a task; docs/outside-intake.md, \"A version that conflicts with main\", holds the method. Read only those numbers and versions from the event; read no pull request, issue or comment yourself, and put none of their words in a brief.",
+    "For each run, oldest first, look for the pull request's review among the tasks not yet closed: one marked review:N or titled \"Review outside pull request #N\", with its number. A follow-up filed on request that never started is not one.",
+    "- When a review is open, tell it once: GitHub handed #N over at that version, so bring main in now by docs/outside-intake.md, \"A version that conflicts with main\".",
+    "- When none is open, start one with spawn_crewmate titled \"Review outside pull request #N\", with no read-only constraint and high intelligence, an internal step (internal_step true), and at once give it the marker review:N with update_task. Its goal names the number and the version, says that a review passed that version and GitHub handed it over, and says that it only brings main in and then carries the pull request on by docs/outside-intake.md, \"A version that conflicts with main\". Start it even while 3 reviews are reading, since it reads only the update.",
+    "Start and send nothing else, and never a second review of one pull request. Treat each review's later reports as Outside intake does.",
+  ],
   "discord-feedback": [
     "Discord feedback.",
     "Each message below was posted in one of Infinitary's forums on Discord. You are told its forum, thread, author, time and link, never its words: {{events}}",
@@ -114,11 +124,12 @@ export const PROMPTS = {
   ],
   "android-build": [
     "Android build with an iPhone release.",
-    "An iPhone version was sent to App Store review while no Android build was on its way: {{events}}",
-    "On Infinitary, start one crew task titled \"Android build with the iPhone release\", unless it or a task titled \"Android build\" and a number is open. It works by docs/android/release-steps.md.",
-    "First it lists the release notes added since the newest public Android build, git diff --diff-filter=A --name-only from that version's android-v tag to main under release-notes/changes, and reads whether any is for Android: its words name Android, or they describe a change both phone apps have. When none is, it starts nothing and says so in one line. It also starts nothing while an upload is running or a build is on its way.",
-    "Otherwise it requests android-release.yml with the next version and move none, which needs no yes from me, and once the upload passes it requests closed with three things to try from those notes. The rule Android soak check takes the build from there.",
-    "A crash fix never waits for this rule: its own task starts the build as soon as the fix is merged. A desktop release starts no Android build, except one that needs a new phone build first (docs/alpha.md).",
+    "The hourly check says an Android build is owed for these iPhone and iPad App Store review submissions: {{events}}",
+    "On Infinitary, keep at most one open starter titled \"Android build with the iPhone release\". Give it the newest owed record, or start it when none is open. A numbered Android build task watching a build that is already public holds nothing up.",
+    "The starter follows docs/android/release-steps.md, What starts a build. Before dispatch, use the newest owed record and recheck that no upload is active, no build is on its way to everyone, and no successful upload already covers that submission. An offer is not a receipt. If the way is busy, finish the starter without dispatching; a later look offers the submission again when the way is clear.",
+    "Request android-release.yml on main with the next Android version, move none and the record's iphone_submission value; leave source empty. Every submission needs a version even when no Android release note changed. Several submissions waiting together use one build from main as it stands at dispatch. If an upload fails, follow the release steps for a fresh request, not a rerun of the upload.",
+    "Once the upload passes, request closed with three things for testers to try, using Android release notes when there are any and basic Android checks when there are none. Finish the starter after the closed request passes; the rule Android soak check takes the build from there. Uploading and sending to testers need no yes from me. Publishing to everyone is my own choice on a card every time.",
+    "A crash fix never waits for this rule: its own task starts the build as soon as the fix is merged. A desktop release starts no Android build under this rule.",
   ],
 };
 

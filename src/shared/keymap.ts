@@ -499,8 +499,9 @@ export function chordsOverlap(a: KeyChord, b: KeyChord): boolean {
   const key = (chord: KeyChord) =>
     /^[a-z]$/i.test(chord.key) ? chord.key.toLowerCase() : chord.key;
   if (key(a) !== key(b)) return false;
-  const exactShift = LETTER.test(key(a)) || a.key.length > 1;
-  // A typed character without Shift in its chord is that character, Shift or not.
+  const exactShift =
+    LETTER.test(key(a)) || a.key.length > 1 || a.shift === false || b.shift === false;
+  // A typed character whose chord says nothing of Shift is that character, Shift or not.
   return exactShift
     ? (a.shift === true) === (b.shift === true)
     : (a.shift === true) === (b.shift === true) || a.shift !== true || b.shift !== true;

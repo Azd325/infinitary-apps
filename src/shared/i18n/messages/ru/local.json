@@ -31,6 +31,7 @@
   "localYesNotNow": "Не сейчас",
   "localYesRefusedOn": "«Не сейчас», — ответил человек за компьютером {computer}.",
   "localYesSession": "Открывать здесь разговоры экипажа и отправлять им сообщения",
+  "localYesTerminal": "Открыть терминал на этом компьютере и работать в нём",
   "localYesTitle": "{device} просит доступ к этому компьютеру",
   "localYesUpdate": "Обновить Infinitary здесь с {from} до {to}",
   "localYesUpdateThere": "Infinitary там остаётся прежним, пока человек за этим компьютером не разрешит это обновление.",

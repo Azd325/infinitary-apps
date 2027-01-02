@@ -8,10 +8,11 @@ import {
 import type { BatchesOptions } from "./batches";
 import { batchStatus, nextBatchAt, type Standing, standing } from "./line";
 import { memberName } from "./merge";
+import { letsGo } from "./mergedTask";
 
 /** What a change's place reads of `Batches`, the record's owner. */
 export type PlacesOwner = {
-  options: Pick<BatchesOptions, "live" | "mergeWait" | "name" | "now" | "repos">;
+  options: Pick<BatchesOptions, "live" | "mergeWait" | "name" | "newestApproved" | "now" | "repos">;
   record: (repoId: string) => BatchRecord;
 };
 
@@ -25,7 +26,8 @@ export function changeStanding(
   taskId: string,
   head: string,
 ): Standing | undefined {
-  const place = standing(owner.record(repoId), taskId, head, (id) => !owner.options.live(id));
+  const record = owner.record(repoId);
+  const place = standing(record, taskId, head, letsGo(owner.options, record));
   if (place?.state !== "waiting") return place;
   const name = (id: string) => owner.options.name?.(id) ?? id;
   if (place.behind) {
@@ -58,7 +60,7 @@ export function changeStatus(
   head: string,
 ): BatchStatus | undefined {
   const place = owner.standing(repoId, taskId, head);
-  // No batch carries an outside pull request that merges alone, so it has no batch check.
+  // No batch carries a reviewed pull request that merges alone, so it has no batch check.
   if (!place || (place.state === "left-out" && place.alone)) return undefined;
   // A loop of waits, or a task out of the line it waits behind, is why it cannot go, ahead
   // of a gap or a pause, which would hide it.

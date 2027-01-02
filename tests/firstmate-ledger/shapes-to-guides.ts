@@ -24,9 +24,9 @@ export default [
     says: "from_card: card id whose captain choice asked this move.",
   },
   {
-    rule: "correcting a required action's words names its filing, the generation read and only the words that change",
+    rule: "correcting a required action names its filing, the generation read and only what changes",
     home: { guide: "required-actions" },
-    says: "takes {source, action_id and expected_generation: the filing's source, its action id and the generation, as a tasks card read of its card lists them; patch: only the words that change, {title?, consequence?, instructions? (the whole new list), criterion?}; reason: why the old words were wrong;",
+    says: "takes {source, action_id and expected_generation: the filing's source, its action id and the generation, as a tasks card read of its card lists them; patch: only the words that change, {title?, consequence?, instructions? (the whole new list), criterion?, terminal? (the whole new command, as a step declares it, for every filing of the step; none changes while it runs)}; reason: why the old ones were wrong, which the card shows for a command;",
   },
   {
     rule: "revise_required_action names the guide that spells it",

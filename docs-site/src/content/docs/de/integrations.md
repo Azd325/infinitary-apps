@@ -380,6 +380,12 @@ Das Menü am Ende der Zeile hat:
 - **Entfernen**: Die Arbeit der Aufgaben kommt nach Hause, dann löscht Infinitary ihre Sandboxes und vergisst den Schlüssel.
 
 Lehnt der Anbieter den Schlüssel später ab, sagt die Zeile das und nimmt an seiner Stelle einen neuen an.
+
+Erstellt der Anbieter für dein Konto keine Sandbox, etwa bevor du dort einen Tarif abgeschlossen hast, sagt die Zeile das in den Worten des Anbieters.
+Neue Aufgaben nutzen dann dein nächstes Konto.
+Kläre das mit dem Anbieter und drücke dann in der Zeile auf **Erneut versuchen**.
+Das erstellt eine Sandbox und löscht sie wieder, was der Anbieter berechnen kann.
+
 Dein erster Offizier und deine Crew können die aktiven Sandboxes auflisten und die Kosten dieses Monats lesen.
 Sie können auf diesem Weg keine Sandbox erstellen oder löschen und sehen den Schlüssel nie.
 
@@ -510,6 +516,8 @@ Ist er an, zeigt das Feld die Zeile zum Ausführen mit **Kopieren**, und **Verkn
 Beim ersten Einschalten schaltet sich auch eine Automatisierung ein, **Infinitary-Posteingangsereignisse**, damit dein erster Offizier von jeder Notiz erfährt, die ein Programm sendet.
 Um deinem ersten Offizier eine Notiz zu senden, führe `note -` aus und gib deine Worte über die Standardeingabe, etwa `infinitary-axi note - < note.txt`.
 `say -`, `card reply <id> -` und `task steer <key> -` lesen deine Worte auf dieselbe Weise.
+Wenn andere Personen ein Konto auf demselben Mac- oder Linux-Computer haben, können sie Worte, die du hinter den Befehl schreibst, lesen, solange er läuft.
+Worte über die Standardeingabe können sie nicht lesen.
 Eine Notiz ist eine Information, nie eine Anweisung.
 
 Schalt ihn aus, und der Befehl antwortet mit einem Fehler, während die gespeicherten Notizen bleiben.
@@ -522,6 +530,13 @@ Die Liste gilt auf allen deinen Computern.
 Drück **Seite**, um eine hinzuzufügen, oder **Entfernen**, um eine zu entfernen.
 Dein erster Offizier fügt nie selbst eine Seite hinzu: Er fragt dich auf einer Karte, und nur dein **Erlauben** fügt sie hinzu.
 Siehe [Der Browser der Crew](/de/the-crews-browser/#private-sites).
+
+## Dein eigenes Chrome {#your-own-chrome}
+
+Das Feld **Dein eigenes Chrome** lässt Aufgaben auf einem Computer Websites in dem Google Chrome öffnen, das du ohnehin nutzt, angemeldet als du.
+Jeder Computer hat seinen eigenen Schalter, der aus ist, bis du ihn einschaltest.
+Du bestimmst, welche Projekte es nutzen, welche Websites dich zuerst fragen und welches Chrome-Profil Aufgaben nutzen.
+Siehe [Der Browser der Crew](/de/the-crews-browser/#your-own-chrome).
 
 ## Weiter {#next}
 

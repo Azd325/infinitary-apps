@@ -95,6 +95,9 @@ Construct `TaskService` only while the fixture app is stopped: its constructor p
 A poll against a running app uses typed IPC or an existing reader, never a new `TaskService`.
 `dependency-wait.spec.ts` constructs its service before launch and keeps its observation connection under `PRAGMA query_only` while the app runs; only the offline recovery setup may write.
 This guard catches accidental observer writes directly, rather than waiting for a database-lock race under parallel load.
+A journey that reads a crewmate's report waits for the report's own words (`reportedTask` in `tests/e2e/crewReport.ts`),
+never for the task's first idle alone:
+a command past the shell's limit (`SYNC_CAP_MS`) ends the turn without a word until its job exits.
 
 ## Context and feed assertions
 
@@ -191,6 +194,9 @@ Playwright emulates a focused window for the hidden window's main frame alone, a
 `launchApp` turns the same emulation on for each such frame as it commits a page, so the frames hold focus the way a shown, focused window gives it.
 A card body's page reports no navigation, so it gets none, and Playwright's keyboard focuses the window with every key, as the window coming forward does.
 A card's page the stage prepares while the keyboard is in another page therefore gives the window's focus to the window's own page at the next key, and the app gives it back (`docs/keyboard.md`, "Cards and frames"), but that key can be lost.
+`pressKey` and `pressKeyTakingFrame` (`tests/e2e/windowKeys.ts`) keep a prepared card's page from giving that focus away for as long as their press takes,
+so a press on a Tasks row whose card is prepared goes through them,
+never through `page.keyboard` after a focus of its own.
 That focus also reaches a card's page apart from the key that brings it, and on Linux the key can arrive first, while the page's `document.hasFocus()` is still false.
 The frame's bridge offers the window a key only while its page holds focus (`src/shared/plugins/frameScript.ts`), so a journey whose key a card's page is to offer back to the window first gives that page the window's focus with `frameHoldsWindowFocus(target)` (`tests/e2e/windowKeys.ts`), which returns once the page holds it (`tests/e2e/not-typing-keys.spec.ts`).
 Playwright's mouse takes the window's focus too: a move while the keyboard is in a frame puts focus on the window's own page, and the app gives it back to that frame.
@@ -519,7 +525,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Together they put speech in the helper on every computer the suite runs on, so dictation is offered under a virtual screen on Linux arm64 too, whose library lists no graphics provider and would leave the answer to the window's own adapter.
   A spec names `absent` in `env` to see dictation hide, and a check with the real model on disk passes `useAppVoiceHelper` to run the app's own helper on this computer's library (`voice-freeze.check`).
   A voice journey presses the dictation key and reads its words through `tests/e2e/dictation.ts`: right ⌥ on a Mac and right Ctrl on Linux, from `desktopConventions`.
-  `INFINITARY_MEMORY_PRESSURE=normal` stands in macOS's memory pressure level, so a loaded Mac running the suite never wakes a journey's first mate about its own memory, which with no signed-in model puts up a sign-in card the journey never asked for (INF-2108); a spec names another level in `env`.
+  `INFINITARY_MEMORY_PRESSURE=normal` stands in the computer's memory pressure level,
+  so a loaded computer running the suite never wakes a journey's first mate about its own memory,
+  which with no signed-in model puts up a sign-in card the journey never asked for (INF-2108);
+  a spec names another level in `env`.
   The journey runner's setup (`tests/e2e/globalSetup.ts`) names it too for a work computer's helper a spec runs in its own process, so that helper's resources are stand-ins as well: it starts no crew groups, which on a Linux runner would set the runner's own crew slice (`startCrewWatch`, `tests/e2e-worker-crew-groups.test.ts`).
   `INFINITARY_DISK_FREE_GIB=200` stands in every disk's free space, in the launched app and, through `tests/e2e/globalSetup.ts`, in a work computer's helper a spec runs in its own process, so a nearly full computer running the suite never puts a Disk low line among the Activity lines a journey counts, nor wakes its first mate about the disk; a spec names another amount in `env`.
   `INFINITARY_COMPUTER_SIZE=16gb/8` stands in the computer's memory and processors, so every runner runs the four task browsers a 16 GB computer does, where a small runner's own size would allow one or two (`docs/task-browser.md`, "What a crewmate has"); a spec names another size in `env`.

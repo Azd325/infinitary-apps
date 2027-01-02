@@ -113,6 +113,7 @@ El tablero nunca fusiona nada: una fusión solo ocurre en la tarjeta de fusión 
 Un tripulante puede detener su propia tarea cuando las instrucciones del proyecto, una comprobación o tus palabras dicen que se pause antes de que siga su revisión.
 La tarea vuelve a Pendientes, y su estado dice quién la detuvo y por qué.
 Nada vuelve a revisión hasta que presiones **Iniciar**, o tu primer oficial la inicie por tus palabras o cuando se haya resuelto lo que esperaba.
+La detención también termina cualquier aprobación de fusión dada antes, así que nada se fusiona hasta que vuelvas a hacer clic en Fusionar; una fusión ya enviada al sitio que aloja tu proyecto aún puede completarse.
 Su **Actividad** dice quién la volvió a iniciar y por qué.
 
 ## La tarjeta de una tarea {#a-tasks-card}

@@ -136,7 +136,7 @@ export const HOLDS = {
     level: "soft",
     restsOn: "consent",
     name: "the open question card",
-    way: "the first mate has read the captain's answer on that card, the captain types their own words, or the first mate withdraws the card, and the first mate starts the task again",
+    way: "the first mate has read the captain's answer on that card, the first mate passes as quote the exact words the captain typed this turn that start it, or the first mate withdraws the card, and the first mate starts the task again",
   },
   "load-line": {
     appliesWhen: ["run"],
@@ -176,7 +176,7 @@ export const HOLDS = {
     level: "soft",
     restsOn: "consent",
     name: "the kept write",
-    way: `the captain clicks the button that sends it, or ${WRITE_SLOT} names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override`,
+    way: `the captain clicks the button that sends it, or ${WRITE_SLOT} names as its allowance a yes that still stands and covers it: a direction the task's crew is served, confirmed by the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override`,
   },
   // i18n-exempt: the merge refusal is served to agents in English
   "draft-review-only": {
@@ -313,6 +313,18 @@ export type HoldOverride = {
    * captain's own words replace it but never the other way round.
    */
   direction?: { id: string; revision: number };
+  /**
+   * The card whose own words these are: the one whose button they pressed,
+   * empty where nothing says which it was. Absent where they typed them, and
+   * on an override saved before it was kept.
+   */
+  card?: string;
+  /**
+   * When the captain gave the words, which recording them, or recording them again, never moves:
+   * a stop the crew declared after this ends their pass on asking first. Absent where their
+   * source kept no time, which `at` then gives.
+   */
+  heardAt?: number;
   at: number;
 };
 
@@ -467,6 +479,12 @@ export function directionOverrideEndedWords(
   return `The captain's direction d:${override.direction.id} was revised or retired, so the standing override on this task that cited it ended: ${holdNames(override.holds)} hold again, and its words no longer stand in for your consent asks.`;
 }
 
+/** What a crewmate is served when a stop its crew declared ends the captain's words on asking first. */
+export function crewStopOverrideEndedWords(override: Pick<HoldOverride, "holds">): string {
+  // i18n-exempt: served to a crewmate, never shown to a person
+  return `The stop declared on this task ended what the captain's words had passed on it: ${holdNames(override.holds)} holds again, so its merge waits for the captain's click on its merge card, or for words they give after the stop.`;
+}
+
 /** What a crewmate is served when the captain takes his override back (INF-1216). */
 export function overrideTakenBackWords(override: Pick<HoldOverride, "holds">): string {
   return `The captain took back their standing override on this task: ${holdNames(override.holds)} hold again, and their earlier words no longer stand in for your consent asks.`;
@@ -556,7 +574,7 @@ export function softHoldWords(
   if ("way" in hold)
     return `Soft hold ${kind}: it passes when ${hold.way.replace(WRITE_SLOT, write)}.`;
   return audience === "firstmate"
-    ? `Soft hold ${kind}: the captain's own words pass it; when their words in this turn, or their reply or click on a card of the task or Crewmate tab line, pass it, declare it with update_task override (from cites one not in this turn).`
+    ? `Soft hold ${kind}: the captain's own words pass it; when their words in this turn, or their reply or click on a card of the task or Crewmate tab line, pass it, declare it with update_task override, quote their exact words (from cites one not in this turn).`
     : `Soft hold ${kind}: only the captain's words pass it, relayed by the first mate; if they gave them, in a reply, a click on your card's button or the Crewmate tab, report them, naming the card or the Crewmate tab they came in.`;
 }
 
@@ -598,9 +616,13 @@ export function holdNamedIn(text: string): HoldKind | undefined {
 /**
  * `text` with every hold sentence taken out, for a line the captain reads:
  * the sentences speak to the agents who act on a refusal, and his own line
- * says what happened in his words. Only the exact sentences above are taken.
+ * says what happened in his words. Only the exact sentences above are taken,
+ * and each as `reworded` serves it, for a reader whose tools have other names.
  */
-export function withoutHoldWords(text: string): string {
+export function withoutHoldWords(
+  text: string,
+  reworded: (sentence: string) => string = (sentence) => sentence,
+): string {
   let out = text;
   for (const kind of Object.keys(HOLDS) as HoldKind[]) {
     const hold = HOLDS[kind];
@@ -611,7 +633,7 @@ export function withoutHoldWords(text: string): string {
             softHoldWords(kind as Exclude<HoldKind, FixedHold>, "firstmate"),
             softHoldWords(kind as Exclude<HoldKind, FixedHold>, "crewmate"),
           ];
-    for (const sentence of sentences)
+    for (const sentence of [...sentences, ...sentences.map(reworded)])
       out = out.split(` ${sentence}`).join("").split(sentence).join("");
   }
   return out;

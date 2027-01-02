@@ -157,6 +157,15 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
         fun status(
             task: PhoneTask, now: Double = System.currentTimeMillis().toDouble(), followParts: Boolean = true, namesWaitEnd: Boolean = false,
         ): Status {
+            val standing = standingStatus(task, now, followParts, namesWaitEnd)
+            val ask = task.savedAsk
+            if (ask == null || standing.mark == "done" || standing.mark == "dropped") return standing
+            // What its home is doing to it now is the reason, whatever its status waits on.
+            return standing.copy(reason = ask.line, wait = null, since = null, waitsOn = null)
+        }
+
+        /** The reading a task's own state gives it, whatever is being done to it. */
+        private fun standingStatus(task: PhoneTask, now: Double, followParts: Boolean, namesWaitEnd: Boolean): Status {
             fun reading(mark: String, reason: String, outOfReach: Boolean = false, wait: String? = null,
                         since: Double? = null, waitsOn: List<String>? = null): Status {
                 val word = statusWords[mark] ?: mark
@@ -198,8 +207,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 return reading("queued", stepStatusWords(required))
             }
             if (task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking" ||
-                (task.status == "active" && task.activity == "starting")) {
-                return reading("starting", "")
+                (task.status == "active" && (task.copying == true || task.activity == "starting"))) {
+                return reading("starting", if (task.copying == true) PhoneMessages.taskStatusCopyingProject() else "")
             }
             // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
             if (task.status == "active" && task.backlogSince != null) {
@@ -386,6 +395,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             get() = CheckWords(PhoneMessages::taskChecksWaitingToStart, PhoneMessages::taskChecksWaitingToStartCount)
         internal val allowedToFailWords: CheckWords
             get() = CheckWords(PhoneMessages::taskChecksAllowedToFail, PhoneMessages::taskChecksAllowedToFailCount)
+        internal val startOnReadyWords: CheckWords
+            get() = CheckWords(PhoneMessages::taskChecksStartOnReady, PhoneMessages::taskChecksStartOnReadyCount)
 
         /** A state a newer Mac reads that this phone has no words for keeps the state's own name. */
         internal fun unknownStateWords(state: String) =
@@ -415,6 +426,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 val (kind, said) = when {
                     check.manual == true -> "manual" to waitingToStartWords
                     check.failureAllowed == true -> "allowedToFail" to allowedToFailWords
+                    startsOnReady(check) -> "onReady" to startOnReadyWords
                     else -> check.state to (checkStateWords[check.state] ?: unknownStateWords(check.state))
                 }
                 counts[kind] = said to (counts[kind]?.second ?: 0) + 1
@@ -431,9 +443,12 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             }
             // A check a person must start holds; a finished neutral one does not (`checkSnapshotSummary`).
             if (reading.items.any { it.manual == true }) return CheckSummary("pending", words, "warn", null)
+            val later = reading.items.any(::startsOnReady)
             // Only skipped checks: none has run yet, so it waits as an empty reading does (INF-3915).
-            if (noCheckRan(reading) && reading.absenceDeclared != true) return CheckSummary("pending", words, "running", null)
-            return CheckSummary("green", words, "ok", null)
+            if (noCheckRan(reading) && reading.absenceDeclared != true) {
+                return CheckSummary("pending", words, if (later) "idle" else "running", null)
+            }
+            return CheckSummary("green", words, if (later) "idle" else "ok", null)
         }
 
         /**
@@ -445,6 +460,10 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             if (summary.overall == "red") return PhoneMessages.phoneChecksFailed()
             if (reading.problem != null) return PhoneMessages.phoneTaskFactsChecksUnreadable()
             if (reading.items.isEmpty()) return summary.words
+            // Checks still to come once the draft is marked ready never read passed (`checkSnapshotState`, #3747).
+            if (reading.items.any(::startsOnReady) && (summary.overall == "green" || (noCheckRan(reading) && reading.complete != false))) {
+                return PhoneMessages.taskChecksStartOnReadyCount(count = reading.items.count(::startsOnReady))
+            }
             // Only skipped checks never read passed, even once declared (INF-3915).
             if (noCheckRan(reading) && reading.complete != false) return PhoneMessages.phoneChecksSkipped()
             if (summary.overall == "green") return PhoneMessages.phoneChecksPassed()
@@ -465,6 +484,9 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
 
         /** No check that ran: none at all, or only skipped ones (`noCheckRan`, INF-3915). */
         internal fun noCheckRan(reading: PhoneTask.Delivery.CheckSnapshot): Boolean = reading.items.all { it.state == "skipped" }
+
+        /** A draft's check that has not run and starts once it is marked ready (`startsOnReady`). */
+        internal fun startsOnReady(check: PhoneTask.Delivery.CheckSnapshot.Item): Boolean = check.onReady == true && check.state == "skipped"
 
         /** The reading for the change's current version; one of an earlier version says so. */
         fun currentCheckSummary(delivery: PhoneTask.Delivery): CheckSummary? {
@@ -495,7 +517,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             val ci = checks?.let { checkSummary(it.copy(items = it.items.filter { item -> item.name != BATCH_CHECK })).overall } ?: delivery.ci
             if (ci == "pending") return Span(startedAt, null, "for")
             val finishedAt = delivery.ciFinishedAt ?: return null
-            if (ci == "green") return Span(startedAt, finishedAt, "in")
+            // How long a draft's checks took says nothing of those still to come (`checksSpanOf`).
+            if (ci == "green") return if (checks?.items?.any(::startsOnReady) == true) null else Span(startedAt, finishedAt, "in")
             if (ci == "red") return Span(startedAt, finishedAt, "after")
             return null
         }

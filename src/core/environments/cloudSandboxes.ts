@@ -2,6 +2,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
   type AutomaticCloudAsks,
+  CLOUD_FORGETS,
   CLOUD_NAMES,
   type CloudLimits,
   type CloudProvider,
@@ -12,22 +13,26 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { Account } from "../../../worker-environments/drivers/cloud/driver.ts";
 import type { Price } from "../../../worker-environments/drivers/cloud/provider.ts";
-import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
+import { BY_SSH, PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
+import { gitSsh } from "../../../worker-environments/drivers/windows/gitForWindows.ts";
+import { EnvironmentError } from "../../../worker-environments/lib/protocol.ts";
 import { englishOf, type SaidPart, saidPart } from "../../shared/i18n/said";
 import { SaidError } from "../../shared/i18n/saidError";
 import { hostEnv } from "../hostEnv";
 import type { IntegrationKeys } from "../integrations/secrets";
+import { windowsBash } from "../pi/windowsBash";
 import { hostPlatform } from "../platform";
 import { type CloudConnection, CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import type { AppDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import type { TaskRecord } from "../storage/taskRecordTypes";
+import { named } from "../workspace/taskClone";
 import { cloudFolder, cloudHosts } from "./cloudDriver";
-import { CLOUD_CONSUMER, cloudKeys } from "./cloudKeys";
+import { CLOUD_CONSUMER, cloudKeys, type TriedKey } from "./cloudKeys";
 import { GRANT_MS, type MachineTime } from "./cloudMachines";
 import { containerOwner, ENVIRONMENTS_DIR } from "./environmentFolders";
-import { taskOfEnvironment } from "./environmentId";
+import { newEnvironmentId, taskOfEnvironment } from "./environmentId";
 import { type EnvironmentClouds, type TaskEnvironments, TasksStay } from "./taskEnvironments";
 
 /** What the integrations say of a connection: its name, its pause, and whether its Use on serves the project. */
@@ -55,6 +60,10 @@ export const cloudTask = (task: TaskRecord | null | undefined): CloudTask | unde
       }
     : undefined;
 
+/** Stands in a machine's id where a task's would, for one that only tries whether its account makes any. */
+const TRIAL = "try";
+const TRIAL_SECONDS = 5 * 60;
+
 /** One machine of an account as the list action tells it. */
 export type CloudMachineLine =
   | {
@@ -72,8 +81,6 @@ export type KeepCloudKey = (label: string) => Promise<string>;
 
 /** The accounts a person connected at cloud providers, on the one computer that holds their keys. */
 export type CloudSandboxes = {
-  /** The driver's ways in are POSIX programs, so none is offered on Windows. */
-  supported: boolean;
   /** For `TaskEnvironments`: which account takes a task, and the ways into its machines. */
   clouds: EnvironmentClouds;
   connections(): CloudConnection[];
@@ -95,6 +102,12 @@ export type CloudSandboxes = {
     limits: { [Name in keyof CloudLimits]?: CloudLimits[Name] | undefined },
   ): void;
   first(id: string): void;
+  /**
+   * Makes a machine at an account its provider made none for and deletes it
+   * again, which takes the mark off. It throws words when none came.
+   * The person's own click, and nothing else, calls it: the machine can cost.
+   */
+  tryAgain(id: string): Promise<void>;
   /** Whether a task could name a cloud sandbox: this computer can reach one, and an account is connected. */
   offered(): boolean;
   /** The account a task waits to be allowed at, when the person's yes is all it lacks there. */
@@ -103,6 +116,11 @@ export type CloudSandboxes = {
   automatic: { asks(): AutomaticCloudAsks; keep(asks: AutomaticCloudAsks): void };
   /** What a task's machines have cost until now, and at whose; undefined when it had none. */
   spent(taskId: string): { provider: string; usd: number } | undefined;
+  /**
+   * The sandbox a task has, or is being given, by its provider alone: from the choice of an account
+   * until the provider lets the machine go. Undefined for a task with none.
+   */
+  sandboxOf(taskId: string): { provider: CloudProvider; stopped: boolean } | undefined;
   /** The person's own click, and nothing else, calls it. */
   allow(ids: readonly string[], repoIds: readonly string[]): void;
   /** Whether the provider answers now. */
@@ -127,6 +145,8 @@ export function cloudSandboxes(options: {
   environments: () => Pick<TaskEnvironments, "leave" | "account">;
   /** A connection's row is not what it was. */
   changed: () => void;
+  /** These tasks' `sandboxOf` is not what it was. */
+  moved?: ((taskIds: string[]) => void) | undefined;
   /** Answers in every provider's place in a development run. */
   address?: string | undefined;
   now?: () => number;
@@ -139,16 +159,49 @@ export function cloudSandboxes(options: {
   const settings = new SettingsStore(db);
   const keys = cloudKeys({ secrets, store, address, marked: () => changed() });
   const stateDir = join(dataDir, ENVIRONMENTS_DIR);
-  const supported = hostPlatform() !== "win32";
   /** Those being removed: nothing new starts there, though what brings their tasks' work home still can. */
   const leaving = new Map<string, Promise<void>>();
   const nameOf = (one: CloudConnection) =>
     standing(one.id, null)?.name ?? one.name ?? CLOUD_NAMES[one.provider];
 
+  /** The account picked for a task whose machine is not asked for yet, and when. */
+  const picked = new Map<string, { connection: string; at: number }>();
+  const sandboxOf = (taskId: string): ReturnType<CloudSandboxes["sandboxOf"]> => {
+    const machine = spending.latest(taskId);
+    const pick = picked.get(taskId);
+    const asked = machine && (!pick || machine.from >= pick.at);
+    if (asked && machine.gone) return undefined;
+    const provider = store.get((asked ? machine : pick)?.connection ?? "")?.provider;
+    return provider && { provider, stopped: Boolean(asked && machine.until <= now()) };
+  };
+  const factOf = (taskId: string) => JSON.stringify(sandboxOf(taskId) ?? null);
+  /** What each task's sandbox was when last told. */
+  const told = new Map<string, string>();
+  const tell = () => {
+    const tasks = new Set([...told.keys(), ...picked.keys()]);
+    for (const { id } of store.all())
+      for (const environment of spending.environments(id))
+        tasks.add(taskOfEnvironment(environment));
+    tasks.delete(TRIAL);
+    const moved: string[] = [];
+    for (const taskId of tasks) {
+      const fact = factOf(taskId);
+      if (fact === (told.get(taskId) ?? "null")) continue;
+      if (fact === "null") told.delete(taskId);
+      else told.set(taskId, fact);
+      moved.push(taskId);
+    }
+    if (moved.length) options.moved?.(moved);
+  };
+
+  const forgets = (provider?: CloudProvider) =>
+    provider && CLOUD_FORGETS.includes(provider) ? CLOUD_NAMES[provider] : undefined;
+
   // A machine that stops by its lease tells nobody, so its row is drawn again as that ends.
   let clock: NodeJS.Timeout | undefined;
   const changed = () => {
     options.changed();
+    tell();
     wind();
   };
   const wind = () => {
@@ -185,6 +238,12 @@ export function cloudSandboxes(options: {
       return saidPart("crewmateCloudNotAllowed", { provider });
     return undefined;
   };
+  /** Why no command could reach its machines from this computer: on Windows each goes through Git's own programs. */
+  const unreached = (one: CloudConnection): SaidPart | undefined =>
+    hostPlatform() !== "win32" ||
+    (windowsBash() && (!BY_SSH.has(one.provider) || gitSsh(hostEnv())))
+      ? undefined
+      : saidPart("crewmateContainerNeedsGitHere", { runtime: nameOf(one) });
   /** Why the account starts no machine now, whoever's it is. */
   const idle = (one: CloudConnection): SaidPart | undefined => {
     const provider = nameOf(one);
@@ -192,7 +251,15 @@ export function cloudSandboxes(options: {
     if (standing(one.id, null)?.paused !== false)
       return saidPart("crewmateCloudPaused", { provider });
     if (one.refused) return saidPart("crewmateCloudKeyRefused", { provider });
-    return undefined;
+    return unreached(one);
+  };
+  /** Why a new task passes it over. One with a machine there asks the provider again, whose yes takes the mark off. */
+  const unable = (one: CloudConnection): SaidPart | undefined => {
+    if (one.unable === undefined) return undefined;
+    const provider = nameOf(one);
+    return one.unable
+      ? saidPart("crewmateCloudUnableSaid", { provider, said: one.unable })
+      : saidPart("crewmateCloudUnable", { provider });
   };
   const full = (one: CloudConnection): SaidPart | undefined => {
     const { hour, afterLease } = priceOf(one.provider);
@@ -211,12 +278,11 @@ export function cloudSandboxes(options: {
   const choice = (
     taskId: string,
   ): { id: string } | { refused: SaidPart; asks?: CloudConnection } => {
-    if (!supported) return { refused: saidPart("crewmateCloudWindowsHere") };
     const connected = store.all().filter(({ id }) => !leaving.has(id));
     let refused: { said: SaidPart; near: number; asks?: CloudConnection } | undefined;
     for (const one of connected) {
       const no = barred(one, taskId);
-      const later = idle(one) ?? full(one);
+      const later = idle(one) ?? unable(one) ?? full(one);
       const why = no ?? later;
       if (!why) return { id: one.id };
       const unasked = no?.m === "crewmateCloudNotAllowed";
@@ -238,7 +304,10 @@ export function cloudSandboxes(options: {
     const one = store.get(connection);
     if (!one || (time === "create" && leaving.has(connection)))
       return englishOf(saidPart("crewmateCloudNone"));
-    const why = barred(one, taskOfEnvironment(id)) ?? (time === "renew" ? undefined : idle(one));
+    // A trial holds no project's code, so no project has to allow it.
+    const task = taskOfEnvironment(id);
+    const no = task === TRIAL ? undefined : barred(one, task);
+    const why = no ?? (time === "renew" ? undefined : idle(one));
     return why && englishOf(why);
   };
 
@@ -248,11 +317,16 @@ export function cloudSandboxes(options: {
       const one = store.get(id);
       return one ? nameOf(one) : undefined;
     },
+    forgets: (id) => forgets(store.get(id)?.provider),
     choose(taskId) {
       const chosen = choice(taskId);
+      if ("refused" in chosen) picked.delete(taskId);
+      else picked.set(taskId, { connection: chosen.id, at: now() });
+      tell();
       if ("refused" in chosen) throw new SaidError(chosen.refused);
       return chosen.id;
     },
+    unable: (id) => store.get(id)?.unable !== undefined,
     refusal(taskId, at) {
       const one = at && store.get(at.connection);
       if (!one) {
@@ -264,7 +338,7 @@ export function cloudSandboxes(options: {
       if (!runs) return barred(one, taskId) ?? idle(one) ?? full(one);
       return one.refused
         ? saidPart("crewmateCloudKeyRefused", { provider: nameOf(one) })
-        : undefined;
+        : unreached(one);
     },
     hosts(id, hooks) {
       const one = store.get(id);
@@ -280,6 +354,7 @@ export function cloudSandboxes(options: {
         refusal: (environment, time) => timeRefusal(id, environment, time),
         leaseMinutes: () => store.get(id)?.leaseMinutes ?? 0,
         hooks,
+        unmade: (environment) => picked.delete(taskOfEnvironment(environment)),
         changed,
         log,
         ...(address ? { address } : {}),
@@ -297,13 +372,16 @@ export function cloudSandboxes(options: {
       if (!ref) throw new Error(m.integrationsCloudNoSecrets());
       return ref;
     };
+  /** Why an account makes no machine, where its provider says so as it takes the key. */
   const test = async (provider: CloudProvider, key: string) => {
     const name = CLOUD_NAMES[provider];
     if (!secrets.shown()) throw new Error(m.integrationsCloudNoSecrets());
-    const answer = key ? await keys.tried(provider, key) : "refused";
-    if (answer === "refused") throw new Error(m.integrationsCloudKeyRefused({ provider: name }));
-    if (answer === "unanswered")
+    const answer: TriedKey = key ? await keys.tried(provider, key) : { key: "refused" };
+    if (answer.key === "refused")
+      throw new Error(m.integrationsCloudKeyRefused({ provider: name }));
+    if (answer.key === "unanswered")
       throw new Error(m.integrationsCloudUnreachable({ provider: name }));
+    return answer.unable;
   };
 
   const tasksAt = (id: string): IntegrationCloudView["tasks"] => {
@@ -321,11 +399,27 @@ export function cloudSandboxes(options: {
       .slice(0, 200);
   };
 
-  /** Why a task's work could not come home from there, where the person's own settings keep its machine from starting. */
-  const stuck = (one: CloudConnection, taskIds: readonly string[]): string => {
+  /** Why a task's work could not come home from there: what the person can change about it, where they can. */
+  const stuck = (one: CloudConnection, { tasks: taskIds, repositories }: TasksStay): string => {
     const provider = nameOf(one);
-    const names = taskIds.map((task) => taskOf(task)?.key ?? taskOf(task)?.title ?? task);
-    const words = { provider, tasks: formatList(names) };
+    const keysOf = (tasks: readonly string[]) =>
+      formatList(tasks.map((task) => taskOf(task)?.key ?? taskOf(task)?.title ?? task));
+    if (repositories.size) {
+      const held = (open: boolean) => {
+        const those = [...repositories].filter(([task]) => (taskOf(task)?.open ?? false) === open);
+        if (!those.length) return [];
+        const says = open
+          ? m.integrationsCloudRemoveStuckRepositories
+          : m.integrationsCloudRemoveStuckClosed;
+        const tasks = keysOf(those.map(([task]) => task));
+        return says({ provider, tasks, names: named([...new Set(those.flatMap(([, at]) => at))]) });
+      };
+      // Nobody works in a closed task's sandbox, so its way out is another.
+      const why = [held(true), held(false)].flat().join(" ");
+      const until = forgets(one.provider);
+      return until ? m.integrationsCloudRemoveStuckUntil({ why, provider: until }) : why;
+    }
+    const words = { provider, tasks: keysOf(taskIds) };
     const running = new Set(
       spending.running(one.id).map(({ environment }) => taskOfEnvironment(environment)),
     );
@@ -345,7 +439,12 @@ export function cloudSandboxes(options: {
     try {
       if (!one) return;
       const tasks = new Set(spending.environments(id).map(taskOfEnvironment));
-      await options.environments().leave(id, tasks, one.refused);
+      await options.environments().leave(id, tasks, (error) => {
+        if (one.refused) return true;
+        // A provider that closed an account can answer nothing of it, which trying later does not change.
+        const passing = !(error instanceof EnvironmentError) || mayPass(error);
+        return !passing && clouds.unable(id);
+      });
       // It can have another key by now.
       const { ref } = store.get(id) ?? one;
       store.remove(id);
@@ -355,7 +454,7 @@ export function cloudSandboxes(options: {
     } catch (error) {
       log(`${id} stays: ${String(error)}`);
       if (!one) throw error;
-      if (error instanceof TasksStay) throw new Error(stuck(one, error.tasks));
+      if (error instanceof TasksStay) throw new Error(stuck(one, error));
       throw new Error(m.integrationsCloudRemoveUnanswered({ provider: nameOf(one) }));
     } finally {
       leaving.delete(id);
@@ -363,11 +462,44 @@ export function cloudSandboxes(options: {
     }
   };
 
+  const trials = new Map<string, Promise<void>>();
+  const trial = async (id: string): Promise<void> => {
+    const one = store.get(id);
+    if (one?.unable === undefined) return;
+    const stopped = idle(one);
+    if (stopped) throw new SaidError(stopped);
+    if (full(one)) throw new Error(m.integrationsCloudTryLimit());
+    const none = async () => {};
+    const hosts = clouds.hosts(id, { woke: none, rest: none, works: none });
+    if (!hosts) return;
+    const environment = newEnvironmentId(TRIAL);
+    const { base, lease } = hosts.spec();
+    try {
+      await hosts.work.create(environment, {
+        network: { egress: "open" },
+        base,
+        lease: { seconds: Math.min(TRIAL_SECONDS, lease?.seconds ?? TRIAL_SECONDS) },
+        // i18n-exempt: a path inside a machine, never shown
+        workspace: { mode: "inside", path: "/workspace" },
+      });
+    } catch (error) {
+      // What the provider said of the account is on its row by now, whatever failed after it.
+      log(`${environment}: ${String(error)}`);
+    } finally {
+      // One that stays ends by its short lease, and the app's next start looks for it again.
+      await hosts.work
+        .destroy(environment)
+        .catch((error: unknown) => log(`${environment} stays: ${String(error)}`));
+      await hosts.close().catch((error: unknown) => log(`${environment}: ${String(error)}`));
+    }
+    if (clouds.unable(id))
+      throw new Error(m.integrationsCloudTryNone({ provider: CLOUD_NAMES[one.provider] }));
+  };
+
   // Machines an earlier run of the app left running.
   wind();
 
   return {
-    supported,
     clouds,
     connections: () => store.all(),
     view(id) {
@@ -386,7 +518,7 @@ export function cloudSandboxes(options: {
     origin: keys.origin,
     async add({ provider, key: given, name }, claim, keep) {
       const key = given.trim();
-      await test(provider, key);
+      const unable = await test(provider, key);
       let id: string | undefined;
       for (let n = 1; n < 100 && id === undefined; n++) {
         const candidate = n === 1 ? provider : `${provider}-${n}`;
@@ -399,6 +531,7 @@ export function cloudSandboxes(options: {
       const called = name ?? (others ? `${CLOUD_NAMES[provider]} ${others + 1}` : undefined);
       const ref = await (keep ?? keepTyped(key))(labelOf(provider, called));
       store.add({ id, provider, ref, ...(called === undefined ? {} : { name: called }) });
+      store.setUnable(ref, unable);
       changed();
       return id;
     },
@@ -407,17 +540,18 @@ export function cloudSandboxes(options: {
       // i18n-exempt: a window that named a connection removed since; it draws the rows again
       if (!one) throw new Error(`No cloud connection ${id}.`);
       const key = given.trim();
-      await test(one.provider, key);
-      const replaced = store.setKey(
-        id,
-        await (keep ?? keepTyped(key))(labelOf(one.provider, one.name)),
-      );
+      const unable = await test(one.provider, key);
+      const ref = await (keep ?? keepTyped(key))(labelOf(one.provider, one.name));
+      const replaced = store.setKey(id, ref);
+      store.setUnable(ref, unable);
       // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
       if (replaced) await secrets.forgetHidden(replaced).catch(() => false);
       changed();
     },
     keyReplaced(ref) {
-      if (store.mark(ref, false)) changed();
+      const key = store.mark(ref, false);
+      const account = store.setUnable(ref, undefined);
+      if (key || account) changed();
     },
     setLimits(id, limits) {
       store.setLimits(id, limits);
@@ -427,7 +561,15 @@ export function cloudSandboxes(options: {
       store.first(id);
       changed();
     },
-    offered: () => supported && store.all().some(({ id }) => !leaving.has(id)),
+    tryAgain(id) {
+      let running = trials.get(id);
+      if (!running) {
+        running = trial(id).finally(() => trials.delete(id));
+        trials.set(id, running);
+      }
+      return running;
+    },
+    offered: () => store.all().some(({ id }) => !leaving.has(id)),
     asks(taskId) {
       const chosen = choice(taskId);
       const one = "refused" in chosen ? chosen.asks : undefined;
@@ -442,6 +584,7 @@ export function cloudSandboxes(options: {
       const one = cost && store.get(cost.connection);
       return one && { provider: nameOf(one), usd: cost.usd };
     },
+    sandboxOf,
     allow(ids, repoIds) {
       store.allow(ids, repoIds);
       changed();
@@ -497,3 +640,6 @@ export function cloudSandboxes(options: {
     dispose: () => clearTimeout(clock),
   };
 }
+
+const mayPass = ({ failure }: EnvironmentError) =>
+  failure.kind === "provider" && failure.retry === true;

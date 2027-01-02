@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { linkKey } from "./boardDelta.ts";
 import { checkSnapshotSchema } from "./checkSnapshot";
+import { taskSandboxSchema } from "./cloudSandboxes";
 import { taskCostViewSchema } from "./costLimit";
+import { crewMoveSchema } from "./crewMove";
 import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
@@ -522,11 +524,19 @@ const taskViewShape = {
   /** Where it runs, in words, when another computer runs it; absent on this Mac. */
   place: taskPlaceSchema.optional(),
   /**
+   * The cloud sandbox an active task works in, from the moment its provider
+   * is picked. Such a task names no computer and no `place`, so a view that
+   * does not read this shows it with the home's own crew.
+   */
+  sandbox: taskSandboxSchema.optional(),
+  /**
    * Started work that may move to another computer now: the record offers
    * Move to a computer. Absent otherwise, and on an older home.
    */
   movable: z.literal(true).optional(),
   computerMove: computerMoveViewSchema.optional(),
+  /** That move's ends by id, for the crew animation. Absent with no move under way, and on an older home. */
+  crewMove: crewMoveSchema.optional(),
   /**
    * A switch of started work to another model that waits for its
    * crewmate's turn to end or runs now (docs/task-record.md, "Switching a
@@ -715,6 +725,8 @@ const taskViewShape = {
     .optional(),
   /** Accepted start, not yet a running crewmate. Absent otherwise. */
   startAttempt: startAttemptSchema.optional(),
+  /** Its project is being copied for the container or sandbox it runs in. Absent otherwise. */
+  copying: z.literal(true).optional(),
   /** Confirmed manual start failure. Absent once cleared. */
   startNotice: startNoticeSchema.optional(),
   /** One dated start wait, shared with the first mate. Absent after starting. */
@@ -733,6 +745,15 @@ const taskViewShape = {
        */
       startNow: roomStartSchema.optional(),
     })
+    .optional(),
+  /**
+   * What the first mate asked of it that the app is carrying out now, worded
+   * with when it was asked, such as its close
+   * (docs/firstmate-runaway-hardening.md, "A command that saves first").
+   * Absent otherwise, and on an older home.
+   */
+  savedAsk: z
+    .object({ line: z.string(), since: z.number(), said: saidPartSchema.optional() })
     .optional(),
   /**
    * Started work that went back to the backlog (INF-2062): when it went.

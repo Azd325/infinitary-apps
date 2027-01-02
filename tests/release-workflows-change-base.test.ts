@@ -800,6 +800,22 @@ describe("the change's base (ci.yml)", () => {
     expect(github.asked).toEqual([`basic ${signIn}`, `basic ${signIn}`, `basic ${signIn}`]);
   });
 
+  // The full Linux run's checkout saves its own sign-in, and GitHub refuses a request that carries two.
+  it("sends the run's token alone when the checkout saved a sign-in", async () => {
+    const { git, commit, changeBase, gitStandIn } = scratch();
+    const left = commit("main.txt");
+    git("checkout", "-q", "-b", "inf/saved-sign-in");
+    commit("own.txt");
+    const github = await gitStandIn();
+    const { env } = await changeBase(undefined, "push", "20", {
+      origin: github.origin,
+      serverUrl: github.url,
+      saved: "the-checkouts-own",
+    });
+    expect(env).toBe(`CHANGE_BASE=${left}`);
+    expect(github.asked).toEqual([`basic ${signIn}`]);
+  });
+
   // The captain's trade for that fix: "a list still refused after three tries
   // fails the job for a rerun instead of testing everything".
   it("fails the step for a rerun when the practice versions cannot be listed after three tries", async () => {

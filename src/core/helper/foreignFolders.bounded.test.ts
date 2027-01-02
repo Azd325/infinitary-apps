@@ -143,6 +143,18 @@ const TASK_FOLDERS: Record<string, [Follows, (dir: string, tasks: PlacedTasks) =
         }),
       ),
   ],
+  "one a removal left only the record of its container": [
+    "goes",
+    (dir) =>
+      write(
+        join(dir, "environment.json"),
+        JSON.stringify({ id: `${name(dir)}-0a1b2c3d`, runtime: "docker", spec: {} }),
+      ),
+  ],
+  "a person's folder with an environment.json of its own": [
+    "stays",
+    (dir) => write(join(dir, "environment.json"), '{"id":"production","region":"eu"}\n'),
+  ],
   "a person's folder with a state.json of its own": [
     "stays",
     (dir) => write(join(dir, "state.json"), '{"level":3,"closed":false}\n'),
@@ -195,15 +207,15 @@ describe("a folder goes only when the app can tell that it made it, or it is emp
             run.applied(named, `close:${named}`, { ok: true });
             await run.remove(named);
           } else {
-            const { left } = await cleanUp({ dataDir, background: null });
+            const { left } = await cleanUp({ dataDir, resourcesDir: ".", background: null });
             expect(left, said).toEqual(follows === "goes" ? undefined : [dir]);
           }
           if (follows === "goes") expect(existsSync(dir), said).toBe(false);
           else expect(contents(dir), said).toEqual(before);
           checked += 1;
         }
-    // Eight anyone's folders in five ways, ten of a task's in four.
-    expect(checked).toBe(80);
+    // Eight anyone's folders in five ways, twelve of a task's in four.
+    expect(checked).toBe(88);
   });
 
   it("holds for every folder at a task's start on the first mate's computer", async () => {
@@ -305,7 +317,11 @@ describe("a computer's removal, over every folder among its working copies", () 
 
     // The second removal has no task's record to ask any more.
     for (const time of ["first", "second"]) {
-      const { kept, left, needed } = await cleanUp({ dataDir, background: null });
+      const { kept, left, needed } = await cleanUp({
+        dataDir,
+        resourcesDir: ".",
+        background: null,
+      });
       for (const [what, dir, follows] of put)
         if (follows === "goes") expect(existsSync(dir), `${time}: ${what}`).toBe(false);
         else expect(contents(dir), `${time}: ${what}`).toEqual(before.get(dir));
@@ -330,6 +346,8 @@ const PLACES: Record<string, (dir: string, clone: string, origin: string) => unk
   // Forced, since git may still have the task's missing copy registered at this place.
   "a person's worktree of the app's clone": (dir, clone) =>
     git(clone, ["worktree", "add", "--quiet", "--force", "--detach", dir, "main"]),
+  "a person's clone that reads the objects of the app's clone": (dir, clone) =>
+    git(dirname(dir), ["clone", "--quiet", "--shared", clone, dir]),
   "the task's files, their .git gone": (dir) => write(join(dir, "README.md"), "# website\n"),
 };
 
@@ -371,18 +389,22 @@ describe("a computer's removal, over a task's commits with no copy of the task's
         rmSync(dir, { recursive: true });
         await put(dir, clone, origin);
         for (const time of ["first", "second"]) {
-          const { kept } = await cleanUp({ dataDir, background: null });
+          const { kept } = await cleanUp({ dataDir, resourcesDir: ".", background: null });
           expect(kept, `${time}: ${said}`).toEqual(work === "none" ? [] : [clone]);
         }
         if (work !== "none")
           expect(await git(clone, ["log", "-1", "--format=%s", commit]), said).toBe(
             "feat: only here",
           );
-        else expect(existsSync(clone), said).toBe(place.includes("worktree"));
+        else expect(existsSync(clone), said).toBe(place.includes("the app's clone"));
+        if (place.includes("the app's clone"))
+          expect(await git(dir, ["status", "--porcelain"], { cloneOwnSettings: true }), said).toBe(
+            "",
+          );
         checked += 1;
       }
-    // Six places, each with no commits, some on the branch, and some off it.
-    expect(checked).toBe(18);
+    // Seven places, each with no commits, some on the branch, and some off it.
+    expect(checked).toBe(21);
   });
 
   it("keeps a clone whose history it cannot read, but not one an earlier removal began to delete", async () => {
@@ -395,7 +417,7 @@ describe("a computer's removal, over a task's commits with no copy of the task's
           { name: "MacBook Pro", reason: "removed", at: 1_000 },
           [join(dataDir, "repos")],
         );
-      expect(await cleanUp({ dataDir, background: null })).toEqual(
+      expect(await cleanUp({ dataDir, resourcesDir: ".", background: null })).toEqual(
         begun ? { kept: [] } : { kept: [clone], unreadable: [clone] },
       );
       expect(existsSync(clone)).toBe(!begun);

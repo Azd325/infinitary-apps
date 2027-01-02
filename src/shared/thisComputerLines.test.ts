@@ -19,11 +19,12 @@ import { runsOnSaid } from "./repos";
  * the form already is, as in "Na tento počítač se dostal". Letters are
  * matched as Unicode, since `\w` stops at the first Cyrillic one.
  */
-const MISREAD: Record<"cs" | "pl" | "ru" | "pt-BR", RegExp> = {
+const MISREAD: Record<"cs" | "pl" | "ru" | "pt-BR" | "pt-PT", RegExp> = {
   cs: /(^|[\s(„])(z|ze|k|ke|v|ve|u|od|do|o|po|při|počítač\p{L}*|zařízení)\s+tento počítač/iu,
   pl: /(^|[\s(„])(z|ze|w|we|do|od|przy|dla|u|o|komputer\p{L}*|urządzeni\p{L}*)\s+ten komputer/iu,
   ru: /(^|[\s(«])(с|со|в|во|о|об|от|для|у|к|при|из|компьютер\p{L}*|устройств\p{L}*)\s+этот компьютер/iu,
   "pt-BR": /(^|[\s(“])(de|em|computador)\s+este computador/iu,
+  "pt-PT": /(^|[\s(“])(de|em|computador)\s+este computador/iu,
 };
 const LANGUAGES = Object.keys(MISREAD) as (keyof typeof MISREAD)[];
 const here = PLACE_SAID.this;
@@ -216,6 +217,7 @@ describe("lines that name this computer", () => {
       "Komputer Kun's Mac mini dołączył. Może sterować twoim pierwszym oficerem. Zadania i rozmowę twojego pierwszego oficera nadal przechowuje ten komputer. Znalazł ten komputer w tej sieci.",
       "Компьютер Kun's Mac mini подключился. Он может управлять старпомом. Задачи и разговор старпома по-прежнему хранит этот компьютер. Он нашёл этот компьютер в этой сети.",
       "Kun's Mac mini entrou. Ele pode controlar seu imediato. As tarefas e a conversa do seu imediato continuam com este computador. Ele chegou a este computador por esta rede.",
+      "Kun's Mac mini ligou-se. Pode controlar o seu imediato. As tarefas e a conversa do seu imediato continuam com este computador. Chegou a este computador por esta rede.",
     ]);
   });
 
@@ -225,6 +227,7 @@ describe("lines that name this computer", () => {
       pl: "Wstrzymano na komputerze ten komputer.",
       ru: "Задачи продолжаются на компьютере этот компьютер.",
       "pt-BR": "Passou de este computador para Kun's Mac mini.",
+      "pt-PT": "Mudou de este computador para Kun's Mac mini.",
     };
     expect(LANGUAGES.filter((language) => MISREAD[language].test(old[language]))).toEqual(
       LANGUAGES,

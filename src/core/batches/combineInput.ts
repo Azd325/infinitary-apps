@@ -5,6 +5,7 @@ import type { BatchesOptions } from "./batches";
 import { recordedVersions } from "./branchVersions";
 import type { CombineInput } from "./combine";
 import { mergedWith } from "./line";
+import { type MergedReads, mergedBaseOf, mergedVersionOf } from "./mergedTask";
 import { heldVersions } from "./repairSet";
 
 /**
@@ -13,18 +14,19 @@ import { heldVersions } from "./repairSet";
  * tasks the changes were built on, the batch's held versions, and what each version of a batch
  * the record names carried. The batch's own combine (`recombine`) and a held batch's early run
  * (`startTrial`) read it from here, so the run carries a held member exactly when the batch's
- * own combine would, a member built on a task that merged since (`mergedBase`) and an outside
+ * own combine would, a member built on a task that merged since (`mergedBase`) and a reviewed
  * pull request (`mergeCommits`) among them.
  */
 export async function batchCombineInput(
   options: Pick<
     BatchesOptions,
     "forgeFor" | "merged" | "unmergedBase" | "mergedBase" | "parentVersions" | "stackReplay"
-  >,
+  > &
+    MergedReads,
   repo: RepoView,
   record: BatchRecord,
 ): Promise<Omit<CombineInput, "changes" | "at">> {
-  const { merged, unmergedBase, mergedBase, parentVersions } = options;
+  const { merged, unmergedBase, parentVersions } = options;
   return {
     repoDir: repo.path,
     defaultBranch: await resolvedWorkBranch(repo.workingBranch, () =>
@@ -33,9 +35,9 @@ export async function batchCombineInput(
     ...(repo.origin ? { remote: repo.origin } : {}),
     ...(record.ways ? { mergeCommits: record.ways.merge } : {}),
     stackReplay: (child, parent) => options.stackReplay?.(repo, child, parent),
-    ...(merged ? { merged } : {}),
+    merged: (taskId) => mergedVersionOf(options, record, taskId),
     ...(unmergedBase ? { unmergedBase } : {}),
-    ...(mergedBase ? { mergedBase } : {}),
+    mergedBase: (change) => mergedBaseOf(options, record, change),
     ...(parentVersions ? { parentVersions } : {}),
     held: heldVersions(record),
     versions: recordedVersions(record),

@@ -71,6 +71,8 @@ export type PanelChildMessage =
   | { type: "result"; call: number; ok: false; message: string }
   | { type: "ask"; ask: number; op: PanelAskOp; input: unknown[] }
   | { type: "log"; message: string }
+  /** From Node's exit event: the panel's own code is ending the process, with this code. */
+  | { type: "exiting"; code: number }
   /** One background run ended: whether it threw, and its words when it did. */
   | { type: "ran"; task: string; ok: true }
   | { type: "ran"; task: string; ok: false; message: string };

@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "sandbox-start-copies-less",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A cloud sandbox start no longer fills your disk",
+      "body": "Starting a task in a cloud sandbox no longer copies all of the project's Git data onto your computer first, which for a very large project could take over half an hour and most of a disk. Only the files and branches the task needs are copied. A task in a container still gets its own full copy. If it would not fit on your disk, the task says how much space it needs and copies nothing. While a project is being copied, the task says Copying the project, and stopping or closing it ends the copy and removes what was made, also on another computer that has this update.",
+      "picture": {
+        "dark": "sandbox-start-copies-less-dark.webp",
+        "light": "sandbox-start-copies-less-light.webp",
+        "alt": "A task's record says Copying the project beside its Starting status and offers Drop task, while its project is copied for the cloud sandbox it runs on."
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

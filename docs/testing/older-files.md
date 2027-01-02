@@ -21,6 +21,9 @@ The code checks, which set the step's `main-files` input, get those on every bra
 and the ones at `main`'s current version and at `SIZE_BASE`.
 A download refused three times fails the step with an `Older files unread` error, so the check is run again.
 
+The full Linux run a change sent back from its batch owes uses the base step only once a check failed ([The full Linux run](stale-generated-files.md#the-full-linux-run)).
+Its checkout saved the run's sign-in, so the base step drops that one from each signed command, since GitHub refuses a request with two.
+
 A request for a version's edited tests (`edited_rounds`) uses no base step: its own checkout downloads the files that differ at the version's base the same way, before it drops the token.
 
 A new step that reads a file at another commit names that commit to the base step's list, or it downloads the file unsigned.

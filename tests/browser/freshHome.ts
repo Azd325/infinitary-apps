@@ -106,6 +106,9 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
   return {
     ...(plain as Answers),
     ...(askedAnswers as Answers),
+    // The core answers only a person's own window here (docs/terminals.md), which
+    // the read above is not; a fresh home has no terminal open.
+    "inf:terminal:list": { terminals: [] },
     "inf:keyboard:keymap": () => keymap.current(),
     "inf:keyboard:panels": (panels) => keymap.setPanels(panels),
     // A new profile's key reminders (src/main/keyReminders.ts reads its missing file as this).
@@ -157,8 +160,12 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
         },
       ],
       joinsByAddress: true,
+      setsUp: true,
       keeps: false,
     },
+    // Nothing is being set up on another computer (src/main/setUpRun.ts); a window drawing none says so.
+    "inf:devices:set-up-run": null,
+    "inf:devices:set-up-do": ({ do: asks }) => ({ ok: asks === "watch" }),
     // A Mac opens its Sharing settings (src/main/ipc/index.ts).
     "inf:devices:open-sharing": { ok: true },
     "inf:voice:recognizer": { where: "window" },

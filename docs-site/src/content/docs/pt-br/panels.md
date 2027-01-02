@@ -212,6 +212,11 @@ Pressione o ponto, ou pressione Enter, para abrir os detalhes, e use o botão qu
 Pressione Esc para fechar os detalhes.
 O app Infinitary no seu iPhone ou iPad mostra o mesmo ponto; toque nele para ler os detalhes.
 
+Se algo de fora encerrar o trabalho em segundo plano de um dos seus próprios painéis, por exemplo porque falta memória no seu computador, o painel volta a iniciar sozinho em cerca de um minuto.
+Ele faz isso até três vezes em 24 horas.
+Depois disso, fica parado até você pressionar **Tentar de novo** ou abrir o Infinitary outra vez.
+Um painel cujo próprio código encerra o trabalho, ou que para de responder, nunca volta a iniciar sozinho.
+
 Você pode remover um painel seu ou adicionado pela lista sem reativar os painéis, mesmo no modo de segurança.
 Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Ajustes → Geral**. Escolha **Remover** ao lado do painel e confirme.
 Se outro painel compartilhar os dados salvos, eles permanecem com esse painel.

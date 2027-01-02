@@ -57,13 +57,23 @@ type Sent = {
 
 const execute = promisify(execFile);
 
+/** What a container runtime's command line says, run another way on a computer that has no such runtime. */
+export type RunsAs = (args: readonly string[]) => {
+  command: string;
+  args: readonly string[];
+  env?: NodeJS.ProcessEnv;
+};
+
 export class CloudStandIn {
   readonly machines = new Map<string, Machine>();
   /** Every call that changed something, as `POST /path`. */
   readonly calls: string[] = [];
   /** The person's key was revoked, so nothing asked with it is answered. */
   revoked = false;
+  /** What it answers in place of every call that makes or changes something, while it refuses the account. */
+  refusal: { status: number; message: string } | undefined;
   readonly #runtime: string;
+  readonly #runsAs: RunsAs;
   readonly #image: string;
   /** E2B's templates by name. Those of the person's own are built from another, and ready once asked about twice. */
   readonly #templates = new Map([["base", { cpus: 2, memoryMiB: 512, asked: 2 }]]);
@@ -82,8 +92,9 @@ export class CloudStandIn {
   });
   #clock: NodeJS.Timeout | undefined;
 
-  constructor(runtime: string, image = IMAGE) {
-    this.#runtime = runtime;
+  constructor(runtime: string | RunsAs, image = IMAGE) {
+    this.#runtime = typeof runtime === "string" ? runtime : "";
+    this.#runsAs = typeof runtime === "string" ? (args) => ({ command: runtime, args }) : runtime;
     this.#image = image;
   }
 
@@ -133,7 +144,8 @@ export class CloudStandIn {
   }
 
   async #run(...args: string[]): Promise<void> {
-    await execute(this.#runtime, args);
+    const { command, args: words, env } = this.#runsAs(args);
+    await execute(command, words, { env });
   }
 
   async #endLeases(): Promise<void> {
@@ -223,6 +235,9 @@ export class CloudStandIn {
     }
     if (method !== "GET") this.calls.push(`${method} ${url.pathname}`);
     const sent = await buffer(request);
+    if (this.refusal && method !== "GET") {
+      return reply(response, this.refusal.status, { message: this.refusal.message });
+    }
     const body = sent.length > 0 ? JSON.parse(sent.toString()) : {};
     const key = String(headers["idempotency-key"] ?? randomUUID());
     if (url.pathname.startsWith("/api/v1/")) return this.#boat(url, method, body, key, response);
@@ -392,7 +407,8 @@ export class CloudStandIn {
     }
     const start = JSON.parse(sent.subarray(5).toString());
     const { cmd, args } = start.process;
-    const child = spawn(this.#runtime, ["exec", "-i", machine.name, cmd, ...args]);
+    const run = this.#runsAs(["exec", "-i", machine.name, cmd, ...args]);
+    const child = spawn(run.command, run.args, { env: run.env, windowsHide: true });
     const pid = child.pid ?? 0;
     const name = `${machine.id} ${pid}`;
     this.#processes.set(name, { child, caller: response });

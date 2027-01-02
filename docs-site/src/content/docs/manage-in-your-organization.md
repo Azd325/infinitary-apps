@@ -19,11 +19,13 @@ Each setting is a switch: `true` turns its part off, and `false`, or leaving it 
 | `disableCardSharing` | Sharing cards as links. No card offers **Share**, and open links stay listed in Settings to copy or end. |
 | `disableUsageConnection` | The person's own usage reporting. No reporting connection can be added or edited in Settings, and one already saved sends nothing, while **Remove** is still offered. A company reporting setup in Claude Code's managed settings is not this connection and keeps reporting. |
 | `disableSecretsWithoutAsking` | **Always allowed** and **Allow for this project** for kept secrets. Settings → **Secrets** shows the choice off, a secret's card offers neither, and every secret set to Always allowed or allowed in a project asks before each use again. Both stay saved, and apply again when the policy is lifted. |
+| `disableTerminal` | The person's own terminals. None opens on that computer, and the open ones end. |
 
 Each computer reads its own policy.
 When a task runs on another of the person's computers, it follows the strictest of the two computers' policies, so a policy on the computer where the first mate lives also holds for work it sends elsewhere.
 Diagnostics, the usage reporting connection and shared cards send only from the computer where the first mate lives, so `disableDiagnostics`, `disableUsageConnection` and `disableCardSharing` apply there.
 Secrets decides every use on that computer too, so `disableSecretsWithoutAsking` applies there.
+On the computer where the first mate lives, `disableTerminal` covers every computer reached through it; on any other, only that computer.
 
 A version of Infinitary that does not know a key lists it in Settings and turns nothing off for it.
 
@@ -58,7 +60,7 @@ On Windows, setting that policy to **Disabled**, or enabling it with no line, li
 One more switch, `requireLocalApproval`, keeps remote access on but asks first.
 On a computer whose own policy sets it to `true`, no other device drives Infinitary there until the person at that computer says yes:
 
-- the first mate on another computer opening a crew conversation there, giving one words, copying a file from it, or updating Infinitary there;
+- the first mate on another computer opening a crew conversation there, giving one words, copying a file from it, opening or using a terminal there, or updating Infinitary there;
 - a window on another computer, or a phone or tablet, controlling the first mate that lives there.
 
 The person answers in Infinitary's window on that computer, in a system notification with **Allow** and **Not now**, or, on a computer with no screen, with `work allow` and `work end` in a terminal.
@@ -245,6 +247,7 @@ A task on another of the person's computers follows the strictest of that comput
 | `browserRequestHeaders` | Headers the browser adds to every request to the addresses each rule names. |
 | `disableBrowserDownloads` | `true` keeps the browser from saving any file a website offers. |
 | `disableBrowserHttpOverride` | `true` removes **Open over http**, so the browser never opens a public website over plain http. |
+| `disableOwnChrome` | `true` turns off a person’s own Chrome: every page a task opens stays in Infinitary’s own browser, whatever their setting says. |
 
 Write each address as Chrome's `URLBlocklist` policy does, so a list you keep for Chrome can be pasted as it is:
 

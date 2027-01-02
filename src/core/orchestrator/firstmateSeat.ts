@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { sameBudget } from "@shared/budget";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
+import type { TurnFailed } from "@shared/events";
 import { FACT_GAP } from "@shared/factGap";
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import { gatewayWayText } from "@shared/gatewayRefusal";
@@ -1120,7 +1121,7 @@ export class FirstmateSeat {
     });
     flagship.record(other ? "move-offered" : "paused", accountId, [
       `${flagship.labelOf(accountId) ?? accountId}: ${pause.class}`,
-      ...(other ? [`offered ${other.providerName}: it has headroom`] : ["nothing else can serve"]),
+      ...(other ? [`offered ${other.providerName}: it can serve`] : ["nothing else can serve"]),
     ]);
     this.options.supervisor.cards.hostCards.addFirstmatePauseCard(card);
   }
@@ -1158,7 +1159,7 @@ export class FirstmateSeat {
   /**
    * Where a paused seat could move, asked on its card: for a credits-only
    * model held alone, another model of the same account (a model change,
-   * so it asks); otherwise another provider with headroom (rung 2).
+   * so it asks); otherwise another provider that can serve (rung 2).
    * `providerId` names one model as `provider/model` for the move.
    */
   private moveOption(
@@ -1180,7 +1181,7 @@ export class FirstmateSeat {
           }
         : undefined;
     }
-    return providerId ? flagship.otherProviderOption(providerId) : undefined;
+    return flagship.otherWayOn(providerId, pause.class);
   }
 
   /** What a pause card says: what stopped the seat, what is kept, and what it asks. */
@@ -1644,22 +1645,27 @@ export class FirstmateSeat {
   }
 
   /** Auth-vs-generic dispatch for every failure channel (create, throw, provider). */
-  raiseSessionFailureCard(message: string, summaryRefused?: true): void {
+  raiseSessionFailureCard(
+    message: string,
+    typed: Pick<TurnFailed, "summaryRefused" | "cutOff" | "serverReason"> = {},
+  ): void {
+    const { summaryRefused, cutOff, serverReason } = typed;
     // The lane serves the words again by itself (`releaseAfterProviderFailure`),
     // so the card would ask the captain for nothing; the feed line tells the cut.
     if (commandWaitedOn(message) !== undefined) return;
-    if (turnFailureReason(message, true, summaryRefused) === "sign_in") {
+    if (turnFailureReason(message, true, summaryRefused, cutOff) === "sign_in") {
       const account = this.seatAccount();
       const access = account ? this.options.flagship?.accessOf(account) : undefined;
+      const move = this.options.flagship?.otherWayOn(this.currentProviderId(), "signed_out");
       this.options.supervisor.cards.hostCards.addAuthDecisionCard(
         FIRSTMATE_SIGN_IN_CARD_ID,
         "firstmate",
         this.signInCardBody(),
-        { ...(account ? { account } : {}), ...(access ? { access } : {}) },
+        { account, access, flagshipMove: move },
       );
       return;
     }
-    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message));
+    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message), serverReason);
   }
 
   /**
@@ -1753,14 +1759,14 @@ export class FirstmateSeat {
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_PICTURES_CARD_ID, reason);
   }
 
-  raiseTurnFailureCard(message: string): void {
+  raiseTurnFailureCard(message: string, serverReason?: string): void {
     // The agent-down set (ruling D6): a host card under a stable id, so
     // repeated failures (a provider outage across several turns) revise
     // one card in place instead of stacking copies.
     const body = this.runawayRefused
       ? `${message}\n\nFirstmate will not try again until you press Retry.`
       : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body);
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, serverReason);
   }
 
   /**

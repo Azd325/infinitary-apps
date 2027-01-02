@@ -38,6 +38,7 @@ import type {
   MergeWays,
 } from "../../src/shared/batches";
 import type { Said } from "../../src/shared/i18n/said";
+import { confirmedFirst } from "./confirmedFirst";
 import { freshDatabase } from "./database";
 
 /**
@@ -549,6 +550,8 @@ export function setup(
     /** Real git writes each combine in place of the stand-in's, in the project's folder at `path`. */
     combine?: (input: CombineInput) => Promise<Combined>;
     path?: string;
+    /** When its clock starts (epoch ms): git refuses to date a commit in 1970's first minutes. */
+    startsAt?: number;
     /** A migrated database the test opened and closes itself, for one that sets up many homes. */
     db?: ReturnType<typeof freshDatabase>;
   } = {},
@@ -706,7 +709,7 @@ export function setup(
     named += 1;
     return codes[named - 1] ?? id(`batch ${named}`).slice(0, 8);
   };
-  let clock = 10_000;
+  let clock = opts.startsAt ?? 10_000;
   /** Something that happens while the app combines a batch at home. */
   let duringCombine: (() => void) | undefined;
   /** A change's story as the app reads it for the batch's description. */
@@ -1001,7 +1004,7 @@ export function setup(
       branchCode,
     };
     return {
-      batches: new Batches(untilClosed(options, isClosed)),
+      batches: confirmedFirst(new Batches(untilClosed(options, isClosed)), confirmedStories),
       close: () => {
         closed = true;
       },
@@ -1093,9 +1096,10 @@ export function setup(
         body,
         ...(squashSubject ? { squashSubject } : {}),
       };
-      confirmedStories.set(taskId, story);
       return app.batches.revise(REPO, story, sameFiles);
     },
+    /** A newer story is saved for another version, so the one the task confirmed no longer counts. */
+    setAside: (change: BatchChange) => void confirmedStories.delete(change.taskId),
     /** The next `times` reads of a merged batch's landed commits cannot fetch the default branch. */
     landedUnreadFor(times: number) {
       landedUnread = times;

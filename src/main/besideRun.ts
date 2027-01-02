@@ -115,6 +115,33 @@ export function runEnd(
   };
 }
 
+/**
+ * How the command ended for a window that may have started one itself, at
+ * `started`, which has not welcomed it yet: an end recorded before then is an
+ * earlier command's, and the window waits for its own as long as it would for
+ * a start entry (`starting`) before that one counts as ended too. So is the end
+ * of `replaced`, the run Restart from this copy let go, whenever it came.
+ * `unstarted` is when it started the one that has not come.
+ */
+export function startedEnd(
+  status: Pick<RunStatus, "running" | "lastStop">,
+  joined: JoinedRun | null,
+  at: { started: number | null; now: number; waitMs: number; replaced?: JoinedRun | null },
+): { end: CommandEnd | null; unstarted: number | null; starting: boolean } {
+  const end = runEnd(status, joined);
+  const { started, replaced } = at;
+  const earlier =
+    (end?.at ?? 0) < (started ?? 0) || Boolean(end?.of && replaced && sameRun(end.of, replaced));
+  if (started === null || status.running !== false || !earlier)
+    return { end, unstarted: null, starting: false };
+  const starting = at.now - started < at.waitMs;
+  return {
+    end: starting ? null : { ending: "crashed", exitCode: null, of: null, at: started },
+    unstarted: started,
+    starting,
+  };
+}
+
 function sameRun(a: JoinedRun, b: JoinedRun): boolean {
   return a.pid === b.pid && a.startedAt === b.startedAt;
 }
@@ -156,6 +183,34 @@ export function commandNotice(input: {
     ...(end.held ? { held: true } : {}),
     ...(end.reason ? { reason: end.reason } : {}),
   };
+}
+
+/**
+ * What the window says instead of anything else while an installer replaces
+ * the app, on a Windows PC, or null when it has nothing to say of one: it
+ * waits, and never offers Start it here, which would start a first mate the
+ * installer ends. `installing` is whether one is at work now, left out where
+ * none ever is. The same is said for the wait after a command ended for its
+ * update, before its hand-over may have begun.
+ *
+ * `starting` is whether a command this window started itself may still come.
+ * The installer opens the new app a few seconds before its own program ends,
+ * so that window waits for its first mate as on any other day, with no notice.
+ */
+export function updateNotice(input: {
+  running: boolean | null;
+  installing: boolean | undefined;
+  starting: boolean;
+  end: CommandEnd | null;
+  goneFor: number;
+  waitMs: number;
+}): CommandNotice | null {
+  const { installing, end } = input;
+  if (installing === undefined || input.running !== false) return null;
+  const toBegin = end?.ending === "updated" && input.goneFor < input.waitMs;
+  return (installing && !input.starting) || toBegin
+    ? { state: "waiting", ending: "updated", installing: true }
+    : null;
 }
 
 /**

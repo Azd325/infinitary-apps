@@ -2,7 +2,7 @@ import type { RepoView } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import type { TaskRecord } from "../storage/taskRecords";
 import { reviewDiffBase } from "../workspace/changeReading";
-import { git } from "../workspace/git";
+import { git, NO_LAZY_FETCH } from "../workspace/git";
 import { lacking } from "../workspace/localFetch";
 import type { ChangeDeliveryOptions } from "./changeContext";
 import type { StartingCommit } from "./changePresentations";
@@ -135,7 +135,7 @@ export async function truerBaseFor(
   const goesInto = branchWorkGoesInto(record, repo);
   if (!repo || !goesInto) return measuredBase();
   const measured = await reviewDiffBase(repo.path, undefined, goesInto)
-    .then((onto) => git(repo.path, ["merge-base", onto, head]))
+    .then((onto) => git(repo.path, ["merge-base", onto, head], { env: NO_LAZY_FETCH }))
     .catch(() => "");
   return measured.trim() || (await measuredBase());
 }

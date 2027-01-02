@@ -19,11 +19,12 @@ Only `RepoRegistry` writes the first and a task's start or that move the second 
 `TaskPlacement.commitComputerMove`),
 and no published view reads them.
 A task in a container also has a clone at its working copy's place with a note beside it,
-`<folder>.clone.json` (`src/core/workspace/taskCloneFile.ts`),
+`<folder>.clone.json` (`src/core/workspace/taskCloneFile.ts`; its second place is in `own-copy-note.md`),
 the git settings the app reads that clone by in `.clone-settings/<task>` beside it (`src/core/workspace/cloneSettings.ts`),
 and `environment.json` in its own folder,
 which its close removes.
 No older task has any of them, and a copy without the note is read as a worktree.
+The note's `borrows` is in `borrowing-clone.md`.
 Every row already there stays null, so each project and each started task keeps its working copy.
 A name a build does not know is refused as it is read, and never runs as a working copy.
 An older build refuses the profile, because its migration history names a migration it does not know (`docs/saved-data-compatibility.md`, "Before services start").

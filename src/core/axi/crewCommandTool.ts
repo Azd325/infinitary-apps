@@ -15,6 +15,7 @@ import { hostPlatform } from "../platform";
 import { SECRET_BRING_FLAGS, SECRETS_COMMAND } from "../secrets/commandWords";
 import { serveAnswerFiles } from "../session/answerFiles";
 import type { InsideFiles, SessionSpec, TaskShell } from "../session/session";
+import { commandSchema } from "../session/toolArgs";
 import { type BoundTool, boundTool, type ToolOutput } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 import { type AppToolGrant, answerAppToolOp } from "./appToolCalls";
@@ -94,7 +95,7 @@ function programOutsideSandbox(): string {
 }
 
 /** The load command's run and the requests only its wrapper makes about the run's process group. */
-const LOAD_WRAPPER_VERBS = new Set(["run", "claim", "receipt", "peak"]);
+const LOAD_WRAPPER_VERBS = new Set(["run", "claim", "receipt", "peak", "pace"]);
 
 /**
  * Whether a bring's `--from` names a file, or a key the task's own page
@@ -458,7 +459,7 @@ function heldAnswer(held: HeldCommands, cwd: string): Answerer {
       .map((tool) => ({
         name: tool.name,
         description: tool.description,
-        parameters: tool.parameters as unknown as Record<string, unknown>,
+        parameters: commandSchema(tool),
         ...retiredFields(tool),
       }));
     const cli = appToolAxi(

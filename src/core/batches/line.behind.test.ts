@@ -10,6 +10,7 @@ import { passed, REPO, setup } from "../../../tests/helpers/batchesHarness";
 import { batchPlaceAttempt } from "../orchestrator/batchPlaceAttempt";
 import { batchStatus, carried, enqueue, merged, standing } from "./line";
 import { lineBehind } from "./lineBehind";
+import { letsGo } from "./mergedTask";
 
 // Intent: part 2 of the approved plan for the Dec 11 stall, "say what an approved change in
 // line waits behind". INF-11625's kept merge was refused on its checks, so it had no change in
@@ -222,8 +223,8 @@ describe("a change in line names the task out of the line it waits behind", () =
 
   // Intent: INF-14929, filed from INF-14826. On Dec 17 batch #1876 merged INF-14677 and its task
   // closed about six minutes later, when its kept merge read the receipt. A change in line built
-  // on such a task waits for that close, but the task is merged, not out of the line.
-  it("names no task a batch merged while that task has not closed, and still holds the change until it does", () => {
+  // on such a task goes by that receipt meanwhile (INF-25769), and the task is merged, not out of the line.
+  it("names no task a batch merged while that task has not closed, and lets the change go", () => {
     const member: BatchMember = { ...BASE, commit: "c".repeat(40) };
     const carrying: BatchRecord = {
       ...outOfLine(),
@@ -246,10 +247,8 @@ describe("a change in line names the task out of the line it waits behind", () =
     });
     expect(wordsOf(record, BUILT)).toBe("Waiting for the batch check");
     expect(wordsOf(record, STACKED)).toBe("Waiting for the batch check");
-    // The hold is unchanged: the line lets it go once that task closes.
-    expect(carried(record).map((change) => change.taskId)).toEqual([OTHER.taskId]);
-    const closed = (taskId: string) => taskId === BASE.taskId;
-    expect(carried(record, "none", closed).map((change) => change.taskId)).toEqual([
+    const goes = letsGo({ live: () => true }, record);
+    expect(carried(record, "none", goes).map((change) => change.taskId)).toEqual([
       BUILT.taskId,
       STACKED.taskId,
       OTHER.taskId,

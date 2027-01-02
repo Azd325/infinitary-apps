@@ -18,6 +18,7 @@ import {
   type PanelCommand,
   type PanelCommandId,
   panelCommandFor,
+  pressInTerminal,
   runsOnPress,
   SHELL_COMMAND_IDS,
   type ShellCommandId,
@@ -312,6 +313,14 @@ export function recordWindowKeys(contents: WebContents, recording: boolean): voi
   recorders.get(contents)?.(recording);
 }
 
+/** Each window's terminal switch, by its page, for the page's own request. */
+const inTerminals = new WeakMap<WebContents, (typing: boolean) => void>();
+
+/** The person's keyboard went into a terminal on this page, or left it. */
+export function typesInTerminal(contents: WebContents, typing: boolean): void {
+  inTerminals.get(contents)?.(typing);
+}
+
 /**
  * The window's commands (docs/keyboard.md): the main process hears their
  * keys before the page, so they work wherever focus is in the window, card
@@ -360,6 +369,7 @@ export function followWindowCommands(
 ): void {
   const contents = win.webContents;
   let recording = false;
+  let inTerminal = false;
   let waiting: {
     first: KeyPress;
     notTyping: boolean;
@@ -413,6 +423,9 @@ export function followWindowCommands(
     stopWaiting();
     recording = on;
   });
+  inTerminals.set(contents, (typing) => {
+    inTerminal = typing;
+  });
   win.on("blur", () => {
     stop();
     pressedForMoves.delete(contents);
@@ -424,6 +437,7 @@ export function followWindowCommands(
     // pressed in that frame and the window page's keys wait for their offer.
     if (details.isMainFrame) {
       stop();
+      inTerminal = false;
       return;
     }
     witnessed = witnessed.filter((seen) => seen.frame !== details.frame);
@@ -564,7 +578,15 @@ export function followWindowCommands(
       pressed.shift();
       return;
     }
-    const press = pressOfInput(input);
+    let press = pressOfInput(input);
+    if (inTerminal && !recording && contents.focusedFrame === contents.mainFrame) {
+      const windows = pressInTerminal(press, desktop.system);
+      if (!windows) {
+        stopWaiting();
+        return;
+      }
+      press = windows;
+    }
     if (recording) {
       if (press.composing || MODIFIER_KEYS.has(press.key)) return;
       event.preventDefault();

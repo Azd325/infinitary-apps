@@ -90,7 +90,11 @@ public enum PhoneRowMoves {
             return .refused(task.waitingCardId != nil ? PhoneMessages.phoneRowMoveAnswerCardFirst()
                 : PhoneMessages.phoneRowMoveWaitsForYou())
         }
-        if from == .queued && PhoneTaskFacts.status(task).mark == "starting" { return .refused(PhoneMessages.phoneRowMoveIsStarting()) }
+        if from == .queued && PhoneTaskFacts.status(task).mark == "starting" {
+            // Back to backlog ends the copy of its project that a start waits for (`taskMovesOf`).
+            let back = task.copying == true && target == .backlog ? task.moves?["unqueue-task"] : nil
+            if back?.ok != true { return .refused(back?.text ?? PhoneMessages.phoneRowMoveIsStarting()) }
+        }
         if task.status == "active" { return startedMove(task, from: from, to: target) }
         if from == .working || !PhoneRecord.unstartedWork(task) { return .refused(PhoneMessages.phoneRowMoveAlreadyStarted()) }
         let waitsOn = keyList(task.blockedBy)

@@ -113,6 +113,7 @@ O quadro nunca mescla nada: uma mesclagem só acontece no cartão de mesclagem d
 Um tripulante pode parar a própria tarefa quando as instruções do projeto, uma verificação ou as suas palavras dizem para pausar antes que a revisão continue.
 A tarefa volta para o Backlog, e o status dela diz quem a parou e por quê.
 Nada volta para revisão até você pressionar **Iniciar**, ou seu imediato iniciá-la com base nas suas palavras ou quando o que ela aguardava se resolver.
+A parada também encerra qualquer aprovação de mesclagem dada antes dela, então nada é mesclado até você clicar em Mesclar de novo; uma mesclagem já enviada ao host do seu projeto ainda pode ser concluída.
 A **Atividade** dela diz quem a iniciou de novo e com base em quê.
 
 ## O cartão da tarefa {#a-tasks-card}

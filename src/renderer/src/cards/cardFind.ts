@@ -2,6 +2,7 @@ import { type FindSpan, findMatches } from "@shared/cardFind";
 import { useEffect, useLayoutEffect } from "react";
 import { create } from "zustand";
 import { CARD_MENU_TRIGGER } from "../design/cards/CardMenu";
+import { coveredEdges, moveWords, stands } from "../design/cards/phoneCard";
 import { focusWithRing } from "../design/focus";
 import { FRAME_COLLECT_TIMEOUT_MS, onFrameHostUpdate } from "../plugins/frames/frameController";
 import { controllerOf, giveFocusBack } from "../plugins/frames/frameFocus";
@@ -53,9 +54,12 @@ const REGIONS = [
   "[data-thread-messages]",
   "[data-crew-log]",
 ].join(",");
-/** Never read: code, a field's value, the find field itself, and what stands with the title in the body's scroller. */
+/**
+ * Never read: code, a field's value, the find field itself, and what stands with the title in the body's scroller:
+ * its lines and, on a phone, the card's top line, its marks and its footer's own rows.
+ */
 const SKIP =
-  "script,style,textarea,select,option,input,noscript,template,[data-card-find],[data-card-aside],[data-card-revised],[data-card-asked-row],[data-card-unsafe-data]";
+  "script,style,textarea,select,option,input,noscript,template,[data-card-find],[data-card-aside],[data-card-revised],[data-card-asked-row],[data-card-unsafe-data],[data-card-head],[data-card-marks],[data-card-attachment-row],[data-card-comment-row],[data-card-actions],[data-past-card-sent]";
 /** A change of block between two runs of words: a match never runs from one into the next. */
 const BLOCK =
   "p,li,dt,dd,td,th,pre,h1,h2,h3,h4,h5,h6,summary,figcaption,blockquote,legend,label,caption,div,section,article,aside,header,footer,nav,main,figure,details,fieldset,table,tr,ul,ol,dl,button";
@@ -64,6 +68,26 @@ const BETWEEN_BLOCKS = "\u0000";
 type WindowPart = { kind: "window"; ranges: Range[] };
 type FramePart = { kind: "frame"; frame: HTMLIFrameElement; seq: number; spans: FindSpan[] };
 type Part = WindowPart | FramePart;
+
+/**
+ * A shown view that finds words in lines of its own, as a terminal does
+ * (docs/terminals.md), in place of what the page holds of them.
+ */
+export type OwnFinder = {
+  /** Counts the words anew. */
+  find: (words: string) => number;
+  /** Lights the match at `index`, brought into sight when `reveal`. */
+  show: (index: number, reveal: boolean) => void;
+  clear: () => void;
+};
+let own: OwnFinder | null = null;
+export function lendOwnFinder(finder: OwnFinder): () => void {
+  own = finder;
+  refindCard();
+  return () => {
+    if (own === finder) own = null;
+  };
+}
 
 let parts: Part[] = [];
 /** The parts whose every match is drawn now, so a step redraws only the current one. */
@@ -254,14 +278,15 @@ function scrollerOf(element: Element): HTMLElement | null {
 }
 
 /**
- * The part of a scroller a person reads: its scrollport, less a margin at
- * either edge so a match is never flush against a cut. What an outer
+ * The part of a scroller a person reads: its scrollport, less what covers it
+ * and a margin at either edge so a match is never flush against a cut. What an outer
  * scroller cuts off is that scroller's to bring into sight in turn.
  */
 function readable(scroller: HTMLElement): { top: number; bottom: number } {
   const box = scroller.getBoundingClientRect();
-  const top = box.top + scroller.clientTop;
-  const bottom = top + scroller.clientHeight;
+  const covered = coveredEdges(scroller);
+  const top = box.top + scroller.clientTop + covered.above;
+  const bottom = box.top + scroller.clientTop + scroller.clientHeight - covered.below;
   const context = Number.parseFloat(getComputedStyle(scroller).getPropertyValue("--space-6")) || 24;
   const margin = Math.min(context, Math.max(0, (bottom - top) / 4));
   return { top: top + margin, bottom: bottom - margin };
@@ -275,14 +300,38 @@ function readable(scroller: HTMLElement): { top: number; bottom: number } {
  */
 export function bringIntoView(element: Element, top: number, bottom: number): void {
   for (let scroller = scrollerOf(element); scroller; scroller = scrollerOf(scroller)) {
+    if (stands(element, scroller)) continue;
     const sight = readable(scroller);
     if (top >= sight.top && bottom <= sight.bottom) continue;
     const before = scroller.scrollTop;
-    scroller.scrollTop +=
-      top - sight.top - Math.max(0, (sight.bottom - sight.top - (bottom - top)) / 2);
+    const centred = Math.max(0, (sight.bottom - sight.top - (bottom - top)) / 2);
+    moveWords(scroller, before + top - sight.top - centred);
     const moved = scroller.scrollTop - before;
     top -= moved;
     bottom -= moved;
+  }
+}
+
+/** How much of a page comes into sight for it to draw, px. */
+const DRAWING_EDGE = 8;
+
+/**
+ * Brings the nearest edge of a card's page that is wholly out of sight into
+ * sight. A browser draws no frame for such a page, and the page waits for one
+ * before it says where a match, a question, a section or a note stands: asked
+ * there, it would never answer. A page already in sight by `DRAWING_EDGE` stays
+ * where it is.
+ */
+export function wakePage(page: HTMLElement): void {
+  for (let scroller = scrollerOf(page); scroller; scroller = scrollerOf(scroller)) {
+    if (stands(page, scroller)) continue;
+    const box = page.getBoundingClientRect();
+    const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const covered = coveredEdges(scroller);
+    const above = top + covered.above + DRAWING_EDGE - box.bottom;
+    const below = box.top - (top + scroller.clientHeight - covered.below - DRAWING_EDGE);
+    if (above > 0) moveWords(scroller, scroller.scrollTop - above);
+    else if (below > 0) moveWords(scroller, scroller.scrollTop + below);
   }
 }
 
@@ -301,6 +350,10 @@ export function holds(frame: HTMLIFrameElement, box: { top: number; height: numb
  * into sight when `reveal`: a closed folded section holding it opens.
  */
 function paint(current: number, reveal: boolean, from: number): void {
+  if (own) {
+    own.show(current, reveal);
+    return;
+  }
   const painting = ++paints;
   following?.disconnect();
   following = null;
@@ -340,7 +393,10 @@ function paint(current: number, reveal: boolean, from: number): void {
     if (lastMark.get(part.frame) === index && !(reveal && index >= 0)) continue;
     lastMark.set(part.frame, index);
     const spans = part.spans.map((span): [number, number] => [span.start, span.end]);
-    if (reveal && index >= 0) revealing = true;
+    if (reveal && index >= 0) {
+      revealing = true;
+      wakePage(part.frame);
+    }
     void controllerOf(part.frame)
       ?.findMark(part.seq, spans, index)
       .then((box) => {
@@ -421,7 +477,18 @@ async function run(keepAsked: boolean, revealAsked: boolean): Promise<void> {
     parts = [];
     clearWindow();
     clearFrames();
+    own?.clear();
     useCardFind.setState({ total: 0, current: 0, found: words });
+    return;
+  }
+  if (own) {
+    owed = null;
+    const total = own.find(words);
+    const { current } = useCardFind.getState();
+    const at = total === 0 ? 0 : keep ? Math.min(current, total - 1) : 0;
+    useCardFind.setState({ total, current: at, found: words });
+    if (total > 0) own.show(at, reveal);
+    else own.clear();
     return;
   }
   const found = await collect(entry, words, from);

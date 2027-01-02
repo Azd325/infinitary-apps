@@ -3,7 +3,14 @@ import type Database from "better-sqlite3";
 import { PERSONAL_WORKSPACE_NAME } from "../paths";
 import { type SqliteStatement, sqliteThread } from "../storage/sqliteThread";
 import { pathsOf } from "./due";
-import { type Froms, foreignDataFolder, movedJson, pathRulesOf } from "./pathRules";
+import {
+  arrivedPath,
+  type Froms,
+  foreignDataFolder,
+  movedPath,
+  pathRulesOf,
+  rewriteJsonPaths,
+} from "./pathRules";
 import { readMoveRecord } from "./record";
 
 function columns(db: Database.Database, table: string): Set<string> {
@@ -34,6 +41,39 @@ function runAll(db: Database.Database, statements: readonly SqliteStatement[]): 
   for (const [sql, ...params] of statements) db.prepare(sql).run(...params);
 }
 
+type Relocate = (path: string) => string | undefined;
+
+function arrivalRewrites(db: Database.Database, relocate: Relocate): ReturnType<typeof rewrites> {
+  db.function("arrived_path", { deterministic: true, directOnly: true }, (path: unknown) =>
+    typeof path === "string" ? (relocate(path) ?? null) : null,
+  );
+  return (table, column, where = "1") =>
+    columns(db, table).has(column)
+      ? [
+          [
+            // i18n-exempt: SQL
+            `UPDATE ${table} SET ${column} = arrived_path(${column})
+         WHERE (${where}) AND arrived_path(${column}) IS NOT NULL`,
+          ],
+        ]
+      : [];
+}
+
+function rewriteArrivedRepos(db: Database.Database, relocate: Relocate): void {
+  // i18n-exempt: SQL
+  const repos = db.prepare("SELECT id, path FROM repos").all() as { id: string; path: string }[];
+  const moved = repos.flatMap(({ id, path }) => {
+    const landing = relocate(path);
+    return landing !== undefined && landing !== path ? [{ id, landing }] : [];
+  });
+  // i18n-exempt: SQL
+  const write = db.prepare("UPDATE repos SET path = ? WHERE id = ?");
+  // Two computers can use the same path names. Free the UNIQUE keys in this transaction
+  // before assigning landings; a temporary key cannot name a real folder (NUL is illegal).
+  for (const { id } of moved) write.run(`\0${id}`, id);
+  for (const { id, landing } of moved) write.run(landing, id);
+}
+
 /**
  * A task's project folder and working copy name this Mac, so a folder move
  * rewrites both for every row. Its conversation file names the computer that
@@ -42,11 +82,8 @@ function runAll(db: Database.Database, statements: readonly SqliteStatement[]): 
  */
 function taskFolderRewrites(
   db: Database.Database,
-  froms: Froms,
-  to: string,
-  fromSep: string = sep,
+  rewrite: ReturnType<typeof rewrites>,
 ): SqliteStatement[] {
-  const rewrite = rewrites(db, froms, to, fromSep);
   // The resume token is on the task's execution row (INF-1296 piece 3), or
   // on the task row of a database from before it.
   const running = columns(db, "task_execution").has("session_file") ? "task_execution" : "tasks";
@@ -72,11 +109,18 @@ export function rewriteRecordPaths(
   froms: Froms,
   to: string,
   fromSep: string = sep,
+  projectPaths?: ReadonlyMap<string, string>,
 ): void {
-  const rewrite = rewrites(db, froms, to, fromSep);
+  const relocate: Relocate = projectPaths?.size
+    ? (path) => arrivedPath(path, projectPaths, froms, to, fromSep)
+    : (path) => movedPath(path, froms, to, fromSep);
+  const rewrite = projectPaths?.size
+    ? arrivalRewrites(db, relocate)
+    : rewrites(db, froms, to, fromSep);
+  if (projectPaths?.size) rewriteArrivedRepos(db, relocate);
   runAll(db, [
-    ...rewrite("repos", "path"),
-    ...taskFolderRewrites(db, froms, to, fromSep),
+    ...(projectPaths?.size ? [] : rewrite("repos", "path")),
+    ...taskFolderRewrites(db, rewrite),
     // i18n-exempt: SQL
     ...(columns(db, "plugins").has("source") ? rewrite("plugins", "spec", "source = 'path'") : []),
   ]);
@@ -95,7 +139,7 @@ export function rewriteRecordPaths(
     } catch {
       continue;
     }
-    const moved = JSON.stringify(movedJson(parsed, froms, to, fromSep));
+    const moved = JSON.stringify(rewriteJsonPaths(parsed, relocate));
     if (moved !== JSON.stringify(parsed)) write.run(moved, row.key);
   }
 }
@@ -123,7 +167,7 @@ function movedTaskFolderRepair(userDataDir: string, db: Database.Database): Sqli
   const mark = JSON.stringify(record.at);
   if (repaired.get(REPAIRED_MOVE) === mark) return [];
   return [
-    ...taskFolderRewrites(db, pathsOf(record.from), record.to),
+    ...taskFolderRewrites(db, rewrites(db, pathsOf(record.from), record.to, sep)),
     [
       // i18n-exempt: SQL
       "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",

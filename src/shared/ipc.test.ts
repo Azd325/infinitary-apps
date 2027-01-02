@@ -40,6 +40,8 @@ const pairedSecretsChannels = [
   "inf:secrets:entry",
   "inf:secrets:history",
   "inf:secrets:keep",
+  // The one unlock a phone may ask; a window's stays `inf:secrets:action`.
+  "inf:secrets:keyring",
   "inf:secrets:paired-copy",
   "inf:secrets:shown",
   "inf:secrets:view",
@@ -342,6 +344,7 @@ describe("ipc contract", () => {
       // Reset Infinitary quits this program and starts it again (docs/reset.md).
       "inf:app:reset",
       "inf:app:restart-command",
+      "inf:app:restart-here",
       // Wrapped's save sheet, on the window the person pressed Save picture in (docs/usage.md).
       "inf:app:save-picture",
       "inf:app:start-details",
@@ -380,6 +383,8 @@ describe("ipc contract", () => {
       "inf:cards:view-close",
       "inf:cards:view-file",
       "inf:cards:view-piece",
+      // INF-24418's accepted plan: a page tells its own program what waits in its cards' fields.
+      "inf:cards:waiting-here",
       // The window's unsent message lent to the card overlay, words the overlay kept with
       // no window to take them, and words the window gives back to be kept because it was
       // typed in as they came (docs/card-overlay.md, "The message box").
@@ -415,7 +420,9 @@ describe("ipc contract", () => {
       "inf:devices:secret-recovery",
       // Try again on what a first mate that moved off this computer left (docs/devices.md, "The computer it leaves").
       "inf:devices:set-record-aside",
+      "inf:devices:set-up-do",
       "inf:devices:set-up-here",
+      "inf:devices:set-up-run",
       // Try again on a Mac whose work could not be set up (docs/view.md, "A Mac that runs work").
       "inf:devices:set-up-work",
       "inf:devices:show-first-mate",
@@ -439,6 +446,7 @@ describe("ipc contract", () => {
       "inf:keyboard:run",
       "inf:keyboard:save",
       "inf:keyboard:send",
+      "inf:keyboard:terminal",
       // INF-10846's approved plan: the yes a person gives at a work computer's own window, which
       // that computer's helper keeps, so no home's protocol carries it.
       "inf:local-yes:work-answer",
@@ -500,6 +508,8 @@ describe("ipc contract", () => {
       "inf:cards:notified",
       "inf:devices:this-mac",
       "inf:devices:first-mates",
+      // The setup of a first mate on another computer, from any window.
+      "inf:devices:set-up",
       "inf:devices:local-tailscale",
       "inf:keyboard:command",
       // INF-3547's accepted plan, piece 2: a movement key handed to the frame holding focus.
@@ -581,6 +591,7 @@ describe("ipc contract", () => {
       "inf:app:healthcheck",
       "inf:app:reset-scope",
       "inf:auth:cancel",
+      "inf:auth:flow",
       "inf:auth:install-client",
       "inf:auth:missing-clients",
       "inf:auth:prompt-reply",
@@ -603,6 +614,8 @@ describe("ipc contract", () => {
       "inf:batches:list",
       "inf:browser:ask",
       "inf:browser:input",
+      "inf:browser:own-chrome",
+      "inf:browser:own-chrome:change",
       "inf:browser:places",
       "inf:browser:private-sites",
       "inf:browser:private-sites:add",
@@ -651,6 +664,7 @@ describe("ipc contract", () => {
       "inf:card-links:update",
       "inf:cards:act",
       "inf:cards:build-menu",
+      "inf:cards:build-waits",
       "inf:cards:close",
       "inf:cards:data",
       "inf:cards:draft",
@@ -674,6 +688,7 @@ describe("ipc contract", () => {
       "inf:cards:show-past",
       "inf:cards:thread",
       "inf:cards:typeface",
+      "inf:cards:waiting",
       "inf:claude-policy:get",
       "inf:computers:container-apps",
       "inf:computers:directions",
@@ -731,6 +746,7 @@ describe("ipc contract", () => {
       "inf:devices:set-ability",
       "inf:devices:set-hours",
       "inf:devices:set-scheduler",
+      "inf:devices:set-terminal",
       "inf:devices:shown",
       "inf:devices:sign-in",
       "inf:devices:sign-in:answer",
@@ -1001,6 +1017,14 @@ describe("ipc contract", () => {
       "inf:tasks:opened",
       "inf:tasks:search",
       "inf:tasks:secret",
+      "inf:terminal:end",
+      "inf:terminal:list",
+      "inf:terminal:open",
+      "inf:terminal:places",
+      "inf:terminal:read",
+      "inf:terminal:resize",
+      "inf:terminal:start-step",
+      "inf:terminal:type",
       "inf:usage:reporting",
       "inf:usage:summary",
       "inf:usage:task-costs",
@@ -1047,6 +1071,7 @@ describe("ipc contract", () => {
       "inf:work:close-card",
       "inf:work:conversation",
       "inf:work:copy-file",
+      "inf:work:copying",
       "inf:work:download-artifact",
       "inf:work:events",
       "inf:work:files",
@@ -1054,6 +1079,7 @@ describe("ipc contract", () => {
       "inf:work:github-read",
       "inf:work:github-write",
       "inf:work:handover-file",
+      "inf:work:helper-directions",
       "inf:work:image-choice",
       "inf:work:image-usage",
       "inf:work:integrations",
@@ -1127,6 +1153,8 @@ describe("ipc contract", () => {
       "inf:browser:take",
       "inf:browser:ask",
       "inf:browser:return",
+      "inf:browser:own-chrome",
+      "inf:browser:own-chrome:change",
       // Point at's outline read: a view on another computer marks the picture it already has.
       "inf:browser:places",
     ])

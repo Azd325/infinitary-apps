@@ -1,5 +1,5 @@
 import { CLOUD } from "@shared/runsIn";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { automaticCloudCrew } from "../../../tests/helpers/automaticCloudCrew";
 import { BOAT } from "../../../tests/helpers/cloudCrew";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
@@ -14,6 +14,7 @@ import { cloudAskCardId } from "./cloudHold";
  */
 
 fakeCrewTimersEachTest();
+afterEach(() => vi.unstubAllGlobals());
 
 /** The direction as a quote holds it, with no full stop. */
 const QUOTE = "Code-only work runs in a cloud sandbox";
@@ -179,5 +180,33 @@ describe("a task on Automatic that no sandbox takes", () => {
     await vi.waitFor(() => expect(h.sessionSpecs).toHaveLength(1));
     expect(h.opened).toEqual([]);
     expect(h.tasks.get("links")?.placement?.snapshot.computerId).toBeNull();
+  });
+
+  // INF-25993's goal: new tasks skip a marked account for the next one, "or their other places".
+  it.each([
+    ["boat", "asks for a plan", 402, (method: string) => method !== "GET"],
+    ["e2b", "blocked the team, and so answers nothing", 403, () => true],
+  ] as const)("goes to a computer on its next start once %s %s", async (id, _, status, refuses) => {
+    const h = automaticCloudCrew();
+    h.store.remove(BOAT.id);
+    h.store.add({ id, provider: id, ref: "k" });
+    h.accounts().allow([id], ["tides"]);
+    h.provider.asks = true;
+    vi.stubGlobal("fetch", async (_url: string, { method = "GET" }: RequestInit = {}) =>
+      refuses(method)
+        ? Response.json({ message: "Settle this first." }, { status })
+        : Response.json({ sandboxes: [] }),
+    );
+    h.queue("links", "Repair links in the docs");
+    await h.supervisor.starts.dispatchQueuedTask("links");
+    expect(h.tasks.get("links")?.placement?.snapshot.computerId).toBe(CLOUD);
+    expect(h.accounts().clouds.unable(id)).toBe(true);
+    expect(h.accounts().cost(id).usedUsd).toBe(0);
+    expect(h.accounts().sandboxOf("links")).toBeUndefined();
+
+    await start(h, "links");
+    expect(h.opened).toEqual([]);
+    expect(h.waits("links")).toBeUndefined();
+    expect(h.tasks.get("links")?.runsIn).not.toBe(CLOUD);
   });
 });

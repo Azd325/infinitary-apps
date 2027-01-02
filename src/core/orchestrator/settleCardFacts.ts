@@ -19,8 +19,8 @@ import {
   CHECKS_ABSENT_WORDS,
   CHECKS_UNREADABLE_WORDS,
   checkQueuedWords,
+  checkSnapshotCardSaid,
   checkSnapshotState,
-  checkSnapshotStateSaid,
   currentCheckSummary,
   currentCheckTally,
   ownChecks,
@@ -54,6 +54,7 @@ import { HELD_LINE, heldMerges, mergeActionsOf } from "@shared/mergeHeld";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { codeOwnerHandles, offersReviewDraft, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery, reviewGateOn } from "@shared/repos";
+import { contributionLinesAt, usesGitHubContributionLines } from "@shared/upstreamChangeLines";
 import {
   BATCH_CHECK_SAID,
   CHECK_SAID,
@@ -82,8 +83,9 @@ import { escapeCardText } from "./cardText";
 import { ChangeBase } from "./changeBase";
 import { checkVerdicts } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
-import { draftApprovalWords, draftOnlyWords } from "./draftApprovalWords";
+import { draftApprovalWords, draftNamesChanges, draftOnlyWords } from "./draftApprovalWords";
 import { currentHandoff } from "./draftHandoff";
+import { LineReadings, type LinesAsked, type Sharing } from "./lineReadings";
 import { ownChangeLines } from "./ownChangeLines";
 import { offeredDraftReview, offeredPullReview, owedProjectReview } from "./pullReviews";
 import { batchCheck } from "./settleBatchCheck";
@@ -488,10 +490,11 @@ export type SettleFactsHost = {
  * crew filed under its name.
  */
 export class SettleFacts {
-  /** Tasks whose change lines are being read now (`readChangeLines`). */
-  private readonly readingLines = new Set<string>();
-  /** The version each task's lines were last counted for before its card (`countAhead`). */
-  private readonly countedAhead = new Map<string, string>();
+  private readonly lineReadings = new LineReadings((taskId, sharing) =>
+    this.takeChangeLines(taskId, sharing),
+  );
+  /** The version each task's lines were last read at, counted or not (`takeChangeLines`). */
+  private readonly linesTried = new Map<string, string | undefined>();
   private readonly base: ChangeBase;
 
   constructor(
@@ -621,7 +624,7 @@ export class SettleFacts {
         : queued
           ? queuedInCiForSaid(span.startedAt, now)
           : reading
-            ? checkSnapshotStateSaid(reading)
+            ? checkSnapshotCardSaid(reading)
             : countsSaid;
       const age =
         span?.finishedAt != null
@@ -705,9 +708,9 @@ export class SettleFacts {
       const kept = offeredDraftReview(factsDelivery);
       state(
         "approval",
-        "idle",
+        !sendOnly && draftNamesChanges(kept, own) ? "warn" : "idle",
         saidMark(said("settleApprovalLabel")),
-        saidMark(sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn)),
+        saidMark(sendOnly ? draftOnlyWords(handoff) : draftApprovalWords(kept, gateOn, own)),
       );
     } else if (approval) {
       const who = reviewWho(approval);
@@ -826,21 +829,28 @@ export class SettleFacts {
             : "",
       );
     }
-    // What the whole offered change adds and deletes (INF-820), read from
-    // git by the host, beside the change it measures: the signed counts in
-    // the open, the words on rest. Shown only while it was read at the
-    // version on offer; an unread change shows nothing, never a zero.
-    // Files the project marks generated are counted apart and named after
-    // the written lines, so a regenerated table neither swells the count nor
-    // hides.
-    const lines = factsDelivery?.changeLines;
+    // GitHub contributions never substitute a local comparison for the numbered request's totals.
+    // Generated local files stay separate so regeneration cannot swell the written-line count.
+    const localLines = factsDelivery?.changeLines;
+    const lines = usesGitHubContributionLines(
+      factsDelivery,
+      scoped?.branch ?? record.branch ?? undefined,
+      record.repoId ? this.options.repos.get(record.repoId)?.host : undefined,
+    )
+      ? contributionLinesAt(factsDelivery, offered)
+      : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
-      const made = lines.generated;
+      const made = "generated" in lines ? lines.generated : undefined;
+      const shortWords =
+        changeLinesShortWords(lines.added, lines.deleted) +
+        ("files" in lines
+          ? `${FACT_GAP}${saidMark(said("cardFilesAll", { count: lines.files }))}`
+          : "");
       ref(
         "lines",
         made
-          ? `${changeLinesShortWords(lines.added, lines.deleted)}${FACT_GAP}${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
-          : changeLinesShortWords(lines.added, lines.deleted),
+          ? `${shortWords}${FACT_GAP}${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
+          : shortWords,
         made
           ? [
               changeLinesSaid(lines.added, lines.deleted),
@@ -855,11 +865,13 @@ export class SettleFacts {
     // What merging changes in the repository's own rules (docs/project-files.md,
     // "On a merge card"), from the paths the same reading found.
     const filesLine =
-      part === "whole" && lines?.projectFiles && (offered === undefined || lines.head === offered)
+      part === "whole" &&
+      localLines?.projectFiles &&
+      (offered === undefined || localLines.head === offered)
         ? this.projectFilesLine(
             record.repoId ?? undefined,
-            lines.projectFiles,
-            lines.projectSettings ?? [],
+            localLines.projectFiles,
+            localLines.projectSettings ?? [],
           )
         : "";
     if (!scoped) this.readChangeLines(record);
@@ -955,7 +967,7 @@ export class SettleFacts {
   /**
    * When a card targets a change other than the task's current one (issue #619),
    * build a scoped delivery view from that change's own `ChangeRecord`, omitting
-   * current-only facts such as line counts. Returns undefined when `target` is
+   * current-only facts such as local line counts. Returns undefined when `target` is
    * already the task's current change.
    */
   private resolveNonCurrentTarget(
@@ -1023,58 +1035,106 @@ export class SettleFacts {
   countAhead(taskId: string): void {
     const record = this.options.tasks.get(taskId);
     const head = record?.delivery?.headSha;
-    if (!record || !head || this.countedAhead.get(taskId) === head) return;
-    this.countedAhead.set(taskId, head);
+    if (!record || !head || this.linesTried.get(taskId) === head) return;
     if (record.delivery?.changeLines?.head !== head) this.readChangeLines(record);
+  }
+
+  /** Asks for the lines the task's offered change adds and deletes (`takeChangeLines`). */
+  private readChangeLines(record: TaskRecord): void {
+    const asked = this.linesToRead(record);
+    if (asked) this.lineReadings.ask(record.id, asked);
+  }
+
+  /** How the task's lines are asked for now: a version's first count goes ahead of the recounts. */
+  private linesToRead(record: TaskRecord): LinesAsked | undefined {
+    if (!record.deviceId && (!record.repoDir || !record.branch)) return undefined;
+    const head = record.delivery?.headSha;
+    const kept = record.delivery?.changeLines;
+    const counted = head ? kept?.head === head : kept !== undefined;
+    const tried = this.linesTried.has(record.id) && this.linesTried.get(record.id) === head;
+    return { computer: record.deviceId ?? "", first: !counted && !tried };
   }
 
   /**
    * Read the lines the task's offered change adds and deletes and keep them
    * on its delivery facts (INF-820), when the version on offer or its base
-   * moved since the last reading. The offered version is the head the last
-   * check reading saw, else the task's branch, read on the computer holding
-   * that working copy. Recording the reading refreshes
+   * moved since the last reading. Recording the reading refreshes
    * the open cards' strips; a closed card keeps the strip it was shown.
    */
-  private readChangeLines(record: TaskRecord): void {
-    if (!record.deviceId && (!record.repoDir || !record.branch)) return;
-    if (this.readingLines.has(record.id)) return;
-    this.readingLines.add(record.id);
-    void (async () => {
-      const workspace = this.options.workspace;
-      const batch = record.repoId ? this.options.repos.get(record.repoId)?.batch : undefined;
-      const { bases: batchBases, ownEarlier } = batch
-        ? changeCountFrom(batch, record.id, record.delivery?.headSha)
-        : { bases: [], ownEarlier: [] };
-      const { deviceId } = record;
-      const machines = this.options.machines;
-      const startedOn = this.options.tasks.graph.startedOn(record)?.head;
-      const offered = record.delivery?.headSha;
-      const ask = (machine: string) =>
-        ownEarlier.length
-          ? machines?.revision(
-              machine,
-              record.id,
-              offered,
-              startedOn,
-              batchBases,
-              undefined,
-              undefined,
-              undefined,
-              ownEarlier,
-            )
-          : batchBases.length
-            ? machines?.revision(machine, record.id, offered, startedOn, batchBases)
-            : machines?.revision(machine, record.id, offered, startedOn);
-      const there = deviceId
-        ? await ask(deviceId)?.then((reading) => ({ machine: deviceId, reading }))
-        : undefined;
-      const head = record.deviceId
-        ? there?.reading.headSha
-        : (record.delivery?.headSha ??
-          (await workspace.branchHead(record.repoDir, record.branch as string)));
-      if (!head || (record.delivery?.headSha && record.delivery.headSha !== head)) return;
-      const reading = await ownChangeLines(this.options, record, {
+  private async takeChangeLines(taskId: string, sharing: Sharing): Promise<LinesAsked | undefined> {
+    const record = this.options.tasks.get(taskId);
+    if (!record) return undefined;
+    this.linesTried.set(taskId, record.delivery?.headSha);
+    // A failed local read leaves any matching upstream reading independent.
+    const reading = await this.countChangeLines(record, sharing).catch(() => undefined);
+    const current = this.options.tasks.get(taskId);
+    if (!current) return undefined;
+    // A read crossing the connection may finish after the offered version or placement moved.
+    if (
+      current.deviceId !== record.deviceId ||
+      current.delivery?.headSha !== record.delivery?.headSha
+    )
+      return this.linesToRead(current);
+    if (!reading) return undefined;
+    const kept = current.delivery?.changeLines;
+    if (
+      kept?.head === reading.head &&
+      kept.base === reading.base &&
+      kept.added === reading.added &&
+      kept.deleted === reading.deleted &&
+      kept.generated?.added === reading.generated?.added &&
+      kept.generated?.deleted === reading.generated?.deleted &&
+      JSON.stringify(kept.projectFiles ?? []) === JSON.stringify(reading.projectFiles ?? []) &&
+      JSON.stringify(kept.projectSettings ?? []) === JSON.stringify(reading.projectSettings ?? [])
+    )
+      return undefined;
+    this.options.tasks.delivery.recordChangeEvidence(taskId, {
+      changeLines: { ...reading, at: this.host.now() },
+    });
+    return undefined;
+  }
+
+  /**
+   * The lines of the task's change at the version on offer: the head the last
+   * check reading saw, else the task's branch, read on the computer holding
+   * that working copy. Undefined where they cannot be counted.
+   */
+  private async countChangeLines(record: TaskRecord, sharing: Sharing) {
+    const workspace = this.options.workspace;
+    const batch = record.repoId ? this.options.repos.get(record.repoId)?.batch : undefined;
+    const { bases: batchBases, ownEarlier } = batch
+      ? changeCountFrom(batch, record.id, record.delivery?.headSha)
+      : { bases: [], ownEarlier: [] };
+    const { deviceId } = record;
+    const machines = this.options.machines;
+    const startedOn = this.options.tasks.graph.startedOn(record)?.head;
+    const offered = record.delivery?.headSha;
+    const ask = (machine: string) =>
+      ownEarlier.length
+        ? machines?.revision(
+            machine,
+            record.id,
+            offered,
+            startedOn,
+            batchBases,
+            undefined,
+            undefined,
+            undefined,
+            ownEarlier,
+          )
+        : batchBases.length
+          ? machines?.revision(machine, record.id, offered, startedOn, batchBases)
+          : machines?.revision(machine, record.id, offered, startedOn);
+    const there = deviceId
+      ? await ask(deviceId)?.then((reading) => ({ machine: deviceId, reading }))
+      : undefined;
+    const head = deviceId
+      ? there?.reading.headSha
+      : (offered ??
+        (await sharing(() => workspace.branchHead(record.repoDir, record.branch as string))));
+    if (!head || (offered && offered !== head)) return undefined;
+    const count = async () =>
+      ownChangeLines(this.options, record, {
         head,
         batchBases,
         ownEarlier,
@@ -1085,44 +1145,8 @@ export class SettleFacts {
               defaultBranch: await workspace.taskReviewBase(record.repoDir, record.id, false),
             }),
       });
-      if (!reading) return;
-      const current = this.options.tasks.get(record.id);
-      // A read crossing the connection may finish after the offered version or placement moved.
-      if (
-        !current ||
-        current.deviceId !== record.deviceId ||
-        current.delivery?.headSha !== record.delivery?.headSha
-      )
-        return;
-      const kept = current.delivery?.changeLines;
-      if (
-        kept?.head === head &&
-        kept.base === reading.base &&
-        kept.added === reading.added &&
-        kept.deleted === reading.deleted &&
-        kept.generated?.added === reading.generated?.added &&
-        kept.generated?.deleted === reading.generated?.deleted &&
-        JSON.stringify(kept.projectFiles ?? []) === JSON.stringify(reading.projectFiles ?? []) &&
-        JSON.stringify(kept.projectSettings ?? []) === JSON.stringify(reading.projectSettings ?? [])
-      )
-        return;
-      this.options.tasks.delivery.recordChangeEvidence(record.id, {
-        changeLines: { ...reading, head, at: this.host.now() },
-      });
-    })()
-      .catch(() => {
-        // An unreadable change keeps no reading: the strip shows no Lines cell.
-      })
-      .finally(() => {
-        this.readingLines.delete(record.id);
-        const current = this.options.tasks.get(record.id);
-        if (
-          current &&
-          (current.deviceId !== record.deviceId ||
-            current.delivery?.headSha !== record.delivery?.headSha)
-        )
-          this.readChangeLines(current);
-      });
+    const lines = await (there ? count() : sharing(count));
+    return lines ? { ...lines, head } : undefined;
   }
 
   /** The rows of work the crew filed under this task's name (`followupNotice`). */
@@ -1182,6 +1206,8 @@ function nonCurrentDelivery(
       ...(changeLabel ? { changeLabel } : {}),
       ...(change?.base ? { prBase: change.base } : {}),
       ...(headSha ? { headSha } : {}),
+      ...(record.delivery?.contribution ? { contribution: record.delivery.contribution } : {}),
+      ...(checks?.upstreamLines ? { upstreamLines: checks.upstreamLines } : {}),
       ...(checks?.state ? { ci: checks.state } : {}),
       ...(checks?.snapshot ? { checks: checks.snapshot } : {}),
       ...(checks?.at !== undefined

@@ -238,6 +238,25 @@ A Windows installation updates through the same update reader, from the builds f
   The windows it ends must end within 30 seconds before it opens the copy, since a new window would hand itself to an old one still open on the same folder; one that does not end gets the message below.
   A copy counts as opened again only when a window that was not there before shows on its data folder, which the hand-over also waits for after a finished installer's own restart of the person's own folder.
   A copy missing its program or its `resources\app.asar`, or one that shows no new window on that data folder within two minutes, is said in a message from the hand-over, with the release page to download the installer from, which it opens next.
+- **While an update installs.**
+  Two programs each hold one file open while they work:
+  the installer,
+  `<install folder>.installing` beside the folder it replaces,
+  from before it ends the running copy until every file of the new one is written (`packaging/build/installer.nsh`);
+  and the hand-over,
+  `update.installing` in the data folder,
+  until it opens a copy again or the installer that opened one has ended,
+  some seconds after the new window opened.
+  Windows closes a file with the program that held it, so an installer or a hand-over that was ended holds nothing back (`heldOpen`, `src/core/update/windowsInstalling.ts`).
+  A start while the installer holds its file loads none of the app and opens no data folder (`src/main/start.ts`):
+  it says an update is being installed on its error output and ends with 1,
+  and for a person who opened the app shows the same words in one box,
+  drawn by Windows' own PowerShell,
+  which closes by itself as the installer finishes and opens the app (`src/main/installingNotice.ts`).
+  A window already open beside a command says the same over itself while either file is held, and offers no Start it here (`docs/run.md`, "When the command stops").
+  The window the installer opens says none of it while it waits for the first mate it has just started (`updateNotice`, `src/main/besideRun.ts`).
+  Between the old program's removal and the new one's arrival there is no Infinitary to start, so what Windows says of a missing program is all a person who opens it then sees.
+  The installer that runs is the newer version's and the program that starts is whichever is in place, so the box shows from the first update to a version that carries it.
 - **A window controlling another computer.**
   Its Version row names a newer version of its own copy and its downloads page, and installs nothing.
   Once that PC's work keeps a copy of its own (`docs/helper.md`, "A Windows PC's own copy"), the window follows the home's version by itself through this installer while nobody uses it, and unsent words in a window hold it (`docs/view.md`, "Following the home's version"); until then it follows nothing, since the installer would end the work it runs mid-run (`docs/windows.md`, "Joining another computer").
@@ -469,7 +488,21 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
 - **Full alpha checks, inherited stable checks (FI3-482).**
   Every alpha needs every Playwright journey passed on its exact files, on Linux in shards (`docs/testing.md`, "The Linux source desktop") and on the Mac, since main runs none of the old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on").
   An automatic alpha whose files a green swept batch checked with every journey reuses that run and runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them"; `docs/testing.md`, "The swept batch").
-  Any other automatic alpha calls `verify.yml` with `part: journeys` for them, and reuses the rest of the completed rolling-main run's full check without running it again: its Linux checks, the `linux-checks` lane's typecheck, lint, adherence lint and build and every Linux test group's unit, integration, probe and browser tests, and its Mac lanes' macOS unit tests, tests tagged `MAC_ONLY_TAG`, installed Claude client check, replay gate, and development package with its signature, data-folder and bundled-git checks.
+  Any other automatic alpha calls `verify.yml` with `part: journeys` for them,
+  and reuses the rest of the completed rolling-main run's full check without running it again:
+  its Linux checks,
+  the `linux-checks` lane's typecheck,
+  lint,
+  adherence lint and build and every Linux test group's unit,
+  integration,
+  probe and browser tests,
+  and its Mac lanes' macOS unit tests,
+  tests tagged `MAC_ONLY_TAG`,
+  installed Claude client check,
+  replay gate,
+  and development package with its signature,
+  data-folder,
+  bundled-git and installed-terminal checks.
   Since INF-2779 the full check's Mac work is native tests, replay and package, in two jobs since INF-10880 (the Mac's unit files, and the replay gate and package); parallel journeys; and, since INF-6249, desktop journeys in two groups (`docs/testing.md`, "E2E scheduling and launch diagnostics").
   The journeys part runs only the two journey jobs, each with only the install, the build, the recorder and the suite.
   The release also runs the update check (`mac-update.yml`, "The update check" below) on Apple silicon: the real update from the signing job's zip, once every check passed, before publication.

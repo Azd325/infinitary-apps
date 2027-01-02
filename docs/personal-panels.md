@@ -33,7 +33,7 @@ FI3-1014 piece 6 added what a panel that draws tasks draws them with, so its row
 | `TaskStatusMark` | The task's status mark, one shape at every size, from a reading |
 | `taskStatusOf`, `taskStatusLabel` | A task's reading (`mark`, `word`, `reason`) and its words, from the task's fields |
 | `waitRecordedTime` | When a started task's wait was recorded, in the person's local time |
-| `NOW_GROUPS`, `NOW_GROUP_LABELS`, `nowGroupOf`, `nowGroupsOf` | The shared grouping the Tasks panel and the board name their lanes by: a task's own group, or the panel's, which keeps a working parent's live tree together |
+| `NOW_GROUPS`, `NOW_GROUP_TITLES`, `nowGroupOf`, `nowGroupsOf` | The shared grouping the Tasks panel and the board name their lanes by: a task's own group, or the panel's, which keeps a working parent's live tree together |
 | `focusWithRing` | Focus an element with the keyboard's ring, as the app's lists do |
 | `useInPlaceReveal` | The drift a group's rows open with |
 | `foldForSearch` | A task's key or title folded the way the app's own search folds it |
@@ -134,16 +134,19 @@ It re-reads when the preferences are pushed or a catalog change leaves its `pers
 
 `computers.resources` reads current CPU,
 graphics,
+network,
 memory and disk space observations for the home and each paired work computer,
 including receiver-owned age or an explicit unavailable reason (`PanelComputerResources`,
 `docs/helper.md`,
 "Shared live readings").
 A panel declares it in `reads` and calls `reads.subscribe("computers.resources", listener)`; no server module or polling background task is needed.
 All subscribing screens and panels use the same core source and cache, not one sampler per panel.
-A fresh reading gives a panel installed memory, the one memory-used figure, pressure on a Mac and an optional `disks` list with names and free and total bytes.
+A fresh reading gives a panel installed memory, the one memory-used figure, the memory pressure a Mac or Linux computer reads and an optional `disks` list with names and free and total bytes.
 Show the figure as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown, never zero and never a panel's own math.
 Its observation carries `graphics.busyFraction`, the share of the graphics chip in use, only from a Mac with an Apple chip; absent is unknown, never zero.
+It carries `network`, how fast the computer receives and sends, in bytes a second, and absent is unknown there too ([helper/network-use.md](helper/network-use.md)).
+`network.link` says what a share of the link is measured against, and is absent while nothing has shown the link's speed; `network.filledBy` is the one task that fills the link, with its speed.
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.
 
@@ -361,7 +364,11 @@ Everything here exists so that trust has a way back.
 **The first mate never writes it**: `personalize` has no action for it, and its context says where the switch is instead (below), because the switch's whole point is to be reachable when a panel is what went wrong.
 
 **Off is the core's, not the rails'.**
-`PersonalExtensions.setEnabled(false)` disposes every `server.ts` process, forgets every compiled panel, stops the watcher and pushes ONE empty snapshot - which is what unmounts the panels, through the same reconciler a removal goes through.
+`PersonalExtensions.setEnabled(false)` disposes every `server.ts` process,
+ends every wait to start one again,
+forgets every compiled panel,
+stops the watcher and pushes ONE empty snapshot - which is what unmounts the panels,
+through the same reconciler a removal goes through.
 An in-flight rescan cannot push over that empty snapshot, and a rescan that did not change anything is silent, so a dropped or delayed filesystem event cannot emit a stale copy of the panels on the way to off.
 So a background task stops ticking and a server action is unreachable, not merely hidden; the switch takes back the privilege, not the pixels.
 Started off, the service does not seed the workspace, scan for runtime reconciliation or compile panels, and `lint_panel`, `place_panel` and `capture_panel` say so rather than answering blankly.
@@ -517,18 +524,44 @@ The deadline is not the freeze recorder's threshold (`docs/freeze-recorder.md`):
 A stop is written to the record before the process is killed (`PanelStops`, the `panel_stops` table), so an app that ends mid-stop keeps it.
 Its fields follow the freeze record's incident: an `incidentId`, the wall-clock `at` as a label, how long the loop was silent on a monotonic clock, and whether the process was seen to end.
 The owner kills the process, waits `PANEL_KILL_WAIT_MS` for its end, and kills it by its process id when it is still there; `termination` says whether the end was seen.
-A process that ends on its own is stopped the same way, with reason `exited`, for the rest of that launch only.
+A process that ends without the app stopping it is stopped the same way, with reason `exited`, for the rest of that launch at most.
 An app-wide stop, such as a Linux scope stop or an out-of-memory stop of the whole app, can end the panels' processes before the app's own quit reaches them, and reads the same; so the next launch starts each `exited` panel again, and one that ends again is stopped again.
 Every call waiting on it is refused with the stop's words; an unconfirmed outside effect is never replayed.
 
 A stop is keyed by source, panel id, `live` or `draft`, and the code version stopped.
 The live runtime stays stopped at any version: a reload, a reconnect or the crewmate's next save does not start it, and neither does a restart after an `unresponsive` stop.
-Only the captain's Retry (`inf:plugins:retry`) or the panel's removal clears it.
+Only the captain's Retry (`inf:plugins:retry`), the panel's removal or an automatic start ("Starting again by itself" below) clears it.
 A draft is stopped only at its version, so the next save is tried apart.
 The snapshot carries `stopped` (why, when, and which version).
 The panel's status mark says so, and its details hold the host's line with a Retry ("The status mark" below), outside the panel's code.
 `lint_panel` says the panel is stopped, and its actions are refused.
 Stopping is targeted: the panel's data, its drawing and every other panel stay; the `panels` switch and safe mode above remain the broad fallback.
+The service listens for stops before it loads the first panel, so a panel that ends while the others still load is marked, and its Retry works.
+
+### What ended it
+
+A process its own code ends says so first: `panelProcess.ts` sends an `exiting` message with the code from Node's `exit` event, which no signal raises.
+An end without that message came from outside, such as a signal or the system taking memory back (`panelEnd`, `src/core/panels/panelEnds.ts`).
+The number Electron gives cannot tell them apart, since it is 15 both for SIGTERM and for the code's own exit 15.
+The stop keeps which it was, with the signal or the exit code (`own_exit`, `signal` and `exit_code` in `panel_stops`), and its words name it in the panel log, in `lint_panel` and in a refused action.
+Windows has no signals, so an end from outside there names its exit code.
+
+`src/main/host/panelProcess.windows.integration.test.ts` checks the message in a real Electron on Windows, and `tests/e2e/panel-log.spec.ts` in the app on Linux and the Mac.
+
+### Starting again by itself
+
+A live panel of the captain's own whose process ended from outside starts again in the same launch (`PanelRestarts`, `src/core/panels/panelRestarts.ts`).
+It waits 5 seconds before the first automatic start, 15 before the second and 60 before the third (`PANEL_RESTART_WAITS_MS`).
+A panel gets at most three in any 24 hours (`PANEL_RESTART_WINDOW_MS`); the next end in that time stays stopped until Retry or the next launch.
+The count is kept in memory, so each launch starts from nothing.
+Nothing starts by itself after a process's own exit, a stop for not responding, or the end of a draft, a panel from a runbook or one of the app's own.
+
+While a panel waits, its stop stands, so no reload or save starts it early.
+Its snapshot carries no `stopped`, so it shows no dot, while `lint_panel` and a refused action say the app is starting the panel again.
+Retry and the panel's removal end the wait and start the count again.
+The `panels` switch going off and the app quitting end the wait and keep the stop: switched on again in the same launch, the panel stays stopped and its dot offers Retry.
+
+`panelRestarts.bounded.test.ts` checks these rules over every order of up to four events after zero to three automatic starts.
 
 ## The status mark
 
@@ -536,6 +569,7 @@ What the host knows about a panel that its code cannot say is one small dot by t
 Nothing above the panel's body moves it down: the frame's own line for a page that stopped answering stays where it was (`PanelStoppedLine`).
 On rest and on Tab focus the mark says its most urgent line (`docs/keyboard.md`, "Facts shown on rest"), in this order: stopped, failing, waiting on you, paused, declined; its tone is the warning color for stopped or failing, the captain's for a call waiting on them, and idle for paused or declined.
 A press, Enter or Space opens its details (`[data-panel-status-details]`), most urgent first, each section with the host's sentence and its one button: Retry, Ask the first mate, Ask again or Update panel; Esc or a press outside closes them and focus goes back to the mark.
+A button reads as working until the first mate's computer answers; one it refuses, or one pressed out of its reach, says why under the button until it is pressed again.
 A draft shows its own mark, without Update panel or Ask the first mate.
 The phone draws the same mark with the same details as a popover (`docs/ios.md`, "Panels").
 
@@ -560,7 +594,13 @@ The first mate's surfaces context lists each failing read on the panel's row: si
 
 Every panel's lines go to one file in the app's data folder, `logs/panels.log` (`AppPaths.panelLogPath`), with a window or without one (INF-2817).
 An app opened from the Dock keeps none of its console, so a panel line sent there was lost: a panel whose saves were refused looked as if GitHub had stopped answering.
-The file holds what a panel's code hands `context.log`, a throw its process logs, every line its process prints on either stream, and the host's own lines about panels: a stop, a paused `server.ts`, a workspace the app could not seed or watch.
+The file holds what a panel's code hands `context.log`,
+a throw its process logs,
+every line its process prints on either stream,
+and the host's own lines about panels:
+a stop with what ended it,
+a paused `server.ts`,
+a workspace the app could not seed or watch.
 A line starts with its ISO time, then `personal <id>:` for a captain's panel; a printed line says `stdout:` or `stderr:` after that, and a message of several lines keeps its later lines indented.
 The panel process's spawner reads both of its streams line by line (`HostChildProcess.onOutput`, `src/main/host/panelProcess.ts`), always, so a panel that prints a lot never waits on a full pipe, and the last lines of a process that ended on its own still reach the file after its stop.
 `PanelLog` (`src/core/panels/panelLog.ts`) is the one writer: it appends each line at once, makes only its own folder, and drops a line it cannot write, so the log never stops a panel or the app.

@@ -5,7 +5,7 @@ import type { IntegrationActionSpec } from "../integrations/binding";
 import type { IntegrationCallAudit } from "../integrations/serviceTypes";
 import type { StandingDirections } from "../knowledge/directions";
 import { reviewWhy } from "../policy/actionOrder";
-import { alreadyAllowed, keptYeses } from "../tasks/alreadyAllowed";
+import { keptYeses, recordedYeses } from "../tasks/alreadyAllowed";
 import type { TaskService } from "../tasks/taskService";
 
 /**
@@ -116,11 +116,12 @@ export type ActionWrite = {
 
 /**
  * A yes the crewmate named, as it still stands on the task: its card, the
- * captain's words, and whether the action gate recorded it (`gate`), which
- * lets only the one call it stopped run, once (docs/action-gate.md, "The
- * captain's yes").
+ * captain's words, the card whose own words those are where they pressed its
+ * button (`wordsCard`, as `HoldOverride.card`), and whether the action gate
+ * recorded it (`gate`), which lets only the one call it stopped run, once
+ * (docs/action-gate.md, "The captain's yes").
  */
-export type StandingYes = { card: string; words: string; gate?: true };
+export type StandingYes = { card: string; words: string; wordsCard?: string; gate?: true };
 
 /** A write sent to a forge's API by the sign-in that carries it: what `github_write` asks. */
 export type ApiWrite = {
@@ -217,7 +218,7 @@ export type ActionCover =
 /** The one check's answer for an API write. */
 export type ApiCover =
   | { goes: "own-project" }
-  | { goes: "words"; yes: { card: string; words: string } }
+  | { goes: "words"; yes: Omit<StandingYes, "gate"> }
   | ({
       asks: true;
       keep: KeepReason;
@@ -456,7 +457,8 @@ function coverApi(
   const mode = modeKeeps(caller, reviewed);
   if (mode === NEEDS_REVIEW || (mode && "refused" in mode)) return mode;
   if (mode) return { asks: true, keep, passedNothing: allowance, ...through, ...mode };
-  return { goes: "words", yes: { card: yes.card, words: yes.words } };
+  const { gate: _gate, ...goes } = yes;
+  return { goes: "words", yes: goes };
 }
 
 /**
@@ -536,8 +538,14 @@ export function standingYes(
   if (!yes) return undefined;
   // keptYeses serves every Already allowed entry; one the action gate kept
   // names the one call it stopped, whatever its words say.
-  const gate = alreadyAllowed(tasks, record).allowances.some(
-    (entry) => entry.card === allowance && entry.gate !== undefined,
-  );
-  return { card: yes.card, words: yes.words, ...(gate ? { gate: true as const } : {}) };
+  const clicked = recordedYeses(tasks, record).filter((entry) => entry.card === allowance);
+  const gate = clicked.some((entry) => entry.gate !== undefined);
+  // Each of those is the captain's click on its card; the override's words keep their own.
+  const wordsCard = clicked.length > 0 ? yes.card : yes.wordsCard;
+  return {
+    card: yes.card,
+    words: yes.words,
+    ...(wordsCard === undefined ? {} : { wordsCard }),
+    ...(gate ? { gate: true as const } : {}),
+  };
 }

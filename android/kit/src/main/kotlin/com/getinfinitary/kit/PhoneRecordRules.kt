@@ -108,7 +108,8 @@ object PhoneRecord {
             mark == "interrupted" && task.workPosture?.crashHeld != true -> Next.`continue`
             else -> null
         }
-        return Bar(if (mark == "starting") null else end, next,
+        // A start that copies the project can take half an hour, and ending its task ends the copy.
+        return Bar(if (mark == "starting" && task.copying != true) null else end, next,
             next == Next.starting || ((next == Next.start || next == Next.tryAgain) && blocked))
     }
 
@@ -141,7 +142,8 @@ object PhoneRecord {
     fun status(task: PhoneTask, now: Double, zone: ZoneId = ZoneId.systemDefault()): PhoneTaskFacts.Status {
         val read = waitStatus(task, PhoneTaskFacts.status(task, now), now, zone)
         val since = task.startAttempt?.since ?: if (task.activity == "starting") task.startedAt else null
-        val preparing = task.startAttempt?.phase == "preparing" || task.activity == "starting"
+        // The reading names the copy a start waits for.
+        val preparing = task.copying != true && (task.startAttempt?.phase == "preparing" || task.activity == "starting")
         val reason = when {
             task.startAttempt?.phase == "checking" -> checkingWords
             since != null && now - since >= 15_000 && preparing -> slowStartWords
@@ -355,6 +357,8 @@ object PhoneRecord {
             danger = true
         } else if (parent != null) {
             title = parent.first; guidance = parent.second
+        } else if (live && task.savedAsk != null) {
+            title = task.savedAsk.line
         } else if (task.queueWait != null && task.startNotice == null) {
             // A failed start's wait line repeats the bar's Could not start notice, which says it once.
             title = task.queueWait.line
@@ -723,7 +727,8 @@ object PhoneRecord {
         if (task.status == "done" || task.status == "dropped") return CrewState.closed
         if (task.browser?.state == "open" && task.browser.control == "captain") return CrewState.paused
         // A Stop the computer still holds keeps the line on Working, its button saying Stopping, as the Mac's does.
-        if (task.activity == "running" || task.activity == "starting" || task.activity == "stopping" || live?.since != null) return CrewState.working
+        // A conversation that copies the project before it opens again can be stopped, as its turn can.
+        if (task.activity == "running" || task.activity == "starting" || task.activity == "stopping" || task.copying == true || live?.since != null) return CrewState.working
         if (task.waitingCardId != null || task.flags?.needsYou == true || task.captainWait == true) return CrewState.waiting
         return CrewState.idle
     }

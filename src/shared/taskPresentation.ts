@@ -74,6 +74,7 @@ export type TaskStatusInput = Pick<
       | "waitChain"
       | "waitingCardMerges"
       | "queueWait"
+      | "savedAsk"
       | "backlogSince"
       | "backlogStop"
       | "savedPlan"
@@ -82,9 +83,12 @@ export type TaskStatusInput = Pick<
       | "partsStatus"
       | "firstmate"
       | "modelSwitch"
+      | "copying"
     >
   > & {
     closedReason: string | null;
+    /** A stop this window sent and the home has not shown yet (./taskIntents.ts). */
+    stopping?: true | undefined;
   };
 
 /**
@@ -134,6 +138,15 @@ const words: Record<TaskStatus, () => string> = {
  * decision keep their own reading.
  */
 export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatusReading {
+  const reading = standingStatusOf(task, now);
+  if (!task.savedAsk || reading.mark === "done" || reading.mark === "dropped") return reading;
+  // What the app is doing to it now is the reason, whatever its status waits on.
+  const { wait: _wait, since: _since, waitsOn: _waitsOn, ...kept } = reading;
+  return { ...kept, reason: task.savedAsk.line };
+}
+
+/** The reading a task's own state gives it, whatever is being done to it. */
+function standingStatusOf(task: TaskStatusInput, now: number): TaskStatusReading {
   const reading = (mark: TaskStatus, reason: string): TaskStatusReading => {
     const word = words[mark]();
     return { mark, word, reason: reason === word ? "" : reason };
@@ -209,10 +222,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   if (
     task.startAttempt?.phase === "preparing" ||
     task.startAttempt?.phase === "checking" ||
-    (task.status === "active" && task.activity === "starting")
+    (task.status === "active" && (task.copying || task.activity === "starting"))
   ) {
-    return reading("starting", "");
+    return reading("starting", task.copying ? m.taskStatusCopyingProject() : "");
   }
+  if (task.status === "active" && task.stopping) return reading("working", m.crewmateStopping());
   // A switch to another model between its turns (docs/task-record.md,
   // "Switching a started task to another model"): working, on the switch.
   if (task.status === "active" && task.modelSwitch?.state === "switching")

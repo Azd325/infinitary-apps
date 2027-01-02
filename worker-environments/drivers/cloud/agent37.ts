@@ -4,6 +4,7 @@ import {
   Api,
   type Found,
   KEPT_SECONDS,
+  machineAnswer,
   type NewMachine,
   type Price,
   type Provider,
@@ -23,6 +24,8 @@ const ADDRESSES: Agent37Addresses = {
 /** The shortest time without traffic after which Agent37 puts a machine to sleep. */
 const IDLE_SECONDS = 300;
 const HOURS_A_MONTH = 720;
+/** What Agent37 itself divides a month's price by. */
+const BILLED_HOURS_A_MONTH = 730;
 const CPU_MONTH = 0.8;
 const GIB_MONTH = 0.7;
 const DISK_GB_MONTH = 0.08;
@@ -102,6 +105,7 @@ export class Agent37 implements Provider {
         idle_timeout_seconds: IDLE_SECONDS,
         auto_delete_seconds: KEPT_SECONDS,
       },
+      account: machineAnswer(),
     });
     return foundIn(body as Listed);
   }
@@ -148,6 +152,27 @@ export class Agent37 implements Provider {
     await this.#settled(`/v1/instances/${encodeURIComponent(handle)}/start`);
   }
 
+  /**
+   * Agent37 is paid ahead and makes no machine for a balance below what it
+   * costs to run for a day. One that refills itself is never low for long.
+   */
+  async plan(): Promise<void> {
+    const day = (24 * this.price(USUAL).hour * HOURS_A_MONTH) / BILLED_HOURS_A_MONTH;
+    await this.#api.ask("/v1/billing", {
+      account: (_, body) => {
+        const { past_due, balance_usd, auto_top_up } = (body ?? {}) as {
+          past_due?: unknown;
+          balance_usd?: unknown;
+          auto_top_up?: { enabled?: unknown } | null;
+        };
+        const low = typeof balance_usd === "number" && balance_usd < day;
+        return past_due === true || (low && auto_top_up?.enabled !== true)
+          ? { unable: "" }
+          : undefined;
+      },
+    });
+  }
+
   /** The program inside keeps the time; Agent37 has nothing to renew. */
   async renew(): Promise<void> {}
 
@@ -162,7 +187,11 @@ export class Agent37 implements Provider {
   /** While a machine is falling asleep every other call to it is refused, for tens of seconds. */
   async #settled(path: string): Promise<void> {
     for (let attempt = 0; ; attempt++) {
-      const { status } = await this.#api.ask(path, { method: "POST", allow: [409] });
+      const { status } = await this.#api.ask(path, {
+        method: "POST",
+        allow: [409],
+        account: machineAnswer(),
+      });
       if (status !== 409) return;
       if (attempt === 60) throw providerFailed("the machine is still falling asleep", true);
       await new Promise((resolve) => setTimeout(resolve, 2000));

@@ -6,6 +6,7 @@ import { catalogEntry } from "@shared/providers";
 import { cloudRunsOnlyHere } from "@shared/repos";
 import { CLOUD, RUNTIME_NAMES } from "@shared/runsIn";
 import type { PlacedSpec, WorkOrderChannel, WorkOrderResponse } from "@shared/work";
+import { background } from "../background";
 import { DeviceOutOfReachError } from "../connection/connection";
 import {
   ComputerBehindError,
@@ -18,6 +19,7 @@ import { errorText } from "../personal/errorText";
 import { compactionNow } from "../session/compaction";
 import { onConversationTurn } from "../session/conversationTurns";
 import type { ControlProfile, SessionBackend, SessionSpec } from "../session/session";
+import type { CopyRun } from "../workspace/taskClone";
 import {
   FRESH_OPEN,
   NeedsNewConversation,
@@ -176,6 +178,7 @@ export class PlacedOpens {
       takes: this.reach.takes,
       project: this.options.tasks.get(spec.owner)?.projectId ?? null,
       taskKey: this.options.tasks.get(spec.owner)?.key,
+      taskName: this.options.tasks.get(spec.owner)?.shortTitle ?? undefined,
     });
     // The home's set reaches it before a conversation that reads it opens (a failed send keeps it).
     if (spec.personalResources) await this.reach.personal?.bring(deviceId);
@@ -491,6 +494,7 @@ export class PlacedOpens {
   private async askOpen(deviceId: string, task: string, spec: PlacedSpec) {
     const placed = this.reach.load(task, deviceId);
     placed.asking += 1;
+    let copy: CopyRun | undefined;
     try {
       while (placed.cleaning) await placed.cleaning;
       const browser = this.options.browsers?.();
@@ -508,13 +512,30 @@ export class PlacedOpens {
           (held.workingCopy && !held.open && !held.closed && !turnThere(placed, held).running)) &&
         this.reach.listsChange(deviceId, FRESH_OPEN);
       const asked = freshBrowserless ? { ...spec, fresh: true as const } : spec;
-      return await openWithBrowserPolicy(deviceId, task, asked, browser, () =>
+      const opening = openWithBrowserPolicy(deviceId, task, asked, browser, () =>
         this.options.devices.ask(deviceId, "inf:session:open", [
           { orderId: `open:${task}:${randomUUID()}`, task, spec: asked },
         ]),
       );
+      placed.copyBegan = () => {
+        if (copy) return;
+        copy = this.reach.host()?.copyRun?.(task);
+        if (copy)
+          background.start(
+            "follow-copy-there",
+            this.reach.copies.untilStopped(deviceId, task, copy, () => opening).catch(() => {}),
+          );
+      };
+      const outcome = await opening;
+      if ("notOpened" in outcome) copy?.signal?.throwIfAborted();
+      return outcome;
+    } catch (caught) {
+      // A stopped copy opened nothing, however that computer said so.
+      copy?.signal?.throwIfAborted();
+      throw caught;
     } finally {
       placed.asking -= 1;
+      placed.copyBegan = undefined;
     }
   }
 }

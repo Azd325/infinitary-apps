@@ -74,7 +74,7 @@ import { batchBranchNameRefusal, batchBranchRefusal } from "./batchBranchCheck";
 import { branchWhereProjectLives } from "./branchWhereProjectLives";
 import { git, isGitRepo } from "./git";
 import { RepoAccounts } from "./repoAccounts";
-import { forgetBatch, readBatch, saveBatchText } from "./repoBatches";
+import { forgetBatch, holdsNothing, readBatch, saveBatchText } from "./repoBatches";
 import {
   appliedFileSettingsOf,
   fileManages,
@@ -916,39 +916,25 @@ export class RepoRegistry {
    * A project's line of approved changes and its open batch (docs/forge.md,
    * "Batches of your own"), written whole by `Batches` alone; an empty
    * record clears it. The batch listeners hear a change, so Settings reads
-   * the project again.
+   * the project again. `alongside` runs in the same write.
    */
-  recordBatch(id: string, record: BatchRecord): RepoView | undefined {
+  recordBatch(id: string, record: BatchRecord, alongside?: () => void): RepoView | undefined {
     const repo = this.get(id);
     if (!repo) return undefined;
     const normalized = normalizeBatchRecord(record);
-    const empty =
-      normalized.line.length === 0 &&
-      !normalized.open &&
-      normalized.receipts.length === 0 &&
-      normalized.leftOut.length === 0 &&
-      !normalized.sentBack?.length &&
-      !normalized.ways &&
-      // A repair set with an outstanding declared fix outlives every batch until it merges.
-      !normalized.repairSet &&
-      // Who was told to rebuild on an open batch stays until that task closes.
-      !normalized.rebuilds?.length &&
-      // The batches that ended in the last day stay for the Batches panel (docs/forge.md, "The Batches panel").
-      !normalized.finished?.length &&
-      // An ended batch's versions stay for a repair declared after it (docs/delivery-rigor.md, "Repairs").
-      !normalized.endedVersions?.length &&
-      // A push under way is read back though its changes left the line meanwhile.
-      !normalized.pushing &&
-      // A batch branch under the project's own name stays named until it is gone where the project
-      // lives: nothing else tells it from a teammate's.
-      !normalized.ownBranches?.length &&
-      // The captain's pause holds with nothing in line, so the next approval waits too.
-      !normalized.paused;
-    const json = empty ? null : JSON.stringify(batchRecordSchema.parse(normalized));
+    const json = holdsNothing(normalized)
+      ? null
+      : JSON.stringify(batchRecordSchema.parse(normalized));
     // The saved record, never the row's: the row reads a filed repair the record may still lack.
     const { batch: saved } = readBatch(this.db, id);
-    if (json === (saved ? JSON.stringify(saved) : null)) return repo;
-    saveBatchText(this.db, id, json);
+    if (json === (saved ? JSON.stringify(saved) : null)) {
+      alongside?.();
+      return repo;
+    }
+    this.db.transaction(() => {
+      saveBatchText(this.db, id, json);
+      alongside?.();
+    })();
     this.projection?.delete(id);
     const next = this.get(id) as RepoView;
     for (const listener of [...this.batchListeners]) listener(next);

@@ -3,10 +3,12 @@ import { mergeEffectOf } from "@shared/cards";
 import { currentCheckStatus } from "@shared/checkSnapshot";
 import { forgePlace } from "@shared/forge";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
+import { isForkReview } from "@shared/mergeReview";
 import type { ForgePull } from "../forge";
 import { answerAsks } from "../storage/decisionStore";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { approvalReview } from "./batchMembership";
 import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
@@ -409,7 +411,9 @@ export class KeptMerge {
     const place = placeOf(this.host.repos, record);
     // Only a new version clears these stops: the task itself hears it, once per stop and version,
     // and the first mate hears that it did (INF-10951 part 2).
-    const exactOffer = Boolean(offerHead(standingAuthorization(record?.delivery)));
+    const standing = standingAuthorization(record?.delivery);
+    const exactOffer = Boolean(offerHead(standing));
+    const review = record && standing && approvalReview(this.host.tasks, record, standing);
     const sent = isRepairStop(wait) && this.host.keptStopped !== undefined;
     if (sent)
       this.host.keptStopped?.(taskId, {
@@ -417,6 +421,7 @@ export class KeptMerge {
           kind: "kept-merge-stopped",
           issuer,
           ...(exactOffer ? { exactOffer: true as const } : {}),
+          ...(review?.batch && !isForkReview(review) ? { projectBranch: true as const } : {}),
           wait,
           head,
           place,
@@ -897,7 +902,8 @@ export class KeptMerge {
     const resumed: string[] = [];
     for (const record of this.host.tasks.pendingQueueRemovals())
       void this.approvals.queueMarksSettled(record.id).catch(() => {});
-    for (const record of this.host.tasks.listLive()) {
+    for (const listed of this.host.tasks.listLive()) {
+      let record = listed;
       if (record.delivery?.mergeOrder) {
         this.host.tasks.delivery.recordPermissionRecords(record.id, { mergeOrder: undefined });
         const line = said("recordNoteMergeClickBeforeVersion", { title: record.title });
@@ -907,6 +913,13 @@ export class KeptMerge {
           ok: false,
           text,
         });
+      }
+      // A stop an earlier build recorded left the approval given before it standing.
+      const stop = this.host.tasks.starts.crewStopOf(record);
+      const before = standingAuthorization(record.delivery);
+      if (stop && before && before.at <= (record.backlogSince ?? 0)) {
+        this.approvals.endForCrewStop(record.id, stop);
+        record = this.host.tasks.get(record.id) ?? record;
       }
       const approval = record.delivery?.mergeAuthorization;
       if (approval) this.approvals.restoreQueueMarks(record.id, approval);

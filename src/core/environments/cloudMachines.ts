@@ -41,6 +41,8 @@ export type CloudMachinesOptions = {
   /** How long a machine runs on after its last work, as the person has it now. */
   leaseMinutes: () => number;
   hooks: MachineHooks;
+  /** No machine came of this id, and its record is gone. */
+  unmade?: (id: string) => void;
   /** A machine's running or its cost is not what it was. */
   changed?: () => void;
   log?: (line: string) => void;
@@ -220,7 +222,7 @@ export class CloudMachines {
   }
 
   async #create(id: string, spec: EnvironmentSpec): Promise<Environment> {
-    const { driver, spending } = this.#of;
+    const { driver } = this.#of;
     // One this app already made is only finished or found again; its time was set aside as it began.
     const already = await this.#seen(id);
     // Left from before the person set a shorter one; its task asks again with that.
@@ -233,15 +235,29 @@ export class CloudMachines {
     try {
       environment = await driver.create(id, spec);
     } catch (error) {
-      // Only the provider's own word that there is no machine takes its cost back.
-      if (!mayHaveArrived(error) && !(await this.#seen(id).catch(() => true))) {
-        spending.ended(id);
-        this.#of.changed?.();
-      }
+      if (!mayHaveArrived(error)) await this.#takeBack(id);
       throw error;
     }
     this.#granted(id, environment, leaseMs);
     return environment;
+  }
+
+  /**
+   * Only the provider's own word that there is no machine takes its cost
+   * back, or that it was never asked for one, as at an account it blocked,
+   * which answers nothing. One it never made leaves no record, so its task
+   * counts as having had none.
+   */
+  async #takeBack(id: string): Promise<void> {
+    const { driver, spending, unmade, changed } = this.#of;
+    const came = await driver.came(id);
+    if (came !== "unasked" && (await this.#seen(id).catch(() => true))) return;
+    if (came === "made") spending.ended(id);
+    else {
+      spending.unmade(id);
+      unmade?.(id);
+    }
+    changed?.();
   }
 
   async #seen(id: string): Promise<boolean> {

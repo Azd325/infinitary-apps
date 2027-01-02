@@ -1,0 +1,175 @@
+{
+  "projectsAddressDiffers": "A app encontrou na pasta deste projeto um endereço diferente do que tinha guardado.",
+  "projectsAddressKept": "Até aplicar a alteração, o projeto mantém o endereço guardado.",
+  "projectsAddressKeyCopies": "Antes da versão {version}, o Infinitary guardava um endereço assim com a chave, e os seus modelos podiam lê-la. O Infinitary já não guarda a chave, mas podem restar cópias mais antigas em conversas anteriores e em cópias de segurança.",
+  "projectsAddressKeyFolder": "O Git na pasta inicia sessão com a mesma chave, por isso atualize lá também o endereço.",
+  "projectsAddressKeyFolderMany": "Se uma pasta ainda tiver a chave, o Git inicia sessão lá com ela, por isso atualize lá também o endereço.",
+  "projectsAddressKeyInFolder": "O endereço na sua pasta de {project} contém uma palavra-passe ou um token de acesso.",
+  "projectsAddressKeyMany": "Os endereços destes projetos continham uma palavra-passe ou um token de acesso.",
+  "projectsAddressKeyReplace": "Substitua a chave em {place} e essas cópias tornam-se inofensivas.",
+  "projectsAddressKeyReplaceEach": "Substitua cada chave no respetivo alojamento de código e essas cópias tornam-se inofensivas.",
+  "projectsAddressKeyTitle": "Substitua a chave no endereço de {project}",
+  "projectsAddressKeyTitleMany": {
+    "plural": "count",
+    "one": "Substitua a chave no endereço de {count} projeto",
+    "many": "Substitua as chaves nos endereços de {count} projetos",
+    "other": "Substitua as chaves nos endereços de {count} projetos"
+  },
+  "projectsAddressKeyWasSaved": "O endereço guardado de {project} continha uma palavra-passe ou um token de acesso.",
+  "projectsContributionBuildLocally": {
+    "plural": "count",
+    "one": "{count} tarefa em {project} passa a ser feita localmente, sem pull request.",
+    "many": "{count} tarefas em {project} passam a ser feitas localmente, sem pull request.",
+    "other": "{count} tarefas em {project} passam a ser feitas localmente, sem pull request."
+  },
+  "projectsCopyNeedsRoom": "A cópia de trabalho da tarefa precisa de cerca de {need} livres no disco onde fica, e há {free} livres, por isso nada foi copiado. Liberte espaço lá e depois inicie novamente a tarefa.",
+  "projectsCopyStopped": "Parada enquanto o projeto dela estava a ser copiado. Esta tarefa espera no backlog até a iniciar.",
+  "projectsEmptyHostAway": "Este projeto ainda está vazio neste computador, e não foi possível ir buscá-lo ao sítio onde está, por isso ainda não há por onde começar. Tente novamente quando esse sítio responder: {detail}",
+  "projectsFirstCommitNotSigned": "{name} foi adicionado, mas o seu git assina os commits e não conseguiu assinar o primeiro commit do projeto, por isso a app criou-o sem assinatura, com o nome Infinitary. Desbloqueie ou corrija a sua chave de assinatura antes do próximo commit.",
+  "projectsFirstCommitSigningUnanswered": "{name} foi adicionado, mas o seu git assina os commits e o seu programa de assinatura não respondeu em {seconds} segundos, por isso a app criou o primeiro commit do projeto sem assinatura, com o nome Infinitary. Desbloqueie o programa antes do próximo commit.",
+  "projectsFolderCopyStranded": "A cópia de trabalho em {copy} pertence a uma pasta de projeto que já não está em {folder}, por isso ficou como está. Se a pasta mudou de lugar, indique a nova localização em Definições → Projetos.",
+  "projectsFolderFollowed": {
+    "plural": "count",
+    "one": "{project} usa agora a pasta na nova localização. {count} tarefa aberta foi com o projeto.",
+    "many": "{project} usa agora a pasta na nova localização. {count} tarefas abertas foram com o projeto.",
+    "other": "{project} usa agora a pasta na nova localização. {count} tarefas abertas foram com o projeto."
+  },
+  "projectsFolderHoldsSignIns": "{path} contém inícios de sessão ou chaves da própria app, que nunca são copiados: indique uma pasta que não os contenha.",
+  "projectsFolderIsFile": "{path} é um ficheiro, não uma pasta: indique a pasta do projeto.",
+  "projectsFolderLacksWork": "Esta pasta não contém o trabalho de {tasks}, por isso nada mudou. Escolha a pasta que mudou de lugar, não outra cópia do projeto.",
+  "projectsFolderMoveFirst": "Mova primeiro a pasta do projeto; mudar a pasta aqui nunca move ficheiros.",
+  "projectsFolderNotBundled": "Não foi possível empacotar {path}: {reason}.",
+  "projectsForgeAccountUpdate": "{name} tem de ser atualizado antes de poder trabalhar num projeto que usa uma de várias contas no seu alojamento de código.",
+  "projectsHost": "o alojamento do projeto",
+  "projectsLeftCopyStays": "A cópia de trabalho que esta tarefa deixou em {copy} pertence a outro repositório e não foi possível guardá-la e removê-la primeiro, por isso a tarefa não começou: {error}",
+  "projectsMoveAfterNew": "Um projeto próprio ({key})",
+  "projectsMoveAfterRevive": "O seu próprio projeto outra vez ({key})",
+  "projectsMoveApply": "Aplicar mudança",
+  "projectsMoveAsks": {
+    "plural": "count",
+    "one": "O seu imediato pede para mover este repositório. Nada é movido até clicar em “Aplicar mudança”.",
+    "many": "O seu imediato pede para mover estes repositórios. Nada é movido até clicar em “Aplicar mudança”.",
+    "other": "O seu imediato pede para mover estes repositórios. Nada é movido até clicar em “Aplicar mudança”."
+  },
+  "projectsMoveAutomations": {
+    "plural": "count",
+    "one": "{count} automação sobre os projetos que saem da lista passa a ser sobre {project}.",
+    "many": "{count} automações sobre os projetos que saem da lista passam a ser sobre {project}.",
+    "other": "{count} automações sobre os projetos que saem da lista passam a ser sobre {project}."
+  },
+  "projectsMoveColumnAfter": "Depois do seu clique",
+  "projectsMoveColumnNow": "Projeto atual",
+  "projectsMoveColumnRepository": "Repositório",
+  "projectsMoveDirections": "As diretrizes guardadas para qualquer repositório de {project} passam a aplicar-se a todos eles, incluindo estes.",
+  "projectsMoveFileRules": {
+    "plural": "count",
+    "one": "{count} automação dos ficheiros dos repositórios movidos passa para {project} desativada; volte a ativá-la lá.",
+    "many": "{count} automações dos ficheiros dos repositórios movidos passam para {project} desativadas; volte a ativar cada uma lá.",
+    "other": "{count} automações dos ficheiros dos repositórios movidos passam para {project} desativadas; volte a ativar cada uma lá."
+  },
+  "projectsMoveFinishedTasks": {
+    "plural": "count",
+    "one": "{count} tarefa concluída também vai, com a chave mantida.",
+    "many": "{count} tarefas concluídas também vão, com as chaves mantidas.",
+    "other": "{count} tarefas concluídas também vão, com as chaves mantidas."
+  },
+  "projectsMoveKeeps": "Cada um mantém o nome, a pasta e as definições.",
+  "projectsMoveLeaves": {
+    "plural": "count",
+    "one": "Este projeto sai da lista de projetos, e ninguém pode voltar a usar a sua chave:",
+    "many": "Estes {count} projetos saem da lista de projetos, e ninguém pode voltar a usar as suas chaves:",
+    "other": "Estes {count} projetos saem da lista de projetos, e ninguém pode voltar a usar as suas chaves:"
+  },
+  "projectsMoveListMore": {
+    "plural": "count",
+    "one": "{first} e mais {count}",
+    "many": "{first} e mais {count}",
+    "other": "{first} e mais {count}"
+  },
+  "projectsMoveListTwo": "{first} e {second}",
+  "projectsMoveNoOpenTask": "Nenhuma tarefa aberta é movida.",
+  "projectsMoveNoTask": "Nenhuma tarefa é movida.",
+  "projectsMoveNotNow": "Agora não",
+  "projectsMoveOpenTasks": {
+    "plural": "count",
+    "one": "{count} tarefa aberta entra em {project}, com a chave mantida:",
+    "many": "{count} tarefas abertas entram em {project}, com as chaves mantidas:",
+    "other": "{count} tarefas abertas entram em {project}, com as chaves mantidas:"
+  },
+  "projectsMovePanels": {
+    "plural": "count",
+    "one": "{count} painel dos ficheiros dos repositórios movidos chega a {project} desativado; volte a adicioná-lo lá para o mostrar.",
+    "many": "{count} painéis dos ficheiros dos repositórios movidos chegam a {project} desativados; volte a adicionar cada um lá para o mostrar.",
+    "other": "{count} painéis dos ficheiros dos repositórios movidos chegam a {project} desativados; volte a adicionar cada um lá para o mostrar."
+  },
+  "projectsMoveRunbooks": {
+    "plural": "count",
+    "one": "{count} manual dos ficheiros dos repositórios movidos chega a {project} desativado; volte a adicioná-lo lá para o usar.",
+    "many": "{count} manuais dos ficheiros dos repositórios movidos chegam a {project} desativados; volte a adicionar cada um lá para o usar.",
+    "other": "{count} manuais dos ficheiros dos repositórios movidos chegam a {project} desativados; volte a adicionar cada um lá para o usar."
+  },
+  "projectsMoveTitleInto": "Mover {repositories} para {project}?",
+  "projectsMoveTitleOwn": "Mover {repositories} para um projeto próprio?",
+  "projectsPickerAll": "Todos os projetos",
+  "projectsPickerCancel": "Cancelar",
+  "projectsPickerClear": "Limpar",
+  "projectsPickerCount": {
+    "plural": "count",
+    "one": "{count} de {total} escolhido",
+    "many": "{count} de {total} escolhidos",
+    "other": "{count} de {total} escolhidos"
+  },
+  "projectsPickerList": "Projetos",
+  "projectsPickerNoMatch": "Nenhum projeto corresponde",
+  "projectsPickerNone": "Escolha pelo menos um projeto",
+  "projectsPickerSave": "Guardar",
+  "projectsPickerSearch": "Procurar por nome ou chave",
+  "projectsPickerSelectShown": "Escolher todos os mostrados",
+  "projectsPickerSelected": "Projetos escolhidos",
+  "projectsSetupBatchAdd": "Adicionar projetos",
+  "projectsSetupBatchLead": "O seu imediato pede para adicionar estes projetos. Desmarque os que quiser deixar de fora ou abra uma linha para alterar as definições. Nada muda até clicar em “Adicionar projetos”.",
+  "projectsSetupBatchListLegend": "Projetos a adicionar",
+  "projectsSetupBatchSuggested": "Sugerido",
+  "projectsSetupBatchTitle": {
+    "plural": "count",
+    "one": "Adicionar {count} projeto?",
+    "many": "Adicionar {count} projetos?",
+    "other": "Adicionar {count} projetos?"
+  },
+  "projectsSetupBatchWork": "Assim que forem adicionados, o seu imediato começa este trabalho: {work}",
+  "projectsSetupDeliveryDirectPr": "Pull requests",
+  "projectsSetupDeliveryLocalOnly": "Merge local",
+  "projectsSetupDeliveryQueuePr": "Pull requests em lote",
+  "projectsSetupFolderElsewhere": "Ao adicioná-lo, a pasta é copiada de {computer} para a sua pasta de projetos: todos os ramos e tags, e os ficheiros alterados desde o último commit. Os ficheiros que o git ignora, como .env, ficam lá. A pasta em {computer} fica como está e não recebe nenhum trabalho da tripulação.",
+  "projectsSetupFolderElsewherePlain": "Ao adicioná-lo, a pasta é copiada de {computer} para a sua pasta de projetos, com os seus ficheiros como primeiro commit da cópia. Só ficam lá os ficheiros que o seu .gitignore indica. A pasta em {computer} fica como está e não recebe nenhum trabalho da tripulação.",
+  "projectsSetupFolderOrigin": "A sua origem, {address}, é uma pasta em {computer}, por isso a cópia mantém-na como o remoto {remote} e começa com Merge local.",
+  "projectsSetupLeftFolder": "A pasta dele ainda está na sua pasta de projetos, por isso adicioná-lo associa essa pasta em vez de clonar uma segunda cópia.",
+  "projectsSetupPanels": {
+    "plural": "count",
+    "one": "Os ficheiros dele trazem {count} painel, que chega desativado; ative-o em Definições, Painéis.",
+    "many": "Os ficheiros dele trazem {count} painéis, que chegam desativados; ative cada um em Definições, Painéis.",
+    "other": "Os ficheiros dele trazem {count} painéis, que chegam desativados; ative cada um em Definições, Painéis."
+  },
+  "projectsSetupRunbooks": {
+    "plural": "count",
+    "one": "Os ficheiros dele trazem {count} manual, que chega desativado; ative-o em Definições, Manuais.",
+    "many": "Os ficheiros dele trazem {count} manuais, que chegam desativados; ative cada um em Definições, Manuais.",
+    "other": "Os ficheiros dele trazem {count} manuais, que chegam desativados; ative cada um em Definições, Manuais."
+  },
+  "projectsSetupWorkLead": "“Iniciar” adiciona {name} aos seus projetos, e um tripulante começa o trabalho. Nada muda até clicar em “Iniciar”.",
+  "projectsSetupWorkLeadInto": "“Iniciar” adiciona o repositório {name} a {project} (chave {key}), e um tripulante começa o trabalho. Nada muda até clicar em “Iniciar”.",
+  "projectsSetupWorkStart": "Iniciar",
+  "projectsSetupWorkSuggested": "Definições sugeridas\u2003{delivery}\u2003{autonomy}\u2003{care}",
+  "projectsSetupWorkTitleClone": "{work} num clone de {name}?",
+  "projectsSetupWorkTitleFolder": "{work} em {name}?",
+  "projectsSetupWorkTitleNew": "{work} num novo projeto?",
+  "projectsTagCount": {
+    "plural": "count",
+    "one": "{count} projeto",
+    "many": "{count} projetos",
+    "other": "{count} projetos"
+  },
+  "projectsTagTitle": "Só aparece em {projects}",
+  "projectsWorkingBranchMissing": "{branch} não é um ramo onde este projeto está, por isso o trabalho não pode começar a partir dele.",
+  "projectsWorkingBranchUpdate": "{name} tem de ser atualizado antes de poder começar trabalho novo a partir de {branch}."
+}

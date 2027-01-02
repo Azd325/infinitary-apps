@@ -15,6 +15,7 @@ import type {
 import type { BatchAnswer } from "./batches";
 import type { BatchNameFiles } from "./batchNames";
 import type { BuildMenu } from "./buildMenu";
+import type { BuildWaits } from "./buildWaits";
 import type { CallAsk, SharedCall } from "./callShare";
 import type { CaptureKinds, CaptureStarted } from "./capture";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
@@ -81,6 +82,7 @@ import type {
 import type { DictationSettings } from "./dictation";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
+import type { WaitingPage } from "./filesWaiting";
 import type { FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
@@ -88,7 +90,6 @@ import type { FirstmateTurnView, InterruptFirstmateResult, TryAgainResult } from
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type { GenerationSettingsApi } from "./generationSettings";
 import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
-import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
 import type { HookFileText, HooksChange, HooksView } from "./hooks";
@@ -121,6 +122,12 @@ import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { SwitchOptions } from "./modelSwitch";
 import type { NearbyMacsView } from "./nearbyMacs";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
+import type {
+  OwnChromeChange,
+  OwnChromeChanged,
+  OwnChromeComputers,
+  OwnChromeWhere,
+} from "./ownChrome/setting";
 import type { OwnList, OwnListRemoval } from "./ownList";
 import type { UpdateAsked } from "./ownWindow";
 import type {
@@ -135,6 +142,13 @@ import type {
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { PersonalStoreRequest } from "./personal/storeRequest";
+import type {
+  PersonTerminal,
+  PersonTerminalEnded,
+  PersonTerminalStart,
+  PersonTerminalStarted,
+  TerminalPlace,
+} from "./personTerminals";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { ReadGrant } from "./plugins/frameReads";
@@ -192,6 +206,7 @@ import type {
   SecretRehearsalInput,
   SecretsView,
 } from "./secrets";
+import type { SetUpAsk, SetUpRun } from "./setUpRun";
 import type { SharingAskAnswer, SharingChannel, SharingPreview, SharingView } from "./sharing";
 import type { DeviceSignInEvent, DeviceSignIns } from "./signIns";
 import type { SignInsApi } from "./signInsWindowApi";
@@ -225,6 +240,15 @@ import type {
   TaskBoardRead,
   TaskDetail,
 } from "./tasks";
+import type {
+  TerminalAnswer,
+  TerminalKeys,
+  TerminalRead,
+  TerminalResize,
+  TerminalStepStart,
+  TerminalStepStarted,
+  TerminalTyped,
+} from "./terminals";
 import type {
   PresenceSettings,
   UpdateChannel,
@@ -313,6 +337,12 @@ export type FirstmateApi = SignInsApi & {
      * is ended by force and started again. False where nothing offers it.
      */
     restartCommand: () => Promise<boolean>;
+    /**
+     * Restart from this copy, beside a first mate that runs from the work's
+     * kept copy (`ThisMac.keptCopy`): it stops and starts again from this
+     * window's copy. False where nothing offers it.
+     */
+    restartHere: () => Promise<boolean>;
     /**
      * Stop, beside Infinitary started by a command (`ThisMac.byCommand`):
      * its first mate and crew stop until the person starts Infinitary again.
@@ -575,6 +605,8 @@ export type FirstmateApi = SignInsApi & {
     /** Records keys in Keyboard settings: the window's keys pass to it until it stops. */
     record: (recording: boolean) => Promise<{ ok: true }>;
     onRecorded: (listener: (key: RecordedKey) => void) => () => void;
+    /** Whether the person types in a terminal, whose keys the window leaves to it. */
+    terminal: (typing: boolean) => Promise<{ ok: true }>;
     /** The key reminder's switch and the keys pressed (docs/keyboard.md, "The key reminder"). */
     reminders: () => Promise<import("./keyReminders").KeyReminders>;
     onReminders: (listener: (value: import("./keyReminders").KeyReminders) => void) => () => void;
@@ -699,6 +731,8 @@ export type FirstmateApi = SignInsApi & {
       on: boolean,
       startWaiting?: boolean,
     ) => Promise<SchedulerAnswer>;
+    /** A computer's Terminal from your other devices; null is the first mate's own computer. */
+    setTerminal: (computerId: string | null, on: boolean) => Promise<{ ok: boolean }>;
     /** A computer's work hours, or `"this"` for the first mate's own; null is any time. */
     setHours: (target: string, hours: WorkHours | null) => Promise<{ ok: true }>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
@@ -823,10 +857,11 @@ export type FirstmateApi = SignInsApi & {
     joinAt: (address: string, options?: JoinAtOptions) => Promise<JoinAtAnswer>;
     /** Joins with the link `joinAt` held, or forgets it. */
     joinHeld: (choice: "join" | "forget") => Promise<JoinOutcome>;
-    /** One step of setting the first mate up on the computer at an address over SSH (`inf:devices:home-at`). */
-    homeAt: (address: string, options?: HomeAtOptions) => Promise<HomeAtAnswer>;
-    /** Cancel: the setup under way at that address stops at its next step. */
-    cancelHomeAt: (address: string) => Promise<{ ok: true }>;
+    /** The setup of a first mate on another computer under way, as the program holds it, or null. */
+    setUpRun: () => Promise<SetUpRun | null>;
+    onSetUpRun: (listener: (run: SetUpRun | null) => void) => () => void;
+    /** One press on it, or the address it starts with; false when it no longer applies. */
+    setUpDo: (ask: SetUpAsk) => Promise<{ ok: boolean }>;
     /**
      * Leaves one kept first mate - the one the window shows, or `id` - and
      * keeps every other (docs/view.md, "Several first mates"): leaving the
@@ -934,8 +969,12 @@ export type FirstmateApi = SignInsApi & {
     reviewModels?: (cardId: string, actionId: string) => Promise<ReviewModels>;
     /** What the settings menu on a plan's approval lists, for the computer picked there now or null (docs/task-graph.md, "Settings picked at approval"); absent on an older preload. */
     buildMenu?: (cardId: string, actionId: string, computer: string | null) => Promise<BuildMenu>;
+    /** How many heavy runs wait where that approval's builds may run and where its plan ran; absent on an older preload. */
+    buildWaits?: (cardId: string, actionId: string) => Promise<BuildWaits>;
     /** What this window changed in one card's draft since it last heard it at `change.since`. */
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
+    /** Tells this window's program what waits in each card's reply field here, whole (docs/card-authoring.md, "Files that wait elsewhere"); absent on an older preload. */
+    waitingHere?: (page: WaitingPage) => Promise<{ ok: true }>;
     /** The card a click on its notification asked this window to open, once; null for none. */
     takeNotified: () => Promise<{ cardId: string | null }>;
     /** A click on a card's notification: take which card with `takeNotified`. */
@@ -1075,6 +1114,23 @@ export type FirstmateApi = SignInsApi & {
     /** Every board change after the first push; `applyTaskBoardDelta` folds one onto a board. */
     onBoardDelta: (listener: (delta: TaskBoardDelta) => void) => () => void;
   };
+  /** A terminal inside Infinitary, on whichever computer its shell runs (docs/terminals.md). */
+  terminal: {
+    /** The person's Return at the prompt in a step's card. */
+    startStep: (step: TerminalStepStart) => Promise<TerminalStepStarted>;
+    /** What the shell wrote after what this window drew; waits a moment for something new. */
+    read: (ask: TerminalRead) => Promise<TerminalAnswer>;
+    type: (typed: TerminalTyped) => Promise<TerminalKeys>;
+    resize: (size: TerminalResize) => Promise<TerminalKeys>;
+    /** Where a terminal of the person's can open, this window's computer first. */
+    places: () => Promise<{ places: TerminalPlace[] }>;
+    /** The person's open terminals, on every computer. */
+    list: () => Promise<{ terminals: PersonTerminal[] }>;
+    open: (start: PersonTerminalStart) => Promise<PersonTerminalStarted>;
+    end: (ask: { run: string; sure: boolean }) => Promise<PersonTerminalEnded>;
+    /** The list or the places changed. */
+    onChange: (listener: () => void) => () => void;
+  };
   /**
    * A task's own browser, as the captain watches it (docs/task-browser.md,
    * "The view"). Its fact rides `tasks.detail`.
@@ -1118,6 +1174,10 @@ export type FirstmateApi = SignInsApi & {
     removeSignIn: (site: string, deviceId?: string) => Promise<TaskBrowserCommandResult>;
     /** Remove every sign-in a computer keeps, listed or not: its kept profile signs out of every site. */
     removeAllSignIns: (deviceId?: string) => Promise<TaskBrowserCommandResult>;
+    /** The captain's choice about their own Chrome on each computer, for Settings. */
+    ownChrome: () => Promise<OwnChromeComputers>;
+    /** One press in a computer's box, or a task's rule for its site on the computer it runs on. */
+    changeOwnChrome: (change: OwnChromeChange, where?: OwnChromeWhere) => Promise<OwnChromeChanged>;
     /** The captain's private sites list, for Settings; `available` false where there are no task browsers. */
     privateSites: () => Promise<PrivateSitesView>;
     /** Add a name or suffix the captain typed or allowed on the app's card. */

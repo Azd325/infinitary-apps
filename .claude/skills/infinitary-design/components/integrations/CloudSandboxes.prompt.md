@@ -7,7 +7,7 @@ Everything about the account itself stands on its row, in the Connections box be
 
 The Connections foot has a line "Cloud sandboxes" over three chips of its own, "+ E2B", "+ boat.dev" and "+ Agent37".
 Each keeps its plus until the provider's rules allow its logo, and stays after it is connected, since a person can have two accounts there.
-A first mate's computer that runs Windows has no such line.
+It is the same on every system the first mate's computer runs.
 
 A chip opens a form in the foot's place, the same frame as Google's notice: the title "Connect E2B", "E2B API key" as a masked field, one line "Infinitary keeps the key in Secrets and sends it only to E2B.", then "Connect" filled and "Cancel".
 Connect stays disabled until a key is typed.
@@ -20,6 +20,13 @@ The new row opens itself.
 "E2B", "connected", then "2 running · 2 actions", with "paused" and the Use on tag where any row has them.
 A refused key turns the row's words to "key refused" in `--danger`, and under it a line and a field take another key in place, with "Use this key" quiet beside it.
 The account keeps its limit, its projects and its tasks.
+
+An account that its provider makes no sandbox for, such as one without a plan, turns them to "cannot make sandboxes" in `--warn`.
+Under it stands one line in the provider's own words, "boat.dev makes no sandbox for this account: “Start the $20/month Boat plan to create sandboxes.”
+New tasks skip it until it does.", or the same without a quote where the provider gave none.
+Two buttons follow, "Open boat.dev’s plans" and a quiet "Try again", with the note "Try again makes one sandbox there, then deletes it. boat.dev may charge for its time."
+Try again and its note are left out while the account is paused.
+When the try makes none, its line says so there: "boat.dev made no sandbox this time, so new tasks still skip it."
 
 Open, over the actions:
 

@@ -1,0 +1,18 @@
+{
+  "tailscaleApproval": "Se a sua rede Tailscale pede a um administrador que aprove os dispositivos novos, aprove lá este computador.",
+  "tailscaleCodeNotAway": "Um telemóvel noutra rede ainda não consegue alcançar este computador. Para o permitir, execute isto primeiro e depois crie um novo código:",
+  "tailscaleCodeNowhere": "Nenhum telemóvel consegue ainda alcançar este computador, porque não tem endereço numa rede privada. Execute isto primeiro e depois crie um novo código:",
+  "tailscaleCommandHelp": "Permite que um telemóvel alcance este computador a partir de qualquer lugar, através da sua rede Tailscale.",
+  "tailscaleControls": "Em vez disso, execute isto nesse computador.",
+  "tailscaleGetApp": "Em vez disso, obtenha a app Tailscale neste computador e inicie lá sessão:",
+  "tailscaleIsOff": "O Tailscale integrado está desativado neste computador.",
+  "tailscaleIsOn": "Este computador está na sua rede Tailscale como {name}.",
+  "tailscaleNoAccount": "É precisa uma conta gratuita do Tailscale.",
+  "tailscalePhoneNext": "No telemóvel, ative o Tailscale no Infinitary, ou use a app Tailscale, com a mesma conta. Para obter o código que o telemóvel lê, execute:",
+  "tailscaleSignInLeft": "O Tailscale integrado está ativado, mas este computador ainda não tem sessão iniciada. Para terminar, execute:",
+  "tailscaleSignInPage": "Para pôr este computador na sua rede Tailscale, abra esta página em qualquer dispositivo, ou leia o respetivo código, e inicie sessão:",
+  "tailscaleStillWaits": "Este computador ainda não está na rede. Para continuar, execute isto novamente.",
+  "tailscaleToTurnOn": "Para deixar um telemóvel alcançá-lo a partir de outra rede, execute:",
+  "tailscaleUsageHelp": "on põe este computador na sua rede Tailscale, para que um telemóvel o alcance a partir de qualquer lugar. off volta a retirá-lo, e status diz como está.",
+  "tailscaleWaits": "À espera do seu início de sessão. Isto termina automaticamente assim que este computador estiver na rede."
+}

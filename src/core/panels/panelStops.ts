@@ -5,8 +5,9 @@ import type { AppDatabase } from "../storage/db";
  * "A stopped panel"): one owner for every source, kept in the home's
  * record so a reload, a restart, a reconnect or a closed notice cannot
  * quietly start a stopped panel again. Only the captain's Retry, or the
- * panel's removal, clears a stop; one whose process ended on its own holds
- * only for its launch (the constructor).
+ * panel's removal, clears a stop, and the app itself for a live panel it
+ * starts again after an end from outside (./panelRestarts.ts); one whose
+ * process ended holds only for its launch (the constructor).
  *
  * A stop is keyed by where the panel came from, its id, which runtime -
  * the one on the rail (`live`) or the one a crewmate is building apart
@@ -35,7 +36,7 @@ export type PanelRuntimeIdentity = {
 
 /**
  * Why it stopped: its loop went silent past the deadline, or its process
- * ended on its own.
+ * ended with no stop of the app's; `PanelStop`'s `ownExit` says by whom.
  */
 export type PanelStopReason = "unresponsive" | "exited";
 
@@ -49,6 +50,12 @@ export type PanelStop = {
   /** The process was seen to end (`confirmed`), or it was written before the kill finished. */
   termination: "pending" | "confirmed" | "unconfirmed";
   version: string;
+  /** What ended an exited one (`PanelEnd`); absent or null where nothing says. */
+  ownExit?: boolean | null;
+  signal?: string | null;
+  exitCode?: number | null;
+  /** The app starts it again by itself soon: never saved, since a wait ends with its launch. */
+  startsAgain?: true;
 };
 
 type Row = {
@@ -58,7 +65,14 @@ type Row = {
   silent_ms: number | null;
   termination: string;
   version: string;
+  own_exit: number | null;
+  signal: string | null;
+  exit_code: number | null;
 };
+
+// i18n-exempt: column names.
+const COLUMNS =
+  "incident_id, reason, at, silent_ms, termination, version, own_exit, signal, exit_code";
 
 export class PanelStops {
   /**
@@ -66,9 +80,9 @@ export class PanelStops {
    * `exited` stop holds only for the launch it happened in, so this drops
    * every earlier launch's. An app-wide stop, such as a Linux scope stop or
    * an out-of-memory stop of the whole app, ends the panels' processes
-   * before the app's own quit reaches them, and reads as their own exit
-   * (#1519). An exit is not a hang, so starting it once more risks no
-   * freeze; an `unresponsive` stop keeps holding until Retry.
+   * before the app's own quit reaches them, and reads as an end of each
+   * from outside (#1519). An exit is not a hang, so starting it once more
+   * risks no freeze; an `unresponsive` stop keeps holding until Retry.
    */
   constructor(private readonly db: AppDatabase) {
     // i18n-exempt: SQL, never shown to a person
@@ -84,13 +98,13 @@ export class PanelStops {
       identity.runtime === "live"
         ? this.db
             .prepare(
-              "SELECT incident_id, reason, at, silent_ms, termination, version FROM panel_stops " +
+              `SELECT ${COLUMNS} FROM panel_stops ` +
                 "WHERE source = ? AND panel_id = ? AND runtime = ? LIMIT 1",
             )
             .get(identity.source, identity.id, identity.runtime)
         : this.db
             .prepare(
-              "SELECT incident_id, reason, at, silent_ms, termination, version FROM panel_stops " +
+              `SELECT ${COLUMNS} FROM panel_stops ` +
                 "WHERE source = ? AND panel_id = ? AND runtime = ? AND version = ?",
             )
             .get(identity.source, identity.id, identity.runtime, identity.version)
@@ -101,10 +115,10 @@ export class PanelStops {
   record(identity: PanelRuntimeIdentity, stop: Omit<PanelStop, "version">): void {
     this.db
       .prepare(
-        "INSERT INTO panel_stops (source, panel_id, runtime, version, incident_id, reason, at, silent_ms, termination) " +
-          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+        "INSERT INTO panel_stops (source, panel_id, runtime, version, incident_id, reason, at, silent_ms, termination, own_exit, signal, exit_code) " +
+          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
           "ON CONFLICT(source, panel_id, runtime, version) DO UPDATE SET incident_id = excluded.incident_id, " +
-          "reason = excluded.reason, at = excluded.at, silent_ms = excluded.silent_ms, termination = excluded.termination",
+          "reason = excluded.reason, at = excluded.at, silent_ms = excluded.silent_ms, termination = excluded.termination, own_exit = excluded.own_exit, signal = excluded.signal, exit_code = excluded.exit_code",
       )
       .run(
         identity.source,
@@ -116,6 +130,9 @@ export class PanelStops {
         stop.at,
         stop.silentMs,
         stop.termination,
+        typeof stop.ownExit === "boolean" ? Number(stop.ownExit) : null,
+        stop.signal ?? null,
+        stop.exitCode ?? null,
       );
   }
 
@@ -158,5 +175,8 @@ function fromRow(row: Row): PanelStop {
         ? row.termination
         : "pending",
     version: row.version,
+    ownExit: row.own_exit === null ? null : row.own_exit === 1,
+    signal: row.signal,
+    exitCode: row.exit_code,
   };
 }

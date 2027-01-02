@@ -437,7 +437,13 @@ A server can list hundreds of actions, so drawing a connection's actions reads e
 A crewmate's list and show of a connection read its rule files the same way,
 and signing a connection in again ends every yes on it with one write of each rule file and one pushed view (`IntegrationYeses.endAll`).
 Under each action it lists the places Always allow here keeps, each with a Remove button, and under the actions each open task's Allow for this task, by task (`inf:integrations:places`, `inf:integrations:forget-place`, `IntegrationPlaces.tsx`).
-On a forge connection with a `write` action it then lists where directions heard from the captain let a crewmate's write go when it names one: one line per project with how many, then one for Everywhere, each with a Show button opening those directions in Knowledge (`IntegrationPlacesView.directions`, `directionYeses.ts`, `DirectionYeses`); an older view leaves the lines out.
+On a forge connection with a `write` action it then lists where directions the captain confirmed let a crewmate's write go when it names one:
+one line per project with how many,
+then one for Everywhere,
+each with a Show button opening those directions in Knowledge (`IntegrationPlacesView.directions`,
+`directionYeses.ts`,
+`DirectionYeses`);
+an older view leaves the lines out.
 The rule choice and the group press are captain-only catalog actions; the first mate cannot grant itself access by changing Settings.
 An unknown outcome after a request left is never retried (`IntegrationOutcomeUnknown`); a kept ask is consumed even on refusal or failure.
 A paused integration answers nobody.
@@ -1455,7 +1461,7 @@ boat.dev and Agent37 are connected once and serve every project:
 one row of kind `cloud-sandboxes` per account,
 over `src/core/environments/cloudSandboxes.ts` (`providers/cloud/cloudIntegration.ts`).
 A project never names one: its Runs on says only Cloud sandbox ([Worker environments](worker-environments.md#cloud-sandboxes)).
-The kind is addable where the first mate's computer runs macOS or Linux, and a view that does not list the `cloud-sandboxes` change is given neither the rows nor the kind, as with Discord's.
+The kind is addable whatever system the first mate's computer runs, and a view that does not list the `cloud-sandboxes` change is given neither the rows nor the kind, as with Discord's.
 
 - **Connecting.**
   The Connections box has a chip for each provider under "Cloud sandboxes", with a plus until that provider's rules allow its logo.
@@ -1469,6 +1475,16 @@ The kind is addable where the first mate's computer runs macOS or Linux, and a v
 - **A refused key.**
   A request the provider answers with a refusal marks the key.
   The row then says so and takes another key in place, and the account keeps its limit, its projects and its tasks.
+- **A refused account.**
+  A provider can take the key and still make no sandbox, such as for an account without a plan.
+  Its refusal marks the account, and the row says so in the provider's own words.
+  It is read from the answer's status or code, never from its words: HTTP's 402 at every provider, and what else a provider documents for it in its own file (`worker-environments/drivers/cloud/`).
+  A rate limit, an outage or another passing fault marks nothing.
+  Connecting reads it too where the provider tells it without making a sandbox: boat.dev's limits, Agent37's billing, and any answer of E2B's to a blocked team.
+  New tasks skip the account for the next one in the order.
+  The row leads to the provider's plans, and its Try again makes one sandbox there and deletes it.
+  The mark goes once the provider makes a sandbox, for that try or for a task already there, or as the account takes another key.
+  Only the person's own press makes that try, since the provider may charge for it, and none is made while the account is paused or its monthly limit is full.
 - **The order.**
   New tasks try the accounts in the order the rows stand; Use first in a row's menu moves it before the others.
 - **The yes.**
@@ -1477,13 +1493,19 @@ The kind is addable where the first mate's computer runs macOS or Linux, and a v
   The first mate can change Use on and Runs on on the person's words, and neither counts as that yes.
 - **Paused.**
   Nothing new or stopped starts there, and running sandboxes go on until they stop.
-  Closing a task still deletes its own, except a stopped one whose last work did not come home: bringing it home needs that sandbox started, so it stays until the account is on again.
+  Closing a task still deletes its own,
+  except a stopped one whose last work did not come home,
+  or that did not say whether it holds a repository of its own:
+  either needs that sandbox started,
+  so it stays until the account is on again.
 - **Remove** names the tasks whose work is there and asks.
   Each one's work comes home, the sandboxes this app made are deleted, and then the key, the yeses and the record of cost go.
   Where the provider does not answer or a task's work cannot come home, nothing is forgotten and the row says why (`IntegrationRefusal`, which `remove` in the service lets stop it).
+  When a sandbox holds a git repository or a submodule whose work cannot come home, the row names its task and its folder, up to ten folders.
+  An open task's crew is to save it elsewhere, a closed task is to be discarded, and at E2B and Agent37 the row says that the sandbox is deleted 14 days after it stops.
   When what keeps a stopped sandbox from starting is the pause, Use on or the monthly limit, it names that and the way out.
   A second Remove meanwhile ends as the first one does.
-  With a key the provider refuses, Remove goes through only once no task has work there.
+  With a key or an account the provider refuses, Remove goes through only once no task has work there.
 
 Two actions, both `reads`, answer the first mate, a crewmate and a panel by the rules every action has:
 
@@ -1560,7 +1582,13 @@ A home without this change sends no `groupRules`, and Settings then draws each a
 ## Settings -> Integrations
 
 The tab sits between Automation and Devices (`IntegrationsTab.tsx`; design skill `components/integrations/IntegrationRow`), and opens from command search as Open Integrations (`settings.integrations`).
-Its boxes come in this order: Where your projects live, Connections, the Infinitary command, Private sites and Data, and each connection draws in exactly one of them (`integrationSplit.ts`).
+Its boxes come in this order:
+Where your projects live,
+Connections,
+the Infinitary command,
+Private sites,
+Your own Chrome and Data,
+and each connection draws in exactly one of them (`integrationSplit.ts`).
 The tab coordinates the connection state and requests.
 Its action rules and event rows draw in `IntegrationActions.tsx`, write-only key fields in `IntegrationKeys.tsx`, and sign-in notices and return paste in `IntegrationSignInAsides.tsx`.
 `IntegrationInbox.tsx` draws the Infinitary command and its separate delete control in Data.

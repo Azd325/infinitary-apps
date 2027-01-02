@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
+import type { Card } from "@shared/cards";
+import type { RequiredAction, RequiredActionPatch } from "@shared/requiredActions";
 import { PLACED_COPY_CHUNK_BYTES, workRequests } from "@shared/work";
 import { describe, expect, it } from "vitest";
 import { MAP_DATA } from "../../../tests/helpers/architectureMap";
@@ -275,6 +277,99 @@ describe("toolCallbacks", () => {
     expect(asked).toEqual([...files, { channel: "inf:work:show-merge-card" }]);
   });
 
+  // Issue #3340: a merge card draws a story's markup, so that markup's sound
+  // clips reach the home before the story does, and an older home that keeps no
+  // clip is refused in words, as it is for an ordinary card (docs/card-authoring.md,
+  // "Sound clips"). The staged copies go once sent, or once the send fails, as
+  // the pictures' do.
+  it("sends a story's sound clips before the story, only to a home that keeps them, and keeps no copy", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const tone = readFileSync("tests/fixtures/sound/tone.m4a");
+    const speech = readFileSync("tests/fixtures/sound/speech-16k.wav");
+    const inPart = `${TASK}-${createHash("sha256").update(tone).digest("hex").slice(0, 32)}.m4a`;
+    const inSection = `${TASK}-${createHash("sha256").update(speech).digest("hex").slice(0, 32)}.wav`;
+    // Each call stages its own copies, so each one below starts from them.
+    const stage = () => {
+      writeFileSync(join(folders.cards, inPart), tone);
+      writeFileSync(join(folders.cards, inSection), speech);
+    };
+    const clip = (name: string) =>
+      `<figure data-inf-sound="app-frame://media/${name}" data-inf-sound-duration="2000"><figcaption>Narration</figcaption></figure>`;
+    const { taskId: _task, revision: _revision, destination: _place, ...saved } = storyFixture();
+    const story = {
+      ...saved,
+      whatChangedPart: clip(inPart),
+      sections: [
+        {
+          title: "The voice",
+          heading: "after" as const,
+          text: "It speaks.",
+          card: clip(inSection),
+        },
+      ],
+    } as unknown as Parameters<NonNullable<ReturnType<typeof toolCallbacks>["onPrepareChange"]>>[0];
+    const asked: { channel: string; file?: string; bytes?: string }[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        const { id, extension, data } = fields as Record<string, string>;
+        asked.push(
+          channel === "inf:work:media"
+            ? { channel, file: `${id}.${extension}`, bytes: data ?? "" }
+            : { channel },
+        );
+        return { text: "kept" };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const known = ["story-sections", "story-map-packing", "story-squash-text"];
+    const shown = { story, card: { id: "merge-voice" } } as Parameters<
+      NonNullable<ReturnType<typeof toolCallbacks>["onShowMergeCard"]>
+    >[0];
+    const current = toolCallbacks(asks, folders, {
+      tasks,
+      homeChanges: () => [...known, "card-sound-clips"],
+    });
+    const clips = [
+      { channel: "inf:work:media", file: inPart, bytes: tone.toString("base64") },
+      { channel: "inf:work:media", file: inSection, bytes: speech.toString("base64") },
+    ];
+    stage();
+    await current.onPrepareChange?.(story);
+    expect(asked).toEqual([...clips, { channel: "inf:work:prepare-change" }]);
+    expect(readdirSync(folders.cards)).toEqual([]);
+    asked.length = 0;
+    stage();
+    await current.onShowMergeCard?.(shown);
+    expect(asked).toEqual([...clips, { channel: "inf:work:show-merge-card" }]);
+    expect(readdirSync(folders.cards)).toEqual([]);
+
+    const dropped = toolCallbacks(
+      {
+        ...asks,
+        call: async () => {
+          throw new Error("The connection dropped.");
+        },
+      },
+      folders,
+      { tasks, homeChanges: () => [...known, "card-sound-clips"] },
+    );
+    stage();
+    await expect(dropped.onShowMergeCard?.(shown)).rejects.toThrow("The connection dropped.");
+    expect(readdirSync(folders.cards)).toEqual([]);
+
+    asked.length = 0;
+    stage();
+    const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => known });
+    const refusal =
+      "Refused: the computer where your first mate lives runs an older Infinitary that cannot play a story's sound clips. Nothing was sent; say what each clip says in words until it is updated.";
+    expect(await older.onPrepareChange?.(story)).toBe(refusal);
+    expect(await older.onShowMergeCard?.(shown)).toBe(refusal);
+    expect(asked).toEqual([]);
+  });
+
   // Issue #755: an older home must not silently publish a story or accept a reconciliation without its commit words.
   it("forwards the author's squash text and reconciliation only to a home that can keep them", async () => {
     const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
@@ -436,6 +531,87 @@ describe("toolCallbacks", () => {
       { task: TASK, ...asked[0]?.fields },
     ]);
     expect(request.input).toEqual(reword);
+  });
+});
+
+// src/shared/contract-changes/step-command-corrected.md: an older home refuses a command that says
+// `anywhere`, and would drop a corrected one and answer that nothing changed.
+describe("a step's command from a computer that runs work", () => {
+  const calls = (homeChanges: readonly string[]) => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: { channel: string; fields: Record<string, unknown> }[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        asked.push({ channel, fields: fields as Record<string, unknown> });
+        return channel === "inf:work:card"
+          ? { shown: true, cardId: "card-1" }
+          : { text: "Corrected." };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    return {
+      asked,
+      callbacks: toolCallbacks(asks, folders, { tasks, homeChanges: () => homeChanges }),
+    };
+  };
+  const terminal = { command: "uptime", on: ["this-mac"], anywhere: true as const };
+  const correction = (patch: RequiredActionPatch) => ({
+    action: "INF-2",
+    source: "INF-1",
+    actionId: "see-uptime",
+    expectedGeneration: 1,
+    patch,
+    reason: "Wrong command",
+    operationId: "op-1",
+    sameAction: true,
+  });
+
+  it("sends a correction of the command only to a home that can make it, and of the words to any", async () => {
+    const older = calls([]);
+    expect(await older.callbacks.onReviseRequiredAction?.(correction({ terminal }))).toContain(
+      "cannot change a step's command",
+    );
+    expect(older.asked).toEqual([]);
+    await older.callbacks.onReviseRequiredAction?.(correction({ title: "See its uptime" }));
+    expect(older.asked).toHaveLength(1);
+
+    const newer = calls(["step-command-corrected"]);
+    await newer.callbacks.onReviseRequiredAction?.(correction({ terminal }));
+    const [request] = workRequests["inf:work:revise-required-action"].request.parse([
+      { task: TASK, ...newer.asked[0]?.fields },
+    ]);
+    expect(request.input.patch).toEqual({ terminal });
+  });
+
+  it("says a command runs the same from any folder only to a home that reads it", async () => {
+    const step: RequiredAction = {
+      id: "see-uptime",
+      target: "this Mac",
+      title: "See its uptime",
+      consequence: "Nobody knows how long it ran.",
+      instructions: ["Run the command."],
+      criterion: "It prints a time.",
+      prerequisites: [],
+      completion: { kind: "terminal" },
+      terminal,
+    };
+    const sent = async (homeChanges: readonly string[]) => {
+      const { asked, callbacks } = calls(homeChanges);
+      await callbacks.onCard?.({
+        title: "See its uptime",
+        body: "<p>One step.</p>",
+        actions: [],
+        requiredActions: [step],
+      });
+      const emitted = asked.find(({ channel }) => channel === "inf:work:card");
+      const card = emitted?.fields.card as Pick<Card, "requiredActions"> | undefined;
+      return card?.requiredActions?.[0]?.terminal;
+    };
+    expect(await sent(["step-command-corrected"])).toEqual(terminal);
+    expect(await sent([])).toEqual({ command: "uptime", on: ["this-mac"] });
   });
 });
 

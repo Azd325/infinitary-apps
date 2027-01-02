@@ -1,0 +1,11 @@
+reviewed ar/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed de/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed es/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed fr/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed ja/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed ko/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed pt-br/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed ru/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed vi/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed zh-hans/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed zh-hant/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab

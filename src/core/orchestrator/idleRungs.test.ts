@@ -8,6 +8,7 @@
 
 import type { CardPlace } from "@shared/cardPlace";
 import type { Card } from "@shared/cards";
+import type { LoadRun } from "@shared/load";
 import { DECISION_RECORD_SCHEMA } from "@shared/provenance";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
@@ -35,7 +36,7 @@ import { IDLE_NUDGE_TEXT } from "./idleWakes";
 fakeCrewTimersEachTest();
 
 describe("the idle ladder's rungs", () => {
-  const { clock, clockedSetup } = idleLadderHarness();
+  const { clock, clockedSetup, stopped } = idleLadderHarness();
   const ASK = "Restart the preview server so I can photograph the page.";
   const askedWakes = (ops: string[]) => ops.filter((line) => line.includes("ago to act:"));
   const stallCards = (cards: { id: string }[]) =>
@@ -244,6 +245,49 @@ describe("the idle ladder's rungs", () => {
     if (failed) h.tasks.turns.recordTurnFailure(id, "Connection error.");
     const { rungs } = new IdleLadder({ tasks: h.tasks } as unknown as IdleLadderHost);
     expect(rungs.declaredOutside(h.tasks.get(id) as TaskRecord)).toBe(owner);
+  });
+
+  // #2395: a run still in line after its two hours no longer counts as the task
+  // moving, yet it is not nothing: each rung names it, and so does a later Nudge.
+  it("names the task's run still waiting in line on every rung", async () => {
+    const waiting = (taskId: string): LoadRun => ({
+      id: "5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3",
+      taskId,
+      demand: { cpu: 4, memoryBytes: 12 * 1024 ** 3 },
+      state: "waiting",
+      ahead: 3,
+      reason: "line",
+      ageMs: minutes(125),
+    });
+    const h = await stopped({ lineRun: waiting });
+    await h.at(STALL_WAKE_MS);
+    expect(h.crewmate.promptCalls.at(-1)).toContain("You stopped while your heavy run 5d1e9c07");
+    await endTurn(h.crewmate, h.taskId);
+    await h.at(IDLE_WAKE_MS);
+    await h.at(IDLE_WAKE_MS + IDLE_IGNORED_MS);
+    const still =
+      "with its heavy run 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3 (4 processors and 12.00 GB declared) still waiting to start in its computer's heavy-run line after 2h 5m with 3 runs ahead, nothing queued and no card up; the host's nudge did not move it.";
+    expect(idleWakes(h.ops).map((wake) => wake.split("\n")[0])).toEqual([
+      expect.stringContaining(`has been idle for 20m ${still}`),
+      expect.stringContaining(`has been idle for 50m ${still}`),
+    ]);
+    await h.at(IDLE_WAKE_MS + 2 * IDLE_IGNORED_MS);
+    expect(stallCards(h.cards())).toMatchObject([
+      {
+        body: expect.stringContaining(
+          "<p>Its heavy run has waited 2h 5m in line with 3 ahead, and it has no question for you. It was nudged once,",
+        ),
+      },
+    ]);
+    const { rungs } = new IdleLadder({
+      tasks: h.tasks,
+      openCards: () => [],
+      lineRun: waiting,
+    } as unknown as IdleLadderHost);
+    expect(rungs.nudgeFor(h.taskId).facts).toMatchObject({
+      kind: "idle-nudge",
+      inLine: { hold: "5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3", ahead: 3 },
+    });
   });
 
   // INF-1879, INF-1428 and FI3-438: a card put aside still awaits its read, so

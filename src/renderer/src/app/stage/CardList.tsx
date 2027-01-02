@@ -94,6 +94,7 @@ function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "projects"> {
   if (entry.crewmateTaskId) return of(m.taskTabCrewmate(), entry.crewmateTaskId);
   if (entry.restartLock)
     return of(m.secretsRestartTitle({ computer: entry.restartLock.computer }), undefined);
+  if (entry.terminals) return of(m.terminalTitle(), undefined);
   if (entry.panelCard) return of(panelCardTitle(entry.panelCard), undefined);
   return of(entry.title || m.cardPastMeta(), undefined);
 }

@@ -283,6 +283,13 @@ export const placedSpecSchema = z.object({
     quick: z.boolean().optional(),
   }),
   instructions: z.string(),
+  /**
+   * The app's consent rules for each helper a Claude crewmate starts there
+   * (`SessionSpec.helpers`), whose standing directions that computer asks
+   * with `inf:work:helper-directions`. The home sends it only to a computer
+   * that lists `helper-rules`.
+   */
+  helperRules: z.string().optional(),
   /** Only the opt-in travels; each computer reads its own user files. */
   personalResources: z.boolean().optional(),
   /**
@@ -310,6 +317,8 @@ export const placedSpecSchema = z.object({
    * computer drops it.
    */
   taskKey: z.string().min(1).max(64).optional(),
+  /** The task's short name (`own-chrome.md`), which its tab group in the person's own Chrome carries with its key. */
+  taskName: z.string().min(1).max(200).optional(),
   /**
    * The session's own provider search is taken away: Claude's WebSearch, or
    * the Codex `web_search` this computer's Pi factory adds, since the home's
@@ -625,6 +634,15 @@ export const workRequests = {
     }),
   },
   /**
+   * The standing directions that reach the crewmate, as they stand, asked as
+   * it starts a helper (`helper-rules.md`); null when none do.
+   */
+  "inf:work:helper-directions": {
+    effect: "read",
+    request: asked({}),
+    response: z.object({ directions: z.string().nullable() }),
+  },
+  /**
    * One search with a service the person added with their own key, sent by
    * the home, which alone keeps the key, while that service is added and on
    * (`web-search-services.md`). The answer holds the pages, or whether the
@@ -908,6 +926,15 @@ export const workRequests = {
       }),
     ]),
     response: placedEventsAnswerSchema,
+  },
+  /**
+   * The task's conversation opening there is copying its project into a new virtual machine or
+   * WSL, until that open is answered (`stop-working-copy.md`): said once, as the copy begins.
+   */
+  "inf:work:copying": {
+    effect: "change",
+    request: z.tuple([z.object({ task: placedTaskIdSchema, stay: staySchema.optional() })]),
+    response: doneSchema,
   },
   /**
    * A task's browser there, as the captain reads it, each time it changes

@@ -19,11 +19,13 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 | `disableCardSharing` | 以链接分享卡片。没有卡片提供“**分享**”，已打开的链接仍列在设置中，可以复制或结束。 |
 | `disableUsageConnection` | 个人自己的用量报告。无法在设置中添加或编辑报告连接，已保存的连接不再发送任何内容，但仍提供“**移除**”。Claude Code 托管设置中的公司报告设置不属于这种连接，会继续报告。 |
 | `disableSecretsWithoutAsking` | 已保存机密的**始终允许**和**在此项目中允许**。设置 → **机密**中该选项显示为关闭，机密的卡片不提供这两项，每个设为始终允许或已为项目允许的机密在每次使用前都会再次询问。两者仍会保存，策略解除后会再次生效。 |
+| `disableTerminal` | 用户自己的终端。那台电脑上不再打开终端，已打开的会结束。 |
 
 每台电脑读取自己的策略。
 任务在这个人的另一台电脑上运行时，会遵循两台电脑的策略中更严格的那一个，所以大副所在电脑上的策略，对它发往别处的工作同样有效。
 诊断、用量报告连接和分享的卡片只从大副所在的电脑发送，所以 `disableDiagnostics`、`disableUsageConnection` 和 `disableCardSharing` 在那台电脑上生效。
 机密也在那台电脑上决定每一次使用，所以 `disableSecretsWithoutAsking` 在那台电脑上生效。
+在大副所在的电脑上，`disableTerminal` 涵盖通过它连接的每台电脑；在其他电脑上，只涵盖那台电脑。
 
 不认识某个键的 Infinitary 版本会在设置中列出它，但不会因它关闭任何内容。
 
@@ -58,7 +60,7 @@ Infinitary 无法可靠地区分这两种情况，因此如果不允许任何其
 另一个开关 `requireLocalApproval` 会保持远程访问开启，但会先询问。
 在自己的策略把它设为 `true` 的电脑上，在那台电脑前的人同意之前，其他设备都不能在那里操作 Infinitary：
 
-- 另一台电脑上的大副在那里打开船员对话、给它发消息、从那里复制文件，或在那里更新 Infinitary；
+- 另一台电脑上的大副在那里打开船员对话、给它发消息、从那里复制文件、在那里打开或使用终端，或在那里更新 Infinitary；
 - 另一台电脑上的窗口，或手机、平板电脑，操作住在那里的大副。
 
 那个人可以在那台电脑上的 Infinitary 窗口里回答，也可以在带有“**允许**”和“**暂不**”的系统通知中回答；在没有屏幕的电脑上，则在终端中用 `work allow` 和 `work end` 回答。
@@ -245,6 +247,7 @@ Antigravity 会自行加载项目自己的技能，所以在 `disableRepositoryS
 | `browserRequestHeaders` | 浏览器向每条规则列出的地址发出的每个请求都会加上的请求头。 |
 | `disableBrowserDownloads` | `true` 会让浏览器不保存网站提供的任何文件。 |
 | `disableBrowserHttpOverride` | `true` 会移除“**通过 http 打开**”，所以浏览器绝不会通过普通 http 打开公共网站。 |
+| `disableOwnChrome` | `true` 会关闭用户自己的 Chrome：任务打开的每个页面都留在 Infinitary 自己的浏览器中，无论对方的设置如何。 |
 
 按 Chrome 的 `URLBlocklist` 策略的写法写每个地址，这样你为 Chrome 维护的列表就能原样粘贴进来：
 

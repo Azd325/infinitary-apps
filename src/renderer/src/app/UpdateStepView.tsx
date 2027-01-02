@@ -1,9 +1,13 @@
+import { TERMINAL_OWN_ID } from "@shared/personTerminals";
 import type { UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
 import { useEffect, useState } from "react";
 import { Button } from "../design";
 import { useMinute } from "../design/core/useMinute";
+import { isView } from "../devices/viewWords";
+import { useOpenTerminalWords } from "../terminals/openTerminals";
 import { useCommandKeys } from "./keyHints";
+import { useShellStore } from "./store";
 import { checkForUpdates, installOfferedUpdate, updateLater, useUpdateState } from "./updateState";
 import {
   type UpdateStep,
@@ -115,6 +119,12 @@ export function UpdateStepText({
   strong?: boolean;
   onAction?: (action: UpdateStepAction) => void;
 }) {
+  // A window that controls another updates itself alone: it ends its own terminals, and the computers' run on.
+  const home = useShellStore((s) => !isView(s.thisMac));
+  const terminals = useOpenTerminalWords(
+    step.primary.action === "install" || step.primary.action === "copy",
+    home ? undefined : TERMINAL_OWN_ID,
+  );
   return (
     <div
       data-update-step={step.state}
@@ -155,6 +165,14 @@ export function UpdateStepText({
           {UPDATE_WORK_WORDS.waitingFor(task)}
         </div>
       ))}
+      {terminals && (
+        <div
+          data-update-terminals=""
+          style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", overflowWrap: "anywhere" }}
+        >
+          {terminals}
+        </div>
+      )}
       {step.command && <Command command={step.command} />}
     </div>
   );

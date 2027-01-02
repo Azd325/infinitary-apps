@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "row-press-beside-prepared-card",
+      "reason": "Tests only: a journey's key on a Tasks row now keeps the focus on that row while the app has the row's card prepared, so the press no longer goes missing now and then. Nothing a person sees in the app changes."
+    }
+  ]
+}

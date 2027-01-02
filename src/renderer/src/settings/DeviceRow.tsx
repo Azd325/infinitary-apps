@@ -34,8 +34,10 @@ import {
 } from "../design";
 import { sshMustBeOn } from "../devices/NearbyList";
 import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
+import { useOpenTerminalWords } from "../terminals/openTerminals";
 import { abilitiesLead, DeviceAbilities, type FirstMateSwitches } from "./DeviceAbilities";
 import { TailscaleWayRow } from "./DevicesLinks";
+import { DeviceTerminal } from "./DeviceTerminal";
 import { DirectedLine } from "./DirectedLine";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
@@ -205,6 +207,10 @@ export function DeviceRow({
         </Button>
       ) : undefined,
     });
+  const restarts = works && onRestart !== undefined && offersRestart(device, settling);
+  const terminals = useOpenTerminalWords(restarts || (works && other !== undefined), device.id);
+  if (terminals)
+    notices.push({ id: "terminals", text: terminals, hook: { "data-device-terminals": "" } });
   const versions = deviceWords.copyVersions(device);
   const behind = device.appVersion !== undefined && appBehind(device, device.appVersion);
   // A copy behind this computer's is something to act on; any other difference is a plain fact.
@@ -399,7 +405,15 @@ export function DeviceRow({
           (await edits?.of(device.id).setScheduler(on, startWaiting)) ?? null
         }
       />
-      {works && onRestart && offersRestart(device, settling) && (
+      <DeviceTerminal
+        computerId={device.id}
+        label={label}
+        on={device.opensTerminal}
+        inFront={device.id === selfDeviceId}
+        reached={device.inReach === true && !settling}
+        onTurn={async (on) => edits?.of(device.id).setTerminal(on)}
+      />
+      {restarts && (
         <div className="fm-devices-row-acts">
           <Button
             variant="secondary"
@@ -407,7 +421,7 @@ export function DeviceRow({
             aria-label={m.devicesRestartNamed({ device: label })}
             data-device-restart={device.id}
             {...pendingWhile(working.includes(`restart:${device.id}`))}
-            onClick={() => onRestart(device.id)}
+            onClick={() => onRestart?.(device.id)}
           >
             {m.devicesRestart()}
           </Button>

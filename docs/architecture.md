@@ -320,6 +320,7 @@ The session factory is the seam a session placed on another computer opens throu
 | Agent runtime | `@earendil-works/pi-coding-agent` + `@earendil-works/pi-ai`, pinned minor, in-process in main |
 | IPC | contextBridge + typed channel map, zod 4 validated both directions |
 | DB | better-sqlite3 (WAL) |
+| Terminal | node-pty runs the shell, @xterm/headless keeps its screen, xterm.js draws it (`docs/terminals.md`) |
 | Voice | `@huggingface/transformers` 4.x, whisper-large-v3-turbo (pinned HF revision) on WebGPU: `onnxruntime-node` in the voice helper process, onnxruntime-web in a window worker on an Intel Mac; a call's speech detector, Silero VAD, on `onnxruntime-node` in the main process (`docs/live-voice.md`, "A quiet call") |
 | Quota | in-process first-party usage fetches with Infinitary-managed keys + routing engine |
 | Packaging | electron-builder ≥ 26.8.2, macOS universal, and Linux x64 packages (`docs/linux-packages.md`) |
@@ -747,7 +748,11 @@ Persistence:
   `task_execution.session_file` is the backend's resume token, not always a path (`src/core/observe/transcriptSource.ts`).
 - `userData/settings.json` (a file the person writes and the app only reads,
   for the first mate's effort;
-  `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each,
+  `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/own-chrome.json` (0600,
+  what the person chose about their own Chrome on this computer,
+  and each task's stops and yeses there;
+  `userData/own-chrome/` holds the relay's launcher and socket,
+  and the app's key to its extension is in the computer's secret store) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each,
   with the names of the sites it showed,
   0700 with one 0600 file per site and one for those names;
   `docs/task-browser.md`,
@@ -982,7 +987,23 @@ Still planned, and separate from the sessions above, is the rest of device setup
 
 The app's own release workflows and Homebrew cask distribution carry the releases, with **proper signing and notarization** in place of ad-hoc signing (captain-directed).
 
-- **Build**: electron-builder ≥ 26.8.2 (older versions carry the pnpm-dedupe asar bug; never downgrade), `--mac dir --universal`; both-arch native prebuilds via pnpm `supportedArchitectures`; every native package listed in `mac.x64ArchFiles` (koffi's `@koromix/koffi-darwin-{arm64,x64}` addons for the host Keychain FFI, clipboard helpers, better-sqlite3 prebuilds, and the app's own git trees `Contents/Resources/git/darwin-{arm64,x64}` - identical per-arch copies, not lipo fodder); no Claude client in the package at all (F14: the machine's own Claude Code serves a Claude account, `src/shared/claudeClient.ts`; the SDK's platform binaries are excluded from `files`); `electron-builder.dev.yml` overlay (distinct appId/productName) for local builds; anything spawned as a standalone node process in `asarUnpack`.
+- **Build**:
+  electron-builder ≥ 26.8.2 (older versions carry the pnpm-dedupe asar bug;
+  never downgrade),
+  `--mac dir --universal`;
+  both-arch native prebuilds via pnpm `supportedArchitectures`;
+  every native package listed in `mac.x64ArchFiles` (koffi's `@koromix/koffi-darwin-{arm64,x64}` addons for the host Keychain FFI,
+  clipboard helpers,
+  better-sqlite3 prebuilds,
+  node-pty's addon and its `spawn-helper`,
+  and the app's own git trees `Contents/Resources/git/darwin-{arm64,x64}` - identical per-arch copies,
+  not lipo fodder);
+  no Claude client in the package at all (F14:
+  the machine's own Claude Code serves a Claude account,
+  `src/shared/claudeClient.ts`;
+  the SDK's platform binaries are excluded from `files`);
+  `electron-builder.dev.yml` overlay (distinct appId/productName) for local builds;
+  anything spawned as a standalone node process in `asarUnpack`.
   `patches/@electron__universal@2.0.3.patch` makes the merge's file listing (`getAllAppFiles`) read each file's first four bytes and ask `file` only when they are a thin or fat Mach-O magic number in either byte order or cannot be read, so the bundled source tree no longer spawns one process per file; every file keeps the type the unpatched listing gives it.
   `tests/universal-file-types.test.ts` holds the patched listing equal to the unpatched one on the dependency's own package files and the package's own native binaries.
 - **Bundling**: electron-vite 5 writes the main process as ES modules and puts a CommonJS shim (`__filename`, `__dirname`, `require`) into every main chunk that names one of them.
@@ -1152,6 +1173,8 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | rev-16 | `/feedback` while the first mate cannot answer (2026-12, the captain's Approve and build on INF-11615's plan, part feedback-when-stuck; amends rev-4's "the first mate decides answer/ask/steer/spawn" for this one message): when the first mate's latest turn failed, or its newest message ended unanswered after its one retry, the app starts the Feedback runbook's task itself from a `/feedback` message, on this computer, in no project, with the words verbatim and where they were typed, and never serves the message to the first mate. Both conditions are typed facts the app holds; what the words mean stays the crewmate's judgment, and nothing is published before the person's click (`docs/feedback.md`, "When the first mate cannot answer"). |
 | rev-17 | One action gate for every model (2026-12, the captain's approval of the enterprise controls plan, with their answer that the reviewer is a decision model use measured by evals and steps aside where a model's own program is forced to review): every crewmate tool call on Claude's client, Pi and Antigravity passes one gate in the home, in one order - reads, inside edits and the app's own tools run; an administrator's typed rule refuses; then the crew's approval mode decides, Full access running, Automatic review asking the reviewer, Ask first running only on the captain's yes for that exact call, once. A call the gate cannot decide does not run. Routing no longer keeps the crew on Claude outside Full access (`docs/action-gate.md`). |
 | rev-18 | Crew git reaches code hosts only through the app (2026-12, the captain's Approve and build on a plan of its own, part git-through-app, with the answer that a task fetches any repository the sign-in can read; amends rev-5's social isolation for the code-host sign-in only): each core serves a git smart-HTTP endpoint on loopback, every child's git reaches a host the app signs in to through it holding only its own key, and the endpoint adds the sign-in in the app's process, passes git's and Git LFS's own requests byte for byte, refuses every other path on the host, and lets a crewmate's push move only branches its task owns. The app's own git goes through it with a key for one operation. SSH origins and hosts without an app sign-in stay the person's (`docs/forge.md`, "Crew git through the app"). |
+| rev-19 | A task's pages in the person's own Chrome (2026-12, the captain's Approve and build on a plan of its own, with the answers extension and all pages; amends rev-10's "personal browser profiles stay out" for this one way in): where the person turns it on, every web page a task opens goes to the Google Chrome they have open, through the app's extension, a relay Chrome starts and the same browser commands and owner. A task reaches only tabs it opened, and a site on the person's ask-first list only after their yes for that task; cookies and storage never leave Chrome; a project's page and a private or local address stay in Infinitary's own browser, and so does every page while their Chrome cannot be used, saying why. The rule has one owner in the core and none in the extension (`docs/task-browser.md`, "The person's own Chrome"). |
+| rev-20 | The switch and the stops for the person's own Chrome (2027-01, the captain's Approve and build on a plan of its own, with the answers extension and all pages; amends rev-10's "personal browser profiles stay out" and "control moves only by an explicit take and return" for a task's tab there): each computer keeps its own choice, off until the person turns it on in Settings, Integrations after a dialog that says what a task reaches and what Infinitary cannot hold, and it is no integration a crewmate can list. Taking control of such a tab lets go of it, so the app hears nothing of it until it is returned. Five things end a task's use at once - Chrome's Cancel, a closed tab or group, Stop browser, the switch, a removed extension - and only the person's yes on that task's card brings it back, through a restart too. Infinitary never starts Chrome unasked. An organization turns it off with `disableOwnChrome` (`docs/task-browser.md`, "The person's own Chrome"). |
 
 ## 16. The account broker (captain-approved expansion, 2026-08-17)
 
@@ -1172,6 +1195,7 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
 - **Per-account quota + usage ledger**: the sensor fetches once per enabled account through that account's own runtime; snapshot rows carry `accountId`; `usage_events` records cost per account from session `turn_end` events, including a turn a close, escalation, purge or quit cut mid-work (`docs/claude-client.md`, the crewmate on Claude).
   A tool whose call runs a model request of its own puts that request's usage on its result, and the call's `tool_end` books it on the task's account and model as a turn is booked: a Codex crewmate's `web_search`, whose search-only one-shot session runs on the crewmate's own Codex runtime (`src/core/pi/codexSearch.ts`; `docs/task-browser.md`, "Finding pages without the browser").
   **No proxy anywhere** - direct injection is the only delivery mechanism.
+  The relay a crewmate's large download runs through ([paced-downloads.md](paced-downloads.md)) is no exception: it serves that one program, holds no account and never carries a model's traffic.
 - **Selection** (`src/core/routing/accountPolicy.ts` + `accountRouter.ts`):
   after routing picks the model,
   a pure policy picks the account - headroom first,
@@ -1473,7 +1497,15 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   A seat turn's typed cut-off is recorded on its account first (S7's `noteCutOff`), so the next read already sees it; nothing reads the client's words.
 - **The ladder at an idle boundary** (`FirstmateSeat.admitTurn`): rung 1 rebinds to a sibling of the same provider that can serve (a feed line, the system working); otherwise the seat pauses.
   A seat that serves on credits takes rung 1 too when a sibling still has included allowance, since credits come after every included allowance.
-  Rung 2 is one card, `card-fm-flagship-move`, asking to move to another provider with measured headroom; rung 3 is one card saying it waits - `card-fm-refused` ("<provider> is not answering your first mate right now", with "Try <provider> again" and "Open settings") for a refusal, `card-fm-no-headroom` titled per class for the rest.
+  Rung 2 is one card,
+  `card-fm-flagship-move`,
+  asking to move to another provider with measured headroom,
+  or after a lost sign-in,
+  which spent nothing,
+  one with no reading yet;
+  rung 3 is one card saying it waits - `card-fm-refused` ("<provider> is not answering your first mate right now",
+  with "Try <provider> again" and "Open settings") for a refusal,
+  `card-fm-no-headroom` titled per class for the rest.
   A card carries its class's way back beside the move: "Sign in" (`restore-account`, a click only - the seat never runs a sign-in) for a lost sign-in, "Try again" (`try-again`) for a refusal.
   A spent allowance's card leads with "Keep going on credits" (`keep-going-on-credits`) when its provider says credits are available and the account's switch is off, and otherwise with "Recheck allowance" (`try-again` on that account, its default), with the move or "Open settings" beside it; while the recheck runs the card says so and offers no second one, and a seat still paused gets its card back saying when the allowance was read and who is signed in (INF-1079, `docs/quota.md` "A changed login").
   That card also offers one attempt, "Try <provider> again" (`try-again` with `spentAttemptArg`), beside its recheck: the reading did not change, but the client may answer on a login the store does not name.
@@ -1546,10 +1578,19 @@ It is plain Node and **imports no Electron**.
 The fence is mechanical: `biome.json` restricts `electron` (static *and* dynamic imports, type-only included) and any relative escape into `src/main/` for every file under `src/core/**`, so an accidental entanglement fails `pnpm lint` rather than being discovered at D2.
 
 **`src/main/` is the host** - and only the host: the window, the security lockdown (CSP, navigation, permissions, sender-frame checks), the voice plumbing (the voice helper process and `app-model://`), the Electron IPC adapter, `createElectronHost`, and the shell that says whether this app holds the first mate or views another Mac's.
-Its entry (`src/main/index.ts`) only decides which app this process is and loads that one: the window and the core (`src/main/app.ts`), or the work mode (`src/main/work.ts`, `docs/helper.md`), each a chunk of its own.
+Electron starts `src/main/start.ts`, which on Windows ends a start while an installer still writes this copy (`docs/alpha.md`, "While an update installs") and otherwise loads the entry.
+The entry (`src/main/index.ts`) only decides which app this process is and loads that one:
+the window and the core (`src/main/app.ts`),
+or the work mode (`src/main/work.ts`,
+`docs/helper.md`),
+each a chunk of its own.
 The entry awaits that load at its top level, because Electron is ready once the entry has finished evaluating, and each mode sets what Chromium reads only before then: the privileged schemes, userData, its switches.
 Electron answers an entry that throws only through the process's uncaught-exception listeners, which log it (`src/main/processErrors.ts`), and the process then stays up with no window, holding the folder's lock once it took it.
 So a window start that throws before the app is ready, as when the app's own code cannot load or a Windows PC cannot make the data folder, says "Infinitary could not start: " and the reason on its error output, shows the reason in one box under Infinitary could not start, and ends with 1 (`windowStartFailed`, `src/main/startFailed.ts`).
+One that throws once the app is ready and with no window open says the same on its error output and ends with 1 too,
+which lets the folder go,
+and starts the app again with its reason alone (`--start-failed`),
+which shows that box (`readyStartFailed`).
 The box runs Chromium on a throwaway profile outside the data folder, and a window that stays hidden (`windowStaysHidden`), as every journey's does, shows none.
 The window registers every privileged scheme in that one call (`src/main/schemes.ts`).
 The work mode registers the frame scheme alone when its module loads (`src/main/frames/frameScheme.ts`, called from `src/main/work.ts`), which is the scheme its media probe plays a demo from, and it never loads the shell's other protocols.
@@ -1665,6 +1706,7 @@ Whatever answers a change as saved therefore waits, off the main thread, until t
   before the app says it is made;
 - each tool of the first mate and of a crewmate on this computer (`src/core/session/onceOnDisk.ts`), and each task command (`AxiChannel`);
 - a callback from a computer that runs work, before its answer is kept, and the home's place in that computer's events, before it says they are kept (`docs/helper/place-the-home-lost.md`).
+- a merge, a push or a secret use, before it begins, where a disk that refuses is logged and the act goes on (`SettledBeforeAct`, `docs/devices.md`, "Before an act that cannot be undone").
 
 One sync of a log runs at a time, and every answer waiting when it begins shares it, so an answer waits for two at most.
 A read, a refusal and a running turn's events wait for none,
@@ -1756,6 +1798,53 @@ The per-phase documents are the authority on their parts: `docs/task-capture.md`
 
 Standing rules that must not regress: a task is a record, never a handle; one writer, one transaction, one event; derive (blocked, held, ready, needs-you) rather than store; the panel and the card are display; setup and unregister stay conversational while Settings → Projects may set delivery, autonomy, and rigor (captain 2026-09-19); the D-13 purge is the only thing that removes a session.
 
+### A refused write of a crewmate's record
+
+A full or failing disk can refuse any one commit of a crewmate's start, of its turn's end or of its close.
+`src/core/orchestrator/unsavedWrites.ts` owns what was refused, so no task goes on saying it runs or starts with no crewmate behind it:
+
+- **The record comes first.**
+  A turn's end is one commit, and what announces it or acts on it runs once that commit is in.
+  A cancel or a failure closes the record before its crewmate is let go.
+  Every other close, a fresh attempt that replaces a task and a move to another repository first save a finished turn that still waits,
+  and are refused, with the crewmate kept, while the disk refuses it.
+  They then stop the crewmate and write their own record; when the disk refuses that one, whoever asked is told, and the pass ends what is left.
+  The captain's own drop is tried again on each pass instead, until the task is closed.
+  A close the disk refused gives back the task's stay on a later pass when that write is refused too, so it holds no later close or message.
+- **A refused write waits whole.**
+  The turn is put back as it stood, report and rows included, and each pass of the watch tries the waiting writes again in their order, as does a message, a stop or a cancel for that task.
+  Trying again never runs the prompt again, and a finished turn never closes its task as failed because its end could not be saved.
+  What a client says when it goes on by itself meanwhile waits behind that end, in order, so each turn keeps its own report, failure and rows.
+  A refused write never reaches the client as an error: it would end the client's stream, and the turn with it.
+- **A transcript with no space is a refusal too.**
+  A turn cut short because a line of its conversation's file found no space ends as interrupted, and its task stays open.
+  Its words go again and spend an attempt each time, since the record may take writes while that file does not,
+  so after the last attempt they are set aside as any undelivered message is.
+  A stop asked before that end is saved holds: words the conversation had read do not go again.
+  The refused line leaves the file as it was,
+  and a new file goes away again (`_persist` in `patches/@earendil-works__pi-coding-agent@1.10.0.patch`):
+  half a line would swallow the next one and cut off the history before it.
+  Pi and another computer pass on only the words of such a refusal, so its code is read back from them (`src/core/session/noSpace.ts`).
+- **A cancel during a start stands.**
+  Whatever fails that start, the disk included, the task closes as cancelled.
+- **The pass ends what is left.**
+  A record that reads running or starting on two passes in a row,
+  with no crewmate,
+  start, open conversation or close under way behind it on this computer,
+  ends as interrupted with its rows back on the lane;
+  a start that had begun nothing goes back in line instead.
+  An interrupt, the Crewmate tab's Stop included, or a cancel does the same at once.
+  A message sent meanwhile waits on the lane and goes once the pass has ended it.
+- **A long command still answers.**
+  A shell command that moves to the background saves a row only the next start of the app reads (`src/core/jobs/jobManager.ts`);
+  when the disk refuses it, the command answers its turn and is ended with it all the same.
+- **The first mate is told once.**
+  The `record-refused` wake says what happened, once the write that ends the task is saved, and the idle ladder counts the task as stalled.
+
+What waits is held in memory, and a quit tries it one last time: when the disk still refuses, the restart reads the turn as cut and runs it again.
+A failure that is no refusal of the disk is never tried again as it stands: the turn ends without it, and a stop or a cancel that met it tells whoever asked.
+`src/core/orchestrator/refusedWrites.bounded.test.ts` refuses each commit of a start, of a turn's end and of each stop, cancel, message and close, with every number of those after it.
+
 ## Notes moved from AGENTS.md
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
@@ -1786,7 +1875,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   crewmate bash jobs,
   tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`),
   all but a batch pass's fetches and pushes,
-  which have a time limit (`docs/forge.md`,
+  which have a time limit,
+  and the git of an approved change's first try on the waiting batch,
+  whose answer the person waits for (`gitAtUsualPriority`;
+  `docs/forge.md`,
   "A push that is cut") - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs and the app's own git at its own priority (`atWorkPriority`,
   `src/core/workPriority.ts`),
   while another user's work on the home's own Mac keeps them below (`docs/helper.md`,

@@ -3,7 +3,9 @@ import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { type KeyedService, keyedService } from "../../../tests/helpers/keyedServices";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
+import { crewmateContainerNeedsGitHere } from "../../shared/i18n/messages.generated";
 import { wordSaid } from "../../shared/i18n/said";
+import { CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
 import { type CloudSandboxes, type CloudTask, cloudSandboxes } from "./cloudSandboxes";
@@ -24,11 +26,26 @@ const KEY = "e2b_invented-key-for-tests";
 /** Mid-month in every time zone: hours reserved near a month's end count partly in the next one. */
 const NOW = new Date("2026-06-10T09:00:00Z");
 
-const on = vi.hoisted(() => ({ platform: "darwin" as NodeJS.Platform }));
+const on = vi.hoisted(() => ({
+  platform: "darwin" as NodeJS.Platform,
+  /** What Git for Windows put on this computer. */
+  bash: undefined as string | undefined,
+  ssh: undefined as string | undefined,
+}));
 vi.mock("../platform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../platform")>()),
   hostPlatform: () => on.platform,
 }));
+vi.mock("../pi/windowsBash", () => ({ windowsBash: () => on.bash }));
+vi.mock(
+  "../../../worker-environments/drivers/windows/gitForWindows.ts",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../../../worker-environments/drivers/windows/gitForWindows.ts")
+    >()),
+    gitSsh: () => on.ssh,
+  }),
+);
 
 let stand: KeyedService;
 let secrets: ReturnType<typeof integrationKeys>;
@@ -38,6 +55,8 @@ let environments: TaskEnvironments;
 /** What the integrations' own settings say, by connection. */
 let paused: Set<string>;
 let served: Set<string>;
+/** Each batch of tasks the accounts said to read again. */
+let moved: string[][];
 
 /** The accounts as the app opens them when it starts, on the platform of that moment. */
 const open = () => {
@@ -67,6 +86,7 @@ const open = () => {
     environments: () => environments,
     now: () => Date.now(),
     changed: () => {},
+    moved: (taskIds) => moved.push(taskIds),
     address: stand.url,
     log: () => {},
   });
@@ -75,8 +95,10 @@ const open = () => {
 const none = {
   connections: () => [],
   name: () => undefined,
+  forgets: () => undefined,
   choose: () => "",
   refusal: () => undefined,
+  unable: () => false,
 };
 
 beforeEach(async () => {
@@ -85,11 +107,12 @@ beforeEach(async () => {
   secrets = integrationKeys();
   db = openInMemoryDatabase();
   paused = new Set();
+  moved = [];
   served = new Set(["e2b", "e2b-2"]);
   cloud = open();
 });
 afterEach(async () => {
-  on.platform = "darwin";
+  Object.assign(on, { platform: "darwin", bash: undefined, ssh: undefined });
   vi.useRealTimers();
   cloud.dispose();
   void environments.dispose();
@@ -247,6 +270,13 @@ describe("a new task's account", () => {
         expect(await cloud.reaches("e2b")).toBe(false);
       },
     ],
+    [
+      "whose provider makes it no sandbox",
+      async () => {
+        stand.answers(() => ({ status: 403, body: { code: 403, message: "Team is blocked" } }));
+        expect(await cloud.reaches("e2b")).toBe(false);
+      },
+    ],
   ])("skips one %s", async (_, set) => {
     await set();
     expect(chosen()).toBe("e2b-2");
@@ -325,18 +355,178 @@ describe("a task that no cloud provider can take", () => {
     expect(refused()).toBeUndefined();
   });
 
-  // Its live check's words: "set one for a task that runs on another computer or on Windows. Each is
-  // refused by name before anything is created, and says what can be used instead."
-  it("is refused by name on Windows", async () => {
+  // INF-25993's goal: a refusal for the account "marks the row the way a refused key does, quoting the provider".
+  it.each([
+    ["in the provider's own words", "Team is blocked.", "this account: “Team is blocked.” Settle"],
+    ["alone where the provider gave none", undefined, "this account. Settle"],
+  ])("says that the provider makes the account no sandbox, %s", async (_, message, words) => {
     await cloud.add(e2b);
     cloud.allow(["e2b"], ["website"]);
-    expect(refused()).toBeUndefined();
+    stand.answers(() => ({ status: 403, body: { code: 403, message } }));
+    await cloud.reaches("e2b");
+    expect(refused()).toBe(
+      `E2B makes no sandbox for ${words} that with E2B, press Try again on its row in Settings → Integrations, then start the task again.`,
+    );
+  });
+
+  // INF-25100's goal: "a person on a Windows computer can connect a cloud sandbox provider and run
+  // crew in its sandboxes, as on a Mac or Linux."
+  it("takes a task on Windows as on a Mac", async () => {
+    on.bash = "C:\\Git\\bin\\bash.exe";
+    await cloud.add(e2b);
+    cloud.allow(["e2b"], ["website"]);
     on.platform = "win32";
     cloud.dispose();
     secrets.restart();
     cloud = open();
-    expect(refused()).toBe(
-      "This computer runs Windows, where Infinitary cannot run a task in a cloud sandbox yet. In the project’s settings, set Runs on to This computer, then start the task again.",
-    );
+    expect(refused()).toBeUndefined();
+    expect(cloud.offered()).toBe(true);
+  });
+
+  // Found in review: a boat.dev task was refused only once its paid machine was made, and in English.
+  it("asks a Windows computer for the program of Git an account needs before it takes a task", async () => {
+    const needs = (runtime: string) => crewmateContainerNeedsGitHere({ runtime });
+    const store = new CloudConnectionStore(db);
+    for (const provider of ["boat", "agent37"] as const) {
+      store.add({ id: provider, provider, name: undefined, ref: provider });
+      served.add(provider);
+    }
+    cloud.allow(["boat", "agent37"], ["website"]);
+    on.platform = "win32";
+    on.bash = "C:\\Git\\bin\\bash.exe";
+    // Git without its own OpenSSH.
+    expect(refused()).toBe(needs("boat"));
+    cloud.first("agent37");
+    expect(refused()).toBe(needs("agent37"));
+    await cloud.add(e2b);
+    cloud.allow(["e2b"], ["website"]);
+    cloud.first("boat");
+    expect(chosen()).toBe("e2b");
+    on.ssh = "C:\\Git\\usr\\bin\\ssh.exe";
+    expect(chosen()).toBe("boat");
+    // No Git Bash, which every account's commands start in.
+    on.bash = undefined;
+    cloud.first("e2b");
+    expect(refused()).toBe(needs("E2B"));
+    // A task whose machine runs there already.
+    spend("e2b", 1, "task.0");
+    const said = cloud.clouds.refusal("task", { connection: "e2b", id: "task.0" } as never);
+    expect(said && wordSaid(said)).toBe(needs("E2B"));
+  });
+});
+
+// INF-25993's goal: "Where a provider answers plan state without making one, connecting reads it too."
+describe("an account whose provider tells its plan", () => {
+  const unable = () => cloud.connections()[0]?.unable;
+  const at = async (provider: "boat" | "agent37", path: string, status: number, body: unknown) => {
+    await stand.close();
+    stand = await keyedService(provider, KEY);
+    stand.answers((asked) => (asked.path === path ? { status, body } : undefined));
+    cloud.dispose();
+    secrets.restart();
+    cloud = open();
+    await cloud.add({ provider, key: KEY });
+  };
+  const LIMITS = "/api/v1/limits";
+  const BILLING = "/v1/billing";
+
+  it.each([
+    ["boat", LIMITS, { canStart: false, checkoutRequired: true }],
+    ["agent37", BILLING, { past_due: true, balance_usd: 12 }],
+    ["agent37", BILLING, { past_due: false, balance_usd: 0, auto_top_up: null }],
+    // Its billing page: a create needs "one day of the instance's running rate", $0.1552 at this size.
+    ["agent37", BILLING, { past_due: false, balance_usd: 0.155, auto_top_up: null }],
+  ] as const)(
+    "is marked as it is connected at %s, by %s saying %j",
+    async (provider, path, body) => {
+      await at(provider, path, 200, body);
+      expect(unable()).toBe("");
+      // Reading it made no machine.
+      expect(stand.asked.every(({ method }) => method === "GET")).toBe(true);
+      stand.answers(() => undefined);
+      await cloud.setKey(provider, KEY);
+      expect(unable()).toBeUndefined();
+    },
+  );
+
+  it.each([
+    // Another limit, such as its sandboxes running at once, passes by itself.
+    ["boat", LIMITS, 200, { canStart: false, checkoutRequired: false }],
+    ["boat", LIMITS, 404, { message: "Not found" }],
+    ["agent37", BILLING, 200, { past_due: false, balance_usd: 12 }],
+    ["agent37", BILLING, 200, { past_due: false, balance_usd: 0.1552, auto_top_up: null }],
+    ["agent37", BILLING, 200, { past_due: false, balance_usd: 0, auto_top_up: { enabled: true } }],
+  ] as const)(
+    "is connected unmarked at %s when %s answers %i %j",
+    async (provider, path, status, body) => {
+      await at(provider, path, status, body);
+      expect(unable()).toBeUndefined();
+    },
+  );
+});
+
+it("removes an account whose provider blocked it and so answers nothing of it", async () => {
+  await cloud.add(e2b);
+  stand.answers(() => ({ status: 403, body: { code: 403, message: "Team is blocked" } }));
+  await cloud.remove("e2b");
+  expect(cloud.connections()).toEqual([]);
+});
+
+// The approved plan for the crew animation's provider groups (INF-24136): each task names its
+// provider "as soon as an account is picked, before the sandbox is up", says when its sandbox
+// stands still, and names no provider once it has none.
+describe("the provider of a task's sandbox", () => {
+  const gone = (environment: string) => new CloudSpendingStore(db).ended(environment);
+
+  it("is known from the pick, stands still as its time ends, and is none once it is let go", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    await cloud.add(e2b);
+    cloud.allow(["e2b"], ["website"]);
+    expect(cloud.sandboxOf("task")).toBeUndefined();
+    expect(moved).toEqual([]);
+
+    expect(chosen()).toBe("e2b");
+    expect(cloud.sandboxOf("task")).toEqual({ provider: "e2b", stopped: false });
+    expect(moved).toEqual([["task"]]);
+
+    spend("e2b", 0.5, "task-00000000");
+    cloud.setLimits("e2b", { limitUsd: 20, leaseMinutes: 30 });
+    // The machine that came of the pick is the same fact, so nothing is said twice.
+    expect(moved).toEqual([["task"]]);
+    vi.advanceTimersByTime(0.5 * 3_600_000 + 1000);
+    expect(cloud.sandboxOf("task")).toEqual({ provider: "e2b", stopped: true });
+    expect(moved).toEqual([["task"], ["task"]]);
+
+    gone("task-00000000");
+    cloud.setLimits("e2b", { limitUsd: 10, leaseMinutes: 30 });
+    expect(cloud.sandboxOf("task")).toBeUndefined();
+    expect(moved).toEqual([["task"], ["task"], ["task"]]);
+  });
+
+  it("follows a later pick at another provider at once, and a refused one leaves none", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await cloud.add(e2b);
+    cloud.allow(["e2b"], ["website"]);
+    spend("e2b", 0.5, "task-00000000");
+    gone("task-00000000");
+    vi.setSystemTime(Date.now() + 1000);
+    new CloudConnectionStore(db, () => Date.now()).add({ id: "boat", provider: "boat", ref: "k" });
+    served.add("boat");
+    cloud.allow(["boat"], ["website"]);
+    paused.add("e2b");
+    expect(chosen()).toBe("boat");
+    expect(cloud.sandboxOf("task")).toEqual({ provider: "boat", stopped: false });
+    paused.add("boat");
+    expect(chosen()).toContain("is paused");
+    expect(cloud.sandboxOf("task")).toBeUndefined();
+  });
+
+  it("is the same for two accounts at one provider, and names neither account", async () => {
+    await cloud.add(e2b);
+    await cloud.add({ ...e2b, name: "E2B for the shop" });
+    spend("e2b", 0.5, "task-00000000");
+    spend("e2b-2", 0.5, "stopped-00000000");
+    const one = { provider: "e2b", stopped: false };
+    expect([cloud.sandboxOf("task"), cloud.sandboxOf("stopped")]).toEqual([one, one]);
   });
 });

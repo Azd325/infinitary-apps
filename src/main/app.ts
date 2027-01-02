@@ -7,8 +7,11 @@ import { computerSizeStandIn, thisComputerSize } from "@core/browser/browserLimi
 import { changesWithout } from "@core/connection/contractChanges";
 import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
+import { farBuildsHere } from "@core/devices/farBuildsHere";
 import { homeFinder } from "@core/devices/findHome";
+import { shellHomeSetUp } from "@core/devices/homeSetUp";
 import { JoinedHome } from "@core/devices/joinedHome";
+import { shippedIn } from "@core/environments/environmentFolders";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import {
   pauseInBackground,
@@ -18,7 +21,9 @@ import {
 } from "@core/helper/background";
 import { carriedProxy } from "@core/helper/carriedProxy";
 import { grantFollowed } from "@core/helper/fromWindow";
+import { MAC_HOME_COPY_SYSTEM } from "@core/helper/homeCopy";
 import { folderHolder } from "@core/helper/lock";
+import { noteLockHolder } from "@core/helper/runHolder";
 import { workForUpdate } from "@core/helper/workForUpdate";
 import { ArrivingHeldError } from "@core/homeMove/arrivingHeld";
 import { arrivingHere } from "@core/homeMove/arrivingState";
@@ -41,7 +46,6 @@ import {
 } from "@core/storage/savedDataCompatibility";
 import {
   keepTemporaryFolderUsable,
-  type PathFault,
   pathFaultRefusal,
   SavedDataCopyError,
   temporarySettings,
@@ -52,6 +56,7 @@ import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
+import { updateInstalling } from "@core/update/windowsInstalling";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
@@ -78,6 +83,7 @@ import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
+import { runningFile } from "../core/runningFile";
 import { nameAppMenu } from "./appMenu";
 import {
   betweenStops,
@@ -122,6 +128,7 @@ import {
   nativeApproverForView,
   nativeSecrets,
   nativeStandbyLock,
+  ownChromeKeyStoreForApp,
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
 import { followWindowHiding } from "./host/outsideWords";
@@ -129,6 +136,7 @@ import { chooseSecretRecoveryPaths } from "./host/secretRecoveryDialogs";
 import { sessionScreen } from "./host/sessionScreen";
 import { followInstall, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
+import { runsFromKeptCopy } from "./keptCopyRun";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
 import { leavingWindows } from "./leavingWindows";
@@ -153,7 +161,6 @@ import {
   lockHeldByAnother,
   lockHolder,
   ownedRunOf,
-  processAlive,
   programIdentity,
   RUN_REFUSED_EXIT,
   RUN_WORDS,
@@ -172,6 +179,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { startEndings } from "./startEndings";
 import { keepThroughShippedProgram } from "./taskKeeper";
 import { showTrayIcon } from "./trayIcon";
 import {
@@ -490,14 +498,7 @@ export async function startApp(
 
   const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.
   let ownDisplay = false;
-  const showFolderFault = (fault: PathFault) => {
-    // Never awaited by this start: readiness waits for the main module, which awaits it.
-    void app.whenReady().then(async () => {
-      const override = languageOverride(process.env, app.isPackaged);
-      await startLanguage(app.getPreferredSystemLanguages(), override);
-      await showDataRefusal(hideWindow, pathFaultRefusal(fault));
-    });
-  };
+  const { windowStopped, showFolderFault } = startEndings(hideWindow, relaunchWith);
   // Where no folder takes files, both say so before the lock, which a full folder may still grant,
   // before a run's own display, which would fail with no word of which folder, and before a window
   // starts a run that would only end the same way. One already open here still answers.
@@ -602,8 +603,8 @@ export async function startApp(
   // so the window never opens beside an owned run with no starter, nor keeps a starter for none.
   // The same reading decides whether a grant waiting keeps the starter (`keepsStarterBesideGrant`).
   const holding = commandHolding(dataDir);
-  // A command holds the folder that is not known to be the noted run, as where Windows cannot read
-  // its birth: it may be a window's lock beside a stale note. The window keeps its starter, opens
+  // A command holds the folder that is not known to be the noted run, as where its birth cannot
+  // be read: it may be a window's lock beside a stale note. The window keeps its starter, opens
   // beside nothing yet and asks whoever holds the lock to answer (`lockHolderKind`), starting again
   // once a run is known to hold it.
   const unknownHolder = holding.running && !holding.known;
@@ -622,16 +623,32 @@ export async function startApp(
       ? null
       : commandStarter(starterOptions);
   let besideRun = !windowless && holding.running && holding.known;
+  // A first mate a move before its copy went into Applications left on the work's kept copy, which
+  // cannot update itself (#1605): this window's copy in Applications offers to restart it from here.
+  // A development run may stand that first mate in (`INFINITARY_KEPT_COPY_STAND_IN`); an installed app never does.
+  const owned = holding.owned;
+  const keptCopyStandIn = !app.isPackaged && settingFrom(process.env, "KEPT_COPY_STAND_IN") === "1";
+  const keptCopy =
+    besideRun && starter && owned
+      ? keptCopyStandIn ||
+        (hostPlatform() === "darwin" &&
+          app.isPackaged &&
+          (await runsFromKeptCopy({
+            kept: readInstalled(work.place.dataDir).app,
+            runFile: () => runningFile(owned.pid),
+            ownProgram: process.execPath,
+            inApplications: app.isInApplicationsFolder(),
+            keptVersion: MAC_HOME_COPY_SYSTEM.version,
+            ownVersion: app.getVersion(),
+          }).catch(() => false)))
+      : false;
   // When this window started the command it opens beside, until that one welcomes it.
   let startedAt: number | undefined;
   // A window already running its first mate here holds the folder's lock:
   // this launch only focuses it, and a command started now could not open it.
   // Where the lock names no holder (Windows' own lock), a held one is a window's too.
   const holder = lockHolder(dataDir);
-  const heldByWindow =
-    holder === undefined
-      ? hostPlatform() === "win32"
-      : typeof holder === "number" && processAlive(holder);
+  const heldByWindow = holder === undefined ? hostPlatform() === "win32" : holder !== null;
   // An installed app on a Windows PC with no Git yet offers it first
   // (./windowsGitSetup.ts), which a run cannot: this window runs its own
   // first mate, and the next window starts the command once Git is there.
@@ -667,11 +684,7 @@ export async function startApp(
   // throwaway profile's.
   const answerAsk = !windowless && !move && !besideRun ? randomBytes(8).toString("hex") : null;
   const lockAsk = answerAsk ? { windowAnswers: answerAsk, asker: process.pid } : undefined;
-  /** The live program the folder's lock names, by its link: null for none, undefined unnamed. */
-  const lockHolderNow = () => {
-    const pid = lockHolder(dataDir);
-    return typeof pid === "number" && !processAlive(pid) ? null : pid;
-  };
+  const lockHolderNow = () => lockHolder(dataDir);
   // The holder this launch's own ask reaches, read just before it, so a holder that takes the
   // lock after is asked too (`lockHolderKind`).
   const askedHolder = answerAsk ? lockHolderNow() : undefined;
@@ -722,6 +735,7 @@ export async function startApp(
       app.quit();
     }
   } else {
+    if (app.getPath("userData") === dataDir) noteLockHolder(dataDir);
     watchThroughShippedProgram();
     keepThroughShippedProgram();
     // A folder move's profile is thrown away, its crash files with it.
@@ -744,7 +758,7 @@ export async function startApp(
       quit: () => app.quit(),
       ...(windowless ? { endRun: () => life.endForGood([RUN_WORDS.reset()]) } : {}),
     });
-    if (resets.couldNotStart(hideWindow, confirmationWindow)) return;
+    if (resets.couldNotStart(hideWindow, confirmationWindow, windowStopped)) return;
     // This computer's certificate list is read on a thread of its own from here, while the
     // window and saved data load, and the core awaits it (`computerTrustSettled`, below). Never
     // before this point: a launch that ends early, such as a second one handing over to the open
@@ -1044,6 +1058,7 @@ export async function startApp(
         // one), else this platform's native custody on the person's own data
         // folder only (./host/nativeSecrets.ts, docs/secrets.md).
         ...(secrets ? { secrets } : {}),
+        ownChromeKeyStore: ownChromeKeyStoreForApp(userDataChoice, desktopScreen),
         isolatedUserDataDir,
         ...(userDataChoice.kind === "flavor"
           ? { autostartName: basename(userDataChoice.dir) }
@@ -1206,6 +1221,9 @@ export async function startApp(
       let frameHosts: FrameHosts | null = null;
       const browserFrames = new BrowserFrames(() => frameHosts);
       const waits = new WindowWaits(appPathsFor(dataDir).windowWaitsPath, app.getVersion());
+      const signIn = shellSignIn(dataDir, app.isPackaged, () =>
+        policy.remoteAccessSignal(["computer-windows"]),
+      );
       const shell: Shell = new Shell({
         waits,
         keyReminders: () => keyReminders,
@@ -1222,9 +1240,27 @@ export async function startApp(
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
         dataDir,
-        signIn: shellSignIn(dataDir, app.isPackaged, () =>
-          policy.remoteAccessSignal(["computer-windows"]),
-        ),
+        resourcesDir: shippedIn(host.app),
+        signIn,
+        setUp: (emit) => {
+          const standIns = readStandIns(app.isPackaged, process.env);
+          const { flavor } = work.place;
+          return shellHomeSetUp({
+            signIn: signIn(),
+            ...farBuildsHere({
+              packaged: app.isPackaged,
+              flavor,
+              version: app.getVersion(),
+              resourcesDir: process.resourcesPath,
+              standIns,
+              dir: join(dataDir, "sign-in", "builds"),
+            }),
+            flavor,
+            version: app.getVersion(),
+            emit,
+            connectionPort: standIns.farConnectionPort,
+          });
+        },
         // Beside a run: its local door, its pictures, and this window's own look.
         ...(besideRun
           ? {
@@ -1234,6 +1270,10 @@ export async function startApp(
                 look: new JoinedHome(join(app.getPath("userData"), "look")),
                 status: () => readRunStatus(dataDir),
                 resetAsked: resets.resetWaiting,
+                welcomed: resets.welcomed,
+                ...(onWindows
+                  ? { updateInstalling: () => updateInstalling(dataDir, process.execPath) }
+                  : {}),
                 // The agent this window set up starts the command again too.
                 startEntry: () =>
                   ownStartEntry(dataDir) ??
@@ -1262,6 +1302,7 @@ export async function startApp(
                 ...(commandStart ? { starting: commandStart } : {}),
                 ownedRun: ownedRunOf,
                 stopCommand: (only) => stopRunningCommand(dataDir, undefined, undefined, only),
+                ...(keptCopy ? { keptCopy: true as const } : {}),
               },
             }
           : {}),
@@ -1730,14 +1771,18 @@ export async function startApp(
         app.quit();
       });
     });
-    // The window's start leaves a failure to the process's own handlers
-    // (./processErrors.ts); a run that could not start ends with its reason,
-    // never as a process with no core.
+    // A start that fails ends with its reason, never as a process with no core or no window,
+    // which would hold the folder against every later launch. One that failed after the person's
+    // window opened leaves it open, and the process's own handlers log it (./processErrors.ts).
     if (windowless)
       starting.catch((error: unknown) => {
         endRun(1, RUN_WORDS.couldNotStart(error instanceof Error ? error.message : String(error)));
       });
-    else void starting;
+    else
+      starting.catch((error: unknown) => {
+        if (appWindows().length > 0) throw error;
+        return windowStopped(error);
+      });
 
     app.on("window-all-closed", () => {
       // A run's only windows are hidden pages: the last of them closing is no reason to quit.

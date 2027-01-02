@@ -77,6 +77,11 @@ export function automaticCloudCrew(extras: SetupExtras = {}) {
     });
   let current = compare();
   placement = current.placement;
+  /** The comparison's world has a database of its own, which holds the whole migrated image until it is closed. */
+  const stopComparing = () => {
+    current.dispose();
+    current.db.close();
+  };
   h.repos.setRunsOn("tides", AUTOMATIC_COMPUTER);
   return {
     ...h,
@@ -85,10 +90,10 @@ export function automaticCloudCrew(extras: SetupExtras = {}) {
     asked,
     /** The comparison as a restart leaves it: it knows nothing it was told before. */
     compareAfresh: () => {
-      current.dispose();
+      stopComparing();
       current = compare();
       placement = current.placement;
     },
-    stopComparing: () => current.dispose(),
+    stopComparing,
   };
 }

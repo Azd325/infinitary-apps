@@ -64,16 +64,21 @@ export function cloudIntegration(options: {
   const unreachable = new Set<string>();
 
   const connections = (): IntegrationConnection[] =>
-    sandboxes.connections().map(({ id, provider, name, refused }) => {
+    sandboxes.connections().map(({ id, provider, name, refused, unable }) => {
       const cloud = sandboxes.view(id);
       return {
         id,
         account: null,
         service: { key: provider, name: CLOUD_NAMES[provider] },
         name: name ?? CLOUD_NAMES[provider],
-        health: refused ? "needs_reauth" : unreachable.has(id) ? "unavailable" : "ok",
+        health: refused
+          ? "needs_reauth"
+          : unable !== undefined || unreachable.has(id)
+            ? "unavailable"
+            : "ok",
         actions: actions(),
         ...(cloud ? { cloud } : {}),
+        ...(unable === undefined ? {} : { noSandboxes: unable ? { said: unable } : {} }),
       };
     });
 

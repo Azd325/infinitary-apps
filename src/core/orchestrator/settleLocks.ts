@@ -1,9 +1,10 @@
+import type { SaidPart } from "@shared/i18n/said";
 import type { PendingSettleIntent } from "../storage/taskRecords";
 import type { SettleServiceHost } from "./settleHost";
 
 type LocksHost = Pick<SettleServiceHost, "runtimeState" | "tasks" | "cards">;
 
-export type TurnEndWait = { ended: true } | { ended: false; cancelled: string };
+export type TurnEndWait = { ended: true } | { ended: false; cancelled: string; reason: SaidPart };
 
 /**
  * Who holds a task's settle right now (docs/task-record.md): one settle at
@@ -22,6 +23,12 @@ export class SettleLocks {
 
   holder(taskId: string): string | undefined {
     return this.leases.get(taskId)?.label;
+  }
+
+  /** Whether a settle is at work on the task, rather than waiting for its turn to end. */
+  atWork(taskId: string): boolean {
+    const lease = this.leases.get(taskId);
+    return lease !== undefined && lease.phase !== "waiting";
   }
 
   /** Take the task's one settle; the caller has read that nothing holds it. */
@@ -59,6 +66,14 @@ export class SettleLocks {
     return this.leases.get(taskId)?.phase === "sent";
   }
 
+  /** Whether a merge or local land of the task runs and its last look has not let it go out. */
+  mergeUnsent(taskId: string): boolean {
+    const lease = this.leases.get(taskId);
+    return (
+      lease !== undefined && ["merge-pr", "land"].includes(lease.label) && lease.phase !== "sent"
+    );
+  }
+
   /** Whether the task's crewmate is mid-turn. */
   working(taskId: string): boolean {
     return working(this.host, taskId);
@@ -74,10 +89,11 @@ export class SettleLocks {
 
   /**
    * End a settle's wait for the turn's end without running it; `why` is in
-   * plain words, since the captain's Activity line reads it.
+   * plain words, since the captain's Activity line reads it, and `reason` is that line's own
+   * part. Says whether one waited.
    */
-  cancelWait(taskId: string, why: string): void {
-    this.leases.get(taskId)?.wake({ ended: false, cancelled: why });
+  cancelWait(taskId: string, why: string, reason: SaidPart): boolean {
+    return this.leases.get(taskId)?.wake({ ended: false, cancelled: why, reason }) ?? false;
   }
 }
 

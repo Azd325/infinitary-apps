@@ -401,6 +401,9 @@ export class Computers {
         ...(this.options.scheduler && deviceRunsWork(device.kind)
           ? { scheduler: this.options.scheduler(device.id) }
           : {}),
+        ...(this.options.opensTerminal && deviceRunsWork(device.kind)
+          ? { opensTerminal: this.options.opensTerminal(device.id) }
+          : {}),
       };
     });
   }

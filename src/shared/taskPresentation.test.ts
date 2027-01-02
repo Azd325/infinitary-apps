@@ -21,6 +21,17 @@ const base: TaskStatusInput = {
 };
 const read = (changes: Partial<TaskStatusInput>) => taskStatusOf({ ...base, ...changes });
 describe("one task status", () => {
+  // INF-25173's goal: "While it copies, the task says so, in place of only starting."
+  it("says that a starting task copies its project, while it does", () => {
+    const starting = { status: "active", activity: "starting" } as const;
+    expect(read(starting)).toMatchObject({ mark: "starting", reason: "" });
+    for (const at of [starting, { ...starting, activity: "running" } as const])
+      expect(read({ ...at, copying: true })).toMatchObject({
+        mark: "starting",
+        reason: "Copying the project",
+      });
+  });
+
   // INF-5578 finding 4: a passed review read "No continuing work" for a day
   // while its change waited on a task held for an app update. The row names
   // where its wait stops and until when, from the view's typed chain.
@@ -408,6 +419,20 @@ describe("one task status", () => {
 // Mac mini", "as Builder") reads in that language on the Tasks row, the Now
 // panel, the crew summary and the phone's Tasks. Each reads the task as
 // `presentTask` gives it, from the place the core sends (`TaskPlacement.taskPlace`).
+describe("a task the app is doing something to", () => {
+  const savedAsk = { line: "Closing\u2003since 5:33 PM", since: 1 };
+  it("keeps its mark and word, and says what is being done as the reason", () => {
+    const waits = { workPosture: { state: "active", reason: "checks" } } as const;
+    const standing = read(waits);
+    expect(read({ ...waits, savedAsk })).toMatchObject({
+      mark: standing.mark,
+      word: standing.word,
+      reason: savedAsk.line,
+    });
+    expect(read({ status: "done", activity: null, savedAsk }).reason).not.toBe(savedAsk.line);
+  });
+});
+
 describe("a task's status, in the reader's language", () => {
   // INF-17669: the status word and the reason beside it came out English in
   // every window language, while the phone's already read in the person's.

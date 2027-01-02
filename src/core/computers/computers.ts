@@ -24,6 +24,7 @@ import type {
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { ModelCheck } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { SignInState } from "@shared/signInState";
 import type { AntigravityMoved, ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
@@ -33,7 +34,11 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
 import { REMOTE_TIMEOUT_MS } from "../workspace/git";
-import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
+import type {
+  WorkspacePaths,
+  WorkspaceService,
+  WorkspaceServiceOptions,
+} from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
 import type { ComputerFoldersSide } from "./folders";
@@ -120,6 +125,8 @@ export type SignInsNow = {
   limitRefused?: readonly LimitRefusal[];
   /** Its enabled custom connections with a token command and no allowance reader (`readerlessOf`); absent, none. */
   readerless?: readonly CustomTokenConnection[];
+  /** Each account's sign-in by its id, apart from its reading (`signInStates`). */
+  readonly signInStates?: ReadonlyMap<string, SignInState>;
   /** What its start's move onto one Antigravity account did (`AntigravityHome.moved`); absent, nothing moved. */
   antigravityMoved?: AntigravityMoved;
 };
@@ -217,13 +224,13 @@ export type ComputerSignInsSide = {
   add: (
     providerId: string,
     type: "oauth" | "api_key",
-    options: { enterpriseHost?: string; connectedAtHome?: boolean },
+    options: { enterpriseHost?: string; connectedAtHome?: boolean; signInId?: string },
     bridge: SignInBridge,
   ) => Promise<AccountView | { signInId: string }>;
   /** Signs an existing account in again (`AccountView` at home, `{ signInId }` on a work computer). */
   signIn: (
     accountId: string,
-    options: { another?: true },
+    options: { another?: true; signInId?: string },
     bridge: SignInBridge,
   ) => Promise<AccountView | { signInId: string }>;
   /** Answers a waiting sign-in prompt on that computer (`signInId` identifies a remote flow). */
@@ -271,6 +278,7 @@ export class ComputerPort {
     private readonly home: Computer,
     private readonly there: (deviceId: string) => Computer,
     private readonly signInDevice: (signInId: string) => string | null,
+    private readonly runsHere: (signInId: string) => boolean = () => false,
   ) {}
 
   /** The home for null, or the computer that runs work with that id. */
@@ -284,12 +292,12 @@ export class ComputerPort {
   }
 
   /**
-   * The computer owning a sign-in flow: the home when no remote `signInId`
-   * is given, that flow's work computer when tracked, or null when the
-   * remote flow is unknown.
+   * The computer owning a sign-in flow: the home when no `signInId`
+   * is given or it runs that one itself, that flow's work computer when
+   * tracked, or null when the flow is unknown.
    */
   forSignIn(signInId: string | undefined): Computer | null {
-    if (signInId === undefined) return this.home;
+    if (signInId === undefined || this.runsHere(signInId)) return this.home;
     const deviceId = this.signInDevice(signInId);
     return deviceId === null ? null : this.at(deviceId);
   }
@@ -304,7 +312,7 @@ export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
-  ownClone?: (taskId: string) => boolean,
+  ownClone?: WorkspaceServiceOptions["ownClone"],
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
@@ -335,8 +343,9 @@ export function computerPortOf(
   there: Omit<DeviceComputerOptions, "now">,
 ) {
   return new ComputerPort(
-    homeComputer(home),
+    homeComputer(home, there.signIns.named),
     (deviceId) => deviceComputer({ ...there, now: home.now }, deviceId),
     (signInId) => there.signIns.deviceIdFor(signInId),
+    (signInId) => there.signIns.named.has(signInId),
   );
 }

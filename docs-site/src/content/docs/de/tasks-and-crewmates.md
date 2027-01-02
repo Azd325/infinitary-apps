@@ -113,6 +113,7 @@ Das Board führt nie etwas zusammen: Ein Zusammenführen geschieht nur auf der K
 Ein Crewmitglied kann seine Aufgabe selbst stoppen, wenn die Anweisungen des Projekts, eine Prüfung oder deine Worte sagen, vor dem weiteren Review anzuhalten.
 Die Aufgabe geht zurück ins Backlog, und ihr Status nennt, wer sie gestoppt hat und warum.
 Nichts geht zurück ins Review, bis du **Starten** drückst oder dein erster Offizier sie auf deine Worte hin startet oder sobald erledigt ist, worauf sie gewartet hat.
+Der Stopp beendet auch jede zuvor gegebene Bestätigung zum Zusammenführen, also wird nichts zusammengeführt, bis du erneut auf Zusammenführen klickst; ein Zusammenführen, das schon an den Host deines Projekts gesendet wurde, kann noch durchgehen.
 Ihre **Aktivität** zeigt, wer sie wieder gestartet hat und worauf hin.
 
 ## Die Karte einer Aufgabe {#a-tasks-card}

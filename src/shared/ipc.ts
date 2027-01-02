@@ -28,6 +28,7 @@ import {
 import { signInChannels } from "./channels/signIns";
 import { talkChannels } from "./channels/talk";
 import { taskChannels } from "./channels/tasks";
+import { terminalChannels } from "./channels/terminals";
 import { upkeepChannels } from "./channels/upkeep";
 import { workChannels } from "./channels/work";
 import {
@@ -65,9 +66,10 @@ import { authNoticeSchema, authPromptSchema } from "./providers";
 import { quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
 import { computerResourcesSchema } from "./resources";
+import { setUpRunSchema } from "./setUpRun";
 import { sharingViewSchema } from "./sharing";
 import { SIGN_IN_PAGE_MAX } from "./signInAddress";
-import { deviceSignInEventSchema, deviceSignInsSchema } from "./signIns";
+import { deviceSignInEventSchema, deviceSignInsSchema, namedSignInFlowSchema } from "./signIns";
 import { standbyViewsSchema } from "./standby";
 import { deviceTailscaleSchema, tailscaleStatusSchema } from "./tailscale";
 import { taskBrowserFrameSchema } from "./taskBrowser";
@@ -153,6 +155,7 @@ type InvokeContract = typeof healthcheckChannels &
   typeof callChannels &
   typeof knowledgeChannels &
   typeof taskChannels &
+  typeof terminalChannels &
   typeof settingsChannels &
   typeof secretsChannels &
   typeof shellChannels &
@@ -172,6 +175,7 @@ export const invokeContract: InvokeContract = {
   ...callChannels,
   ...knowledgeChannels,
   ...taskChannels,
+  ...terminalChannels,
   ...settingsChannels,
   ...secretsChannels,
   ...shellChannels,
@@ -245,7 +249,9 @@ export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Core
 /**
  * Core channels only the window's own program asks, never its page nor the
  * captain's command: Join by its address's link, which stays in the main
- * process (docs/view.md, "Joining by its address"), and a reset's undoing
+ * process (docs/view.md, "Joining by its address"), a first mate's setup on
+ * another computer, which the program holds as one run
+ * (docs/first-launch.md, "Setting it up from here"), and a reset's undoing
  * and a reset asked by a computer that controls this one, which each only
  * follow the system's own confirmation (docs/reset.md), and setting up an
  * approving device confirmed on such a computer (docs/secrets.md), a Copy
@@ -256,6 +262,8 @@ export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Core
  */
 export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:devices:link-at",
+  "inf:devices:home-at",
+  "inf:devices:home-at-cancel",
   "inf:app:reset-prepare",
   "inf:secrets:paired-copy",
   "inf:home-reset:start",
@@ -377,11 +385,15 @@ export const pushContract = {
   // frame to each view whose hello lists `card-drafts`, never numbered or
   // kept (docs/connection.md, "Live pushes").
   "inf:cards:draft": { payload: cardDraftSchema, surface: "core" },
+  // The person's terminals, or where one can open, changed: a window reads both again.
+  "inf:terminals": { payload: z.object({}), surface: "core" },
   // The captain clicked a card's notification: the window takes which card
   // (`inf:cards:take-notified`) and brings it to the front (src/main/notifiedCard.ts).
   "inf:cards:notified": { payload: z.object({}), surface: "host" },
   "inf:auth:prompt": { payload: authPromptSchema, surface: "core" },
   "inf:auth:notice": { payload: authNoticeSchema, surface: "core" },
+  // A sign-in the asking view named, whole after each step (`named-sign-ins`).
+  "inf:auth:flow": { payload: namedSignInFlowSchema, surface: "core" },
   "inf:quota": { payload: quotaSnapshotViewSchema, surface: "core" },
   "inf:models:changed": { payload: okSchema, surface: "core" },
   // The live board, whole, rebuilt from SQLite after each commit and
@@ -453,6 +465,8 @@ export const pushContract = {
   "inf:devices:this-mac": { payload: thisMacSchema, surface: "host" },
   // The first mates this computer keeps, whole, after every change and check.
   "inf:devices:first-mates": { payload: firstMatesViewSchema, surface: "host" },
+  // The setup of a first mate on another computer, whole after every step; null once it ended.
+  "inf:devices:set-up": { payload: setUpRunSchema.nullable(), surface: "host" },
   "inf:devices:local-tailscale": { payload: tailscaleStatusSchema, surface: "host" },
   // A key this window heard for one of the shell's commands, by the command's id.
   "inf:keyboard:command": { payload: shellCommandSchema, surface: "host" },

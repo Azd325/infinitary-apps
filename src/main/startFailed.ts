@@ -51,6 +51,49 @@ export async function windowStartFailed(
   else await endStart();
 }
 
+/** What a start that failed once ready starts the app again with: its reason, in base64url. */
+const START_FAILED_ARG = "--start-failed=";
+/** A reason is shown in a box, and Windows caps a whole command line at 32,767 characters. */
+const LONGEST_REASON = 2_000;
+
+/** The reason a failed start left for this one to say, or null for an ordinary start. */
+export function startFailedReason(argv: readonly string[]): string | null {
+  const arg = argv.find((word) => word.startsWith(START_FAILED_ARG));
+  return arg === undefined
+    ? null
+    : Buffer.from(arg.slice(START_FAILED_ARG.length), "base64url").toString("utf8");
+}
+
+/**
+ * A window start that threw once the app was ready and with no window open
+ * says why on its error output and ends with 1, as one that threw before
+ * does (`windowStartFailed`). It may hold the data folder by then, so it
+ * shows no box itself: the folder is let go as this process ends, and the
+ * app started again with the reason alone says it, on a throwaway profile
+ * that opens nothing of the folder. A hidden window starts nothing.
+ */
+export async function readyStartFailed(
+  error: unknown,
+  how: {
+    hidden: boolean;
+    /** Starts the app again with these words once this process ends. */
+    relaunch: (args: string[]) => void;
+    exit: (code: number) => void;
+  },
+): Promise<void> {
+  const reason = error instanceof Error ? error.message : String(error);
+  console.error("[app] the window could not start:", error);
+  await new Promise((done) =>
+    process.stderr.write(`${RUN_WORDS.couldNotStart(reason).join("\n")}\n`, done),
+  );
+  if (!how.hidden) {
+    const said = Buffer.from(reason.slice(0, LONGEST_REASON), "utf8").toString("base64url");
+    how.relaunch([...process.argv.slice(1), `${START_FAILED_ARG}${said}`]);
+  }
+  await computerTrustSettled();
+  how.exit(1);
+}
+
 async function showStartFailed(reason: string, profile: string): Promise<void> {
   const { app, dialog } = await import("electron");
   await app.whenReady();

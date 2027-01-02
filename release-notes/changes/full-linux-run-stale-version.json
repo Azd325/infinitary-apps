@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "full-linux-run-stale-version",
+      "reason": "Changes only how this project's own full Linux run reads a branch built on a batch's or practice version; nothing in the app changes."
+    }
+  ]
+}

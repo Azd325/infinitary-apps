@@ -86,6 +86,9 @@ export type StackSlice = {
   /** Hide applies to this window and this start, not to other windows or later restarts. */
   restartLockId: string | null;
   showRestartLock: (lock: RestartLock | undefined) => void;
+  /** Brings the person's own terminals to the front of the stage (docs/terminals.md). */
+  showTerminals: () => void;
+  closeTerminals: () => void;
   cardIndex: number;
   /** A task or record pointed at a card: focus the new visit once its body is ready. */
   cardFocusRequest: number;
@@ -268,6 +271,8 @@ export type StackSlice = {
   putEveryCardAside: () => void;
   /** Brings back every card put aside that the project focus lets through (INF-4002). */
   bringBackEveryCard: () => void;
+  /** Brings these cards put aside back in one move; false when none came back, which the window then says why. */
+  bringBackCards: (cardIds: readonly string[]) => Promise<boolean>;
   /** The pager's arrows, going round past either end (INF-4541). */
   prevCard: () => void;
   nextCard: () => void;
@@ -324,6 +329,26 @@ function restoreCard(get: ShellGet, set: ShellSet, cardId: string, then: () => v
     void brought
       .then((back) => (back ? readCardsAgain(get).then(then) : undefined))
       .catch((error: unknown) => set({ pressNotice: { card: cardId, words: String(error) } }));
+}
+
+/**
+ * Brings these cards back in one move, true at once when the window draws
+ * them back and otherwise once the home has; false when none came back, which
+ * the window has then said.
+ */
+async function bringCardsBack(
+  get: ShellGet,
+  set: ShellSet,
+  ids: readonly string[],
+): Promise<boolean> {
+  const brought: Promise<boolean>[] = [];
+  pressTogether(() => {
+    for (const id of ids) brought.push(bringBack(set, id));
+  });
+  if (!get().cards.some((card) => card.minimized && ids.includes(card.id))) return true;
+  if (!(await Promise.all(brought)).includes(true)) return false;
+  await readCardsAgain(get);
+  return true;
 }
 
 /** The stamp for a change of view the next draw plays (`ViewMove`). */
@@ -526,6 +551,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     cards: [],
     records: [],
     restartLockId: null,
+    showTerminals: () => set((s) => toFront(s, { terminals: true }, (held) => "terminals" in held)),
+    closeTerminals: () => set((s) => closeHeld(s, (held) => "terminals" in held)),
     showRestartLock: (lock) =>
       set((s) => {
         if (!lock)
@@ -981,6 +1008,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           .catch(() => {})
           .then(rest);
     },
+    bringBackCards: (cardIds) => bringCardsBack(get, set, cardIds),
     prevCard: () => set((s) => pageTo(s, -1)),
     nextCard: () => set((s) => pageTo(s, 1)),
     showNewCard: (visibleId) =>

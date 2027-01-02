@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "没有人在操作",
   "taskBrowserDriverTaking": "你正在接管",
   "taskBrowserDriverWaiting": "已暂停，等你帮忙",
+  "taskBrowserExtension": "让这台电脑上的 Infinitary 任务使用它们在此 Chrome 中打开的标签页，并放在单独的标签页组中。",
   "taskBrowserStaleAttachment": "这张卡片的浏览器已停止",
   "taskBrowserStoppedCaptain": "你已停止它",
   "taskBrowserStoppedCrewmate": "船员已关闭它",
@@ -48,6 +49,10 @@
   },
   "taskChecksIncomplete": "读取不完整",
   "taskChecksMergedOutside": "已在应用之外合并",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names} 在标记为就绪后启动"
+  },
   "taskChecksNeedsDecision": "需要决定",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -86,6 +91,11 @@
   "taskChecksSkippedCount": {
     "plural": "count",
     "other": "{count} 项已跳过"
+  },
+  "taskChecksStartOnReady": "标记为就绪后启动",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "{count} 项在标记为就绪后启动"
   },
   "taskChecksTimedOut": "已超时",
   "taskChecksTimedOutCount": {
@@ -166,7 +176,9 @@
   "taskNoteSameFiles": "{head} 与 {reviewed} 文件相同，因此那里的审查和证明也涵盖它。",
   "taskNoteStepPutOff": "你用“暂不”推迟了此步骤。{back}。",
   "taskNoteStepPutOffNothing": "你用“暂不”推迟了此步骤。没有设置任何内容让卡片回来；在此任务上点“显示卡片”可再次显示。",
+  "taskOverrideCrewStopped": "你的话在这个任务上不再越过{holds}的暂缓：{why}。",
   "taskOverrideDirectionGone": "你的指引 d:{direction} 已不再有效，它在这个任务上不再越过{holds}的暂缓。",
+  "taskOverrideDirectionPaused": "你的指引 d:{direction} 已暂停或没有经你点击确认，它在这个任务上不再越过{holds}的暂缓。",
   "taskOverrideDirectionRevised": "你的指引 d:{direction} 有了新的修订，它在这个任务上不再越过{holds}的暂缓。",
   "taskOverrideDirectionTask": "你的指引 d:{direction} 让这个任务在余下的时间里越过{holds}的暂缓，直到它被修订或停用：“{words}”",
   "taskOverrideDirectionVersion": "你的指引 d:{direction} 让这个版本越过{holds}的暂缓，直到它被修订或停用：“{words}”",
@@ -249,6 +261,20 @@
   "taskReopenPlanFirst": "这个计划已保存。要继续，请重新打开计划。",
   "taskReopenedPlanFirstmate": "你的大副重新打开了这个计划。它的卡片回来了，在你做出选择前不会构建任何内容。",
   "taskReopenedPlanYou": "你重新打开了这个计划。它的卡片回来了，在你做出选择前不会构建任何内容。",
+  "taskSavedAskClosing": "正在关闭",
+  "taskSavedAskDiscarding": "正在丢弃",
+  "taskSavedAskMerging": "正在合并",
+  "taskSavedAskMoveCancelling": "正在取消移动",
+  "taskSavedAskMoveStarting": "正在开始移动",
+  "taskSavedAskNotClosed": "未关闭。{why}",
+  "taskSavedAskNotDiscarded": "未丢弃。{why}",
+  "taskSavedAskNotMerged": "未合并。{why}",
+  "taskSavedAskNotMoveCancelled": "迁移未取消。{why}",
+  "taskSavedAskNotMoveStarted": "迁移未开始。{why}",
+  "taskSavedAskNotReplaced": "另一次尝试未开始。{why}",
+  "taskSavedAskNotReviewed": "审查未开始。{why}",
+  "taskSavedAskReplacing": "正在开始另一次尝试",
+  "taskSavedAskReviewing": "正在开始审查",
   "taskStartAnywayCritical": "{computer} 的内存严重不足。开始这个任务可能会让它变慢。",
   "taskStartAnywayMemory": "{computer} 的可用内存不多。开始这个任务可能会让它变慢。",
   "taskStartAnywayProcessor": "{computer} 正忙于其他工作。开始这个任务可能会让它变慢。",
@@ -267,6 +293,7 @@
   "taskStatusComputerOutOfReach": "无法联系：{computer}",
   "taskStatusComputerRestarting": "正在重启：{computer}",
   "taskStatusComputerUpdating": "正在更新：{computer}",
+  "taskStatusCopyingProject": "正在复制项目",
   "taskStatusCouldNotStart": "无法开始",
   "taskStatusDecisionReady": "有一张决定卡片已就绪",
   "taskStatusFirstmateOnStart": "按下开始后由你的大副处理",

@@ -264,6 +264,8 @@ export type TaskRuntime = {
    */
   builderText?: { radar: boolean };
   workspace?: TaskWorkspace;
+  /** Settles once the copy of its project being made now has ended; absent, none is (`copyRunOf`). */
+  copying?: Promise<void> | undefined;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */
   conversationBegan?: string;
@@ -520,6 +522,8 @@ export type TaskRuntime = {
    * without this the failure would report as an empty "(no report)".
    */
   lastTurnError?: string;
+  /** Steers the session handed back unheard as the turn ended, until that end is saved (`UnsavedWrites.saveEnd`). */
+  unheardSteers?: readonly string[];
   lastTurnCutOff?: CutOff;
   /** `lastTurnError` is the model's context limit, as the backend typed it. */
   lastTurnContextOverflow?: true;

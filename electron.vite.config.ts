@@ -9,6 +9,7 @@ import {
   buildFseventsdRestartHelper,
   buildGraphicsUseHelper,
   buildLoadSupervisor,
+  buildNetworkUseHelper,
   buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
 import { bundleCatalogFencePlugin } from "./scripts/bundle-catalog-fence";
@@ -18,6 +19,7 @@ import { writeCompiledMessages } from "./scripts/generate-messages";
 import { completeMigrationOrder } from "./scripts/migration-list";
 import { minifyMainPlugin } from "./scripts/minify-main";
 import { pageBundleFencePlugin } from "./scripts/page-bundle-fence";
+import { readyNodePty } from "./scripts/ready-node-pty";
 import { webBridgePlugin } from "./scripts/web-bridge";
 import { contractChangeFiles } from "./src/core/connection/contractChanges";
 import { contractRevisionFiles } from "./src/core/prompts/contractVersion";
@@ -87,6 +89,9 @@ export default defineConfig({
       rollupOptions: {
         preserveEntrySignatures: "exports-only",
         input: {
+          // What Electron starts: it loads the main entry unless a Windows
+          // installer is still writing it.
+          start: resolve(__dirname, "src/main/start.ts"),
           index: resolve(__dirname, "src/main/index.ts"),
           // The normal entry and isolated host-capability fixtures share this
           // exact built owner, never a second hand-maintained main bundle.
@@ -141,7 +146,9 @@ export default defineConfig({
           buildFseventsdRestartHelper();
           buildFolderWatchHelper();
           buildGraphicsUseHelper();
+          buildNetworkUseHelper();
           buildTaskKeeper();
+          readyNodePty();
         },
       },
       bundledPackagesPlugin(__dirname),

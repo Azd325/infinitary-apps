@@ -8,6 +8,7 @@ import { ja } from "./launchWords/ja";
 import { ko } from "./launchWords/ko";
 import { pl } from "./launchWords/pl";
 import { ptBR } from "./launchWords/pt-BR";
+import { ptPT } from "./launchWords/pt-PT";
 import { ru } from "./launchWords/ru";
 import { vi } from "./launchWords/vi";
 import { zhHans } from "./launchWords/zh-Hans";
@@ -149,6 +150,7 @@ export const LAUNCH_WORDS: Record<string, LaunchWords> = {
   ko,
   pl,
   "pt-BR": ptBR,
+  "pt-PT": ptPT,
   ru,
   vi,
   "zh-Hans": zhHans,

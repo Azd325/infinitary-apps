@@ -13,6 +13,7 @@ import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
 import { CAPTAIN_GIVES, type CaptainGives } from "@shared/tasks";
 import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
+import { writtenTerminalSchema } from "@shared/terminalStep";
 import type { TasksRead } from "@shared/workTools";
 import { type Static, type TSchema, Type } from "typebox";
 import { z } from "zod";
@@ -63,8 +64,6 @@ import {
   tasksListText,
   windowListPage,
 } from "./listPages";
-import { fieldLines, shortOverview } from "./shortOverview";
-import { closingWords } from "./taskClosingWords";
 import {
   type EntryRead,
   isEntryField,
@@ -72,20 +71,16 @@ import {
   listNext,
   taskEntryReads,
 } from "./taskEntryPages";
-import {
-  fitsPage,
-  parseTasksFieldPage,
-  taskFieldBody,
-  tasksFieldPageParts,
-} from "./taskFieldPages";
+import { fitsPage, parseTasksFieldPage, tasksFieldPageParts } from "./taskFieldPages";
 import { MARKER_QUERY_PARAMETERS, MARKERS_PARAM, markerQueryRefusal } from "./taskMarkerTools";
-import { type OmittedField, OVERVIEW_NOTE, SHORT_NAMED, SHORT_NOTE } from "./taskQueryReads";
+import { type OverviewForm, renderTaskOverview } from "./taskOverview";
 
 export {
   parseTasksFieldPage,
   renderTasksFieldPage,
   TASK_QUERY_PAGE_CHARACTERS,
 } from "./taskFieldPages";
+export { renderTaskOverview } from "./taskOverview";
 export { assembleTasksReads, type ParsedTasksQuery, parseTasksQueryText } from "./taskQueryReads";
 
 /**
@@ -97,6 +92,15 @@ export { assembleTasksReads, type ParsedTasksQuery, parseTasksQueryText } from "
  * forbids - returns as result text so the agent reads it in conversation;
  * an unknown id or malformed input throws, the loud tool error.
  */
+
+/** What an `update_task` edit rests on, which is no edit of the task by itself. */
+export const EDIT_CITES: ReadonlySet<string> = new Set([
+  "direction",
+  "directionItem",
+  "from",
+  "quote",
+  "reason",
+]);
 
 export type TaskToolsDelegate = NamedWords & {
   plan(input: {
@@ -125,6 +129,8 @@ export type TaskToolsDelegate = NamedWords & {
     policies?: TaskPolicyEdits;
     /** Where the person gave an explicit autonomy instruction for this task. */
     from?: string;
+    /** The person's exact words there, which the host finds in that source. */
+    quote?: string;
     /** The standing direction's id behind the model, runs_on and policy edits. */
     direction?: string;
     /** With autonomy on from `direction`: the numbered item of it that names this task's kind. */
@@ -226,10 +232,10 @@ export type TaskToolsDelegate = NamedWords & {
   }): string | Promise<string>;
   /**
    * Record the captain's override (docs/delivery-rigor.md, "The holds"):
-   * his words from this turn, or from the message `from` cites - his reply
-   * under a card of the task, or his line in its Crewmate tab - which the
-   * host keeps; refused without them, and in a scheduled check. `from` may
-   * instead cite a heard direction of the task's project or everywhere by its `d:` id,
+   * the `quote` of his words from this turn, or from the message `from` cites - his
+   * reply under a card of the task, or his line in its Crewmate tab - which the
+   * host finds there and keeps; refused without it, and in a scheduled check. `from` may
+   * instead cite a confirmed direction of the task's project or everywhere by its `d:` id,
    * on any turn, a scheduled check included (INF-7021).
    */
   override(input: {
@@ -237,6 +243,7 @@ export type TaskToolsDelegate = NamedWords & {
     holds: OverridableHold[];
     until: "version" | "task";
     from?: string;
+    quote?: string;
   }): string;
   withdrawOverride(input: { task: string }): string;
   /** The captain takes back a yes the app recorded from their click on a card (INF-3170 piece 2). */
@@ -249,12 +256,24 @@ export type TaskToolsDelegate = NamedWords & {
   costLimit?(input: { task: string; limit: CostLimit | null }): string;
   /**
    * A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text.
-   * A task the crew stopped starts on the captain's words (`from`, or this
-   * turn's) or the reason its stop's wait cleared (INF-10347's plan, part crew-stop).
+   * A task the crew stopped starts on the captain's words (`quote`, from `from` or
+   * this turn) or the reason its stop's wait cleared (INF-10347's plan, part crew-stop).
    */
-  startNow(input: { task: string; from?: string; reason?: string }): Promise<string>;
+  startNow(input: {
+    task: string;
+    from?: string;
+    quote?: string;
+    reason?: string;
+  }): Promise<string>;
   startAgain(input: { task: string }): Promise<string>;
-  link(input: { from: string; to: string; type: TaskLinkType; remove?: boolean }): string;
+  link(input: {
+    from: string;
+    to: string;
+    type: TaskLinkType;
+    remove?: boolean;
+    /** The captain's typed words that start work your open card asks about. */
+    quote?: string;
+  }): string;
   /** One card as it stands, before a revision or an answer on it (docs/card-threads.md). */
   readCard?(cardId: string): string;
   query(input: TaskQueryInput):
@@ -311,6 +330,7 @@ const revisionAskSchema = z.object({
     consequence: z.string().optional(),
     instructions: z.array(z.string()).optional(),
     criterion: z.string().optional(),
+    terminal: writtenTerminalSchema.optional(),
   }),
   reason: z.string(),
   operation_id: z.string(),
@@ -442,6 +462,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       tags: Type.Optional(TAGS_PARAM),
       markers: Type.Optional(MARKERS_PARAM),
     }),
+    // spawn_crewmate's constraints, which the field names, spell their shape.
+    servedOpen: ["constraints"],
     run: async (params) => {
       // Automatic creation must not turn an undeclared graph into independent work (INF-143).
       if (params.start_policy === "when-ready" && params.blocked_by === undefined)
@@ -538,8 +560,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       "Only captain-requested start_again replaces dropped work, keeping saved work/waits and returning a new key.",
       "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, including a required action another task already does; settle_task for started work.",
       "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits, never a wait for a computer with room; only override holds room-wait, on the captain's words to start it anyway, passes that.",
-      "Explicit captain requests alone authorize delivery/autonomy/rigor/decision_cards edits; don't re-ask. Project resets overrides, omission keeps them. Policy edits never start/restart work.",
-      "Local Careful = Default; keep request. No silent PR close or fallback without access. Ask only unclear task/scope/consent; refusals name blockers.",
+      "Explicit captain requests alone authorize delivery/autonomy/rigor/decision_cards edits; don't re-ask.",
+      "Ask only unclear task/scope/consent; refusals name blockers.",
     ].join(" "),
     parameters: Type.Object({
       task: Type.String({ description: "The task id or key" }),
@@ -558,7 +580,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       start_policy: Type.Optional(
         stringEnum(START_POLICY_VALUES, {
           description:
-            "As create_task's start_policy. on-request parks started work: stops the turn, keeps work; only start_now wakes it. Give a reason for a captain-requested pause or a stall blocker no steer can change; never steer it to stay idle.",
+            "As create_task's start_policy. on-request parks started work (delivery guide).",
         }),
       ),
       captain_part: Type.Optional(
@@ -715,6 +737,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             "With autonomy or start_now on a task its crew stopped: where the captain's words for this edit or start are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
         }),
       ),
+      quote: Type.Optional(
+        Type.String({
+          description:
+            "The captain's exact words behind autonomy, or a start their words allow; the app checks them.",
+        }),
+      ),
       // The description says how to drop a task (drop true with reason), and the
       // refusal says a drop needs its reason, so drop is served bare.
       drop: Type.Optional(Type.Boolean()),
@@ -743,7 +771,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           type: "object",
           additionalProperties: true,
           description:
-            "Correct a required action's verified-wrong words, as the required-actions guide spells it; it reopens nothing.",
+            "Correct a required action's verified-wrong words or command, as the required-actions guide spells it; it reopens nothing.",
         }),
       ),
       cost_limit: Type.Optional(
@@ -796,6 +824,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             holds: Type.Array(stringEnum(HOLD_KINDS)),
             until: stringEnum(["version", "task"]),
             from: Type.Optional(Type.String()),
+            quote: Type.Optional(Type.String()),
           },
           {
             description: "Pass or withdraw soft holds on the captain’s words (delivery guide).",
@@ -826,6 +855,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         }),
       ),
     }),
+    // The delivery and start-plan guides spell these two.
+    servedOpen: ["override", "start_plan"],
     run: async (params) => {
       // INF-188: an update must not bypass automatic creation's declaration gate.
       if (params.start_policy === "when-ready" && params.blocked_by === undefined)
@@ -985,6 +1016,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
                 holds: holds.filter(isOverridable),
                 until,
                 ...(from ? { from } : {}),
+                ...(params.override.quote ? { quote: params.override.quote } : {}),
               })
             : delegate.withdrawOverride({ task: params.task }),
         };
@@ -1030,6 +1062,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.autonomy !== undefined && params.from?.trim()
           ? { from: params.from.trim() }
           : {}),
+        ...(params.quote?.trim() ? { quote: params.quote } : {}),
         ...(Object.keys(policies).length ? { policies } : {}),
         ...(params.direction?.trim() ? { direction: params.direction.trim() } : {}),
         ...(params.direction_item?.trim() ? { directionItem: params.direction_item.trim() } : {}),
@@ -1090,9 +1123,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.found_on?.trim() ? { foundOn: params.found_on.trim() } : {}),
         ...(params.verdict !== undefined ? { verdict: params.verdict } : {}),
       };
-      const hasEdits = Object.keys(edits).some(
-        (key) => key !== "task" && key !== "direction" && key !== "directionItem",
-      );
+      const hasEdits = Object.keys(edits).some((key) => key !== "task" && !EDIT_CITES.has(key));
       const markersRefused = params.markers ? markersRefusal(params.markers) : undefined;
       if (markersRefused) return { text: `Nothing changed. ${markersRefused}` };
       const tagsAlone =
@@ -1111,6 +1142,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         const started = await delegate.startNow({
           task: params.task,
           ...(params.from?.trim() ? { from: params.from.trim() } : {}),
+          ...(params.quote?.trim() ? { quote: params.quote } : {}),
           ...(params.reason?.trim() && !params.start_policy
             ? { reason: params.reason.trim() }
             : {}),
@@ -1138,6 +1170,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       to: Type.String(),
       type: stringEnum(["blocks", "related", "discovered-from", "replaced-by"]),
       remove: Type.Optional(Type.Boolean()),
+      quote: Type.Optional(Type.String({ description: "As update_task's quote." })),
     }),
     run: async (params) => {
       const text = delegate.link({
@@ -1145,6 +1178,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         to: params.to,
         type: params.type,
         ...(params.remove ? { remove: true } : {}),
+        ...(params.quote?.trim() ? { quote: params.quote } : {}),
       });
       return { text };
     },
@@ -1185,95 +1219,6 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
   "A text search lists a typed key, title or goal substrings, then tasks ranked by words in reports, cards, answers, messages and replies; rows add match: its place (in), ref and a snippet.",
 ].join(" ");
 
-/**
- * INF-8684 fix 3: a by-key read keeps each field up to this many characters
- * and names a longer one. The first mate's whole-record reads were a third
- * of what filled its context between folds, and the long parts - brief,
- * reports, outcome, card - were rarely used, so each is one field read away.
- */
-export const TASK_OVERVIEW_FIELD_CHARACTERS = 1_000;
-/**
- * Kept at any length while the read fits: the captain's closing choice and
- * answers (INF-439: a hidden answer was missed), where each consent card
- * stands (#2906: an unanswered one read as a yes) and a plan's declared
- * parts, which a builder's goal is written from.
- */
-const OVERVIEW_KEEPS = new Set(["resolution", "consents", "plan_parts"]);
-
-/** What a named field holds, said beside its length when its name alone does not. */
-type FieldRoles = Readonly<Record<string, string>>;
-/** `full` is what a crewmate's command parses again; `short` says each fact once (`shortOverview`). */
-type OverviewForm = "full" | "short";
-
-/**
- * The row with its longest fields named instead of shown: every field over
- * `longest` characters, then the longest that remain until the read fits.
- */
-function renderOversizedRow(
-  head: string,
-  row: TaskQueryRow,
-  note: string,
-  longest: number,
-  keeps: ReadonlySet<string>,
-  roles: FieldRoles,
-  form: OverviewForm,
-): string {
-  const closing = closingWords(row.resolution);
-  const omitted: OmittedField[] = [];
-  const worded: Record<string, unknown> = {
-    ...row,
-    ...(closing ? { resolution: closing.resolution } : {}),
-  };
-  const offerInCard = roles.card !== undefined;
-  const short = form === "short" ? shortOverview(worded, offerInCard) : undefined;
-  const kept = short?.row ?? worded;
-  const render = (): string => {
-    const lines = omitted.map(
-      (item) =>
-        `${item.field} as ${item.as}, ${item.length} characters${roles[item.field] ? `, ${roles[item.field]}` : ""}`,
-    );
-    if (closing && Object.hasOwn(kept, "resolution")) {
-      const { as, text } = taskFieldBody(row.resolution);
-      lines.push(`resolution as ${as}, ${text.length} characters, ${closing.role}`);
-    }
-    if (!short)
-      return `${head}${note}\n${lines.join("\n")}${lines.length ? "\n" : ""}${JSON.stringify([kept], null, 2)}`;
-    const said = new Set([
-      ...omitted.map((item) => item.field),
-      ...(closing && Object.hasOwn(kept, "resolution") ? ["resolution"] : []),
-    ]);
-    const named = short.named.filter((field) => !said.has(field));
-    const notes = [
-      ...(lines.length ? [note, ...lines] : []),
-      named.length ? `${SHORT_NAMED}${named.join(", ")}` : SHORT_NOTE,
-    ];
-    return `${head}${notes.join("\n")}\n[${fieldLines(kept)}]`;
-  };
-  const sizes = Object.keys(kept)
-    .map((field) => ({
-      field,
-      length: taskFieldBody(kept[field]).text.length,
-    }))
-    .sort((a, b) => b.length - a.length || a.field.localeCompare(b.field));
-  const omit = (field: string) => {
-    const body = taskFieldBody(row[field as keyof TaskQueryRow]);
-    omitted.push({ field, as: body.as, length: body.text.length });
-    delete kept[field];
-  };
-  for (const { field, length } of sizes) {
-    // Beside its words, a closing offer's markup is a second copy at any length,
-    // but its line is what says those words are the offer.
-    const saidAsWords = short && offerInCard && field === "card" && kept.card_words;
-    if ((length > longest && !keeps.has(field)) || saidAsWords) omit(field);
-  }
-  for (const { field } of sizes) {
-    if (fitsPage(render())) break;
-    if (Object.hasOwn(kept, field)) omit(field);
-  }
-  omitted.sort((a, b) => a.field.localeCompare(b.field));
-  return render();
-}
-
 export function renderProjectsResult(projects: readonly TaskQueryProject[]): string {
   if (projects.length === 0) return "No projects.";
   return `Each project's folder is on ${HOME.the}:\n${JSON.stringify(projects, null, 2)}`;
@@ -1289,53 +1234,6 @@ export function renderTasksList(result: { rows: TaskQueryRow[]; total: number })
   const text = tasksListText(result);
   return fitsPage(text) ? text : resultHeading(result.rows.length, result.total) + LIST_NOTE;
 }
-
-/** A by-key read: the row's short fields, and each longer one named with its length. */
-export function renderTaskOverview(
-  result: { rows: TaskQueryRow[]; total: number },
-  form: OverviewForm = "full",
-): string {
-  const row = result.rows[0];
-  if (!row) return "No tasks match.";
-  const head = resultHeading(1, result.total);
-  const offerInCard = closingOfferInCard(row);
-  const keeps = offerInCard ? new Set([...OVERVIEW_KEEPS, "card_words"]) : OVERVIEW_KEEPS;
-  const long = Object.entries(row).some(
-    ([field, value]) =>
-      !keeps.has(field) &&
-      value !== undefined &&
-      taskFieldBody(value).text.length > TASK_OVERVIEW_FIELD_CHARACTERS,
-  );
-  const whole = head + JSON.stringify([row], null, 2);
-  if (form === "full" && !long && !closingWords(row.resolution) && fitsPage(whole)) return whole;
-  return renderOversizedRow(
-    head,
-    row,
-    OVERVIEW_NOTE,
-    TASK_OVERVIEW_FIELD_CHARACTERS,
-    keeps,
-    offerInCard ? OFFER_IN_CARD : {},
-    form,
-  );
-}
-
-/**
- * A closing offer whose body is the newest card carries no body of its own
- * (`taskResolutionBody`). The offer is what the captain chose from, so its
- * words stay in the overview like the rest of the closing resolution while
- * the read fits. In INF-8711's live evaluation a first mate given only the
- * offer's actions, with its body named one read away even as the closing
- * offer, started the continuation without reading it in three of three runs.
- */
-function closingOfferInCard(row: TaskQueryRow): boolean {
-  const offer = row.resolution?.offer;
-  return offer !== undefined && !Object.hasOwn(offer, "body") && row.card !== undefined;
-}
-
-const OFFER_IN_CARD: FieldRoles = {
-  card: "the closing offer's body as markup",
-  card_words: "the closing offer's body as words",
-};
 
 /** What every `tasks` query takes, the Firstmate's and a crewmate's alike. */
 const TASKS_QUERY_PARAMETERS = {

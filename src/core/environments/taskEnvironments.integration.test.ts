@@ -6,6 +6,8 @@ import {
   mkdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -14,6 +16,7 @@ import { type AddressInfo, connect } from "node:net";
 import { join, relative, resolve } from "node:path";
 import { text } from "node:stream/consumers";
 import type { LoadDemand } from "@shared/load";
+import { CLOUD, CONTAINER_RUNTIMES } from "@shared/runsIn";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   closeHere,
@@ -29,6 +32,8 @@ import { carryServices } from "../../../worker-environments/lib/carry.ts";
 import { sweepHomeContainers } from "../homeMove/joinedContainers";
 import { LoadLine } from "../placed/loadLine";
 import { readProcesses } from "../placed/processResources";
+import { git } from "../workspace/git";
+import { cloneFor, makeTaskClone } from "../workspace/taskClone";
 import { computerEnvironments, endEveryContainer } from "./computerEnvironments";
 import { inProcess } from "./containerDriver";
 import { DriverHost } from "./driverHost";
@@ -79,10 +84,13 @@ afterEach(async () => {
 
 const RUNTIME = RUNTIME_HERE;
 
-/** Whether a program runs: a zombie has ended, and only waits for its parent to read it. */
+/**
+ * Whether a program runs. A zombie has ended, and only waits for its parent to read it. So has one
+ * macOS lists as exiting (`E`), which it can do for some milliseconds after a kill.
+ */
 function alive(pid: number): boolean {
   const { stdout } = spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" });
-  return stdout.trim() !== "" && !stdout.trim().startsWith("Z");
+  return stdout.trim() !== "" && !/^Z|E/.test(stdout.trim());
 }
 
 const hostOf = (stateDir: string, owner: string) => here.hostOf(stateDir, owner);
@@ -156,7 +164,11 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
     expect(await tasks.insideOf("in-a-working-copy")).toBeUndefined();
     await tasks.open(one);
     const inside = await tasks.insideOf(taskId);
-    expect(inside).toEqual({ name: "Docker", exec: expect.any(Function) });
+    expect(inside).toEqual({
+      name: "Docker",
+      exec: expect.any(Function),
+      commandInside: expect.any(Function),
+    });
     const run = await inside?.exec(["/bin/sh", "-c", 'printf %s "$KEY"'], {
       KEY: "an invented value",
     });
@@ -361,6 +373,33 @@ describe.skipIf(process.platform === "win32")("a task's container", () => {
     ]);
   });
 
+  // INF-25173's goal: "that full copy exists so a container cannot write the project's objects ...
+  // Local containers keep that protection."
+  it("is given a clone that holds every object itself, also one that read the project's until then", async () => {
+    const repo = join(root, "project");
+    mkdirSync(repo);
+    await git(repo, ["init", "--quiet", "-b", "main"]);
+    writeFileSync(join(repo, "page.html"), "<p>Before</p>\n");
+    await git(repo, ["add", "page.html"]);
+    await git(repo, ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-qm", "base"]);
+    await git(repo, ["branch", "inf/task"]);
+    const one = task("0a1b2c3d");
+    rmSync(one.cwd, { recursive: true });
+    await makeTaskClone({ ...one, repoDir: repo, branch: "inf/task", borrows: true });
+    await environments().open(one);
+    renameSync(repo, `${repo} elsewhere`);
+    expect(await git(one.cwd, ["log", "--format=%s", "-p", "--", "page.html"])).toContain("Before");
+    expect(existsSync(join(one.cwd, ".git/objects/info/alternates"))).toBe(false);
+  });
+
+  it.each([...CONTAINER_RUNTIMES, CLOUD] as const)(
+    "gets a clone that reads the project's objects only where nothing mounts it: %s",
+    (runsIn) => {
+      const mounts = runsIn === "docker" || runsIn === "podman" || runsIn === "container";
+      expect(cloneFor(runsIn)).toBe(mounts ? true : "borrows");
+    },
+  );
+
   // INF-18976's goal: a container's size is counted "once, at its start". The line admits only
   // against a fresh reading, so the container's own wait asks for one: before its start, no
   // crew work is there for the computer to read for.
@@ -555,6 +594,7 @@ exec cat "${join(root, "bin", "info.txt")}"
         environments: own,
         tasks: { get: () => undefined },
         homeData,
+        app: { packaged: true, appDir: "", resourcesDir: root },
       });
       await vi.waitFor(() => expect(running()).toHaveLength(2), { timeout: 10_000 });
       // Before the sweep is awaited: a question left running holds the sweep until it ends by itself.
@@ -613,7 +653,10 @@ exec cat "${join(root, "bin", "info.txt")}"
     const dataDir = join(root, "data");
     used(dataDir, "podman");
     profile(dataDir).dispose();
-    expect(await endEveryContainer({ dataDir, log: () => {} })).toBe(true);
+    expect(await endEveryContainer({ dataDir, resourcesDir: root, log: () => {} })).toEqual({
+      ended: true,
+      staying: [],
+    });
     expect(asked()).toEqual(["podman info", "podman info", "podman ps", "podman inspect"]);
   }, 20_000);
 });

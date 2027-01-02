@@ -380,6 +380,12 @@ Le menu au bout de la ligne contient :
 - **Retirer** : le travail des tâches rentre chez vous, puis Infinitary supprime leurs sandbox et oublie la clé.
 
 Si le fournisseur refuse la clé plus tard, la ligne le dit et en accepte une nouvelle à sa place.
+
+Si le fournisseur ne crée aucune sandbox pour votre compte, par exemple avant que vous n’y preniez un abonnement, la ligne le dit avec les mots du fournisseur.
+Les nouvelles tâches utilisent alors votre compte suivant.
+Réglez cela avec le fournisseur, puis appuyez sur **Réessayer** dans la ligne.
+Cela crée une sandbox puis la supprime, ce que le fournisseur peut facturer.
+
 Votre second et votre équipage peuvent lister les sandbox actives et lire le coût de ce mois.
 Ils ne peuvent ni créer ni supprimer une sandbox de cette façon, et ne voient jamais la clé.
 
@@ -510,6 +516,8 @@ Une fois activée, le cadre affiche la ligne à exécuter, avec **Copier**, et *
 La première fois que vous l’activez, elle active aussi une automatisation, **Événements de la boîte de réception Infinitary**, pour que votre second soit prévenu de chaque note qu’envoie un programme.
 Pour envoyer une note à votre second, lancez `note -` avec vos mots sur l’entrée standard, par exemple `infinitary-axi note - < note.txt`.
 `say -`, `card reply <id> -` et `task steer <key> -` lisent vos mots de la même façon.
+Si d’autres personnes ont un compte sur le même ordinateur Mac ou Linux, elles peuvent lire les mots que vous tapez après la commande pendant qu’elle s’exécute.
+Elles ne peuvent pas lire les mots passés par l’entrée standard.
 Une note est une information, jamais une instruction.
 
 Désactivez-la, et la commande répond par un refus tandis que les notes enregistrées restent.
@@ -522,6 +530,13 @@ La liste s’applique sur tous vos ordinateurs.
 Appuyez sur **Site** pour en ajouter un, ou sur **Retirer** pour en enlever un.
 Votre second n’ajoute jamais un site lui-même : il vous le demande sur une carte, et seul votre **Autoriser** l’ajoute.
 Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#private-sites).
+
+## Votre propre Chrome {#your-own-chrome}
+
+Le cadre **Votre propre Chrome** permet aux tâches d’un ordinateur d’ouvrir des sites web dans le Google Chrome que vous utilisez déjà, connectées en votre nom.
+Chaque ordinateur a son propre interrupteur, désactivé jusqu’à ce que vous l’activiez.
+Vous choisissez quels projets l’utilisent, quels sites vous demandent d’abord et quel profil Chrome les tâches utilisent.
+Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#your-own-chrome).
 
 ## Pour la suite {#next}
 

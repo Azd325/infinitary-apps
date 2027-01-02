@@ -30,6 +30,7 @@
   "localYesNotNow": "Pas maintenant",
   "localYesRefusedOn": "« Pas maintenant », a dit la personne devant {computer}.",
   "localYesSession": "Ouvrir ici des conversations de l’équipage et leur envoyer des messages",
+  "localYesTerminal": "Ouvrir et utiliser un terminal sur cet ordinateur",
   "localYesTitle": "{device} demande à utiliser cet ordinateur",
   "localYesUpdate": "Mettre à jour Infinitary ici de {from} vers {to}",
   "localYesUpdateThere": "Infinitary reste tel quel là-bas jusqu’à ce que la personne devant cet ordinateur autorise cette mise à jour.",

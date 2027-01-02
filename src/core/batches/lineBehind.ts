@@ -86,11 +86,12 @@ export type LineBehind = { taskId: string; via?: string[]; wait?: MergeWait };
 /**
  * The task out of the line a change in line waits behind (`LineBehind`), walking the tasks it
  * goes behind (`goesBehind`) through the line: `inTurn` holds a change until that task's change
- * is carried or that task closed, so a built-on task with no change in the line or the open batch holds
- * it, and every change behind it, until that task's change comes back. Undefined while the
- * walk reaches a closed task, the open batch, a task a batch merged, or a loop (`lineLoops`
- * names that). A merged task's receipt stands until its kept merge reads it and closes the task
- * (INF-14929): that close releases the change, so the task is not out of the line meanwhile.
+ * is carried or that task lets it go (`closed`, which is `letsGo`), so a built-on task with no
+ * change in the line or the open batch holds it, and every change behind it, until that task's
+ * change comes back. Undefined while the walk reaches a task that lets it go, the open batch, a
+ * task a batch merged, or a loop (`lineLoops` names that). A merged task's receipt stands at
+ * least until its kept merge reads it and closes the task (INF-14929), and releases the change by
+ * itself unless another version of the task is approved. Either way the task is not out of the line.
  */
 export function lineBehind(
   record: BatchRecord,

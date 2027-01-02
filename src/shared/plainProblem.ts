@@ -179,6 +179,8 @@ const OPENROUTER_LINES: Record<Exclude<OpenRouterRefusalKind, "sign_in">, SaidPa
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
+/** Pi's own refusal before any request: this model's provider has no account here to run on. */
+const NO_ACCOUNT = /^No API key (?:found )?for /m;
 const SIGN_IN_LINE = "the provider did not accept your sign-in - sign in again";
 
 /** The ones no later try of the same request can pass. */
@@ -331,6 +333,7 @@ export const MERGE_HOLD_REFUSAL = {
   scheduled: "the task is waiting for its scheduled continuation",
   reviewQuestions: "the review's open ",
   closed: "the task closed",
+  crewStopped: "its crew stopped it, so only the captain's new click merges it",
   settingsChanged: "its policies changed; recheck the current requirements before trying again",
   destinationChanged: "the requested destination does not match its current delivery policy",
   crewmateWorking: "its crewmate is still working",
@@ -380,6 +383,10 @@ const MERGE_HOLD_RULES: readonly FixedRule[] = [
   {
     test: opensWith(MERGE_HOLD_REFUSAL.reviewQuestions),
     line: saidPart("settleHoldReviewQuestions"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.crewStopped),
+    line: saidPart("settleHoldApprovalEnded"),
   },
   {
     test: (error) => error.replace(/\.$/, "") === MERGE_HOLD_REFUSAL.closed,
@@ -465,7 +472,12 @@ const RULES: readonly Rule[] = [
   ...GIT_RULES,
   ...REVIEW_COPY_RULES,
   {
-    test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
+    test: (error) => NO_ACCOUNT.test(error) || error.includes("No signed-in model"),
+    line: saidPart("feedNoSubscription"),
+    readsClass: true,
+  },
+  {
+    test: isAuthFailureMessage,
     line: SIGN_IN_LINE,
     readsClass: true,
   },

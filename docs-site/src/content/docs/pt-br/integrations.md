@@ -380,6 +380,12 @@ O menu no fim da linha tem:
 - **Remover**: o trabalho das tarefas volta para casa, e depois o Infinitary exclui os sandboxes delas e esquece a chave.
 
 Se o provedor recusar a chave mais tarde, a linha avisa e aceita uma nova no lugar.
+
+Se o provedor não criar nenhum sandbox para a sua conta, por exemplo antes de você assinar um plano lá, a linha diz isso com as palavras do próprio provedor.
+As tarefas novas usam então a sua próxima conta.
+Resolva com o provedor e depois pressione **Tentar de novo** na linha.
+Isso cria um sandbox e o exclui em seguida, e o provedor pode cobrar por ele.
+
 Seu imediato e sua tripulação podem listar os sandboxes ativos e ler o custo deste mês.
 Eles não podem criar nem excluir um sandbox por aí, e nunca veem a chave.
 
@@ -510,6 +516,8 @@ Depois de ativado, a caixa mostra a linha a executar, com **Copiar**, e **Vincul
 Na primeira vez que você o ativa, ele também ativa uma automação, **Eventos da Caixa de entrada do Infinitary**, para que seu imediato seja avisado de cada nota que um programa envia.
 Para enviar uma nota ao seu imediato, execute `note -` com suas palavras na entrada padrão, por exemplo `infinitary-axi note - < note.txt`.
 `say -`, `card reply <id> -` e `task steer <key> -` leem suas palavras do mesmo jeito.
+Se outras pessoas têm contas no mesmo computador Mac ou Linux, elas podem ler as palavras que você digita depois do comando enquanto ele roda.
+Elas não podem ler as palavras da entrada padrão.
 Uma nota é informação, nunca uma instrução.
 
 Desative-o, e o comando responde com um erro, enquanto as notas salvas ficam.
@@ -522,6 +530,13 @@ A lista vale em todos os seus computadores.
 Aperte **Site** para adicionar um, ou **Remover** para tirar um.
 Seu imediato nunca adiciona um site por conta própria: ele pergunta a você em um cartão, e só o seu **Permitir** o adiciona.
 Veja [O navegador da tripulação](/pt-br/the-crews-browser/#private-sites).
+
+## Seu próprio Chrome {#your-own-chrome}
+
+A caixa **Seu próprio Chrome** permite que as tarefas de um computador abram sites no Google Chrome que você já usa, com o seu login.
+Cada computador tem o próprio interruptor, desativado até você ativar.
+Você escolhe quais projetos o usam, quais sites perguntam antes e qual perfil do Chrome as tarefas usam.
+Veja [O navegador da tripulação](/pt-br/the-crews-browser/#your-own-chrome).
 
 ## Próximos passos {#next}
 

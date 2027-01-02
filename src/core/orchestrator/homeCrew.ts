@@ -16,6 +16,7 @@ import { selectorsAttachment } from "../computers/accountChoice";
 import { quotaGateWhere } from "../computers/quotaGateWhere";
 import type { DecisionModels } from "../decisions/decisionModel";
 import { cardReader } from "../decisions/homeDecisions";
+import { mergeDirectionOf } from "../decisions/mergeQuestion";
 import type { CaptainPlaces } from "../devices/captainPlaces";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
@@ -77,6 +78,7 @@ import type { TaskService } from "../tasks/taskService";
 import { taskStopsCommand } from "../tasks/taskStops";
 import { webReadNetwork } from "../web/publicPage";
 import { resolveCommitName, sessionCommitName } from "../workspace/commitName";
+import { shellForFolderRemotes } from "../workspace/git";
 import type { ProjectContributions } from "../workspace/projectContributions";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
@@ -92,6 +94,7 @@ import { withPlaceQuestion } from "./placeQuestion";
 import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
+import { savedAsksByTask } from "./savedAskRecord";
 import type { Ticker } from "./ticker";
 import type { WatchGate } from "./watchGate";
 import { WatchRound } from "./watchRound";
@@ -168,6 +171,7 @@ export function startHomeCrew({
   readBrowsers,
   onDisk,
   browserDisabled,
+  computerUse,
   crewApproval,
   actionGate,
   taskCommands,
@@ -278,6 +282,8 @@ export function startHomeCrew({
   homePersonal: Pick<HomePersonal, "live">;
   readBrowsers: () => ReturnType<typeof startTaskBrowsers>;
   browserDisabled: (taskId: string) => boolean;
+  /** This computer's owner of computer use (docs/computer-use.md); absent, no crewmate has it. */
+  computerUse?: import("../computerUse/owner").ComputerUse;
   onDisk: () => Promise<void>;
   /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
   crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
@@ -360,6 +366,7 @@ export function startHomeCrew({
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     captainTimeZone: (at) => timeZoneFact(at),
+    askSaved: (taskId) => savedAsksByTask(settings.getFirstmateSavedAsks()).has(taskId),
     fileRules: (repoId) => later.fileRules(repoId),
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
@@ -374,6 +381,7 @@ export function startHomeCrew({
       const login = forgeSignIns.loginOfUser(host, user);
       return { ...(key ? { key } : {}), ...(login ? { login } : {}) };
     },
+    folderRemotes: shellForFolderRemotes,
     commitName: (cwd, taskId) => {
       const task = tasks.get(taskId);
       const facts = task?.shape?.in_place;
@@ -404,7 +412,7 @@ export function startHomeCrew({
         ),
       ...(host.recordProcess ? { rowsAhead: (input) => recordReader.mergeQuestion(input) } : {}),
       wordsAhead: (record) => crewRecords.crewTranscripts.readAhead(record.id),
-      directions: (repo) => knowledge.directions.applying(repo),
+      directions: (repo) => knowledge.directions.applying(repo).map(mergeDirectionOf),
       mergingLogin: (project) => {
         const key =
           project.host?.name &&
@@ -421,7 +429,9 @@ export function startHomeCrew({
       // create its file again, so a collection with nothing held reads none.
       everyDirection: () =>
         knowledge.held()
-          ? knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false })
+          ? knowledge.directions
+              .standing({ kind: "firstmate", origin: "agent", canCreate: false })
+              .map(mergeDirectionOf)
           : [],
       onUsesChanged: (listener) => settings.onDecisionsChanged(listener),
     },
@@ -594,6 +604,8 @@ export function startHomeCrew({
     accountMoved: (taskId) => loadLine.accountMoved(taskId),
     runningJobCount: (taskId) => jobs.runningJobCount(taskId),
     lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
+    lineWait: (computerId) => computerLoads.waitingNow(computerId),
+    askLine: (computerId) => computerLoads.askNow(computerId),
     moveChangedLine: (computerId) =>
       computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
     oldestRunningJob: (taskId) => jobs.oldestRunningJob(taskId),
@@ -712,6 +724,7 @@ export function startHomeCrew({
                 Boolean(tasks.get(taskId)?.runsIn),
               ),
           },
+          ...(computerUse ? { computerUse } : {}),
           ...(feedback
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
             : {}),

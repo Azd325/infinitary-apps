@@ -160,8 +160,15 @@ Vos autres seconds restent, et un second gardé sur l’ordinateur que vous util
 Au premier lancement, quand rien n'a encore été configuré, rejoindre remplace plutôt le second de l’ordinateur que vous utilisez, et la question avant de rejoindre dit ce qui se passe.
 Un ordinateur qui a son propre second, ou qui exécute le travail d'un second, ne fait que piloter les seconds qu'il ajoute, et leur travail n'y tourne pas.
 
-Avec plus d'un, le coin supérieur gauche de la fenêtre nomme le second montré.
-Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour changer : le menu liste chaque second et s'il répond d'ici, puis **Ajouter un autre second** et **Gérer les seconds**.
+Pour donner à un autre Mac ou ordinateur Linux son propre second, choisissez **Sur un autre ordinateur** à côté de **Installer un nouveau second** au même endroit, et saisissez l’adresse de cet ordinateur telle que vous vous y connectez en SSH.
+L’ordinateur que vous utilisez l’installe, et continue quand vous fermez les Réglages ou montrez un autre second ; quitter Infinitary l’arrête.
+Le menu en haut à gauche montre où il en est et quand il attend votre réponse.
+Quand il est prêt, cliquez sur **L’afficher et se connecter** pour lui connecter un abonnement ; d’ici là, la fenêtre garde le second qu’elle montre.
+Un compte qui exécute déjà le travail d’un second ne peut pas avoir le sien : utilisez un autre compte là-bas.
+
+Le coin supérieur gauche de la fenêtre nomme le second montré.
+Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour ouvrir un menu : il liste chaque second et s'il répond d'ici, pour que vous puissiez changer, puis **Installer un nouveau second**, **Se connecter à un second existant**, qui ouvre **Rejoindre par son adresse**, et **Gérer les seconds**.
+Là où rejoindre remplacerait le second de l’ordinateur que vous utilisez, ce coin reste vide.
 Chaque second que vous gardez et qui n'est pas montré envoie ses cartes ici en notifications, chacune à son nom ; cliquez sur l'une d'elles pour montrer ce second et sa carte.
 
 La ligne de chaque second dans Réglages → **Appareils** propose **Quitter**, qu’il soit montré ou non.
@@ -282,6 +289,8 @@ La fiche de la tâche montre alors une exécution qui attend son tour, et elle d
 Le désactiver pendant que des exécutions attendent demande d’abord confirmation et indique combien démarrent aussitôt.
 Les exécutions déjà en cours continuent dans les deux cas.
 Après la mise à jour qui l’a ajouté, un ordinateur dont l’équipage avait des exécutions en attente ou en cours l’a gardé activé ; les autres commencent avec lui désactivé.
+Quand il est activé, votre équipage lance aussi un téléchargement de quelques gigaoctets de façon qu’il cède le passage : pendant que vous utilisez cet ordinateur, ou, sur celui de votre second, pendant que vous êtes devant n’importe quelle fenêtre ou téléphone, tout le reste sur sa connexion reste rapide, et quand personne n’est là, le téléchargement va à pleine vitesse. Les envois et certains outils, comme la récupération d’images Docker, ne cèdent pas le passage.
+Si le téléchargement d’une tâche sature quand même la connexion de cet ordinateur pendant une minute entière alors que vous l’utilisez, la ligne **Consommation** de la fiche de la tâche le dit, avec sa vitesse, et son équipier l’apprend une fois, pour relancer le téléchargement de façon qu’il cède le passage ou attendre que personne ne soit là. Cela vaut aussi quand le planificateur est désactivé ; sur un ordinateur Windows, seul un téléchargement lancé pour céder le passage peut être nommé.
 
 Quand un autre ordinateur peut prendre ce travail maintenant, il n’attend pas des heures.
 Quand une exécution attend depuis 30 minutes, l’app déplace sa tâche vers un ordinateur qui prend du travail, a encore plus de 30 minutes dans ses horaires, n’a aucune exécution lourde en attente et a de la place pour elle, sauf si vous avez choisi ou gardé l’ordinateur de la tâche ou si vos consignes disent autre chose.
@@ -306,6 +315,8 @@ Une tâche démarrée peut passer sur un autre ordinateur qui exécute le travai
 Ouvrez sa fiche et appuyez sur **Déplacer vers un ordinateur**, puis choisissez sa destination.
 Elle garde sa clé, sa branche, ses fichiers et sa fiche.
 La tâche se déplace une fois que son équipier a fini ce qu’il fait ; d’ici là, vous pouvez appuyer sur **Annuler le déplacement**.
+Dans l’animation de l’équipage, groupée par ordinateur, son équipier continue de travailler à sa place tant que le déplacement attend, et quelques-unes de ses lignes se tendent vers l’autre ordinateur.
+Quand son travail passe de l’un à l’autre, l’équipier est dessiné à moitié sur chaque ordinateur jusqu’à son arrivée, et son résumé dit où il va.
 
 Quand l’ordinateur sur lequel une tâche s’exécute est éteint ou hors de portée, **Déplacer vers un ordinateur** fonctionne quand même.
 La tâche reprend alors à partir du commit le plus récent que l’ordinateur où vit votre second en a rapporté.
@@ -320,6 +331,25 @@ Un équipier peut copier un fichier d’un autre de vos ordinateurs dans sa tâc
 Il ne fait que lire : rien n’est écrit sur un autre ordinateur.
 Un équipier qui travaille sous un autre utilisateur de l’ordinateur où vit votre second ne copie que les fichiers de cet ordinateur, et demande à votre second ceux des autres.
 Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichier et l’ordinateur d’où il vient.
+
+## Ouvrir un terminal {#open-a-terminal}
+
+Vous pouvez ouvrir un shell à vous dans la fenêtre d’Infinitary, sur cet ordinateur ou sur un autre des vôtres qui exécute du travail ou sur lequel vit votre second.
+Appuyez sur <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> sous Linux et Windows), ou choisissez **Ouvrir un terminal** dans la recherche de commandes.
+La première fois, la liste de ces ordinateurs s’affiche, chacun avec son dossier personnel et ses projets : choisissez avec les flèches et appuyez sur Return.
+Appuyez de nouveau sur la touche pour ranger les terminaux, et encore une fois pour les faire revenir.
+
+- Chaque terminal est un onglet.
+  **Nouveau terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> sous Linux et Windows), en ajoute un autre, jusqu’à 8 sur chaque ordinateur.
+- Il s’exécute sous votre compte, dans votre shell habituel, ou dans PowerShell sous Windows.
+- Il continue quand vous le rangez ou fermez la fenêtre, et chacun de vos ordinateurs l’affiche.
+  Un terminal ouvert sur un ordinateur qui ne fait que contrôler se termine quand vous quittez Infinitary sur celui-ci.
+- Mettre à jour Infinitary sur un ordinateur termine ses terminaux, et la mise à jour les nomme d’abord.
+- Pour montrer quelque chose à votre second, sélectionnez les lignes et choisissez **Envoyer la sélection au second**.
+  Elles rejoignent votre message, sans ce qui ressemble à un mot de passe ou à une clé.
+  Votre second et votre équipage ne voient rien d’autre dans un terminal et ne peuvent rien y taper.
+
+Pour empêcher vos autres appareils d’utiliser le terminal d’un ordinateur, désactivez **Terminal depuis vos autres appareils** sur sa ligne dans Réglages → **Appareils**.
 
 ## Déplacer votre second {#move-your-first-mate}
 
@@ -363,6 +393,7 @@ Si l’ordinateur où vit votre second est alors perdu, ou longtemps hors de por
 
 Il prend une copie complète, puis chaque changement qu’enregistre votre second.
 Sous cet interrupteur, sa ligne indique où en est la copie, comme **Copie à jour** ou **Copie en rattrapage 3 modifications**, et, tant qu’il est hors de portée, **Copie de** suivi d’une heure.
+Quand un fichier de votre second n’a pas pu être lu, elle indique **Copie incomplète** et nomme le fichier : la copie garde la dernière version qu’elle avait, s’il y en avait une, et votre second continue d’essayer.
 Vous pouvez garder une copie sur plusieurs ordinateurs.
 
 La copie contient les tâches, les cartes, la conversation, les connaissances et les automatisations de votre second.
@@ -371,6 +402,7 @@ Cet ordinateur ne l’ouvre jamais tant qu’il ne prend pas le relais.
 
 - Quand il prend le relais, chaque projet est de nouveau cloné depuis l’endroit où il est hébergé.
   Un projet gardé uniquement sur l’ordinateur perdu y démarre vide.
+  Un projet qui n’a pas pu être cloné y démarre vide lui aussi, et il est récupéré quand vous y lancez une tâche, dès que l’endroit où il est hébergé répond.
 - **Prêt à prendre le relais**, sous l’interrupteur, liste ce dont cet ordinateur aurait encore besoin, comme sa propre connexion à chaque abonnement qu’utilise votre second, et à l’endroit où vos projets sont hébergés.
   Un bouton pour chacun, comme **Se connecter à GitHub là-bas**, lance cette connexion depuis cette fenêtre.
 - **Y garder les Secrets**, dans la même liste, garde vos Secrets avec la copie une fois que vous confirmez sur cet ordinateur lui-même.
@@ -400,6 +432,7 @@ Si une copie plus récente est à portée, l’ordinateur que vous utilisez la r
 Votre second démarre alors sur l’ordinateur que vous utilisez, qui fait désormais tourner votre second.
 Vos autres ordinateurs et votre téléphone l’y trouvent d’eux-mêmes, sans nouveau lien.
 Une carte y demande chaque connexion qui lui manque, et vous ajoutez de nouveau vos Secrets, sauf s’il les a gardés.
+Si un fichier ou un projet n’est pas arrivé, l’app le nomme une fois le relais terminé.
 
 Votre téléphone peut aussi demander à un ordinateur de prendre le relais.
 Pendant que l’ordinateur où vit votre second est hors de portée, touchez la ligne sous la barre du haut du téléphone qui l’indique, ou ouvrez Réglages sur le téléphone et touchez le nom de cet ordinateur.

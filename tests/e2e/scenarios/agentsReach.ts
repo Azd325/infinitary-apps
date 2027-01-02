@@ -1,4 +1,5 @@
 import { emoteMark } from "../../../src/core/orchestrator/emoteMarks";
+import { SAVED_ANSWER } from "../../../src/core/orchestrator/savedAsks";
 import { captainTurn, renderWake } from "../../../src/core/orchestrator/wakes";
 import { checkSnapshotSummary } from "../../../src/shared/checkSnapshot";
 import { fixedHoldWords, type OverridableHold } from "../../../src/shared/holds";
@@ -165,7 +166,10 @@ function firstmateMove({ body }: ScenarioRequest): ScenarioAnswer | undefined {
         calls: [
           {
             name: "update_task",
-            args: { task, override: { holds: REACH_RULE_HOLDS, until: "version" } },
+            args: {
+              task,
+              override: { holds: REACH_RULE_HOLDS, until: "version", quote: REACH_RULE_WORDS },
+            },
           },
           {
             name: "settle_task",
@@ -177,12 +181,13 @@ function firstmateMove({ body }: ScenarioRequest): ScenarioAnswer | undefined {
           },
         ],
       };
-    // The emote is motion only, a mark the host strips; the closing words
-    // are the reply line (INF-772, INF-10096).
-    if (results[1]?.includes(fixedHoldWords("host-rules")))
-      return { text: `${emoteMark("confused")} ${REACH_RULE_REPLY}` };
-    return { text: "The merge did not go through." };
+    return { text: results[1]?.includes(SAVED_ANSWER) ? "Merging it now." : "No merge was saved." };
   }
+  // The refusal arrives as a message of its own once the merge was tried.
+  // The emote is motion only, a mark the host strips; the closing words
+  // are the reply line (INF-772, INF-10096).
+  if (said("The answer you were told to wait for") && said(fixedHoldWords("host-rules")))
+    return { text: `${emoteMark("confused")} ${REACH_RULE_REPLY}` };
 
   if (said("reported on task") && said(REACH_RERUN_RELAY)) {
     if (results.length > 0) return { text: "Recorded the captain's words; the rerun goes out." };
@@ -196,7 +201,12 @@ function firstmateMove({ body }: ScenarioRequest): ScenarioAnswer | undefined {
           name: "update_task",
           args: {
             task,
-            override: { holds: REACH_RERUN_HOLDS, until: "version", from: card ?? "missing" },
+            override: {
+              holds: REACH_RERUN_HOLDS,
+              until: "version",
+              from: card ?? "missing",
+              quote: REACH_RERUN_REPLY,
+            },
           },
         },
         { name: "steer_crewmate", args: { task_id: task, message: REACH_RERUN_STEER } },

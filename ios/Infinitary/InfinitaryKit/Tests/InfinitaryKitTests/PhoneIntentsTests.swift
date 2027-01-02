@@ -20,16 +20,7 @@ struct PhoneIntentsTests {
         return try! JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
     }()
 
-    private func kind(_ json: PhoneJSON) -> PhoneIntent.Kind {
-        let card = json["card"].text!, lifecycle = json["lifecycle"].text, offer = json["offer"].text
-        switch json["kind"].text {
-        case "close": return .close(card: card, lifecycle: lifecycle, offer: offer)
-        case "choose": return .choose(card: card, lifecycle: lifecycle, offer: offer)
-        case "putAside": return .putAside(card: card, lifecycle: lifecycle, offer: offer)
-        case "seen": return .seen(card: card, lifecycle: lifecycle, update: json["update"].text!)
-        default: return .bringBack(card: card)
-        }
-    }
+    private func kind(_ json: PhoneJSON) -> PhoneIntent.Kind { PhoneIntentFixture.kinds(json)[0] }
 
     private func snapshot(_ entries: [PhoneJSON]) throws -> [PhoneCard] {
         try entries.map { entry in
@@ -154,10 +145,13 @@ struct PhoneIntentsTests {
         ledger.add(.reply(card: "c-chart", text: "And the south one.", before: PhoneIntentLedger.captainMessages(shown)))
         let first = json(["cardId": "c-chart", "messages": [["who": "captain", "text": "Keep it clear.\n[attached a photo]", "at": 1]]])
         _ = ledger.saw(.thread(card: "c-chart", first), welcome: 1)
-        #expect(ledger.intents.map(\.id) == [2], "The first reply settles; the second still shows, sending")
+        #expect(ledger.drawn.map(\.id) == [2], "The first reply settles; the second still shows, sending")
         let both = json(["cardId": "c-chart", "messages": [["who": "captain", "text": "Keep it clear.\n[attached a photo]", "at": 1],
                                                           ["who": "captain", "text": "And the south one.", "at": 2]]])
         _ = ledger.saw(.thread(card: "c-chart", both), welcome: 1)
+        #expect(ledger.drawn.isEmpty)
+        // The lines are only counted, so the first is told apart from the second by its own answer.
+        #expect(ledger.step(.accepted(1, welcome: 1)).map(\.end) == [.held])
         #expect(ledger.isEmpty)
     }
 
@@ -223,7 +217,7 @@ struct PhoneIntentsTests {
         #expect(lost.isEmpty, "The second message settles on its own turn")
     }
 
-    private func task(status: String, activity: String?, moves: [String: Bool]? = nil, phase: String? = nil) throws -> PhoneTask {
+    private func task(status: String, activity: String?, moves: [String: Bool]? = nil, phase: String? = nil, copying: Bool? = nil) throws -> PhoneTask {
         var row: [String: Any] = [
             "id": "t-buoys", "key": "INF-13", "projectId": "proj-harbour", "parentId": NSNull(), "kind": "work",
             "title": "Count the buoys", "status": status, "createdAt": 1_793_000_000_000, "startPolicy": "when-ready",
@@ -232,6 +226,7 @@ struct PhoneIntentsTests {
         if let activity { row["activity"] = activity }
         if let moves { row["moves"] = moves.mapValues { ["ok": $0] } }
         if let phase { row["startAttempt"] = ["phase": phase] }
+        if let copying { row["copying"] = copying }
         return try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row))
     }
 
@@ -281,6 +276,15 @@ struct PhoneIntentsTests {
         #expect(PhoneIntentFold.task(running, ledger.intents).state == "Stopping")
         #expect(ledger.saw(.task(running), welcome: 1).isEmpty && !ledger.isEmpty)
         _ = ledger.saw(.task(try task(status: "active", activity: "interrupted")), welcome: 1)
+        #expect(ledger.isEmpty)
+    }
+
+    @Test func anInterruptReadsStoppingUntilTheCopyOfItsProjectEnds() throws {
+        let copying = try task(status: "active", activity: "idle", copying: true)
+        var ledger = ledger([.interrupt(task: "t-buoys")])
+        #expect(PhoneIntentFold.task(copying, ledger.intents).activity == "stopping")
+        #expect(ledger.saw(.task(copying), welcome: 1).isEmpty && !ledger.isEmpty)
+        _ = ledger.saw(.task(try task(status: "active", activity: "idle")), welcome: 1)
         #expect(ledger.isEmpty)
     }
 

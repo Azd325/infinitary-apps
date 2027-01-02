@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-stop-ends-merge-approval",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A change its crewmate stops no longer merges on your earlier yes",
+      "body": "When a crewmate or its review stops a task, the merge approval given before the stop now ends with it, and nothing merges until you click Merge again. Words you gave before the stop to merge without asking end too. Before, a change you had approved could still merge while its task waited in the backlog. This holds for every pull request of the task, for a task that merges on its own, and for one already in the backlog. Moving a task to the backlog yourself still keeps your approval.",
+      "noPicture": "No view changes: the task's Activity gains one line saying the approval or your words ended and why.",
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

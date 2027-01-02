@@ -29,7 +29,6 @@ Moving a project never cuts off a running task: the task finishes where it start
 The last option in the list, on its own, where cloud sandboxes can be connected.
 The project's commands then run at a provider, on the person's own account, while the conversation stays on the first mate's computer.
 No provider is named in the list: which one runs a task follows from the accounts connected in Settings → Integrations (`../integrations/CloudSandboxes.prompt.md`).
-On a first mate's computer that runs Windows it is left out, unless the project is already set to it: it then keeps its choice, and its tasks wait.
 With no other computer on the list the select holds "This computer" and "Cloud sandbox", and no "Automatic", which would have nothing to pick between.
 Nothing on this page holds a key, a limit or a stop time: those belong to the account, on its row in Integrations.
 Choosing Cloud sandbox saves the choice, and one part under the row says what stands between it and a running task.
@@ -38,10 +37,11 @@ Choosing Cloud sandbox saves the choice, and one part under the row says what st
   The sentence names each provider the yes covers, and the yes covers those alone.
   Focus stays on the select, since on Linux and Windows each key there is already a choice; Tab goes on to Allow.
   Cancel or Escape puts the old choice back and focus on the select.
-  It asks again only when every allowed account is paused or its key refused and another could take the tasks, and then names only those that could.
-- Allowed: one line with the order new tasks follow, "E2B, then boat.dev.", or "E2B." alone, without an account that is paused or whose key was refused.
+  It asks again only when every allowed account is paused, its key refused or its provider makes it no sandbox, and another could take the tasks, and then names only those that could.
+- Allowed: one line with the order new tasks follow, "E2B, then boat.dev.", or "E2B." alone, without an account that is paused, whose key was refused or whose provider makes it no sandbox.
 - Nothing to run in: one line on why, "No cloud sandbox provider is connected yet.", "No connected cloud sandbox provider serves this project.", "Every provider that serves this project is paused, so its tasks wait." or, for a refused key, "E2B refused its key.
   No sandbox starts there until you give it a working one."
+  For an account whose provider makes it no sandbox, the line is its row's own.
 
 The last two carry one quiet link, "Integrations", which opens that tab.
 The row's own note says that commands reach the network and a copy of the task's own files, and which models take no tasks there.

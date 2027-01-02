@@ -68,6 +68,7 @@ The captain's click alone is no ground: a control with none of these is a catalo
   `keep-home`,
   `secrets-page` and `integration-add` (kind inbox opens the Infinitary command's switch).
 - Point: `show-task` and `show-settings` are `asked` lines that open a task's record or a Settings section and item in the captain's desktop windows, as `point.openRecord` and `point.openSettings` do; they change nothing, and each leaves one feed line.
+  `show-terminal` shows the terminals view the same way, on the computer named if one is: it opens no shell and types nothing (`docs/terminals.md`, "Your own terminals").
   `show-settings` and `point.openSettings` take one shape and meet one check where they open: a section this window offers now, registered, shown on this kind of window and with its own gate open, and one it does not offer opens nothing.
   Each moves a window once, as it arrives: the same ask sent again after a connection drop moves nobody.
   Infinitary on iPhone and iPad does not follow either.

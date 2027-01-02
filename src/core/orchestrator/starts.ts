@@ -31,6 +31,7 @@ import { taskRemoteName } from "../workspace/git";
 import { type TaskBranchStem, taskBranchStem } from "../workspace/taskBranches";
 import type { DispatchBase, WorktreeAcquisition } from "../workspace/workspaceService";
 import { CloudHolds } from "./cloudHold";
+import { copyRunOf, copyStopped } from "./copyRun";
 import type { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
@@ -58,6 +59,7 @@ import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHom
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { StartsBehind } from "./startsBehind";
+import { refusedWrite } from "./unsavedWrites";
 import { withAttachmentsKept } from "./wakes";
 import { branchFromSource, deliverableOf, mergeFromSources, restartWork } from "./workShape";
 
@@ -175,6 +177,8 @@ export class CrewStarts {
   private readonly startingBranches = new Map<string, string>();
   /** Dispatches running now, by task, so a sweep never starts the same row twice at once. */
   private readonly dispatching = new Map<string, Promise<boolean | undefined>>();
+  /** Starts past their claim, by task, until each has settled (`startTask`). */
+  private readonly starting = new Map<string, Promise<unknown>>();
   /** The tasks among them whose start still waits for its `after`, which a ready sweep passes over. */
   private readonly waitingOnAfter = new Set<string>();
   /**
@@ -374,9 +378,74 @@ export class CrewStarts {
 
   /**
    * Start (or dispatch) one task: worktree, routing, account, session,
-   * first turn. Shared by immediate commissions and the ready sweep.
+   * first turn. Shared by immediate commissions and the ready sweep. A start
+   * that cannot even write its own failure still ends here (`startRefused`).
    */
-  async startTask(spec: {
+  async startTask(
+    spec: Parameters<CrewStarts["startOnce"]>[0],
+  ): Promise<{ taskId: string; crewmate: string }> {
+    const { taskId } = spec;
+    const before = this.core.tasks.get(taskId);
+    const start = this.startOnce(spec);
+    const first = !this.starting.has(taskId);
+    if (first) this.starting.set(taskId, start);
+    try {
+      return await start;
+    } catch (caught) {
+      if (!refusedWrite(caught) || this.core.disposed()) throw caught;
+      const made = this.core.tasks.get(taskId);
+      if (made && made !== before && this.cancelled(made))
+        return { taskId, crewmate: made.crewmate };
+      await this.startRefused(taskId, before, caught);
+      throw new StartFailure(startFailureReason(caught), { cause: caught });
+    } finally {
+      if (first) this.starting.delete(taskId);
+    }
+  }
+
+  /** A cancel asked while a start still opened ends the task as cancelled, whatever failed that start. */
+  private cancelled(task: TaskRuntime): boolean {
+    if (task.turn.end !== "cancel") return false;
+    const { workspace } = task;
+    this.core.sessions.finish(task, "cancelled");
+    // The close removes the copy the record names; one made and never recorded, with no branch
+    // on the record either (`starts.dispatch`), goes here.
+    if (workspace && !this.core.options.tasks.get(task.id)?.branch)
+      void this.core.options.workspace.removeTaskWorktree(workspace).catch(() => {});
+    return true;
+  }
+
+  /** Lets go of the crewmate a refused start made, then puts its task back as Could not start. */
+  private async startRefused(
+    taskId: string,
+    before: TaskRuntime | undefined,
+    caught: unknown,
+  ): Promise<void> {
+    const { unsaved } = this.core;
+    const made = this.core.tasks.get(taskId);
+    if (made && made !== before) {
+      this.core.sessions.releaseSession(made);
+      this.core.tasks.delete(taskId);
+    }
+    const machine = this.core.facts.machineOf(taskId);
+    unsaved.attempt(taskId, "start-failed", () => {
+      const record = this.core.options.tasks.get(taskId);
+      if (!record || TaskService.isClosed(record) || this.core.tasks.has(taskId)) return;
+      this.settle.settleFailedStart(taskId, caught, machine, true);
+    });
+  }
+
+  /** A start of the task running now, whoever asked for it. */
+  running(taskId: string): Promise<unknown> | undefined {
+    return this.starting.get(taskId) ?? this.dispatching.get(taskId);
+  }
+
+  /** Whether a start of the task runs or is on its way. */
+  underWay(taskId: string): boolean {
+    return this.running(taskId) !== undefined || this.startingBehind(taskId) !== undefined;
+  }
+
+  private async startOnce(spec: {
     taskId: string;
     title: string;
     brief: string | (() => string);
@@ -590,7 +659,14 @@ export class CrewStarts {
           ));
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
-        elsewhere = await machines.prepare(machine, taskId, spec.repoId, reads ?? approved, branch);
+        elsewhere = await machines.prepare(
+          machine,
+          taskId,
+          spec.repoId,
+          reads ?? approved,
+          branch,
+          copyRunOf(this.core, task),
+        );
         cwd = elsewhere.cwd;
       } else if ((live || inPlace) && repoDir) {
         // The personal workspace (Step 4), or a folder repair: the crewmate
@@ -651,6 +727,8 @@ export class CrewStarts {
               ? { pushed: record.branch }
               : record.branch
             : this.branchStem(taskId, record, title),
+          undefined,
+          copyRunOf(this.core, task),
         );
       }
       cwd ??= task.workspace?.cwd ?? "";
@@ -860,6 +938,7 @@ export class CrewStarts {
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
       const current = this.core.tasks.get(taskId) === task;
+      if (current && this.cancelled(task)) return { taskId, crewmate };
       // The computer it runs on refused the start until it is updated: it
       // goes back in line with its computer and waits for that update, as a
       // turn it refused does (`CrewUpdates.waitForUpdate`); no loss is counted.
@@ -978,7 +1057,11 @@ export class CrewStarts {
           record.placement.snapshot.orderId,
           "ended",
         );
-      if (!current) throw new StartFailure(message, { cause: caught });
+      if (!current) {
+        await this.removeUnrecordedCopy(task);
+        throw new StartFailure(message, { cause: caught });
+      }
+      if (copyStopped(task, caught)) return this.endStoppedCopy(task, caught);
       const forge =
         caught instanceof ForgeAuthRequiredError || caught instanceof OrganizationBlocksError;
       // Its answer named the task, or the captain started it from the
@@ -1055,7 +1138,7 @@ export class CrewStarts {
       if (claim && this.startingBranches.get(claim) === taskId) this.startingBranches.delete(claim);
     }
     this.lostAt.delete(taskId);
-    this.spent.started(taskId);
+    this.core.unsaved.attempt(taskId, "room-wait-end", () => this.spent.started(taskId));
     this.core.options.broadcastEvent({
       type: "task_started",
       taskId,
@@ -1066,6 +1149,46 @@ export class CrewStarts {
     this.core.facts.broadcastCrewCounts();
     void this.core.turns.prepareFirstTurn(task, minted, [briefRowId], pictures.images);
     return { taskId, crewmate };
+  }
+
+  /**
+   * A stop, cancel or close ended this start while its project was copied (`copyRunOf`). Nothing
+   * began, so the copy does not stay. A stop leaves the task in the backlog for a Start; a cancel
+   * closes it.
+   */
+  private async endStoppedCopy(
+    task: TaskRuntime,
+    caught: unknown,
+  ): Promise<{ taskId: string; crewmate: string }> {
+    const { tasks, workspace } = this.core.options;
+    if (task.workspace) await workspace.removeTaskWorktree(task.workspace).catch(() => {});
+    const current = this.core.tasks.get(task.id) === task;
+    if (!current || task.turn.closing) {
+      if (current) this.core.sessions.finish(task, "cancelled");
+      // i18n-exempt: what asked for the start hears it, as every other error of one whose task closed
+      throw new StartFailure("The task closed while its project was being copied.", {
+        cause: caught,
+      });
+    }
+    this.core.tasks.delete(task.id);
+    tasks.starts.returnStart(task.id, {
+      kind: "retry",
+      ...saidLine(said("projectsCopyStopped")),
+      backlog: true,
+    });
+    this.core.cards.scheduleBroadcast();
+    this.core.facts.broadcastCrewCounts();
+    return { taskId: task.id, crewmate: "queued" };
+  }
+
+  /**
+   * The working copy of a start whose task closed before its record named one: no close can remove
+   * it, and no crewmate worked in it.
+   */
+  private async removeUnrecordedCopy(task: TaskRuntime): Promise<void> {
+    if (!task.workspace || !task.turn.closing || this.core.tasks.has(task.id)) return;
+    if (this.core.options.tasks.get(task.id)?.workspaceState === "present") return;
+    await this.core.options.workspace.removeTaskWorktree(task.workspace).catch(() => {});
   }
 
   /**

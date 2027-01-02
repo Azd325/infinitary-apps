@@ -33,6 +33,8 @@ type Phase =
   | {
       kind: "opening" | "preparing" | "prompt" | "continuation";
       batch: Batch;
+      /** A stopped reopening's: no start ends with it (`stopReopening`). */
+      reopening?: true;
       disconnected?: true;
       end?: End;
     };
@@ -131,7 +133,8 @@ export class CrewTurn {
     return own ? AbortSignal.any([own, this.stops.signal]) : this.stops.signal;
   }
 
-  private stopWaiting(): void {
+  /** Ends what waits on `stopOf`, leaving the turn as it is. */
+  stopWaiting(): void {
     this.stops.abort();
     this.stops = new AbortController();
   }
@@ -157,6 +160,25 @@ export class CrewTurn {
     return () => {
       if (phase.end === end) phase.end = before;
     };
+  }
+
+  /**
+   * Stops a reopening, whose turn is at rest until its conversation takes one. It ends as a start
+   * stopped before its first turn does, and whoever asked holds what would reopen it.
+   */
+  stopReopening(): void {
+    if (!isRest(this.phase)) return;
+    this.stopWaiting();
+    this.phase = {
+      kind: "opening",
+      batch: { ids: [], steers: [], prompt: [] },
+      reopening: true,
+      end: { kind: "stop" },
+    };
+  }
+
+  get reopening(): boolean {
+    return !isRest(this.phase) && this.phase.reopening === true;
   }
 
   takeStop(): boolean {
@@ -270,6 +292,26 @@ export class CrewTurn {
       unmatched -= 1;
     }
     return steers.filter((steer) => found.has(steer)).flatMap((steer) => steer.ids);
+  }
+
+  /** The phase and its batch as they stand, to put back when the commit that ends the turn is refused. */
+  keep(): () => void {
+    const { phase } = this;
+    if (isRest(phase))
+      return () => {
+        this.phase = phase;
+      };
+    const kept = { ...phase };
+    const { batch } = phase;
+    // Copies: what ends the turn adds to the rows it took (`takeRows`).
+    const ids = batch.ids.slice();
+    const steers = batch.steers.slice();
+    const prompt = batch.prompt.slice();
+    return () => {
+      // The same batch object: a steer whose rejection comes late still leaves it (`carrySteer`).
+      Object.assign(batch, { ids, steers, prompt });
+      this.phase = { ...kept, batch };
+    };
   }
 
   /** Every exit takes the carried batch once, before releasing or acknowledging it. */

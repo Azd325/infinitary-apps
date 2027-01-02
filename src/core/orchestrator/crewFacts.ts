@@ -6,7 +6,7 @@ import { HERE } from "@shared/deviceNames";
 import { formatDurationShort } from "@shared/durationWords";
 import type { CrewCounts } from "@shared/events";
 import { forgePlace } from "@shared/forge";
-import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
+import { holdNames, overrideSpan } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import type { LocalYesRefusalShape } from "@shared/localYes";
@@ -1051,16 +1051,19 @@ export class CrewFacts {
           ? undefined
           : backlogWords(formatDurationShort(Math.max(0, this.core.now() - backlogSince)));
       const queuedGate = liveGate(record);
-      const gate = starting
-        ? undefined
-        : (backlog ??
-          queueWait?.line ??
-          (record.status === "open"
-            ? queuedGate
-              ? gateText(queuedGate)
-              : (dependency ??
-                (record.startPolicy === "on-request" ? "starts on request" : undefined))
-            : undefined));
+      const gate = runtime?.copying
+        ? // i18n-exempt: crew_status, served only to the first mate's model
+          "copying its project for where its commands run; it starts once that ends"
+        : starting
+          ? undefined
+          : (backlog ??
+            queueWait?.line ??
+            (record.status === "open"
+              ? queuedGate
+                ? gateText(queuedGate)
+                : (dependency ??
+                  (record.startPolicy === "on-request" ? "starts on request" : undefined))
+              : undefined));
       const hold = starting ? undefined : servedHoldWords(record);
       const computer = this.taskComputer(record);
       const away = record.status === "active" ? this.core.moves.awayFact(record) : undefined;
@@ -1079,8 +1082,7 @@ export class CrewFacts {
       const ci = this.core.options.tasks.projectedFact(record, this.ciFact, () =>
         ciFactOf(record.delivery, this.core.now()),
       );
-      const override = standingOverride(record.delivery, record.delivery?.headSha);
-      const allowed = alreadyAllowed(this.core.options.tasks, record).allowances;
+      const { override, allowances: allowed } = alreadyAllowed(this.core.options.tasks, record);
       // A personal task carries no delivery: it builds in place, and
       // saying "local-only" here would be a posture the Firstmate could
       // act on. The brief omits the line for the same reason.

@@ -1,5 +1,6 @@
-import { saidPart } from "@shared/i18n/said";
+import { said, saidLine, saidPart } from "@shared/i18n/said";
 import type { InterruptEventData } from "@shared/provenance";
+import { savedRunsIn } from "@shared/runsIn";
 import { capWithOverflow } from "../overflow";
 import { mergingClose } from "../storage/changeProjection";
 import { TaskService } from "../tasks/taskService";
@@ -7,10 +8,17 @@ import type { CrewCore } from "./crewCore";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
 import { questionsLostBy } from "./lostQuestions";
 import { describeStatus } from "./settleService";
+import { keepTurn, refusedWrite } from "./unsavedWrites";
 
 type SessionCalls = {
   releaseSession(runtime: TaskRuntime, ended?: boolean): void;
 };
+
+/**
+ * What a stop or cancel ended besides a turn: the kept merge approval, or the
+ * copy of its project a task waited for, after which it waits in the backlog.
+ */
+export type StopEnded = { approvalEnded?: true; copyEnded?: true };
 
 /**
  * How a crewmate stops (docs/architecture.md section 2): the first mate's and
@@ -27,47 +35,44 @@ export class CrewStops {
   /**
    * The lifecycle control plane (interrupt_crewmate, the Firstmate's tool;
    * the shell's abort is a cancel). An interrupt's receipt is a feed line:
-   * the tool that asked for it already said it happened. `approvalEnded`
-   * says this stop is what revoked the kept merge approval.
+   * the tool that asked for it already said it happened.
    */
   async interruptCrewmate(
     taskId: string,
     mode: "interrupt" | "cancel",
     source: InterruptSource = { actor: "firstmate", via: "tool", decision: null },
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true }> {
-    const ended = (revoked: boolean) => (revoked ? { approvalEnded: true as const } : {});
-    if (mode !== "cancel" || !closingSentence)
-      return ended(await this.interruptOnce(taskId, mode, source));
+  ): Promise<StopEnded> {
+    if (mode !== "cancel" || !closingSentence) return this.interruptOnce(taskId, mode, source);
     // The first mate's cancel carries its sentence to the close it brings
     // about, now or when the stopped turn ends (INF-547), keyed by the
     // record the close names.
     const id = this.core.options.tasks.resolve(taskId)?.id ?? taskId;
     this.core.settling.closing.expectClosingSentence(id, closingSentence);
-    let revoked: boolean;
+    let ended: StopEnded;
     try {
-      revoked = await this.interruptOnce(taskId, mode, source);
+      ended = await this.interruptOnce(taskId, mode, source);
     } catch (caught) {
       this.core.settling.closing.forgetClosingSentence(id);
       throw caught;
     }
-    // With no turn left to end, no later close will take it.
-    if (!this.core.tasks.has(id)) this.core.settling.closing.forgetClosingSentence(id);
-    return ended(revoked);
+    // With no turn left to end, no later close will take it, unless one waits to be written.
+    if (!this.core.tasks.has(id) && !this.core.unsaved.waits(id, "close"))
+      this.core.settling.closing.forgetClosingSentence(id);
+    return ended;
   }
 
-  /** True when this stop or cancel is what revoked the task's kept merge approval. */
   private async interruptOnce(
     taskId: string,
     mode: "interrupt" | "cancel",
     source: InterruptSource,
-  ): Promise<boolean> {
-    let revoked = false;
+  ): Promise<StopEnded> {
+    const ended: StopEnded = {};
     const note = (effect: InterruptEventData["effect"], error?: string) => {
-      if (this.recordInterrupt(taskId, mode, source, effect, error)) revoked = true;
+      if (this.recordInterrupt(taskId, mode, source, effect, error)) ended.approvalEnded = true;
     };
-    await this.stopOrCancel(taskId, mode, source, note);
-    return revoked;
+    await this.stopOrCancel(taskId, mode, source, note, ended);
+    return ended;
   }
 
   private async stopOrCancel(
@@ -75,6 +80,7 @@ export class CrewStops {
     mode: "interrupt" | "cancel",
     source: InterruptSource,
     note: (effect: InterruptEventData["effect"], error?: string) => void,
+    ended: StopEnded,
   ): Promise<void> {
     // A start that runs behind the first mate's answer (INF-3060) has no
     // crewmate to stop until it has run: the stop or cancel waits for it,
@@ -84,6 +90,16 @@ export class CrewStops {
     this.core.facts.revokeSends(id);
     const behind = this.core.starts.startingBehind(id);
     if (behind && !this.core.tasks.get(taskId)) await behind.catch(() => undefined);
+    const { unsaved } = this.core;
+    if (mode === "interrupt") unsaved.stopLost(id);
+    unsaved.retry(id);
+    // A stop of a start that has no crewmate yet reaches the one it makes; a cancel closes the
+    // record, and the start ends by itself when it finds that.
+    if (mode === "interrupt" && !this.core.tasks.has(id)) {
+      if (this.core.options.tasks.get(id)?.status === "active")
+        await this.core.starts.running(id)?.catch(() => undefined);
+      unsaved.endLeft(id);
+    }
     // The close door: a cancel asked while a move holds the task's stay waits
     // for the move to land or stay, then reaches the crewmate where it runs.
     if (mode === "cancel" && this.core.options.tasks.stays.door(id, "close").kind === "wait")
@@ -100,7 +116,7 @@ export class CrewStops {
         note("already-done");
         return;
       }
-      if (TaskService.isResumable(record)) {
+      if (record.status === "active") {
         if (mode === "cancel") {
           note("cancelled-record");
           // A crewmate never cancels: its one interrupt is a review's stop.
@@ -117,13 +133,15 @@ export class CrewStops {
             // active task's wait (FI3-250), is waiting on.
             void this.core.watch.sweepGates(this.core.now());
           };
-          this.core.settling.closing.closeRecord(
-            record.id,
-            "cancelled",
-            undefined,
-            actor,
-            undefined,
-            closed,
+          unsaved.saveOrHold(record.id, "close", () =>
+            this.core.settling.closing.closeRecord(
+              record.id,
+              "cancelled",
+              undefined,
+              actor,
+              undefined,
+              closed,
+            ),
           );
         } else {
           note("no-turn");
@@ -132,9 +150,17 @@ export class CrewStops {
       }
       throw new Error(`Task ${taskId} is already ${describeStatus(record)}.`);
     }
+    // Its turn is over and only its record is behind: there is no turn left to stop.
+    const over = unsaved.waits(id, "end") && !task.session?.isStreaming();
+    if (over && mode === "interrupt") {
+      note("no-turn");
+      return;
+    }
     if (mode === "cancel") {
-      if (!task.turn.busy) {
+      if (!task.turn.busy || task.turn.reopening || over) {
         note("cancelled-idle");
+        // A reopening's copy of the project ends with it (`copyRunOf`); a finished turn keeps its own end.
+        if (!over) task.turn.request("cancel");
         this.finish(task, "cancelled");
       } else if (!task.session) {
         task.turn.request("cancel");
@@ -161,6 +187,7 @@ export class CrewStops {
       }
       return;
     }
+    if (task.copying && !task.turn.running && !source.switching) ended.copyEnded = true;
     if (task.turn.busy && !task.turn.running) {
       task.turn.request("stop");
       note("requested");
@@ -172,7 +199,7 @@ export class CrewStops {
         return;
       }
       note("requested");
-      const undo = task.turn.request("stop");
+      const undo = unsaved.requestStop(task);
       // Read before the abort: the turn it ends may hand its next one in at once.
       const quiet = task.quietLevel > 0;
       try {
@@ -192,7 +219,36 @@ export class CrewStops {
       }
       return;
     }
+    if (this.stopsReopening(task, source)) {
+      // One still held here lets go as its computer's open ends (`PlacedHost.letGo`).
+      if (task.session) task.turn.stopWaiting();
+      else task.turn.stopReopening();
+      note("requested");
+      return;
+    }
     note("no-turn");
+  }
+
+  /**
+   * Whether this stop ends a reopening that copies the project, or whose task, moved to the
+   * backlog, could still begin to. Its waiting messages would reopen it and copy again, so a
+   * stopped one waits in the backlog for a Start.
+   */
+  private stopsReopening(task: TaskRuntime, source: InterruptSource): boolean {
+    if (source.switching || (task.session && !task.copying)) return false;
+    const { tasks } = this.core.options;
+    if (!task.copying)
+      return source.backlog === true && savedRunsIn(tasks.get(task.id)?.runsIn) !== null;
+    const held = tasks.starts.setQueued(task.id, "unqueue-task", {
+      actor: source.actor,
+      line: saidLine(said("projectsCopyStopped")),
+    });
+    if (held.ok && held.changed) {
+      this.core.ladder.withdrawStallCard(task.id);
+      this.core.facts.broadcastCrewCounts();
+      this.core.intake.graphChanged();
+    }
+    return true;
   }
 
   /** The interrupt request or outcome's timeline event (R2 forward capture). */
@@ -205,15 +261,16 @@ export class CrewStops {
   ): boolean {
     // An interruption withdraws the captain's kept merge approval (FI3-304), save a move
     // back to the backlog (INF-2114: a merge needs no turn) and Switch now, whose work carries on.
-    const revoked =
-      !source.backlog &&
-      !source.switching &&
-      this.core.settling.approvals.revokeMergeAuthorization(
-        taskId,
-        source.actor === "captain"
-          ? saidPart("recordNoteMergeWhyCaptainInterrupted")
-          : saidPart("recordNoteMergeWhyFirstMateInterrupted"),
-      );
+    let revoked = false;
+    if (!source.backlog && !source.switching)
+      this.core.unsaved.saveOrHold(taskId, "merge-approval", () => {
+        revoked = this.core.settling.approvals.revokeMergeAuthorization(
+          taskId,
+          source.actor === "captain"
+            ? saidPart("recordNoteMergeWhyCaptainInterrupted")
+            : saidPart("recordNoteMergeWhyFirstMateInterrupted"),
+        );
+      });
     try {
       this.core.options.tasks.turns.recordInterrupt(taskId, {
         actor: source.actor,
@@ -231,6 +288,11 @@ export class CrewStops {
     return revoked;
   }
 
+  /**
+   * Ends a task cancelled or failed. The record closes before the crewmate
+   * goes, so a write the disk refuses leaves both, with the turn closing, and
+   * the regular pass tries the close again (`UnsavedWrites`).
+   */
   finish(task: TaskRuntime, status: "cancelled" | "failed", error?: string): void {
     // The turn a settle stopped ends before or after that settle's close,
     // as its backend goes. Either way the close keeps its own reason and
@@ -244,6 +306,13 @@ export class CrewStops {
     // Ending it again would announce a second finish, and could close or
     // purge what a runtime now holding its place carries.
     if (this.core.tasks.get(task.id) !== task) return;
+    const { unsaved } = this.core;
+    // The report of its finished turn is saved before the task closes.
+    if (unsaved.waits(task.id, "end")) {
+      unsaved.hold(task.id, { what: "close", write: () => this.finish(task, status, error) });
+      unsaved.retry(task.id);
+      return;
+    }
     // A finished task's background jobs die with it, quietly (R2).
     this.core.options.killJobs?.(task.id);
     // This is a terminal close, not an idle boundary: closeRecord retires
@@ -252,6 +321,27 @@ export class CrewStops {
     // "never delivered" even when that turn failed - the failure op above
     // already reports it. What was still waiting on the lane is, and so is
     // a steer the session accepted that no turn took in.
+    if (task.turn.running) task.unheardSteers = this.core.turns.unheardSteers(task);
+    const putBack = keepTurn(task);
+    try {
+      this.core.options.tasks.together(() => this.handBackRows(task, status));
+    } catch (caught) {
+      putBack();
+      if (!refusedWrite(caught)) throw caught;
+      this.closeLater(task, caught, () => this.finish(task, status, error));
+      return;
+    }
+    this.closeFinished(task, status, error);
+  }
+
+  /** The runtime stays until its close is written, taking no more work meanwhile. */
+  private closeLater(task: TaskRuntime, caught: unknown, write: () => void): void {
+    console.warn(`[crew] ${task.id}: its close waits to be saved: ${String(caught)}`);
+    if (!task.turn.closing) task.turn.request("cancel");
+    this.core.unsaved.hold(task.id, { what: "close", task, write });
+  }
+
+  private handBackRows(task: TaskRuntime, status: "cancelled" | "failed"): void {
     const unread = task.turn.running
       ? this.core.turns.undeliveredSteerRows(task)
       : [...task.turn.rows];
@@ -276,26 +366,45 @@ export class CrewStops {
         undeliveredRows,
       );
     }
-    this.calls.releaseSession(task, true);
-    this.core.tasks.delete(task.id);
-    this.core.settling.locks.turnEnded(task.id);
-    this.core.options.personal?.endLiveTask(task.id);
+  }
+
+  private closeFinished(task: TaskRuntime, status: "cancelled" | "failed", error?: string): void {
+    if (this.core.tasks.get(task.id) !== task) return;
     // A record another close already ended keeps its own reason; the turn's
     // end must not relabel it. Either way nothing queued about the task
     // survives.
     const record = this.core.options.tasks.get(task.id);
-    if (record && (record.status === "open" || record.status === "active")) {
-      // A typed backend's session failure has no class: it is never read as
-      // a sign-in or an allowance from its words (a client exit is a session
-      // failure, docs/quota.md "Typed cut-offs").
-      const typed = task.session?.controlProfile.failureSignals === "typed" ? {} : undefined;
-      this.core.settling.closing.closeRecord(task.id, status, error, "host", typed, () =>
-        this.tellFinished(task, status, error),
-      );
-    } else {
-      this.core.options.inbox.purgeTask(task.id);
-      this.tellFinished(task, status, error);
+    // The close reads a task with a crewmate as one that still works in its copy.
+    this.core.tasks.delete(task.id);
+    try {
+      if (record && (record.status === "open" || record.status === "active")) {
+        // A typed backend's session failure has no class: it is never read as
+        // a sign-in or an allowance from its words (a client exit is a session
+        // failure, docs/quota.md "Typed cut-offs").
+        const typed = task.session?.controlProfile.failureSignals === "typed" ? {} : undefined;
+        this.core.settling.closing.closeRecord(task.id, status, error, "host", typed, () =>
+          this.tellFinished(task, status, error),
+        );
+      } else {
+        this.core.options.inbox.purgeTask(task.id);
+        this.tellFinished(task, status, error);
+      }
+    } catch (caught) {
+      if (refusedWrite(caught)) {
+        this.core.tasks.set(task.id, task);
+        this.closeLater(task, caught, () => this.closeFinished(task, status, error));
+        return;
+      }
+      this.letGo(task);
+      throw caught;
     }
+    this.letGo(task);
+  }
+
+  private letGo(task: TaskRuntime): void {
+    this.calls.releaseSession(task, true);
+    this.core.settling.locks.turnEnded(task.id);
+    this.core.options.personal?.endLiveTask(task.id);
   }
 
   /** What follows a crewmate's cancelled or failed end, once its record is closed (`finish`). */
@@ -342,6 +451,7 @@ export class CrewStops {
     runtime.turn.request("settle");
     return (async () => {
       await runtime.session?.abort().catch(() => {});
+      await runtime.copying;
       this.calls.releaseSession(runtime, true);
       this.core.tasks.delete(taskId);
     })();

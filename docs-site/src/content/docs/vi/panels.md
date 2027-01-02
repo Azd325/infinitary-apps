@@ -214,3 +214,8 @@ Chấm này hiện khi công việc chạy nền của bảng đã dừng hoặc
 Nhấn vào chấm, hoặc nhấn Enter, để mở chi tiết, rồi dùng nút ở đó: **Thử lại**, **Cập nhật bảng**, **Cho phép**, **Hỏi lại** hoặc **Hỏi thuyền phó**.
 Nhấn Esc để đóng phần chi tiết.
 Ứng dụng Infinitary trên iPhone hoặc iPad của bạn hiển thị cùng chấm đó; chạm vào nó để đọc chi tiết.
+
+Nếu có điều gì bên ngoài kết thúc công việc chạy nền của một bảng do bạn tự tạo, chẳng hạn máy tính của bạn thiếu bộ nhớ, bảng đó tự khởi động lại trong khoảng một phút.
+Bảng làm vậy tối đa ba lần trong 24 giờ.
+Sau đó bảng vẫn dừng cho đến khi bạn nhấn **Thử lại** hoặc mở lại Infinitary.
+Bảng có mã của chính nó kết thúc công việc, hoặc ngừng phản hồi, không bao giờ tự khởi động lại.

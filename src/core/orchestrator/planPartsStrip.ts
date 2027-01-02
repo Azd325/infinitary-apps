@@ -29,6 +29,7 @@ import { blockerCleared } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { whereItRuns } from "./requiredActionCard";
 
 /**
  * When each part and step of a plan starts, drawn by the host as a chart in
@@ -655,7 +656,7 @@ export function planStepsPanel(
   };
   const command = (step: RequiredAction): string =>
     step.terminal
-      ? `<details><summary>${saidMark(said("planStepCommand"))}</summary><pre class="inf-mono">${escapeCardText(step.terminal.command)}</pre></details>`
+      ? `<details><summary>${saidMark(said("planStepCommand"))}</summary><pre class="inf-mono">${escapeCardText(step.terminal.command)}</pre>${whereItRuns(step.terminal)}</details>`
       : "";
   const items = steps
     .map(

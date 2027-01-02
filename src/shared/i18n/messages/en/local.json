@@ -29,6 +29,7 @@
   "localYesNotNow": "Not now",
   "localYesRefusedOn": "Not now, said the person at {computer}.",
   "localYesSession": "Open crew conversations here and give them words",
+  "localYesTerminal": "Open and use a terminal on this computer",
   "localYesTitle": "{device} asks to use this computer",
   "localYesUpdate": "Update Infinitary here from {from} to {to}",
   "localYesUpdateThere": "Infinitary there stays as it is until the person at that computer allows this update.",

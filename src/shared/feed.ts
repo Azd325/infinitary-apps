@@ -51,6 +51,33 @@ export function reportSummary(text: string, limit = FEED_REPORT_LIMIT): string {
   return sentence.length <= limit ? sentence : cutText(sentence, limit).trimEnd();
 }
 
+/** A terminal the person opened or ended (docs/terminals.md, "What is kept"); a home folder reads ~. */
+function terminalOpenedSaid(event: Extract<FmEvent, { type: "terminal_opened" }>): Said {
+  return said("feedTerminalOpened", {
+    name: event.computer,
+    folder: event.home ? "~" : event.folder,
+    where: event.device ? saidPart("feedTerminalFrom", { name: event.device }) : "",
+  });
+}
+
+function terminalEndedSaid(event: Extract<FmEvent, { type: "terminal_ended" }>): Said {
+  const facts = {
+    name: event.computer,
+    folder: event.home ? "~" : event.folder,
+    since: { time: event.startedAt },
+  };
+  switch (event.end.how) {
+    case "exited":
+      return said("feedTerminalExited", { ...facts, exit: String(event.end.exit) });
+    case "closed":
+      return said("feedTerminalClosed", facts);
+    case "policy":
+      return said("feedTerminalPolicy", facts);
+    case "lost":
+      return said("feedTerminalLost", facts);
+  }
+}
+
 /**
  * The panel a captain's change came from, as a line's fill: the saved fact of
  * one of the app's own panels' title, worded where the line is shown, or the
@@ -249,6 +276,18 @@ export function feedLineFrom(event: FmEvent): Omit<FeedLine, "at"> | null {
           where: event.changedOn ? saidPart("feedChangedOn", { name: event.changedOn }) : "",
         }),
       );
+    case "device_terminal":
+      return line(
+        "info",
+        said(event.on ? "feedComputerTerminalOn" : "feedComputerTerminalOff", {
+          name: event.name,
+          where: event.changedOn ? saidPart("feedChangedOn", { name: event.changedOn }) : "",
+        }),
+      );
+    case "terminal_opened":
+      return line("info", terminalOpenedSaid(event));
+    case "terminal_ended":
+      return line("info", terminalEndedSaid(event));
     case "server_silent":
       return line(
         "warn",
@@ -278,7 +317,10 @@ export function feedLineFrom(event: FmEvent): Omit<FeedLine, "at"> | null {
         said("feedFirstMateProblem", {
           problem: event.replyRefused
             ? plainProblemSaid(event.error, { replyRefused: event.replyRefused })
-            : plainProblem(event.error),
+            : plainProblem(
+                event.error,
+                event.cutOff?.class === "signed_out" ? { cutOff: event.cutOff } : undefined,
+              ),
         }),
       );
     default: {

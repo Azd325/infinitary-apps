@@ -43,6 +43,7 @@ const DISK_REPORT = {
   terminal: {
     command: "sudo du -xak /System/Volumes/Data | awk '$1 >= 2097152' | sort -rn | head -400",
     on: ["this-mac"],
+    anywhere: true,
   },
 } satisfies RequiredAction;
 
@@ -61,6 +62,7 @@ describe("a crewmate card's steps", () => {
       "Why only you: Reading the whole disk needs your administrator password",
       "Asks you once you approve",
       "The command it runs",
+      "It runs the same from any folder, and starts in your home folder.",
     ]);
     expect(body.slice(panel)).toContain(`<pre class="inf-mono">${COMMAND_HTML}`);
     // Kept, never filed, until the first mate starts the approved plan.
@@ -106,7 +108,7 @@ describe("a crewmate card's steps", () => {
     // Showing the card again files nothing twice while the step is open, and the approval files only the rest.
     await h.planCard({ required_actions: [{ ...DISK_REPORT, now: true }, GOOGLE_REQUEST] });
     expect(h.steps().map((row) => row.id)).toEqual([step?.id]);
-    h.supervisor.cardActions.act(h.plan.id, "build");
+    h.supervisor.cardActions.act(h.plan.id, "approve");
     await tick();
     const started = stepsOf(h.supervisor.startPlan(h.taskId));
     expect(started.map((row) => row.title)).toEqual([GOOGLE_REQUEST.title]);
@@ -177,7 +179,7 @@ describe("a crewmate card's steps", () => {
       on: step.id,
     });
 
-    h.supervisor.cardActions.act(h.plan.id, "build");
+    h.supervisor.cardActions.act(h.plan.id, "approve");
     await tick();
     const started = h.supervisor.startPlan(h.taskId);
     expect(stepsOf(started)).toEqual([]);

@@ -31,6 +31,7 @@
   "localYesNotNow": "Teď ne",
   "localYesRefusedOn": "Osoba u počítače {computer} odpověděla „Teď ne“.",
   "localYesSession": "Otevírat tu konverzace posádky a psát do nich zprávy",
+  "localYesTerminal": "Otevřít a používat terminál na tomto počítači",
   "localYesTitle": "Zařízení {device} žádá o použití tohoto počítače",
   "localYesUpdate": "Aktualizovat tu Infinitary z verze {from} na verzi {to}",
   "localYesUpdateThere": "Aplikace Infinitary tam zůstane beze změny, dokud tuto aktualizaci nepovolí osoba u toho počítače.",

@@ -27,7 +27,7 @@ import {
   dropStartedRefusal,
 } from "@shared/recordDrop";
 import { assignedToFirstmate } from "@shared/routingPolicy";
-import { CHANGE_SETTING_OP } from "@shared/settingPress";
+import { CHANGE_SETTING_OP, isDirectionPress } from "@shared/settingPress";
 import type { DropTaskReview, TaskLifecycleOp } from "@shared/taskLifecycleOps";
 import type { BacklogStart } from "@shared/taskQueue";
 import {
@@ -36,7 +36,7 @@ import {
   queueStartedRefusal,
 } from "@shared/taskQueue";
 import type { CrewStop } from "@shared/tasks";
-import { TERMINAL_STEP_OP } from "@shared/terminalStep";
+import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -51,7 +51,9 @@ import { cardQuestionHolds, unreadFirstmateChoices } from "./cardHeldStart";
 import type { CrewCore } from "./crewCore";
 import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
+import type { DirectionCards } from "./directionCards";
 import { stallCardId } from "./idleLadder";
+import { crewStopReason } from "./mergeAuthorization";
 import { folderGone, folderGoneText } from "./missingFolder";
 import { awaitsGo } from "./readyGo";
 import { crewRefusedOf } from "./refusedAccounts";
@@ -60,6 +62,7 @@ import { type ParkedFacts, parkedFacts } from "./restartTold";
 import type { SettingPressCards } from "./settingPressCards";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake, REOPENED_PLAN_FIRST } from "./startWakes";
+import { refusedWrite } from "./unsavedWrites";
 import type { ChoiceSource } from "./voiceClickOnly";
 import { chainHead } from "./waitOwner";
 
@@ -266,19 +269,28 @@ export class HostOps {
     this.settingPress = handler;
   }
 
+  private directionCards: Pick<DirectionCards, "check" | "start"> | undefined;
+
+  setDirectionCards(handler: Pick<DirectionCards, "check" | "start">): void {
+    this.directionCards = handler;
+  }
+
   /**
-   * A setting's card changes it only from the captain's own press on the app's
-   * card: never a body's script or a call's voice, nor a card another author wrote.
+   * A setting's or a standing direction's card changes it only from the
+   * captain's own press on the app's card: never a body's script or a call's
+   * voice, nor a card another author wrote.
    */
   checkSettingPress(
     card: { id: string; author: string },
     effect: HostEffect,
     source: ChoiceSource,
+    answers: readonly CardAnswer[] | undefined,
   ): void {
     if (effect.op !== CHANGE_SETTING_OP) return;
-    if (source !== "chrome" || card.author !== "host" || !this.settingPress)
+    const owner = isDirectionPress(effect.arg) ? this.directionCards : this.settingPress;
+    if (source !== "chrome" || card.author !== "host" || !owner)
       throw new CardChoiceUnavailableError("undeclared");
-    this.settingPress.check(effect.arg, card.id);
+    owner.check(effect.arg, card.id, answers);
   }
 
   private terminalSteps: Pick<TerminalSteps, "check" | "start"> | undefined;
@@ -370,7 +382,8 @@ export class HostOps {
         this.eventScreen?.(effect.arg);
         return {};
       case CHANGE_SETTING_OP:
-        void this.settingPress?.start(effect.arg);
+        if (isDirectionPress(effect.arg)) void this.directionCards?.start(effect.arg, answers);
+        else void this.settingPress?.start(effect.arg);
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.
@@ -387,6 +400,9 @@ export class HostOps {
         return {};
       case TERMINAL_STEP_OP:
         void this.terminalSteps?.start(effect.arg);
+        return {};
+      // Run here opens in the window that pressed it and never comes as a choice (`CardActions`).
+      case TERMINAL_HERE_OP:
         return {};
       case "retry-firstmate":
         this.core.hooks().retryConverse();
@@ -699,7 +715,8 @@ export class HostOps {
    * Drop task on started work: the captain's own drop, by the one drop's
    * rules (`TaskDrop`), which stops its crewmate and keeps a copy of its
    * unfinished work. A real limit answers at once; anything the drop says
-   * after its reads reaches the feed.
+   * after its reads reaches the feed. A close the disk refuses is tried
+   * again on every pass (`UnsavedWrites`), since its crewmate is gone by then.
    */
   private dropStarted(
     taskId: string,
@@ -720,7 +737,17 @@ export class HostOps {
         if (!result.ok) this.reportCardEffectFailure(taskId, new Error(result.text));
         else this.forgetPendingStart(taskId);
       })
-      .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
+      .catch((caught: unknown) => {
+        // Dropping a closed task again would remove the copy it kept, so only an open one is tried again.
+        const record = this.core.options.tasks.get(taskId);
+        if (!refusedWrite(caught) || !record || TaskService.isClosed(record))
+          return this.reportCardEffectFailure(taskId, caught);
+        const write = () => {
+          const now = this.core.options.tasks.get(taskId);
+          if (now && !TaskService.isClosed(now)) this.dropStarted(taskId, via, panel);
+        };
+        this.core.unsaved.hold(taskId, { what: "close", write });
+      });
     return undefined;
   }
 
@@ -774,7 +801,9 @@ export class HostOps {
     const record = this.core.options.tasks.get(taskId);
     const key = record?.key || taskId;
     if (!record) return queueMissingRefusal(key);
-    if (this.starting.has(taskId) || this.pendingStarts.has(taskId))
+    // A start that copies the project ends on a stop or a move, so neither waits for it.
+    const starting = this.starting.has(taskId) || this.pendingStarts.has(taskId);
+    if (starting && !this.core.options.tasks.starts.copying(taskId))
       return queueStartedRefusal(key);
     // Started work goes back to the backlog with its work kept (INF-2062).
     if (record.kind === "work" && record.status === "active") {
@@ -880,6 +909,12 @@ export class HostOps {
    * review's stop moves the change it reads and stops its running turn, as
    * any move to the backlog does; the task's own crewmate declares its stop
    * in its report, so its turn ends with that report and is left to end.
+   *
+   * Unlike a move by the captain or the first mate (`moveToBacklog`), a stop
+   * says the change is not ready, so every merge approval given before it ends
+   * as it is recorded (`KeptApproval.endForCrewStop`): the stopping turn's end
+   * would otherwise merge it. That holds for a task already in the backlog too,
+   * whose approval that earlier move kept.
    */
   crewStop(taskId: string, stop: CrewStop): { ok: boolean; text: string } {
     const record = this.core.options.tasks.get(taskId);
@@ -891,12 +926,16 @@ export class HostOps {
       stop,
     });
     if (!result.ok) return result;
-    if (!result.changed)
+    const merge = this.stopMerge(taskId, stop);
+    if (!result.changed) {
+      // i18n-exempt: the report tool's receipt, served only to the crewmate
+      const effect = merge ? "did not move it" : "changed nothing";
       return {
         ok: true,
         // i18n-exempt: the report tool's receipt, served only to the crewmate
-        text: `${key} already waits in the backlog, so the stop changed nothing: it waits for a start there.`,
+        text: `${key} already waits in the backlog, so the stop ${effect}: it waits for a start there.${merge ? ` ${merge}` : ""}`,
       };
+    }
     // What an earlier send let through waits for the start too, as a move to the backlog's interrupt does.
     this.core.facts.revokeSends(record.id);
     this.core.ladder.withdrawStallCard(taskId);
@@ -916,8 +955,46 @@ export class HostOps {
     return {
       ok: true,
       // i18n-exempt: the report tool's receipt, served only to the crewmate
-      text: `${key} moved to the backlog with your stop. It goes to no review and hears no review handoff until a recorded start: the captain's Start, or the first mate's start citing the captain's words or the reason that cleared.`,
+      text: `${key} moved to the backlog with your stop. It goes to no review and hears no review handoff until a recorded start: the captain's Start, or the first mate's start citing the captain's words or the reason that cleared.${merge ? ` ${merge}` : ""}`,
     };
+  }
+
+  /** End what may still merge a task its crew stopped; what the crewmate is told of it, if anything. */
+  private stopMerge(taskId: string, stop: CrewStop): string | undefined {
+    const { approvals, locks } = this.core.settling;
+    const words = this.core.overrides.endForCrewStop(taskId, stop);
+    const { ended, sent } = approvals.endForCrewStop(taskId, stop);
+    // A merge clicked during the turn waits for its end, which the stop does not let it reach.
+    // One past that wait and not sent yet stops at its last look (`SettleService.mergeBoundary`).
+    const calledOff =
+      locks.cancelWait(
+        taskId,
+        // i18n-exempt: part of the refusal a merge tool answers, whose card line is `crewStopReason`
+        stop.by === "review" ? "its review stopped it" : "its crewmate stopped it",
+        crewStopReason(stop),
+      ) || locks.mergeUnsent(taskId);
+    const { tasks } = this.core.options;
+    const holds = (!ended && calledOff) || tasks.get(taskId)?.delivery?.mergeStop?.holds;
+    tasks.delivery.recordChangeEvidence(taskId, {
+      mergeStop: { by: stop.by, at: this.core.now(), ...(holds ? { holds } : {}) },
+    });
+    const told: string[] = [];
+    if (ended || calledOff)
+      told.push(
+        // i18n-exempt: the report tool's receipt, served only to the crewmate
+        `The stop ${ended ? "ended the merge approval it had" : "called off the merge that had not gone out yet"}: nothing merges, even once it starts again, until the captain clicks Merge on its merge card. After the start, put its merge card up again if none is open.`,
+      );
+    if (words)
+      told.push(
+        // i18n-exempt: the report tool's receipt, served only to the crewmate
+        "The captain's earlier words no longer let it merge without asking first: only words they give after the stop do.",
+      );
+    if (sent)
+      told.push(
+        // i18n-exempt: the report tool's receipt, served only to the crewmate
+        "A merge of it had already gone to the project's host before the stop and may still go in: the stop cannot call it back, so read the pull request before you count on it waiting.",
+      );
+    return told.length > 0 ? told.join(" ") : undefined;
   }
 
   /** A started task with no crewmate and no saved conversation, which a Start opens a new one for. */

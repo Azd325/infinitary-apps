@@ -1,7 +1,9 @@
 import { type Card, cardWord } from "@shared/cards";
 import { formatDurationShort } from "@shared/durationWords";
 import { reportSummary } from "@shared/feed";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import type { LoadRun } from "@shared/load";
 import { failureProblem } from "@shared/plainProblem";
 import { withoutDigest, workWaitSchema } from "@shared/recovery";
 import { currentChange } from "../storage/changeProjection";
@@ -34,7 +36,17 @@ export type StallCardHost = {
   ): void;
   raiseCard(card: Card): void;
   inbox: Pick<InboxStore, "holds">;
+  /** The task's run waiting in its computer's heavy-run line (`IdleLadderHost.lineRun`). */
+  lineRun?: (taskId: string) => LoadRun | undefined;
 };
+
+/** What a task whose run still waits in line stopped on, in place of "nothing running" (#2395). */
+function runInLineWords(run: LoadRun): string {
+  const ahead = formatNumber(run.ahead);
+  return run.ageMs === undefined
+    ? m.cardStallRunInLine({ ahead })
+    : m.cardStallRunInLineWaited({ ahead, waited: formatDurationShort(run.ageMs) });
+}
 
 /**
  * The task's current pull request, linked from the record's typed facts
@@ -100,9 +112,12 @@ export function raiseStallCard(
   // A wait its crewmate declared with no card up is a question nobody put
   // to him (INF-11): the card names it in the crewmate's words.
   const wait = record.delivery?.captainWait;
+  const inLine = host.lineRun?.(record.id);
   const opening = wait
     ? `<p>It waits on you to ${escapeCardText(wait.reason)}, and no card has asked you. ${told}</p>`
-    : `<p>It stopped with nothing running and no question for you. ${told}</p>`;
+    : inLine
+      ? `<p>${runInLineWords(inLine)} ${told}</p>`
+      : `<p>It stopped with nothing running and no question for you. ${told}</p>`;
   // The same typed wait it stopped on (F1 of INF-1554, "Keep the card for
   // you after the last wake"): what it still waits on, and the recovery
   // attempts the first mate recorded since, never an older verdict.

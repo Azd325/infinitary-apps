@@ -890,7 +890,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain took back their standing override on this task: asking first hold again, and their earlier words no longer stand in for your consent asks.",
     },
     {
-      // INF-7021: the words are a heard direction's, so the override lasts
+      // INF-7021: the words are a confirmed direction's, so the override lasts
       // only while that revision does.
       name: "standing from a direction",
       wake: {
@@ -1093,6 +1093,76 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words:
         "You stopped with nothing running and nothing up for the captain to decide. This task's deliverable is an answer, shown on your card marked answering; it takes no merge card. Either post that card, or when nothing is left for you, infinitary-task-axi report with finished true - saying so in words does not close the task - or say what blocks you.",
     },
+    {
+      name: "while its heavy run waits in line (#2395)",
+      wake: {
+        facts: {
+          kind: "idle-nudge",
+          thread: false,
+          inLine: {
+            hold: "5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3",
+            demand: { cpu: 4, memoryBytes: 12 * 1024 ** 3 },
+            ahead: 3,
+            waitedMs: 7_500_000,
+          },
+        },
+      },
+      words:
+        "You stopped while your heavy run 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3 (4 processors and 12.00 GB declared) still waits to start: it has waited 2h 5m in its computer's heavy-run line, with 3 runs ahead. If you are waiting for it, infinitary-task-axi report with check_back for your next look: that stops these reminders until then. If you no longer need it, stop it with `infinitary-load-axi cancel 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3` and say so. Otherwise either finish with your report and merge card, as your instructions say, or say what blocks you.",
+    },
+    {
+      name: "a note, while its heavy run waits in line",
+      wake: {
+        facts: {
+          kind: "idle-nudge",
+          thread: false,
+          note: { id: "card-n", title: "Coverage measured" },
+          inLine: {
+            hold: "5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3",
+            demand: { cpu: 4, memoryBytes: 12 * 1024 ** 3 },
+            ahead: 3,
+            waitedMs: 7_500_000,
+          },
+        },
+      },
+      words:
+        'You stopped while your heavy run 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3 (4 processors and 12.00 GB declared) still waits to start: it has waited 2h 5m in its computer\'s heavy-run line, with 3 runs ahead. If you are waiting for it, infinitary-task-axi report with check_back for your next look: that stops these reminders until then. If you no longer need it, stop it with `infinitary-load-axi cancel 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3` and say so. The note "Coverage measured" (card-n) is up, asking the captain nothing. If that note is your outcome and only the captain can act next, infinitary-task-axi report with waiting_on_captain naming it; do not post it again. Otherwise either finish with your report and merge card, as your instructions say, or say what blocks you.',
+    },
+    {
+      name: "a step, while its heavy run waits first in line",
+      wake: {
+        facts: {
+          kind: "idle-nudge",
+          thread: false,
+          step: true,
+          inLine: {
+            hold: "5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3",
+            demand: { cpu: 4, memoryBytes: 12 * 1024 ** 3 },
+            ahead: 0,
+            waitedMs: 7_500_000,
+          },
+        },
+      },
+      words:
+        "You stopped while your heavy run 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3 (4 processors and 12.00 GB declared) still waits to start: it has waited 2h 5m in its computer's heavy-run line, with no runs ahead. If you are waiting for it, infinitary-task-axi report with check_back for your next look: that stops these reminders until then. If you no longer need it, stop it with `infinitary-load-axi cancel 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3` and say so. This task is a step whose answer the next step builds on: your report is that answer, and it takes no merge card - a card is only for something the captain must decide or see before the next step can start. Otherwise either report the whole answer, if your report does not carry it yet, or say what blocks you. If it already does, nothing is left for you: say so in one line, and the first mate decides the next step.",
+    },
+    {
+      name: "an answer task, while its heavy run waits in a line that gave no age",
+      wake: {
+        facts: {
+          kind: "idle-nudge",
+          thread: false,
+          answer: true,
+          inLine: {
+            hold: "5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3",
+            demand: { cpu: 4, memoryBytes: 12 * 1024 ** 3 },
+            ahead: 1,
+          },
+        },
+      },
+      words:
+        "You stopped while your heavy run 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3 (4 processors and 12.00 GB declared) still waits to start: it is in its computer's heavy-run line, with 1 run ahead. If you are waiting for it, infinitary-task-axi report with check_back for your next look: that stops these reminders until then. If you no longer need it, stop it with `infinitary-load-axi cancel 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3` and say so. This task's deliverable is an answer, shown on your card marked answering; it takes no merge card. Otherwise either post that card, or when nothing is left for you, infinitary-task-axi report with finished true - saying so in words does not close the task - or say what blocks you.",
+    },
   ],
   "turn-resumed": [
     {
@@ -1207,6 +1277,22 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         "[fm-op] The captain's kept merge of your approved change stopped: GitHub cannot merge 0123456789abcdef0123456789abcdef01234567: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it, push, and read the current check facts. When you push a new version, declare it with infinitary-change-axi check conflictRepair from 0123456789abcdef0123456789abcdef01234567: impact none keeps the captain's approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card. The host's words: This branch has conflicts that must be resolved.",
+    },
+    {
+      name: "a reviewed pull request on a branch of the project, which the crew never rewrites (outside request #3698)",
+      wake: {
+        facts: {
+          kind: "kept-merge-stopped",
+          issuer: "captain",
+          projectBranch: true,
+          wait: "conflict",
+          head: "0123456789abcdef0123456789abcdef01234567",
+          place: "GitHub",
+          text: "This branch has conflicts that must be resolved.",
+        },
+      },
+      words:
+        "[fm-op] The captain's kept merge of the pull request you review stopped at 0123456789abcdef0123456789abcdef01234567. Its branch is the captain's or a teammate's in this project: never rebase or force-push it. Where it conflicts with, or is behind, the branch work goes into, merge that branch into it with an ordinary merge commit that only brings it up to date, push and declare that update with infinitary-change-axi check conflictRepair from 0123456789abcdef0123456789abcdef01234567, impact none, which keeps the captain's approval. Where its owner pushed past the approved version, that newer version needs a new review with infinitary-change-axi check pull and a new merge card. The host's words: This branch has conflicts that must be resolved.",
     },
     {
       name: "a queue's removal of the approved version",

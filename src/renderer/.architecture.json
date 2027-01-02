@@ -81,6 +81,11 @@
       "name": "phone",
       "path": "src/renderer/src/phone",
       "about": "The iPhone app's screens as a paired browser draws them on a phone's width"
+    },
+    {
+      "name": "terminals",
+      "path": "src/renderer/src/terminals",
+      "about": "The person's own terminals and a step's terminal in its card, drawn and typed in"
     }
   ],
   "outside": [
@@ -225,6 +230,11 @@
       "from": "cards",
       "to": "plugins",
       "why": "mounts preview frames and runs app actions"
+    },
+    {
+      "from": "cards",
+      "to": "settings",
+      "why": "saves a share's choices as a setting is saved, drawn at the press"
     },
     {
       "from": "character",
@@ -675,6 +685,41 @@
       "from": "phone",
       "to": "preload",
       "why": "reads and changes settings"
+    },
+    {
+      "from": "app",
+      "to": "terminals",
+      "why": "shows the terminals view and runs its commands"
+    },
+    {
+      "from": "settings",
+      "to": "terminals",
+      "why": "opens a terminal from a computer’s row and names the ones an update ends"
+    },
+    {
+      "from": "terminals",
+      "to": "app",
+      "why": "reads the window's store and attaches selected lines to the message"
+    },
+    {
+      "from": "terminals",
+      "to": "cards",
+      "why": "lends find the terminal's own lines"
+    },
+    {
+      "from": "terminals",
+      "to": "design",
+      "why": "draws with the design library"
+    },
+    {
+      "from": "terminals",
+      "to": "devices",
+      "why": "reads whether the first mate's computer takes changes"
+    },
+    {
+      "from": "terminals",
+      "to": "character",
+      "why": "reads the board for the steps whose terminals are open"
     }
   ],
   "machines": [
@@ -861,7 +906,7 @@
         {
           "from": "sent",
           "to": "over",
-          "why": "it is refused and the card or the control goes back, or a list already shows it",
+          "why": "it is refused and what it changed comes back, or a list already shows it",
           "by": "app"
         },
         {
@@ -873,7 +918,7 @@
         {
           "from": "lost",
           "to": "over",
-          "why": "a list or a saved view read since shows it, or puts it back",
+          "why": "a list or a saved view read since shows it or brings back what it changed, or a later press on the same place overtook it",
           "by": "app"
         }
       ]

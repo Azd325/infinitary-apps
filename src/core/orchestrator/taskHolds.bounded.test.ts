@@ -321,6 +321,7 @@ describe("the task hold owner across readers", () => {
             place: undefined,
             computerMove: undefined,
             startAttempt: undefined,
+            copying: false,
           });
           const line = queryTasks(tasks, { key: id }).rows[0]?.waiting;
           expect(view.queueWait?.line, id).toBe(line);

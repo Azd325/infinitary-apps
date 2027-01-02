@@ -60,6 +60,7 @@ export const LEDGER: Ledger = {
   "inf:local-yes:end": policy,
   "inf:secrets:rehearse": tool,
   "inf:settings:show": tool,
+  "inf:terminal:show": tool,
   "inf:settings:own-list:set": windowOnly,
   "inf:settings:appearance:set": windowOnly,
   "inf:settings:layout:set": windowOnly,
@@ -94,7 +95,7 @@ export const LEDGER: Ledger = {
 
   "settings/DevicesTabView.tsx": [
     ...olderHandover,
-    { count: 7, kind: "window" },
+    { count: 8, kind: "window" },
   ],
   // The localhost link names the computer the browser runs on, so only a window on the first mate's own computer shows it.
   "settings/BrowsersSection.tsx": [{ count: 3, kind: "window" }],

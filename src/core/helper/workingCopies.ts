@@ -27,6 +27,7 @@ import type { BundledRef, OwnEarlierAt, ReadableRef } from "@shared/workCopies";
 import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
 import { z } from "zod";
 import { SaidError } from "../../shared/i18n/saidError";
+import { abortable } from "../abortable";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
 import { runtimeRefusal } from "../environments/runtimeFacts";
 import { holdsNoFiles } from "../files/holdsNoFiles";
@@ -40,6 +41,7 @@ import type { RestingTaskFilesOptions } from "../tasks/restingTaskFiles";
 import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
 import { writeArtifact } from "../workspace/artifacts";
 import { keepAwayCopies, letGoOf } from "../workspace/awayCopies";
+import { objectsRead } from "../workspace/borrowedClone";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { changeFileStats } from "../workspace/changeFileStats";
 import { seededReviewBase } from "../workspace/changeReading";
@@ -79,12 +81,14 @@ import {
 import {
   bindCloneRemote,
   bringTaskBranch,
+  cloneFor,
   forgetReplacedClone,
   forgetTaskClone,
   giveToClone,
   strayCloneTips,
+  syncTaskClone,
 } from "../workspace/taskClone";
-import { taskCloneAt } from "../workspace/taskCloneFile";
+import { keptCloneAt, taskCloneAt } from "../workspace/taskCloneFile";
 import { type MovedFolders, packWork, readManifest, unpackWork } from "../workspace/workMove";
 import {
   type DependencyInstall,
@@ -243,7 +247,7 @@ export class WorkingCopies {
   private readonly chains = new KeyedTurns();
   private readonly arriving = new Map<string, Arriving>();
   /** Tasks whose commands run in a container, as the order making their copy said. */
-  private readonly contained = new Set<string>();
+  private readonly contained = new Map<string, ContainerRuntime>();
   private readonly signedInTo: (host: string) => boolean;
   private readonly projectBlock: WorkingCopiesOptions["projectBlock"];
   private readonly gitCreated: WorkingCopiesOptions["gitCreated"];
@@ -299,7 +303,8 @@ export class WorkingCopies {
         knownHosts: this.knownHosts,
         pool: options.pool ?? {},
         fetchTimeoutMs: this.fetchTimeoutMs,
-        ownClone: (task) => this.contained.has(task),
+        ownClone: (task) => cloneFor(this.contained.get(task)),
+        freeBytes: this.freeBytes,
       },
     );
     keepAwayCopies(
@@ -330,25 +335,31 @@ export class WorkingCopies {
     }
   }
 
-  /** Whether the task has a working copy here to retire: its folder, or its branch left with none. */
+  /**
+   * Whether the task has a working copy here to retire: its folder, its
+   * clone's work in a container with that folder gone, or its branch left
+   * with neither.
+   */
   holdsCopy(task: string): boolean {
     const folder = this.has(task);
     if (!folder) this.notCopies.delete(task);
-    return (folder && !this.notCopies.has(task)) || this.leftover(task);
+    const stands = folder ? !this.notCopies.has(task) : keptCloneAt(this.dir(task)) !== null;
+    return stands || this.leftover(task);
   }
 
   /**
    * What still needs the task's data folder: its own working copy (`copy`),
-   * or, with another folder in the place of its clone, a copy inside its
-   * container (`inside`). That data names the container, and the next start
+   * or, with its clone's folder gone or another in its place, a copy inside
+   * its container (`inside`). That data names the container, and the next start
    * destroys one nothing names, with work only it may hold. The folder is
    * read each time: a retire answered from memory after a restart notes
    * nothing in `notCopies`.
    */
   needsTaskData(task: string): Promise<"copy" | "inside" | undefined> {
     return this.serial(task, async () => {
-      if (!this.has(task)) return undefined;
-      if (!(await this.copyToGo(task)).left) return "copy";
+      if (this.has(task)) {
+        if (!(await this.copyToGo(task)).left) return "copy";
+      } else if (!keptCloneAt(this.dir(task))) return undefined;
       return (await mayBeInside(task)) ? "inside" : undefined;
     });
   }
@@ -547,8 +558,11 @@ export class WorkingCopies {
     runsIn?: ContainerRuntime,
     /** The order follows its started task's project to a new address (`followsProjectAddress`). */
     follows = false,
+    /** Ends the preparation, a clone of the task's own part way too; the project's clone goes on for every task. */
+    signal?: AbortSignal,
   ): Promise<PreparedCopy> {
     return this.serial(task, async () => {
+      signal?.throwIfAborted();
       await this.holdsContainer(task, runsIn);
       if (base?.task === task) throw new Error("A working copy must be separate from its source.");
       const source = base ? await this.workspaceOf(base.task) : undefined;
@@ -609,7 +623,7 @@ export class WorkingCopies {
       const repo = source
         ? { dir: source.repoDir, cloned: false }
         : project
-          ? await this.cloneOf(project.origin)
+          ? await abortable(this.cloneOf(project.origin), signal)
           : local && seed
             ? { dir: await this.localProject(local, seed), cloned: false }
             : undefined;
@@ -631,6 +645,7 @@ export class WorkingCopies {
         project?.pushOrigin ? project : undefined,
         branch,
         workingBranch,
+        { signal },
       );
       const host = project ? forgeOf(project.origin).host : null;
       if (made.branch)
@@ -661,7 +676,7 @@ export class WorkingCopies {
     const fact = await this.runtimeFact(runsIn);
     const refused = runtimeRefusal(fact, null);
     if (refused) throw new RuntimeNotReady(refused, fact);
-    this.contained.add(task);
+    this.contained.set(task, runsIn);
   }
 
   /**
@@ -1254,6 +1269,8 @@ export class WorkingCopies {
    */
   discard(task: string): Promise<FolderLeft> {
     return this.serial(task, async () => {
+      // What a container still holds goes unread, so its clone is not made again for it.
+      if (!this.has(task)) await forgetTaskClone(this.dir(task));
       const { workspace, left } = await this.copyToGo(task);
       if (workspace) {
         await this.removeCopy(workspace);
@@ -1538,7 +1555,7 @@ export class WorkingCopies {
       branch: "",
       ...found,
       repoDir,
-      ...(recorded && (await this.needsClones(cwd)) ? { recorded } : {}),
+      ...(recorded && (await this.worktreeOfClone(cwd)) ? { recorded } : {}),
     });
     if (left) return { workspace: branch, left };
     if (!found) throw unread;
@@ -1561,7 +1578,7 @@ export class WorkingCopies {
       if (found) return { taskId: task, cwd: "", branch: found.branch, repoDir, strays };
     }
     this.leftoverTasks.delete(task);
-    const clone = strays.length > 0 ? taskCloneAt(this.dir(task)) : undefined;
+    const clone = strays.length > 0 ? keptCloneAt(this.dir(task)) : undefined;
     return clone ? { taskId: task, cwd: "", branch: "", repoDir: clone.repoDir, strays } : null;
   }
 
@@ -1585,15 +1602,25 @@ export class WorkingCopies {
     return (await this.copyToGo(task, recorded)).left;
   }
 
-  /** Whether the folder is a git worktree of a clone this computer keeps, which goes on needing it. */
+  /** Whether the folder goes on needing a clone this computer keeps: it is a git worktree of one, or reads one's objects. */
   async needsClones(folder: string): Promise<boolean> {
+    if (await this.worktreeOfClone(folder)) return true;
+    for (const objects of await objectsRead(join(folder, ".git")))
+      if (await this.inClones(objects)) return true;
+    return false;
+  }
+
+  private async worktreeOfClone(folder: string): Promise<boolean> {
     const admin = await worktreeAdmin(folder);
-    if (!admin) return false;
-    const repository = await realpath(repositoryOf(admin)).catch(() => null);
-    if (!repository) return false;
+    return admin !== null && this.inClones(repositoryOf(admin));
+  }
+
+  private async inClones(path: string): Promise<boolean> {
+    const real = await realpath(path).catch(() => null);
+    if (!real) return false;
     for (const dir of [this.reposDir, this.defaultWorkspaceDir]) {
       const at = await realpath(dir).catch(() => null);
-      if (at && holds(at, repository)) return true;
+      if (at && holds(at, real)) return true;
     }
     return false;
   }
@@ -1642,8 +1669,13 @@ export class WorkingCopies {
     return dirs;
   }
 
-  /** Null only when the folder is absent or empty; unreadable existing work refuses every consumer. */
+  /**
+   * Null only when the folder is absent or empty; unreadable existing work
+   * refuses every consumer, as does work in a container whose clone's folder
+   * is gone and could not be made again for it.
+   */
   private async workspaceOf(task: string): Promise<TaskWorkspace | null> {
+    if (!this.has(task)) await syncTaskClone(this.dir(task));
     if (!this.has(task)) return null;
     const workspace = await this.workspace.workspaceAt(checked(task));
     // The empty folder a failed `worktree add` can leave holds nothing: it
