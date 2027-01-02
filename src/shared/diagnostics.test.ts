@@ -133,6 +133,7 @@ describe("the allowlist", () => {
           "google_antigravity",
           "openrouter",
           "amazon_bedrock",
+          "mistral",
           "custom",
           "unknown",
         ],
