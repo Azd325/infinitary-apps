@@ -209,7 +209,6 @@ export function startHomeFirstmate({
   step: StepRunner;
   onDisk: () => Promise<void>;
 }): FirstmateAgent {
-  flagship.setOpens((ref, accountId) => slots.openableHere(ref, accountId));
   const firstmate = new FirstmateAgent({
     step,
     onDisk,
@@ -299,7 +298,6 @@ export function startHomeFirstmate({
     onlyComputerKeyServed: (providerId) => onlyComputerKeyServed(auth.modelRuntime, providerId),
     listedModels: () => slots.listedOf(routing.availableModels()),
     openableModel: (ref) => slots.openableHere(ref, flagship.seatAccountFor(ref.provider, ref.id)),
-    openableOn: (ref, accountId) => slots.openableHere(ref, accountId),
     slotsOf: (ref) => slots.slotsOf(ref),
     offeredModels: () => slots.view(),
     routingRung: () => slots.routable(routing.availableModels()).rung,

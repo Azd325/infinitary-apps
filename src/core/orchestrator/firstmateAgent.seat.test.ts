@@ -1717,7 +1717,10 @@ describe("a fresh Mistral first mate choice uses the connection that admitted it
       ],
       availableModels: [mistralLarge],
       openableModel: () => true,
-      openableOn: (_model, accountId) => accountId === "acct_a",
+      accountModels: {
+        acct_a: [mistralLarge],
+        acct_b: [{ provider: "mistral", id: "mistral-small-2603" }],
+      },
     });
     t.setHeadroom("acct_a", 80);
     t.setHeadroom("acct_b", 70);
@@ -1751,7 +1754,11 @@ describe("a fresh Mistral first mate choice uses the connection that admitted it
       accounts: [account("acct_pin", false), account("acct_b"), account("acct_c")],
       availableModels: [mistralLarge],
       openableModel: () => true,
-      openableOn: (_model, accountId) => accountId !== "acct_b",
+      accountModels: {
+        acct_pin: [mistralLarge],
+        acct_b: [{ provider: "mistral", id: "mistral-small-2603" }],
+        acct_c: [mistralLarge],
+      },
     });
     t.setHeadroom("acct_b", 90);
     t.setHeadroom("acct_c", 50);
@@ -1775,7 +1782,11 @@ describe("a fresh Mistral first mate choice uses the connection that admitted it
       accounts: [account("acct_a"), account("acct_b"), account("acct_c")],
       availableModels: [mistralLarge],
       openableModel: () => true,
-      openableOn: (_model, accountId) => accountId !== "acct_b",
+      accountModels: {
+        acct_a: [mistralLarge],
+        acct_b: [{ provider: "mistral", id: "mistral-small-2603" }],
+        acct_c: [mistralLarge],
+      },
     });
     t.setHeadroom("acct_a", 10);
     t.setHeadroom("acct_b", 90);

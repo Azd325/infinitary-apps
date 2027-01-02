@@ -83,7 +83,8 @@ export function setupWithFlagship(options: {
   availableModels?: { provider: string; id: string }[];
   /** Whether the seat's connection opens a model, as the composition root reads it (`slots.openableHere`). */
   openableModel?: (ref: { provider: string; id: string }) => boolean;
-  openableOn?: (ref: { provider: string; id: string }, accountId: string) => boolean;
+  /** Each account's own model list, as the vault reads it; absent, the vault reads none. */
+  accountModels?: Record<string, { provider: string; id: string }[]>;
   /** The providers only a key set on the computer could ever have served; none unless a test names one. */
   onlyComputerKeyServed?: readonly string[];
   catalog?: {
@@ -201,6 +202,15 @@ export function setupWithFlagship(options: {
     withheldDetail: (accountId) => find(accountId)?.detail,
     keepsGoingOnCredits: (accountId) => find(accountId)?.keepGoingOnCredits === true,
     cutOff: (accountId) => find(accountId)?.cutOff,
+    ...(options.accountModels
+      ? {
+          availableModelsByAccount: () =>
+            Object.entries(options.accountModels ?? {}).map(([accountId, models]) => ({
+              accountId,
+              models,
+            })),
+        }
+      : {}),
     accessSync: (accountId) => find(accountId)?.access,
     limitedToSync: (accountId) => find(accountId)?.useOn,
     tryAgain: (accountId) => {
@@ -228,7 +238,6 @@ export function setupWithFlagship(options: {
     },
   };
   const flagship = new Flagship(flagshipOptions);
-  if (options.openableOn) flagship.setOpens(options.openableOn);
   const sessions: FakeSession[] = [];
   const specs: SessionSpec[] = [];
   const usages: { accountId?: string; requestStartedAt?: number }[] = [];
@@ -244,7 +253,6 @@ export function setupWithFlagship(options: {
     ...(options.scheduler ? { scheduler: options.scheduler } : {}),
     availableModels: () => options.availableModels ?? [{ provider: "openai-codex", id: "gpt-5.5" }],
     ...(options.openableModel ? { openableModel: options.openableModel } : {}),
-    ...(options.openableOn ? { openableOn: options.openableOn } : {}),
     onlyComputerKeyServed: (provider) => options.onlyComputerKeyServed?.includes(provider) === true,
     quotaModels: () => (options.catalog ? { generatedAt: "", models: options.catalog } : undefined),
     quotaLine: () => "quota",

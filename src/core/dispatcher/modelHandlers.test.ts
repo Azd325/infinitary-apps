@@ -1,6 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it } from "vitest";
 import type { CoreServices } from "../coreServices";
+import { Flagship } from "../orchestrator/flagship";
 import { type AccountModels, ModelSlots } from "../routing/modelSlots";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
@@ -108,5 +109,58 @@ describe("the first mate's Mistral choices share one admission rule (issue #692)
     );
     expect(bound.pinned).toEqual([]);
     await expect(bound["inf:settings:firstmate-account:set"]("acct-a")).resolves.toBe("acct-a");
+  });
+
+  it("refuses a hand-written route through the real seat choice while a Mistral account is signed in, whoever the first mate is on", async () => {
+    const account = { id: "acct-mistral", providerId: "mistral", label: "key", enabled: true };
+    const codex = { id: "acct-codex", providerId: "openai-codex", label: "Codex", enabled: true };
+    const flagship = new Flagship({
+      vault: {
+        list: (providerId?: string) =>
+          [account, codex].filter((row) => !providerId || row.providerId === providerId),
+        get: (id: string) => [account, codex].find((row) => row.id === id),
+        connectedSync: () => true,
+        servesSync: () => true,
+        withheldReason: () => undefined,
+        withheldDetail: () => undefined,
+        cutOff: () => undefined,
+        availableModelsByAccount: () => [{ accountId: account.id, models: [large] }],
+        runtimeFor: async () => ({}) as never,
+        binding: () => ({ via: "pi-runtime" }),
+      } as never,
+      settings: {
+        getFirstmateAccount: () => "acct-codex",
+        setFirstmateAccount: () => {},
+        getFirstmateModel: () => ({ provider: "openai-codex", id: "gpt-5.5" }),
+      },
+      quota: { latest: () => undefined },
+      baseRuntime: {} as never,
+    });
+    const slots = new ModelSlots({
+      settings: new SettingsStore(openInMemoryDatabase()),
+      accounts: () => [
+        { accountId: account.id, accountLabel: "key", providerId: "mistral", models: [large] },
+        { accountId: codex.id, accountLabel: "Codex", providerId: "openai-codex", models: [route] },
+      ],
+      quotaModels: () => undefined,
+      baseModels: () => [route],
+    });
+    const services = {
+      slots,
+      flagship,
+      availableModels: () => [large, route],
+      vault: { list: () => [account] },
+      firstRun: { reconcile: () => {} },
+      settings: { getFirstmateModel: () => null },
+      firstmate: { applyModelSetting: async () => {} },
+    };
+    const api = modelHandlers(services as unknown as CoreServices, () => {});
+    const view = await api["inf:models:slots"]();
+    expect([...view.models, ...view.byName].find((row) => row.id === route.id)?.firstmateOpen).toBe(
+      false,
+    );
+    await expect(
+      api["inf:settings:firstmate-model:set"]({ provider: "mistral", id: route.id }),
+    ).rejects.toThrow(m.accountsMistralNotOpenable({ provider: "Mistral" }));
   });
 });

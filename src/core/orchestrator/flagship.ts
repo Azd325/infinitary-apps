@@ -94,6 +94,11 @@ export type FlagshipVaultView = {
   /** The one sentence a client issue carries, when that is what withholds it. */
   withheldDetail(accountId: string): string | undefined;
   keepsGoingOnCredits?(accountId: string): boolean;
+  /** Each account's own model list (`AccountVault.availableModelsByAccount`). */
+  availableModelsByAccount?(): {
+    accountId: string;
+    models: readonly { provider: string; id: string }[];
+  }[];
   /** The projects the account may serve; undefined is All projects (`AccountVault.limitedToSync`). */
   limitedToSync?(accountId: string): readonly string[] | undefined;
   /** The typed cut-off standing on the account (`AccountVault.noteCutOff`). */
@@ -160,10 +165,6 @@ const CAPTAIN_TRIED_AGAIN = "the captain chose to try again";
 
 export class Flagship {
   private readonly binder: SessionBinder;
-  private opens:
-    | ((model: { provider: string; id: string }, accountId: string) => boolean)
-    | undefined;
-
   constructor(private readonly options: FlagshipOptions) {
     this.binder = new SessionBinder({
       runtimeFor: (accountId) => options.vault.runtimeFor(accountId),
@@ -171,17 +172,24 @@ export class Flagship {
     });
   }
 
-  /** Wires the exact-model check a Mistral account choice needs: whether one account's own list opens a model. */
-  setOpens(opens: (model: { provider: string; id: string }, accountId: string) => boolean): void {
-    this.opens = opens;
-  }
-
-  /** A Mistral account may seat a model only when its own list holds it; `modelId` names the model being chosen, else the saved one. */
+  /** A Mistral account opens a model only when its own list holds it; any other provider's account opens its own models as before. */
   private opensModel(provider: string, modelId: string | undefined, accountId: string): boolean {
     if (provider !== MISTRAL_PROVIDER_ID) return true;
     const saved = this.options.settings.getFirstmateModel?.();
     const id = modelId ?? (saved?.provider === provider ? saved.id : undefined);
-    return id === undefined || this.opens?.({ provider, id }, accountId) !== false;
+    const rows = this.options.vault.availableModelsByAccount?.();
+    if (id === undefined || !rows) return true;
+    return rows.some(
+      (row) =>
+        row.accountId === accountId &&
+        row.models.some((model) => model.provider === provider && model.id === id),
+    );
+  }
+
+  /** Whether one account's own list holds the saved first mate model, so it may take the seat. */
+  opensSavedModel(accountId: string): boolean {
+    const provider = this.options.settings.getFirstmateModel?.()?.provider;
+    return provider === undefined || this.opensModel(provider, undefined, accountId);
   }
 
   /**
@@ -291,15 +299,13 @@ export class Flagship {
   }
 
   /** The best eligible account of a provider on All projects, by headroom at pin time. */
-  deriveForProvider(providerId: string, modelId?: string): string | undefined {
-    const candidates = this.options.vault
+  deriveForProvider(providerId: string, modelId?: string, onlyOpening = false): string | undefined {
+    const eligible = this.options.vault
       .list(providerId)
-      .filter(
-        (account) =>
-          this.isEligible(account.id) &&
-          this.onAllProjects(account.id) &&
-          this.opensModel(providerId, modelId, account.id),
-      );
+      .filter((account) => this.isEligible(account.id) && this.onAllProjects(account.id));
+    // An account that lists the model comes first; with none, the seat stands where it did before.
+    const opening = eligible.filter((account) => this.opensModel(providerId, modelId, account.id));
+    const candidates = opening.length > 0 || onlyOpening ? opening : eligible;
     if (candidates.length === 0) return undefined;
     const measured = candidates
       .map((account) => ({ account, headroom: this.headroom(account.id) }))
