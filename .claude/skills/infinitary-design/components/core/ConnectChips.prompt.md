@@ -3,8 +3,8 @@ The provider chip row and its sign-in aside: how an account joins, wherever the 
 <ConnectChips providers={PROVIDERS} accounts={[]} variant="stage" onConnect={connect}/>
 <ConnectChips providers={PROVIDERS} accounts={ACCOUNTS} busyProviderId="openai-codex" variant="foot" onConnect={connect}/>
 ```
-One wrapping row in catalog order: the providers whose accounts can serve the first mate itself - today every one of them (Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go with a `connects through Pi` note, then OpenRouter with a `browser sign-in or API key` note, then Amazon Bedrock with no note, then Mistral with an `API key` note, each note in the reading font at `--fg-3`; Claude serves the first mate since 2026-09-26).
-A provider whose accounts could only run crew would follow a hairline apart, under the micro label `Crew only` at `--fg-3`; the grouping is the guidance, it is derived from the catalog's roles, and the current catalog has no such provider, so the row is one group.
+One wrapping row in catalog order: the providers whose accounts can serve the first mate itself (Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go with a `connects through Pi` note, then OpenRouter and Mistral with an `API key` note, and Amazon Bedrock with no note), each note in the reading font at `--fg-3`; Claude serves the first mate since 2026-09-26.
+A provider whose accounts can only run crew follows a hairline apart, under the micro label `Crew only` at `--fg-3`; the grouping is derived from the catalog's roles, and Antigravity is the one there today.
 On the `stage` the row sits under the first launch's This computer choice, and One already running opens, a hairline apart, the group under the micro label `Your first mate is on another computer` (readme, "The first launch"): on a Mac or an x64 or ARM64 Linux computer three chips on their own line, "+ Set up from your first mate's computer" first, then "+ Paste its link" and "+ Join by its address"; elsewhere the last two alone.
 Each opens its aside in place (`components/devices/JoinAnotherMac.prompt.md`).
 It is not a provider and never appears on the `foot`.

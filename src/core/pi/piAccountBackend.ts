@@ -149,11 +149,13 @@ export class PiAccountBackend implements AccountBackend {
     const bedrock = request.providerId === BEDROCK_PROVIDER_ID;
     // A managed Mistral account reads its own models.json, so the shared
     // file cannot redirect its key. A person's own route there keeps serving
-    // account-less sessions. Only this sign-in checks the file: the managed
-    // sign-in waits until they remove it, and an entry added later never
-    // reaches an account already signed in (issue #692).
+    // account-less sessions. Only adding an account checks the file: the new
+    // sign-in waits until they remove it, an account already signed in takes
+    // a replacement key whatever the file holds, and an entry added later
+    // never reaches it (issue #692).
     if (
       request.providerId === MISTRAL_PROVIDER_ID &&
+      !request.again &&
       this.modelsPath &&
       (await readModelsJsonProviders(this.modelsPath)).has(MISTRAL_PROVIDER_ID)
     )
@@ -464,7 +466,7 @@ export class PiAccountBackend implements AccountBackend {
     if (!pending) {
       pending = createRuntime(
         account.dir,
-        account.providerId === MISTRAL_PROVIDER_ID ? undefined : this.modelsPath,
+        this.modelsPathFor(account),
         this.onCatalogRefreshed,
         account.providerId === BEDROCK_PROVIDER_ID,
         this.bedrockUrl,
@@ -551,7 +553,7 @@ export class PiAccountBackend implements AccountBackend {
 
 async function createRuntime(
   dir: string,
-  appModelsPath?: string,
+  modelsPath: string,
   onCatalogRefreshed?: () => void,
   bedrockAccount?: boolean,
   bedrockUrl?: string,
@@ -570,7 +572,7 @@ async function createRuntime(
     ...(bedrockAccount ? { bedrockRecheckPending: () => bedrockRecheckPending(dir) } : {}),
     ...(bedrockAccount && bedrock.resolve ? { bedrockResolve: bedrock.resolve } : {}),
     ...(bedrockAccount && bedrock.claudeSetup ? { bedrockClaudeSetup: bedrock.claudeSetup } : {}),
-    modelsPath: appModelsPath ?? modelsPathIn(dir),
+    modelsPath,
     // The overlay cache stays per account whichever models.json is read.
     modelsStorePath: catalogStorePathIn(dir),
     ...(onCatalogRefreshed ? { onCatalogRefreshed } : {}),

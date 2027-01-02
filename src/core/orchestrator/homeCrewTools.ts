@@ -7,6 +7,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { QuotaService } from "../quota/quotaService";
 import type { HomeRouting } from "../routing/homeRouting";
+import { managedOf } from "../routing/managedMistral";
 import { openHomeWebSearch } from "../search/openHomeWebSearch";
 import type { SessionBinder } from "../session/binding";
 import type { SessionFactories } from "../session/session";
@@ -67,7 +68,7 @@ export function openHomeCrewTools({
     poolThere: async (deviceId, taskId) => {
       const pool = await placed.served(deviceId, false, taskId);
       return {
-        available: slots.routable(pool.available, pool.leftOut, true).models,
+        available: slots.routable(pool.available, pool.leftOut, managedOf(pool)).models,
         catalog: pool.catalog,
       };
     },

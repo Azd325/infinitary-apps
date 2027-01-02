@@ -424,6 +424,7 @@
   "accountsMacPromptFailed": "Prüfe die Anfrage auf {computer} und versuche es erneut.",
   "accountsMistralBlankKey": "Gib einen API-Schlüssel ein.",
   "accountsMistralLegacyRoute": "Deine models.json definiert Mistral bereits. Entferne diesen Eintrag, um dich mit einem Mistral-Schlüssel anzumelden.",
+  "accountsMistralNotOpenable": "{provider} kann dieses Modell nicht als dein erster Offizier ausführen.",
   "accountsOpenScreenSharing": "Bildschirmfreigabe öffnen",
   "accountsPanelPlace": "Konto {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go hat für diesen Schlüssel kein aktives Go-Abo gefunden.",

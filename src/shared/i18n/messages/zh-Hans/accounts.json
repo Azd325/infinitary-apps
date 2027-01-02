@@ -418,6 +418,7 @@
   "accountsMacPromptFailed": "请查看 {computer} 上的提示后重试。",
   "accountsMistralBlankKey": "请输入 API 密钥。",
   "accountsMistralLegacyRoute": "你的 models.json 已定义 Mistral。请删除该条目，再用 Mistral 密钥登录。",
+  "accountsMistralNotOpenable": "{provider}无法将此模型作为你的大副运行。",
   "accountsOpenScreenSharing": "打开屏幕共享",
   "accountsPanelPlace": "账户 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go 没有找到这个密钥的有效 Go 套餐。",

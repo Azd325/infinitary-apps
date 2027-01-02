@@ -25,7 +25,7 @@ export function quotaGateWhere(options: {
   pool: (
     deviceId: string,
     taskId: string | undefined,
-  ) => Promise<Pick<RoutingPool, "available" | "catalog" | "readings">>;
+  ) => Promise<Pick<RoutingPool, "available" | "catalog" | "readings" | "managedMistral">>;
 }): (ref: string, deviceId: string | null, taskId?: string) => Promise<boolean> {
   const allows = (deviceId: string | null, taskId: string | undefined) => {
     const selector = options.selectors.at(deviceId);

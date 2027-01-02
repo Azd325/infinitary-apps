@@ -436,6 +436,7 @@
   "accountsMacPromptFailed": "Sprawdź prośbę na komputerze {computer} i spróbuj ponownie.",
   "accountsMistralBlankKey": "Wpisz klucz API.",
   "accountsMistralLegacyRoute": "Twój plik models.json już definiuje Mistral. Usuń ten wpis, aby zalogować się kluczem Mistral.",
+  "accountsMistralNotOpenable": "{provider} nie może uruchomić tego modelu jako twojego pierwszego oficera.",
   "accountsOpenScreenSharing": "Otwórz Udostępnianie ekranu",
   "accountsPanelPlace": "Konto {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go nie znalazło aktywnego planu Go dla tego klucza.",

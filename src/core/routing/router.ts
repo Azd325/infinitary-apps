@@ -26,6 +26,7 @@ import {
   type ModelCapabilityLookup,
   PROMPT_CONTEXT_HEADROOM_TOKENS,
 } from "./capability";
+import { managedOf } from "./managedMistral";
 import type { ModelSlots } from "./modelSlots";
 import type { PlacedWorkData, PlacedWorkScores, RankedModel } from "./placedWork";
 import { tierFor } from "./policy";
@@ -142,6 +143,8 @@ export type RoutingPool = {
   unowned?: PiModelRef[];
   /** Models only accounts whose Use on leaves the task's project out serve there (`usedThere`). */
   leftOut?: PiModelRef[];
+  /** The Mistral models an account of Mistral's own serves there, by provider/id; the rest of its Mistral models are a route written in models.json. */
+  managedMistral?: ReadonlySet<string>;
   /**
    * Models a withheld account there would serve, with why (`withheldModelsOf`):
    * read only to say why a task there took a lower level, as this Mac's own.
@@ -545,7 +548,7 @@ export class Router {
         : forTask
           ? pooled.filter((model) => !forTask(model))
           : [],
-      options.pool !== undefined,
+      managedOf(options.pool),
     );
     const routable =
       levels && only ? { ...levels, models: levels.models.filter((model) => only(model)) } : levels;
@@ -570,7 +573,8 @@ export class Router {
       ) === true;
     // R0's tier is whichever slot the named model sits in; a model in no
     // slot (off, but still pinnable) leaves the engine's medium default.
-    const bucket = tier.bucket ?? (askPin ? this.slotOf(askPin) : undefined);
+    const bucket =
+      tier.bucket ?? (askPin ? this.slotOf(askPin, managedOf(options.pool)) : undefined);
     // Taking turns (INF-3782) reads, for each model a person placed that has
     // no allowance row, the newest routing row that chose it.
     const unowned = options.pool?.unowned ? enters(kept(options.pool.unowned)) : undefined;
@@ -875,18 +879,18 @@ export class Router {
    */
   holdsAtALevel(
     ref: PiModelRef,
-    pool?: Pick<RoutingPool, "available" | "leftOut">,
+    pool?: Pick<RoutingPool, "available" | "leftOut" | "managedMistral">,
   ): boolean | undefined {
     const key = servedModelKey(ref);
     if (this.options.settings.getRoutingSettings().pins.some((pin) => servedModelKey(pin) === key))
       return true;
     const slots = this.options.slots;
-    if (!slots || slots.slotsOf(ref).length > 0) return true;
+    if (!slots || slots.slotsOf(ref, managedOf(pool)).length > 0) return true;
     const models = pool?.available ?? this.options.availableModels();
     // Nothing read here yet: not known; a pool known to be empty holds it not.
     if (models.length === 0)
       return pool === undefined && this.options.poolRead?.() !== true ? undefined : false;
-    const routable = slots.routable(models, pool?.leftOut, pool !== undefined);
+    const routable = slots.routable(models, pool?.leftOut, managedOf(pool));
     if (routable.placed === true) return false;
     if (routable.models.some((model) => servedModelKey(model) === key)) return true;
     // Left out while an account here has not said what it serves: not known.
@@ -938,12 +942,22 @@ export class Router {
   private withheldCause(
     input: RoutingInput,
     withheld: readonly WithheldModel[],
+    managed?: ReadonlySet<string>,
   ): WithheldModel | undefined {
     const pooled = new Set(input.available.map((model) => `${model.provider}/${model.id}`));
     const held = withheld.filter((model) => !pooled.has(`${model.provider}/${model.id}`));
     if (held.length === 0) return undefined;
     const available = [...input.available, ...held.map(({ provider, id }) => ({ provider, id }))];
-    const routable = this.options.slots?.routable(available);
+    // A withheld account's Mistral models are its own (`withheldModelsOf`).
+    const routable = this.options.slots?.routable(
+      available,
+      [],
+      managed &&
+        new Set([
+          ...managed,
+          ...held.filter((model) => model.provider === MISTRAL_PROVIDER_ID).map(offeringKey),
+        ]),
+    );
     // A withheld account reads no allowance, so its models may have no
     // catalog row - a computer's pool lists only what serves there - and a
     // model with no row is never walked while the catalog lists others: each
@@ -1002,8 +1016,8 @@ export class Router {
    * at its strongest - pinning a premium-slotted model records premium,
    * not whatever weaker slot it also sits in.
    */
-  private slotOf(ref: PiModelRef): IntelligenceBucket | undefined {
-    const slots = this.options.slots?.slotsOf(ref) ?? [];
+  private slotOf(ref: PiModelRef, managed?: ReadonlySet<string>): IntelligenceBucket | undefined {
+    const slots = this.options.slots?.slotsOf(ref, managed) ?? [];
     return SLOTS.find((slot) => slots.includes(slot));
   }
 }

@@ -196,6 +196,19 @@ export class Flagship {
     return this.binder.bind(accountId, this.providerOf(accountId));
   }
 
+  /**
+   * The account the seat would bind for a provider, read without pinning
+   * it: the pin while it is eligible, else the derived default. Undefined
+   * binds the base runtime.
+   */
+  seatAccountFor(modelProvider: string): string | undefined {
+    const persisted = this.options.settings.getFirstmateAccount();
+    if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {
+      return persisted;
+    }
+    return isCustomApiProvider(modelProvider) ? undefined : this.deriveForProvider(modelProvider);
+  }
+
   resolveAccountId(modelProvider: string | undefined): string | undefined {
     const persisted = this.options.settings.getFirstmateAccount();
     if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {

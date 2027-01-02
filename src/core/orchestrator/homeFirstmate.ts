@@ -178,10 +178,7 @@ export function startHomeFirstmate({
   sessionFactories: SessionFactories;
   localSeat: FirstmateAgentOptions["localOrchestrator"];
   routing: Pick<HomeRouting, "availableModels" | "capabilityFor">;
-  slots: Pick<
-    ModelSlots,
-    "listedOf" | "openableHere" | "slotsHere" | "slotsOf" | "nameOf" | "view" | "routable"
-  >;
+  slots: Pick<ModelSlots, "listedOf" | "openableHere" | "slotsOf" | "nameOf" | "view" | "routable">;
   homeQuota: Pick<HomeQuota, "contextLine" | "contextState" | "recheckCredits">;
   repos: RepoRegistry;
   supervisor: CrewSupervisor;
@@ -300,8 +297,8 @@ export function startHomeFirstmate({
     availableModels: routing.availableModels,
     onlyComputerKeyServed: (providerId) => onlyComputerKeyServed(auth.modelRuntime, providerId),
     listedModels: () => slots.listedOf(routing.availableModels()),
-    openableModel: (ref) => slots.openableHere(ref),
-    slotsOf: (ref) => slots.slotsHere(ref),
+    openableModel: (ref) => slots.openableHere(ref, flagship.seatAccountFor(ref.provider)),
+    slotsOf: (ref) => slots.slotsOf(ref),
     offeredModels: () => slots.view(),
     routingRung: () => slots.routable(routing.availableModels()).rung,
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),

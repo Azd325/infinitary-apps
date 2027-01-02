@@ -771,7 +771,7 @@ export function startHomeCrew({
     quotaGateRefValid,
     quotaGateCleared: quotaGateWhere({
       availableModels,
-      slotsOf: (model) => slots.slotsOf(model),
+      slotsOf: (model, managed) => slots.slotsOf(model, managed),
       quota,
       selectors,
       pool: (deviceId, taskId) => placed.served(deviceId, false, taskId),

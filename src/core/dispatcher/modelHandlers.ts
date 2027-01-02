@@ -1,4 +1,5 @@
 import { isCustomApiProvider } from "@shared/customApi";
+import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { MISTRAL_PROVIDER_ID, providerServesRole } from "@shared/providers";
 import type { CoreServices } from "../coreServices";
@@ -59,13 +60,15 @@ export function modelHandlers(services: CoreServices, emit: CoreEventSink): Mode
       if (
         model !== null &&
         model.provider === MISTRAL_PROVIDER_ID &&
-        (!services.slots.openableHere(model) ||
+        (!services.slots.openableHere(model, services.flagship.seatAccountFor(model.provider)) ||
           !services
             .availableModels()
             .some((held) => held.provider === model.provider && held.id === model.id))
       ) {
         throw new Error(
-          `${services.flagship.providerNameOf(model.provider)} cannot run this model as your first mate.`,
+          m.accountsMistralNotOpenable({
+            provider: services.flagship.providerNameOf(model.provider),
+          }),
         );
       }
       // Choosing a checked custom model is the explicit seat placement. Its

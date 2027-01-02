@@ -3,6 +3,7 @@ import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { type CrewSpeed, SPEED_FRESH_MS } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
+import { MISTRAL_PROVIDER_ID } from "@shared/providers";
 import { type QuotaProviderView, type QuotaWindowView, servedModelKey } from "@shared/quota";
 import { type ComputerSignIns, type DeviceSignIns, signInPlace } from "@shared/signIns";
 import { withheldModelsOf } from "../computers/accountChoice";
@@ -288,6 +289,21 @@ export function computerPool(
     nowMs,
   ).models;
   const describedKeys = new Set(catalog.map((model) => servedModelKey(model)));
+  // The Mistral models a Mistral account there serves: a route written in
+  // models.json is served by every account's runtime there, so the provider
+  // alone never says whose model it is. A computer too old to list what each
+  // account serves has only the provider to go by.
+  const managedMistral = new Set<string>();
+  const mistralHere = serving.filter((account) => account.providerId === MISTRAL_PROVIDER_ID);
+  for (const row of signIns?.served ?? [])
+    if (mistralHere.some((account) => account.id === row.accountId))
+      for (const model of row.models)
+        if (model.provider === MISTRAL_PROVIDER_ID)
+          managedMistral.add(`${model.provider}/${model.id}`);
+  if (!signIns?.served && mistralHere.length > 0)
+    for (const model of offered)
+      if (model.provider === MISTRAL_PROVIDER_ID)
+        managedMistral.add(`${model.provider}/${model.id}`);
   const providers = [...accounts.keys()];
   const count = `${offered.length} ${offered.length === 1 ? "model" : "models"}`;
   return {
@@ -295,6 +311,7 @@ export function computerPool(
     catalog,
     ...(quota ? { readings } : {}),
     accounts,
+    managedMistral,
     place: who,
     note: `${who}'s own sign-ins (${providers.length > 0 ? providers.join(", ") : "none"}): ${count}`,
     withheld: withheldModelsOf(signIns, nowMs, (account) =>
@@ -340,13 +357,18 @@ export function catalogWhereUnlisted(
  */
 export function withLeftOut<Pool extends ComputerPool>(
   pool: Pool,
-  whole: Pick<ComputerPool, "available"> | null,
+  whole: Pick<ComputerPool, "available" | "managedMistral"> | null,
 ): Pool {
   const kept = new Set(pool.available.map((model) => `${model.provider}/${model.id}`));
   const leftOut = (whole?.available ?? []).filter(
     (model) => !kept.has(`${model.provider}/${model.id}`),
   );
-  return leftOut.length > 0 ? { ...pool, leftOut } : pool;
+  if (leftOut.length === 0) return pool;
+  const managedMistral = new Set([
+    ...(pool.managedMistral ?? []),
+    ...(whole?.managedMistral ?? []),
+  ]);
+  return { ...pool, leftOut, managedMistral };
 }
 
 /** Automatic placement never expands a sign-in into the home's provider catalog. */

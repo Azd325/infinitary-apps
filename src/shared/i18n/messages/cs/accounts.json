@@ -436,6 +436,7 @@
   "accountsMacPromptFailed": "Zkontrolujte dotaz na počítači {computer} a zkuste to znovu.",
   "accountsMistralBlankKey": "Zadejte klíč API.",
   "accountsMistralLegacyRoute": "Váš soubor models.json už Mistral definuje. Odeberte tento záznam, abyste se mohli přihlásit klíčem Mistral.",
+  "accountsMistralNotOpenable": "{provider} nemůže tento model spustit jako vašeho prvního důstojníka.",
   "accountsOpenScreenSharing": "Otevřít Sdílení obrazovky",
   "accountsPanelPlace": "Účet {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go pro tento klíč nenašel žádný aktivní tarif Go.",

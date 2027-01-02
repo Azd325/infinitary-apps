@@ -262,6 +262,15 @@ describe("PiAccountBackend login hang", () => {
     writeFileSync(modelsPath, '{ "providers": {} }');
     await v.add("mistral", "api_key", capture);
     expect(v.list().map((account) => account.providerId)).toEqual(["mistral"]);
+    // A route added afterwards never reaches the account, so a rejected key can still be replaced.
+    writeFileSync(
+      modelsPath,
+      '{ "providers": { "mistral": { "baseUrl": "https://llm.example.test/v1" } } }',
+    );
+    const [account] = v.list();
+    capture.prompt = async () => "mistral-replacement-key";
+    await expect(v.signIn(account?.id ?? "", capture)).resolves.toBeUndefined();
+    await expect(v.add("mistral", "api_key", capture)).rejects.toThrow(/already defines Mistral/);
   });
 
   it("signs a Mistral account in with a real pasted key", async () => {

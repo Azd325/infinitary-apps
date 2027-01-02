@@ -418,6 +418,7 @@
   "accountsMacPromptFailed": "{computer}에서 요청을 확인하고 다시 시도하세요.",
   "accountsMistralBlankKey": "API 키를 입력해 주세요.",
   "accountsMistralLegacyRoute": "models.json에 이미 Mistral이 정의되어 있어요. Mistral 키로 로그인하려면 그 항목을 지워 주세요.",
+  "accountsMistralNotOpenable": "{provider}는 이 모델을 일등항해사로 실행할 수 없어요.",
   "accountsOpenScreenSharing": "화면 공유 열기",
   "accountsPanelPlace": "계정 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.",

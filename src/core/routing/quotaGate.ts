@@ -9,6 +9,7 @@ import {
 } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
 import { effectiveFromProvider } from "../quota/catalog";
+import { managedOf } from "./managedMistral";
 import type { RoutingPool } from "./router";
 import type { PiModelRef } from "./routingEngine";
 
@@ -17,7 +18,7 @@ export type QuotaGateReads = {
   /** The routing pool: every model a sign-in serves now. */
   availableModels: () => PiModelRef[];
   /** The slots one offering sits in (`ModelSlots.slotsOf`), empty when it is off. */
-  slotsOf: (ref: PiModelRef) => readonly Slot[];
+  slotsOf: (ref: PiModelRef, managed?: ReadonlySet<string>) => readonly Slot[];
   quota: {
     latest: () => Pick<QuotaSnapshotView, "providers"> | undefined;
     latestModels: () => Pick<ModelsCatalogView, "models"> | undefined;
@@ -36,13 +37,13 @@ export type QuotaGateReads = {
  * run; the slots are the Models board's, which is the home's alone.
  */
 export function poolGateReads(
-  pool: Pick<RoutingPool, "available" | "catalog" | "readings">,
+  pool: Pick<RoutingPool, "available" | "catalog" | "readings" | "managedMistral">,
   slotsOf: QuotaGateReads["slotsOf"],
   allows?: QuotaGateReads["allows"],
 ): QuotaGateReads {
   return {
     availableModels: () => pool.available,
-    slotsOf,
+    slotsOf: (ref) => slotsOf(ref, managedOf(pool)),
     quota: {
       latest: () => ({ providers: pool.readings ?? [] }),
       latestModels: () => ({ models: pool.catalog }),

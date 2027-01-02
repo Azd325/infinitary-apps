@@ -436,6 +436,7 @@
   "accountsMacPromptFailed": "Проверьте запрос на {computer} и повторите попытку.",
   "accountsMistralBlankKey": "Введите ключ API.",
   "accountsMistralLegacyRoute": "Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.",
+  "accountsMistralNotOpenable": "{provider} не может запустить эту модель как вашего старпома.",
   "accountsOpenScreenSharing": "Открыть «Общий экран»",
   "accountsPanelPlace": "Аккаунт {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go не нашёл активного тарифа Go для этого ключа.",

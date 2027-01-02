@@ -448,6 +448,7 @@
   "accountsMacPromptFailed": "راجع الطلب على {computer} وحاول مجددًا.",
   "accountsMistralBlankKey": "أدخل مفتاح API.",
   "accountsMistralLegacyRoute": "ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.",
+  "accountsMistralNotOpenable": "لا يمكن لـ {provider} تشغيل هذا النموذج بوصفه نائب القبطان.",
   "accountsOpenScreenSharing": "فتح مشاركة الشاشة",
   "accountsPanelPlace": "الحساب {number}",
   "accountsQuotaOpenCodeGoNoPlan": "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.",

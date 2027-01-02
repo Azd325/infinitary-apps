@@ -418,6 +418,7 @@
   "accountsMacPromptFailed": "{computer} の確認画面を見て、もう一度お試しください。",
   "accountsMistralBlankKey": "API キーを入力してください。",
   "accountsMistralLegacyRoute": "models.json にはすでに Mistral が定義されています。Mistral のキーでサインインするには、そのエントリを削除してください。",
+  "accountsMistralNotOpenable": "{provider}では、このモデルを一等航海士として実行できません。",
   "accountsOpenScreenSharing": "画面共有を開く",
   "accountsPanelPlace": "アカウント {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。",

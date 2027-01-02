@@ -430,6 +430,7 @@
   "accountsMacPromptFailed": "Confira a solicitação em {computer} e tente de novo.",
   "accountsMistralBlankKey": "Digite uma chave de API.",
   "accountsMistralLegacyRoute": "Seu models.json já define o Mistral. Remova essa entrada para entrar com uma chave do Mistral.",
+  "accountsMistralNotOpenable": "{provider} não pode executar este modelo como seu imediato.",
   "accountsOpenScreenSharing": "Abrir Compartilhamento de Tela",
   "accountsPanelPlace": "Conta {number}",
   "accountsQuotaOpenCodeGoNoPlan": "O OpenCode Go não encontrou um plano Go ativo para esta chave.",

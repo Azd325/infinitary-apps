@@ -273,11 +273,13 @@ and `MISTRAL_API_KEY` still backs that route when it names no key of its own,
 for as long as the file Pi loaded defines the route;
 removing the route or a file Pi rejects ends it at the next reload.
 A new Mistral sign-in is refused while the shared file defines `mistral`.
-The check runs at sign-in only:
+The check runs when an account is added, not when an account already signed in signs in again:
 a shared entry added after a managed account signed in does not reach that account,
-which stays on its own folder,
-and both routes then coexist (`src/core/pi/piAccountBackend.ts`,
-`PiAuthService.customProviderModels`).
+which stays on its own folder and takes a replacement key,
+while the route keeps serving sessions the base sign-in file or models.json opens.
+The first mate's seat binds one of the two connections, not both at once:
+it offers and accepts only the models that connection opens
+(`src/core/pi/piAccountBackend.ts`, `PiAuthService.customProviderModels`, `docs/model-lists.md`).
 
 ## A code sign-in
 

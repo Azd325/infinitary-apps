@@ -2,7 +2,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
-import { catalogEntry, catalogServesRole } from "@shared/providers";
+import { catalogEntry, catalogServesRole, MISTRAL_PROVIDER_ID } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
 import type { PresenceSettings } from "@shared/update";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -355,11 +355,14 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
     void window.infinitary.models.available().then(setAvailable);
     void window.infinitary.models.slots().then((view) =>
       setByName(
-        view.byName.map((model) => ({
-          provider: model.provider,
-          id: model.id,
-          label: `${model.providerLabel}${FACT_GAP}${model.label}`,
-        })),
+        // A Mistral model only a work computer's account serves has no connection here to open.
+        view.byName
+          .filter((model) => model.provider !== MISTRAL_PROVIDER_ID || !model.place)
+          .map((model) => ({
+            provider: model.provider,
+            id: model.id,
+            label: `${model.providerLabel}${FACT_GAP}${model.label}`,
+          })),
       ),
     );
   }, []);

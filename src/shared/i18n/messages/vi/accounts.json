@@ -418,6 +418,7 @@
   "accountsMacPromptFailed": "Kiểm tra yêu cầu trên {computer} rồi thử lại.",
   "accountsMistralBlankKey": "Hãy nhập khóa API.",
   "accountsMistralLegacyRoute": "models.json của bạn đã định nghĩa Mistral. Hãy xóa mục đó để đăng nhập bằng khóa Mistral.",
+  "accountsMistralNotOpenable": "{provider} không thể chạy mô hình này làm thuyền phó của bạn.",
   "accountsOpenScreenSharing": "Mở Chia sẻ màn hình",
   "accountsPanelPlace": "Tài khoản {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.",
