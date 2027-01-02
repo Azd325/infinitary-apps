@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "call-tests-leave-no-timer",
+      "reason": "Tests only: the call tests no longer leave a 15-second timer running into the next test file of their worker, and each of their cases now fails if it leaves one; nothing a person sees changes."
+    }
+  ]
+}

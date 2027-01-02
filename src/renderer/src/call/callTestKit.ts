@@ -6,7 +6,7 @@ import {
   type CallMoved,
   type CallStarted,
 } from "@shared/liveVoice";
-import { vi } from "vitest";
+import { type MockInstance, vi } from "vitest";
 
 /**
  * A call's outside ends for the window's tests: the first mate's computer,
@@ -256,3 +256,45 @@ export function stubCallStage(): void {
 }
 
 export const settled = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+/**
+ * Follows the timers started on the real clock until `vi.restoreAllMocks`, and
+ * answers how long each one still running waits. Unit files share one worker,
+ * so a timer a case leaves goes off inside a later file, whose page may lack
+ * what it reads.
+ */
+export function followTimers(): () => number[] {
+  const running = new Map<unknown, number>();
+  const { setTimeout: start, clearTimeout: stop } = globalThis;
+  const { setInterval: repeat, clearInterval: stopRepeating } = globalThis;
+  const started = vi.spyOn(globalThis, "setTimeout") as unknown as MockInstance<Start>;
+  started.mockImplementation((run, ms = 0, ...args) => {
+    const timer = start(() => {
+      running.delete(timer);
+      run(...args);
+    }, ms);
+    running.set(timer, ms);
+    return timer;
+  });
+  const repeated = vi.spyOn(globalThis, "setInterval") as unknown as MockInstance<Start>;
+  repeated.mockImplementation((run, ms = 0, ...args) => {
+    const timer = repeat(run, ms, ...args);
+    running.set(timer, ms);
+    return timer;
+  });
+  vi.spyOn(globalThis, "clearTimeout").mockImplementation((timer) => {
+    running.delete(timer);
+    stop(timer);
+  });
+  vi.spyOn(globalThis, "clearInterval").mockImplementation((timer) => {
+    running.delete(timer);
+    stopRepeating(timer);
+  });
+  return () => [...running.values()];
+}
+
+type Start = (
+  run: (...args: unknown[]) => void,
+  ms?: number,
+  ...args: unknown[]
+) => ReturnType<typeof setTimeout>;
