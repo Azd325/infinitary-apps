@@ -19,11 +19,13 @@ Mỗi cài đặt là một công tắc: `true` tắt phần của nó, còn `fa
 | `disableCardSharing` | Chia sẻ thẻ dưới dạng liên kết. Không thẻ nào có **Chia sẻ**, và các liên kết đang mở vẫn được liệt kê trong Cài đặt để sao chép hoặc kết thúc. |
 | `disableUsageConnection` | Báo cáo mức sử dụng của riêng người dùng. Không thể thêm hay sửa kết nối báo cáo nào trong Cài đặt, và kết nối đã lưu không gửi gì, trong khi **Gỡ bỏ** vẫn còn. Thiết lập báo cáo của công ty trong cài đặt được quản lý của Claude Code không phải kết nối này và vẫn tiếp tục báo cáo. |
 | `disableSecretsWithoutAsking` | **Luôn cho phép** và **Cho phép trong dự án này** cho các bí mật được giữ. Cài đặt → **Bí mật** hiện lựa chọn này ở trạng thái tắt, thẻ của bí mật không có cả hai lựa chọn, và mọi bí mật ở Luôn cho phép hoặc được cho phép trong một dự án lại hỏi trước mỗi lần dùng. Cả hai vẫn được lưu và áp dụng lại khi chính sách được gỡ. |
+| `disableTerminal` | Các terminal của chính người dùng. Không terminal nào mở trên máy tính đó, và các terminal đang mở sẽ kết thúc. |
 
 Mỗi máy tính đọc chính sách của riêng nó.
 Khi một tác vụ chạy trên một máy tính khác của cùng người đó, nó tuân theo chính sách nghiêm ngặt hơn trong hai máy, nên chính sách trên máy tính nơi thuyền phó ở cũng áp dụng cho công việc nó gửi đi nơi khác.
 Chẩn đoán, kết nối báo cáo mức sử dụng và các thẻ được chia sẻ chỉ gửi từ máy tính nơi thuyền phó ở, nên `disableDiagnostics`, `disableUsageConnection` và `disableCardSharing` áp dụng tại đó.
 Bí mật cũng quyết định mọi lần dùng trên máy tính đó, nên `disableSecretsWithoutAsking` áp dụng tại đó.
+Trên máy tính nơi thuyền phó sống, `disableTerminal` áp dụng cho mọi máy tính được kết nối qua nó; trên máy tính khác, chỉ máy đó.
 
 Phiên bản Infinitary không biết một khóa sẽ liệt kê khóa đó trong Cài đặt và không tắt gì vì nó.
 
@@ -58,7 +60,7 @@ Trên Windows, đặt chính sách đó thành **Disabled**, hoặc bật nó m�
 Thêm một công tắc nữa, `requireLocalApproval`, giữ quyền truy cập từ xa bật nhưng hỏi trước.
 Trên máy tính mà chính sách của chính nó đặt công tắc này thành `true`, không thiết bị nào khác điều khiển Infinitary ở đó cho đến khi người ngồi trước máy tính đó đồng ý:
 
-- thuyền phó trên máy tính khác mở một cuộc trò chuyện của thủy thủ đoàn ở đó, gửi tin nhắn cho nó, sao chép tệp từ đó, hoặc cập nhật Infinitary ở đó;
+- thuyền phó trên máy tính khác mở một cuộc trò chuyện của thủy thủ đoàn ở đó, gửi tin nhắn cho nó, sao chép tệp từ đó, mở hoặc dùng terminal ở đó, hoặc cập nhật Infinitary ở đó;
 - một cửa sổ trên máy tính khác, hoặc điện thoại hay máy tính bảng, điều khiển thuyền phó sống ở đó.
 
 Người đó trả lời trong cửa sổ Infinitary trên máy tính đó, trong thông báo hệ thống có **Cho phép** và **Để sau**, hoặc, trên máy tính không có màn hình, bằng `work allow` và `work end` trong cửa sổ dòng lệnh.

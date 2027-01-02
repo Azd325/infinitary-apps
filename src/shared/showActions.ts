@@ -1,6 +1,9 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
+import { HERE } from "./deviceNames.ts";
+import { terminalShowSchema } from "./personTerminals.ts";
 import { settingsShowSchema } from "./settingsShow.ts";
+import { TERMINAL_HOME_ID } from "./terminalStep.ts";
 
 /**
  * The built-in Settings sections by id, with the name the window shows each
@@ -58,5 +61,21 @@ export const showLines = {
     readValue: () => ({}),
     done: (v) =>
       `asked the window to open Settings → ${SETTINGS_SECTION_NAMES[v.section as keyof typeof SETTINGS_SECTION_NAMES] ?? v.section}`,
+  },
+  "show-terminal": {
+    area: "general",
+    tier: "asked",
+    change: "inf:terminal:show",
+    current: "inf:app:healthcheck",
+    value: terminalShowSchema,
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: `Open the captain's own terminals in their window when they ask for a terminal or a shell of their own: computer is a computer's id from app_state, or this for ${HERE.this}, to have that computer chosen in the list of places; without it their last terminal shows. It starts no shell and types nothing: only the captain opens one, and you can never read or type in it. When work of yours needs a command only the captain can run, that is a step.`,
+    alwaysTrail: true,
+    toRequest: (v) => [
+      v.computer ? { computer: v.computer === "this" ? TERMINAL_HOME_ID : v.computer } : {},
+    ],
+    readValue: () => ({}),
+    // i18n-exempt: the first mate's feed line words, as other lines' done
+    done: () => "asked the window to open the terminals",
   },
 } as const satisfies Record<string, ActionLine>;

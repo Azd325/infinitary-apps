@@ -121,7 +121,7 @@
     {
       "from": "view",
       "to": "core",
-      "why": "carries requests over the paired connection and runs the reviewed command through SSH"
+      "why": "carries requests over the paired connection, runs the reviewed command through SSH and runs the terminals a computer that only controls opens itself"
     },
     {
       "from": "view",

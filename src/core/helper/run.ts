@@ -16,6 +16,7 @@ import { LOAD_ORDER, STOP_WAITING_ORDER, stopWaitingOrders } from "@shared/load"
 import { UNKNOWN_VERSION } from "@shared/localYes";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { SET_ASIDE_WORDS_ORDER } from "@shared/outsideWordsSetAside";
+import { isPersonTerminalOrderChannel } from "@shared/personTerminals";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import { someRemoteAllowed } from "@shared/remoteAccess";
@@ -117,7 +118,7 @@ import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { AwakeHold, answerAwakeOrder } from "../placed/stayAwake";
 import { hostPlatform } from "../platform";
-import { gateHomeOrder } from "../policy/localYesOrders";
+import { gateHomeOrder, gateTerminalUse } from "../policy/localYesOrders";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyChangeRecordPath } from "../policy/policyChangeRecord";
@@ -147,7 +148,8 @@ import { FIRST_MATE_LEFT_DIR } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { runInTerminal } from "../terminalStep/opener";
 import { StepRuns } from "../terminalStep/stepRuns";
-import { answerTerminalOrder } from "../terminals/terminalRoutes";
+import { answerPersonTerminalOrder, PersonTerminals } from "../terminals/personTerminals";
+import { answerTerminalOrder, terminalRunOf } from "../terminals/terminalRoutes";
 import { Terminals } from "../terminals/terminals";
 import { keepWorkBelowUi } from "../workPriority";
 import { deleteTree } from "../workspace/deleteTree";
@@ -884,6 +886,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       ...(terminalOpener ? { standIn: terminalOpener } : {}),
     });
   const stepRuns = new StepRuns(openStep);
+  const ownTerminals = new PersonTerminals(terminals, {
+    off: () => heldPolicy.effective.disableTerminal === true,
+    ...(options.spawnTerminal ? { spawn: options.spawnTerminal } : {}),
+  });
   const maintenance = new Set<Promise<unknown>>();
   const maintain = <T>(action: () => Promise<T>): Promise<T> => {
     const running = action().finally(() => maintenance.delete(running));
@@ -921,6 +927,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     resources.dispose();
     awake?.dispose();
     takeOver?.dispose();
+    ownTerminals.dispose();
     terminals.dispose();
     moveReach.close();
     loadLine.dispose();
@@ -1148,14 +1155,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       // Only the move's own orders, asked again, are answered once the work went to the first mate.
       if (handedOver && !isHomeMoveOrderChannel(channel)) throw new Error(HANDED_OVER_WORDS);
       // An order that drives this computer waits for its person's yes while its policy asks.
-      gateHomeOrder(localYes, channel, {
+      const home = {
         deviceId: joined.grant.homeKey,
         name: link.state().name ?? name ?? COMPUTER.One,
         versions: {
           from: options.appVersion ?? UNKNOWN_VERSION,
           to: link.state().homeAppVersion ?? UNKNOWN_VERSION,
         },
-      });
+      };
+      gateHomeOrder(localYes, channel, home);
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
       if (channel === WORK_PACKAGE_COPY_CHECK) {
@@ -1237,7 +1245,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === TERMINAL_STEP_ENDED_ORDER)
         return stepRuns.ended(...terminalStepOrders[TERMINAL_STEP_ENDED_ORDER].request.parse(args));
       // A terminal of the app's own, which the home's windows draw (docs/terminals.md).
-      if (isTerminalOrderChannel(channel)) return answerTerminalOrder(terminals, channel, args);
+      if (isTerminalOrderChannel(channel)) {
+        const run = terminalRunOf(args);
+        if (run === undefined || !ownTerminals.has(run))
+          return answerTerminalOrder(terminals, channel, args);
+        gateTerminalUse(localYes, home);
+        const answer = await answerTerminalOrder(terminals, channel, args);
+        // A yes that ended while a read waited shows nothing more.
+        gateTerminalUse(localYes, home);
+        return answer;
+      }
+      if (isPersonTerminalOrderChannel(channel))
+        return answerPersonTerminalOrder(ownTerminals, channel, args);
       if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);
         if (!options.fseventsdHelper) return "failed";
@@ -1420,6 +1439,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         heldPolicy = owner.current();
         const kinds = workKindsOf(joinedHome.read()?.grant, options.interfaces);
         localYes.policyChanged();
+        ownTerminals.policyChanged();
         if (someRemoteAllowed(heldPolicy.effective, kinds)) return false;
         void end("stopped", true);
         return true;

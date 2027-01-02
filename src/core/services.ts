@@ -92,8 +92,7 @@ import { startHomeTaskFiles } from "./tasks/homeTaskFiles";
 import { attachCrewFacts } from "./tasks/homeTaskProtocol";
 import { startHomeWorkPresentation } from "./tasks/homeWorkPresentation";
 import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
-import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
-import { homeTerminals } from "./terminals/terminalRoutes";
+import { startHomeTerminals } from "./terminals/startHomeTerminals";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { UnsentWords } from "./update/unsentWords";
@@ -1012,10 +1011,13 @@ async function buildServices(
     sharing,
     directionCards,
   });
-  const terminals = homeTerminals(workDevices, devices);
-  const terminalSteps = startTerminalSteps({
+  const { terminals, terminalSteps } = startHomeTerminals({
     ...homeUse,
-    terminals,
+    homeDevices,
+    repos,
+    policy,
+    emit,
+    broadcastEvent,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
   const end = await endHomeStart({

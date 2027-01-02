@@ -40,6 +40,8 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:devices:nearby",
   "inf:devices:sign-ins",
   "inf:devices:sign-in",
+  // The person's terminals open in every window they pair.
+  "inf:terminals",
   "inf:computers:presence",
   "inf:computers:resources",
   // Settings -> Secrets follows the first mate's Secrets (`secrets-from-a-view`); the push carries no secret.

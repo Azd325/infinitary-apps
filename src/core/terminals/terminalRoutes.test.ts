@@ -11,6 +11,31 @@ import { Terminals } from "./terminals";
 // docs/terminals.md, "Where a terminal lives": a terminal on a computer that
 // runs work is reached through the home, whatever its link does meanwhile.
 
+/** A shell nothing runs in. */
+const quiet = () =>
+  ({
+    write: () => {},
+    onData: () => {},
+    onExit: () => {},
+    kill: () => {},
+  }) as unknown as PtyProcess;
+
+it("starts no second shell under a run that already has one, whoever started it", async () => {
+  const there = new Terminals();
+  const size = { cols: 40, rows: 5 };
+  let started = 0;
+  const start = () => {
+    started++;
+    return quiet();
+  };
+  // A step's shell, then the person's own asked for under the same run.
+  await there.open("run-1", size, start);
+  await expect(
+    there.open("run-1", size, start, () => ({ running: () => undefined })),
+  ).rejects.toThrow("already has a shell");
+  expect(started).toBe(1);
+});
+
 /** A work computer's service holding `run-1`, and the home's way to it. */
 async function workComputer() {
   const there = new Terminals();

@@ -168,6 +168,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "setRecordAside",
     "setScheduler",
     "setTailscale",
+    "setTerminal",
     "setUpDo",
     "setUpHere",
     "setUpRun",

@@ -6,7 +6,7 @@ import { useThemeColorsDrawn } from "../app/colorTheme";
 import { useFontsDrawn } from "../app/fonts";
 import { thisDesktop } from "../design/core/desktop";
 import { answerNothing } from "./quietTerminal";
-import { type SessionState, TerminalSession } from "./terminalSession";
+import { type SessionFacts, type SessionState, TerminalSession } from "./terminalSession";
 
 /** The room xterm keeps for its scroll bar, which its columns must not run under. */
 const SCROLL_BAR_PX = 14;
@@ -23,9 +23,12 @@ export function TerminalView({
   height,
   covered,
   focus,
+  mayFocus,
   onFocused,
   onReturn,
   onState,
+  onFacts,
+  onDrawn,
 }: {
   run: string | undefined;
   label: string;
@@ -35,15 +38,20 @@ export function TerminalView({
   covered: boolean;
   /** The person's press asks for the keyboard here. */
   focus: boolean;
+  /** Asked as the keyboard would move: false leaves it where the person put it since. */
+  mayFocus?: (() => boolean) | undefined;
   onFocused: () => void;
   onReturn: (size: TerminalSize) => void;
   onState: (state: SessionState) => void;
+  onFacts?: ((facts: SessionFacts) => void) | undefined;
+  /** Hands over the drawn terminal, for its selection and its lines; the answer runs as it goes. */
+  onDrawn?: ((terminal: Terminal) => () => void) | undefined;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const session = useRef<TerminalSession | null>(null);
   const [terminal, setTerminal] = useState<Terminal | null>(null);
-  const latest = useRef({ onReturn, onState });
-  latest.current = { onReturn, onState };
+  const latest = useRef({ onReturn, onState, onFacts, onDrawn });
+  latest.current = { onReturn, onState, onFacts, onDrawn };
   const colors = useThemeColorsDrawn();
   const fonts = useFontsDrawn();
 
@@ -109,6 +117,7 @@ export function TerminalView({
       },
       { cols: terminal.cols, rows: terminal.rows },
       (state) => latest.current.onState(state),
+      (facts) => latest.current.onFacts?.(facts),
     );
     session.current = following;
     return () => {
@@ -117,11 +126,13 @@ export function TerminalView({
     };
   }, [terminal, run]);
 
+  useEffect(() => (terminal ? latest.current.onDrawn?.(terminal) : undefined), [terminal]);
+
   useEffect(() => {
     if (!terminal || !focus || covered) return;
-    terminal.focus();
+    if (mayFocus?.() ?? true) terminal.focus();
     onFocused();
-  }, [terminal, focus, covered, onFocused]);
+  }, [terminal, focus, covered, mayFocus, onFocused]);
 
   // The window the person types in sizes the terminal; every other draws it at that size.
   useEffect(() => {

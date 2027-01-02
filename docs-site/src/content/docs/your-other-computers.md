@@ -332,6 +332,25 @@ It only reads: nothing is written onto another computer.
 A crewmate that runs as another user on the computer where your first mate lives copies files only from that computer, and asks your first mate for one on any other.
 Each copy adds one line to the task's Activity, naming the file and the computer it came from.
 
+## Open a terminal
+
+You can open a shell of your own in Infinitary's window, on this computer or on another of yours that runs work or holds your first mate.
+Press <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> on Linux and Windows), or choose **Open terminal** in command search.
+The first time, it lists those computers, each with its home folder and its projects: choose one with the arrows and press Return.
+Press the key again to put the terminals away, and again to bring them back.
+
+- Each terminal is a tab.
+  **New terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> on Linux and Windows), adds another, up to 8 on each computer.
+- It runs as you, in your usual shell, or in PowerShell on Windows.
+- It keeps running when you put it away or close the window, and each of your computers shows it.
+  One opened on a computer that only controls ends when you quit Infinitary there.
+- Updating Infinitary on a computer ends the terminals on it, and the update names them first.
+- To show your first mate something, select the lines and choose **Send selection to first mate**.
+  They join your message, with what looks like a password or key left out.
+  Your first mate and crew see nothing else in a terminal, and cannot type in one.
+
+To keep your other devices out of a computer's terminal, turn off **Terminal from your other devices** in its row in Settings → **Devices**.
+
 ## Move your first mate
 
 You can move your first mate, keep a copy or choose between two first mates without opening a window on the computer where your first mate lives.

@@ -70,6 +70,7 @@ import { macPromptSchema, macQuestionSchema } from "../macosQuestions";
 import { managedPolicySchema } from "../managedPolicy";
 import { memoryStoppedSchema } from "../memoryStopped";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
+import { terminalSwitchAnswerSchema } from "../personTerminals";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
 import { computerDirectedSchema } from "../placement";
 import {
@@ -421,6 +422,15 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(64).nullable(), z.boolean(), z.boolean().optional()]),
     response: schedulerAnswerSchema,
+  },
+  // The captain turning a computer's Terminal from your other devices on or
+  // off (docs/terminals.md, "Who may use one"): null is the first mate's own.
+  "inf:devices:set-terminal": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64).nullable(), z.boolean()]),
+    response: terminalSwitchAnswerSchema,
   },
   // The hours a computer takes work the app places on its own, or the first
   // mate's own computer's as "this"; null is any time (docs/devices.md,

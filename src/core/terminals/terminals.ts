@@ -14,6 +14,11 @@ import { TypedText } from "./typedText";
 
 /** A shell's exit status and the end of its output. */
 type TerminalEnd = Extract<TerminalStepResult, { status: "ran" }>;
+/** What a terminal the person opened for themselves adds to a step's. */
+export type OwnShell = {
+  /** The command in front of the shell, empty at its prompt, or undefined where nothing tells. */
+  running: () => string | undefined;
+};
 type Screen = { terminal: Terminal; serialize: SerializeAddon };
 
 export type TerminalLimits = {
@@ -35,6 +40,8 @@ const LIMITS: TerminalLimits = {
   resumeAt: 128 * 1024,
   endedMs: 10 * 60_000,
 };
+/** How often a waiting read looks at the command in front of a shell the person opened. */
+const RUNNING_LOOK_MS = 500;
 /** Starts and results wait for a first mate out of reach; the newest this many stay. */
 const KEPT = 50;
 
@@ -54,6 +61,8 @@ class HeldTerminal {
     private size: TerminalSize,
     private readonly limits: TerminalLimits,
     private readonly ended: (end: TerminalEnd) => void,
+    /** Set for a terminal the person opened, whose lines go as it ends. */
+    private readonly own: OwnShell | undefined,
   ) {
     this.log = new TerminalLog(limits.logChars);
     // The kept screen alone answers what a program asks a terminal, such as where the cursor is.
@@ -86,7 +95,11 @@ class HeldTerminal {
       this.closed = true;
       // A shell a signal ended is reported with status 0, which would read as a command that worked.
       const exit = signal ? 128 + signal : exitCode;
-      this.ended({ status: "ran", exit, output: this.typed.tail(this.screen.terminal) });
+      this.ended({
+        status: "ran",
+        exit,
+        output: this.own ? "" : this.typed.tail(this.screen.terminal),
+      });
       this.wake();
     });
   }
@@ -107,19 +120,34 @@ class HeldTerminal {
       await new Promise<void>((resolve) => {
         const go = () => {
           clearTimeout(timer);
+          clearInterval(look);
           this.waiting.delete(go);
           resolve();
         };
         const timer = setTimeout(go, ask.waitMs);
+        const look = this.own
+          ? setInterval(() => {
+              if (!this.nothingFor(ask)) go();
+            }, RUNNING_LOOK_MS)
+          : undefined;
         this.waiting.add(go);
       });
     return this.answer(ask);
   }
 
-  private nothingFor({ after, cols, rows }: TerminalRead): boolean {
+  private nothingFor({ after, cols, rows, running }: TerminalRead): boolean {
     return (
-      !this.closed && after === this.log.end && cols === this.size.cols && rows === this.size.rows
+      !this.closed &&
+      after === this.log.end &&
+      cols === this.size.cols &&
+      rows === this.size.rows &&
+      (!this.own || running === this.own.running())
     );
+  }
+
+  private running(): { running?: string } {
+    const running = this.closed ? undefined : this.own?.running();
+    return running === undefined ? {} : { running };
   }
 
   private answer({ after }: TerminalRead): TerminalChunk {
@@ -134,13 +162,20 @@ class HeldTerminal {
         data: serialize.serialize({ scrollback: TERMINAL_KEPT_LINES }),
         cols: terminal.cols,
         rows: terminal.rows,
+        ...this.running(),
       };
     const next = this.log.read(after, this.limits.chunkChars) ?? {
       data: "",
       to: after,
       ...this.size,
     };
-    return { state: this.stateAt(next.to), snapshot: false, from: after, ...next };
+    return {
+      state: this.stateAt(next.to),
+      snapshot: false,
+      from: after,
+      ...next,
+      ...this.running(),
+    };
   }
 
   private stateAt(to: number): "open" | "ended" {
@@ -151,7 +186,8 @@ class HeldTerminal {
     if (this.closed) return false;
     this.drawnUp(() => {
       if (this.closed) return;
-      this.typed.note(this.screen.terminal, data);
+      // Only a step's end is read back without what was typed, so nothing else notes it.
+      if (!this.own) this.typed.note(this.screen.terminal, data);
       this.process.write(data);
     });
     return true;
@@ -172,8 +208,8 @@ class HeldTerminal {
     return true;
   }
 
-  kill(): void {
-    if (!this.closed) this.process.kill();
+  kill(signal?: string): void {
+    if (!this.closed) this.process.kill(signal);
   }
 
   dispose(): void {
@@ -194,6 +230,8 @@ export class Terminals {
   /** What each start became, from the moment it was asked. */
   private readonly starts = new Map<string, Promise<TerminalStart>>();
   private readonly ends = new Map<string, TerminalEnd>();
+  /** The person's runs whose lines went with their shell, for a window between two reads as it ended. */
+  private readonly spent = new Map<string, true>();
   private readonly listening = new Map<string, ((end: TerminalStepResult) => void)[]>();
   private disposed = false;
   private readonly limits: TerminalLimits;
@@ -224,7 +262,9 @@ export class Terminals {
     run: string,
     size: TerminalSize,
     spawn: (size: TerminalSize) => PtyProcess | Promise<PtyProcess>,
+    own?: (process: PtyProcess) => OwnShell,
   ): Promise<void> {
+    if (this.held.has(run)) throw new Error("That run already has a shell.");
     const screen = await keptScreen(size);
     const process = await spawn(size);
     if (this.disposed) {
@@ -234,23 +274,35 @@ export class Terminals {
     }
     this.held.set(
       run,
-      new HeldTerminal(process, screen, size, this.limits, (end) => this.end(run, end)),
+      new HeldTerminal(
+        process,
+        screen,
+        size,
+        this.limits,
+        (end) => this.end(run, end, own ? 0 : this.limits.endedMs),
+        own?.(process),
+      ),
     );
   }
 
-  private end(run: string, end: TerminalEnd): void {
+  private end(run: string, end: TerminalEnd, keptMs: number): void {
     keep(this.ends, run, end);
     for (const hear of this.listening.get(run) ?? []) hear(end);
     this.listening.delete(run);
     setTimeout(() => {
+      if (!keptMs) keep(this.spent, run, true);
       this.held.get(run)?.dispose();
       this.held.delete(run);
-    }, this.limits.endedMs).unref();
+    }, keptMs).unref();
   }
 
   async read(ask: TerminalRead): Promise<TerminalChunk> {
     await this.started(ask.run);
-    return (await this.held.get(ask.run)?.read(ask)) ?? { state: "gone" };
+    const held = await this.held.get(ask.run)?.read(ask);
+    if (held) return held;
+    if (!this.spent.has(ask.run)) return { state: "gone" };
+    const { after, cols, rows } = ask;
+    return { state: "ended", snapshot: false, from: after, to: after, data: "", cols, rows };
   }
 
   type(run: string, data: string): { ok: boolean } {
@@ -259,6 +311,11 @@ export class Terminals {
 
   resize(run: string, size: TerminalSize): { ok: boolean } {
     return { ok: this.held.get(run)?.resize(size) ?? false };
+  }
+
+  /** Closes `run`'s terminal, as closing a window of one does; its end is heard as any other. */
+  kill(run: string, signal?: string): void {
+    this.held.get(run)?.kill(signal);
   }
 
   /** How `run` ended, once it has, or why its start ran nothing; unknown when nothing tells. */

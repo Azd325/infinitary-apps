@@ -61,6 +61,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:devices:rename": SAVED_VIEW,
   "inf:devices:set-ability": SAVED_VIEW,
   "inf:devices:set-scheduler": SAVED_VIEW,
+  "inf:devices:set-terminal": SAVED_VIEW,
   "inf:devices:set-hours": SAVED_VIEW,
   "inf:devices:remove": SAVED_VIEW,
   "inf:devices:keep": SAVED_VIEW,

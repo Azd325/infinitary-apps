@@ -143,6 +143,16 @@ Turning it off happens at once while nothing waits there; while runs wait, the h
 Escape or Keep it on gives focus back to the switch, which is a Tab stop answering Space like every switch.
 Activity says each change, naming the window it was changed on when that was another computer's (`device_scheduler`).
 The phone apps show no list of computers, so they show no switch.
+Under it,
+"Terminal" holds Open terminal,
+which opens a shell there,
+and the switch Terminal from your other devices,
+which lets the person's other devices open and use one there and is on unless someone turned it off (`docs/terminals.md`,
+"Who may use one").
+It goes through `inf:devices:set-terminal`; the device view carries it as `opensTerminal`, and this computer's row reads its own from `inf:devices:own-name`.
+Turned off, a window on another device loses Open terminal there and what it shows of the terminals open there.
+Activity says each change (`device_terminal`), and the first mate has no action that turns it.
+
 `tests/browser/devices-tab-scheduler.test.tsx` covers the group, Space on the switch and the question by keys; `tests/e2e/system-resource-scheduler.spec.ts` covers the switch off on a fresh launch, on by keys with its Activity line, and on again after a relaunch.
 
 ### Staying awake while it works

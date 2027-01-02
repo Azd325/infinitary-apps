@@ -332,6 +332,25 @@ Il ne fait que lire : rien n’est écrit sur un autre ordinateur.
 Un équipier qui travaille sous un autre utilisateur de l’ordinateur où vit votre second ne copie que les fichiers de cet ordinateur, et demande à votre second ceux des autres.
 Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichier et l’ordinateur d’où il vient.
 
+## Ouvrir un terminal {#open-a-terminal}
+
+Vous pouvez ouvrir un shell à vous dans la fenêtre d’Infinitary, sur cet ordinateur ou sur un autre des vôtres qui exécute du travail ou sur lequel vit votre second.
+Appuyez sur <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> sous Linux et Windows), ou choisissez **Ouvrir un terminal** dans la recherche de commandes.
+La première fois, la liste de ces ordinateurs s’affiche, chacun avec son dossier personnel et ses projets : choisissez avec les flèches et appuyez sur Return.
+Appuyez de nouveau sur la touche pour ranger les terminaux, et encore une fois pour les faire revenir.
+
+- Chaque terminal est un onglet.
+  **Nouveau terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> sous Linux et Windows), en ajoute un autre, jusqu’à 8 sur chaque ordinateur.
+- Il s’exécute sous votre compte, dans votre shell habituel, ou dans PowerShell sous Windows.
+- Il continue quand vous le rangez ou fermez la fenêtre, et chacun de vos ordinateurs l’affiche.
+  Un terminal ouvert sur un ordinateur qui ne fait que contrôler se termine quand vous quittez Infinitary sur celui-ci.
+- Mettre à jour Infinitary sur un ordinateur termine ses terminaux, et la mise à jour les nomme d’abord.
+- Pour montrer quelque chose à votre second, sélectionnez les lignes et choisissez **Envoyer la sélection au second**.
+  Elles rejoignent votre message, sans ce qui ressemble à un mot de passe ou à une clé.
+  Votre second et votre équipage ne voient rien d’autre dans un terminal et ne peuvent rien y taper.
+
+Pour empêcher vos autres appareils d’utiliser le terminal d’un ordinateur, désactivez **Terminal depuis vos autres appareils** sur sa ligne dans Réglages → **Appareils**.
+
 ## Déplacer votre second {#move-your-first-mate}
 
 Vous pouvez déplacer votre second, garder une copie ou choisir entre deux seconds sans ouvrir de fenêtre sur l’ordinateur où vit votre second.

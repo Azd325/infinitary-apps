@@ -47,6 +47,7 @@ const OWN_BRANCH: readonly ActionName[] = [
   "runbook-copy",
   "show-card",
   "show-settings",
+  "show-terminal",
   "show-task",
   "show-whats-new",
 ];

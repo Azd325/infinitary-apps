@@ -106,6 +106,9 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
   return {
     ...(plain as Answers),
     ...(askedAnswers as Answers),
+    // The core answers only a person's own window here (docs/terminals.md), which
+    // the read above is not; a fresh home has no terminal open.
+    "inf:terminal:list": { terminals: [] },
     "inf:keyboard:keymap": () => keymap.current(),
     "inf:keyboard:panels": (panels) => keymap.setPanels(panels),
     // A new profile's key reminders (src/main/keyReminders.ts reads its missing file as this).

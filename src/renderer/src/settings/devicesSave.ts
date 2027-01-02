@@ -16,6 +16,8 @@ export type ComputerEdits = {
   setHours: (hours: WorkHours | null) => Edited;
   /** Answers how many runs wait there when turning it off would start them, and null once turned. */
   setScheduler: (on: boolean, startWaiting: boolean) => Promise<number | null>;
+  /** Turns whether the person's other devices may open a terminal on it. */
+  setTerminal: (on: boolean) => Edited;
 };
 
 export type DeviceEdits = {
@@ -63,6 +65,11 @@ async function turnScheduler<T>(
   if (!(await made) && refused.waiting !== undefined) return refused.waiting;
   await orSay(made, at);
   return null;
+}
+
+async function turnTerminal(computerId: string | null, on: boolean): Promise<void> {
+  const { ok } = await window.infinitary.devices.setTerminal(computerId, on);
+  if (!ok) throw new Error(m.settingsDevicesAbilityUnreadable());
 }
 
 /**
@@ -155,6 +162,13 @@ export function useDevicesSave(ownEntry: string | undefined) {
             startWaiting,
             onOne(deviceId, (device) => ({ ...device, scheduler: on })),
           ),
+        setTerminal: (on) =>
+          edit(
+            "terminal",
+            deviceId,
+            () => turnTerminal(deviceId, on),
+            onOne(deviceId, (device) => ({ ...device, opensTerminal: on })),
+          ),
       }),
       drop: (deviceId) =>
         edit(
@@ -226,6 +240,15 @@ export function useOwnComputerSave(devices: readonly DeviceView[]): {
           ...own,
           scheduler: on,
         })),
+      setTerminal: (on) =>
+        orSay(
+          send(
+            () => turnTerminal(null, on),
+            (own) => ({ ...own, opensTerminal: on }),
+            "terminal",
+          ),
+          "terminal",
+        ),
     }),
     [send, orSay],
   );

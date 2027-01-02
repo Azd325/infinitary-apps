@@ -69,6 +69,26 @@ type WindowPart = { kind: "window"; ranges: Range[] };
 type FramePart = { kind: "frame"; frame: HTMLIFrameElement; seq: number; spans: FindSpan[] };
 type Part = WindowPart | FramePart;
 
+/**
+ * A shown view that finds words in lines of its own, as a terminal does
+ * (docs/terminals.md), in place of what the page holds of them.
+ */
+export type OwnFinder = {
+  /** Counts the words anew. */
+  find: (words: string) => number;
+  /** Lights the match at `index`, brought into sight when `reveal`. */
+  show: (index: number, reveal: boolean) => void;
+  clear: () => void;
+};
+let own: OwnFinder | null = null;
+export function lendOwnFinder(finder: OwnFinder): () => void {
+  own = finder;
+  refindCard();
+  return () => {
+    if (own === finder) own = null;
+  };
+}
+
 let parts: Part[] = [];
 /** The parts whose every match is drawn now, so a step redraws only the current one. */
 let painted: Part[] | null = null;
@@ -330,6 +350,10 @@ export function holds(frame: HTMLIFrameElement, box: { top: number; height: numb
  * into sight when `reveal`: a closed folded section holding it opens.
  */
 function paint(current: number, reveal: boolean, from: number): void {
+  if (own) {
+    own.show(current, reveal);
+    return;
+  }
   const painting = ++paints;
   following?.disconnect();
   following = null;
@@ -453,7 +477,18 @@ async function run(keepAsked: boolean, revealAsked: boolean): Promise<void> {
     parts = [];
     clearWindow();
     clearFrames();
+    own?.clear();
     useCardFind.setState({ total: 0, current: 0, found: words });
+    return;
+  }
+  if (own) {
+    owed = null;
+    const total = own.find(words);
+    const { current } = useCardFind.getState();
+    const at = total === 0 ? 0 : keep ? Math.min(current, total - 1) : 0;
+    useCardFind.setState({ total, current: at, found: words });
+    if (total > 0) own.show(at, reveal);
+    else own.clear();
     return;
   }
   const found = await collect(entry, words, from);

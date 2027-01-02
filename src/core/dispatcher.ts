@@ -21,15 +21,10 @@ import { panelSettingsNow } from "@shared/panelSettings";
 import { type PanelRead, panelNamed } from "@shared/panelSignIns";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
+import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import {
-  asAView,
-  askedFromAView,
-  askingView,
-  askingViewActor,
-  askingViewLists,
-} from "./askedFromAView";
+import { asAView, askedFromAView, askingViewLists } from "./askedFromAView";
 import { seatTool } from "./axi/appToolWords";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
@@ -532,6 +527,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         section: show.section,
         ...(show.item ? { item: show.item } : {}),
       });
+      return { ok: true as const };
+    },
+    "inf:terminal:show": ({ computer }) => {
+      if (
+        computer !== undefined &&
+        computer !== TERMINAL_HOME_ID &&
+        !services.devices.list().some((device) => device.id === computer)
+      )
+        throw new Error(`No computer ${computer}. Read its id with devices.`);
+      services.broadcastEvent({ type: "terminal_shown", ...(computer ? { computer } : {}) });
       return { ok: true as const };
     },
 
@@ -1080,6 +1085,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     return { ok: true };
   };
 
+  /** Runs a request with the paired window it came from known to what it reaches. */
+  const fromItsView = <T>(actor: CoreActor | undefined, answer: () => T): T =>
+    actor?.kind === "captain" && actor.view
+      ? asAView(answer, {
+          view: actor.view,
+          version: actor.viewVersion,
+          changes: actor.viewChanges,
+        })
+      : answer();
+
   const outer = (<C extends CoreInvokeChannel>(
     channel: C,
     rawArgs: unknown,
@@ -1089,7 +1104,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (viewer?.phone) services.someoneHere.phone(viewer);
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
     if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")
-      return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
+      return fromItsView(actor, () => answerViewer(channel, rawArgs, viewer)) as Promise<
+        InvokeResponse<C>
+      >;
     // A paired phone's own word, handed only by that phone (`./phoneAsks.ts`).
     if (isPhoneAsk(channel))
       return answerPhoneAsk(services, channel, rawArgs, actor) as Promise<InvokeResponse<C>>;
@@ -1127,13 +1144,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     const answer = isCaptainInput(channel, actor)
       ? () => services.captainPlaces.during(routed)
       : routed;
-    return actor?.kind === "captain" && actor.view
-      ? asAView(answer, {
-          view: actor.view,
-          version: actor.viewVersion,
-          changes: actor.viewChanges,
-        })
-      : answer();
+    return fromItsView(actor, answer);
   }) as CoreDispatch;
   return outer;
 

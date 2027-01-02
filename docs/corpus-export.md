@@ -100,7 +100,10 @@ A task whose deliverable is an ANSWER (Task B) is out of every rigor denominator
 - **observed** - everything else, including every routine row.
   An unflagged routine verdict is **no label**, never a confirmed negative: deriving under-escalation from later trouble is C2's job, deliberately not this export's.
 
-Every record and the manifest go through `redactDeep` (`src/core/observe/redact.ts`) on the way out, so a corpus file can never carry a live key or a system prompt - not in a nested tool argument, not in assistant text, and not in a string this export composed out of two halves.
+Every record and the manifest go through `redactDeep` (`src/shared/redact.ts`) on the way out,
+so a corpus file can never carry a live key or a system prompt - not in a nested tool argument,
+not in assistant text,
+and not in a string this export composed out of two halves.
 Redaction is a property of the written output, never a claim about every call site.
 
 ## Version fidelity

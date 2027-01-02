@@ -1043,7 +1043,19 @@ jobs:
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
         run: |
           export INFINITARY_INSTALLED_APP="$PWD/dist/mac-universal/Infinitary Dev.app/Contents/MacOS/Infinitary Dev"
+          export INFINITARY_INSTALLED_EVIDENCE="$PWD/test-results/installed-app"
           pnpm exec playwright test --config playwright.installed.config.ts installed-terminal
+      # The trace, and the app's own output beside it.
+      - name: Keep the failed installed app's evidence
+        if: ${{ always() && steps.installed-terminal.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: installed-terminal-failure
+          path: |
+            Application Support/firstmate/test-results/installed/
+            Application Support/firstmate/test-results/installed-app/
+          if-no-files-found: ignore
+          retention-days: 7
       # The run's page says what a red verify needs first (docs/testing.md):
       # the exact commit it checked, the first stage that failed, and, in a
       # journey lane, the e2e counts, skipped included, with every failure in

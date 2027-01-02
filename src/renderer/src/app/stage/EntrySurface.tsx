@@ -32,6 +32,9 @@ const RestartLockCard = lazy(() =>
 const RecordCard = lazy(() =>
   import("../../cards/RecordCard").then((module) => ({ default: module.RecordCard })),
 );
+const TerminalsCard = lazy(() =>
+  import("../../terminals/TerminalsCard").then((module) => ({ default: module.TerminalsCard })),
+);
 const PanelCardView = lazy(() =>
   import("../../cards/PanelCardView").then((module) => ({ default: module.PanelCardView })),
 );
@@ -155,6 +158,7 @@ export function EntrySurface({
           !entry.browserTaskId &&
           !entry.crewmateTaskId &&
           !entry.restartLock &&
+          !entry.terminals &&
           !entry.panelCard
         ? cardPresentation(entry)
         : "",
@@ -259,6 +263,13 @@ export function EntrySurface({
     return (
       <Suspense fallback={null}>
         <RestartLockCard lock={entry.restartLock} onDrawn={drew} />
+      </Suspense>
+    );
+  }
+  if (entry.terminals) {
+    return (
+      <Suspense fallback={null}>
+        <TerminalsCard theme={theme} onDrawn={drew} />
       </Suspense>
     );
   }

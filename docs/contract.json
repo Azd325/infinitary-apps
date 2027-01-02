@@ -24642,6 +24642,9 @@
             },
             "scheduler": {
               "type": "boolean"
+            },
+            "opensTerminal": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -25411,6 +25414,9 @@
                 ]
               },
               "scheduler": {
+                "type": "boolean"
+              },
+              "opensTerminal": {
                 "type": "boolean"
               }
             },
@@ -26665,6 +26671,9 @@
                 ]
               },
               "scheduler": {
+                "type": "boolean"
+              },
+              "opensTerminal": {
                 "type": "boolean"
               }
             },
@@ -28108,6 +28117,44 @@
         ]
       }
     },
+    "inf:devices:set-terminal": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:devices:set-hours": {
       "effect": "change",
       "reach": "views",
@@ -28847,6 +28894,9 @@
                 },
                 "scheduler": {
                   "type": "boolean"
+                },
+                "opensTerminal": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -28914,6 +28964,9 @@
             ]
           },
           "scheduler": {
+            "type": "boolean"
+          },
+          "opensTerminal": {
             "type": "boolean"
           },
           "workHours": {
@@ -29699,6 +29752,9 @@
                         "disableCardSharing": {
                           "type": "boolean"
                         },
+                        "disableTerminal": {
+                          "type": "boolean"
+                        },
                         "disableUsageConnection": {
                           "type": "boolean"
                         },
@@ -30018,6 +30074,9 @@
                         "disableCardSharing": {
                           "type": "boolean"
                         },
+                        "disableTerminal": {
+                          "type": "boolean"
+                        },
                         "disableUsageConnection": {
                           "type": "boolean"
                         },
@@ -30331,6 +30390,10 @@
                     "type": "boolean"
                   },
                   "disableCardSharing": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableTerminal": {
                     "default": false,
                     "type": "boolean"
                   },
@@ -31400,6 +31463,9 @@
           },
           "scheduler": {
             "type": "boolean"
+          },
+          "opensTerminal": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -32147,6 +32213,9 @@
           },
           "scheduler": {
             "type": "boolean"
+          },
+          "opensTerminal": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -32807,6 +32876,9 @@
             ]
           },
           "scheduler": {
+            "type": "boolean"
+          },
+          "opensTerminal": {
             "type": "boolean"
           }
         },
@@ -33824,6 +33896,9 @@
                 ]
               },
               "scheduler": {
+                "type": "boolean"
+              },
+              "opensTerminal": {
                 "type": "boolean"
               }
             },
@@ -153942,6 +154017,9 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 30000
+              },
+              "running": {
+                "type": "string"
               }
             },
             "required": [
@@ -154006,6 +154084,9 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 500
+              },
+              "running": {
+                "type": "string"
               }
             },
             "required": [
@@ -154016,6 +154097,22 @@
               "data",
               "cols",
               "rows"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "const": "refused"
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "words"
             ]
           }
         ]
@@ -154056,6 +154153,9 @@
         "properties": {
           "ok": {
             "type": "boolean"
+          },
+          "refused": {
+            "type": "string"
           }
         },
         "required": [
@@ -154104,6 +154204,393 @@
         "properties": {
           "ok": {
             "type": "boolean"
+          },
+          "refused": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
+    "inf:terminal:places": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "computer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "here": {
+                  "type": "boolean"
+                },
+                "closed": {
+                  "type": "string",
+                  "enum": [
+                    "older",
+                    "switch",
+                    "policy"
+                  ]
+                },
+                "projects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "folder": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "folder"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "computer",
+                "name",
+                "here",
+                "projects"
+              ]
+            }
+          }
+        },
+        "required": [
+          "places"
+        ]
+      }
+    },
+    "inf:terminal:list": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "terminals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "folder": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "home": {
+                  "type": "boolean"
+                },
+                "shell": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "startedAt": {
+                  "type": "number"
+                },
+                "computer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "project": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "closed": {
+                  "type": "string",
+                  "enum": [
+                    "switch",
+                    "policy"
+                  ]
+                }
+              },
+              "required": [
+                "run",
+                "folder",
+                "home",
+                "shell",
+                "startedAt",
+                "computer",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "terminals"
+        ]
+      }
+    },
+    "inf:terminal:open": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "run": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "folder": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "cols": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 1000
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "computer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "run",
+              "cols",
+              "rows",
+              "computer"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "opened": {
+                "type": "boolean",
+                "const": true
+              },
+              "terminal": {
+                "type": "object",
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "folder": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "home": {
+                    "type": "boolean"
+                  },
+                  "shell": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "startedAt": {
+                    "type": "number"
+                  },
+                  "computer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "project": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "closed": {
+                    "type": "string",
+                    "enum": [
+                      "switch",
+                      "policy"
+                    ]
+                  }
+                },
+                "required": [
+                  "run",
+                  "folder",
+                  "home",
+                  "shell",
+                  "startedAt",
+                  "computer",
+                  "name"
+                ]
+              }
+            },
+            "required": [
+              "opened",
+              "terminal"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "opened": {
+                "type": "boolean",
+                "const": false
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "opened",
+              "words"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:terminal:end": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "run": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sure": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "run",
+              "sure"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ended": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "ended"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ended": {
+                "type": "boolean",
+                "const": false
+              },
+              "running": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ended",
+              "running"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:terminal:show": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "computer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -154173,6 +154660,9 @@
                       "type": "boolean"
                     },
                     "disableCardSharing": {
+                      "type": "boolean"
+                    },
+                    "disableTerminal": {
                       "type": "boolean"
                     },
                     "disableUsageConnection": {
@@ -154495,6 +154985,9 @@
                     "disableCardSharing": {
                       "type": "boolean"
                     },
+                    "disableTerminal": {
+                      "type": "boolean"
+                    },
                     "disableUsageConnection": {
                       "type": "boolean"
                     },
@@ -154812,6 +155305,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableTerminal": {
+                "default": false,
+                "type": "boolean"
+              },
               "disableUsageConnection": {
                 "default": false,
                 "type": "boolean"
@@ -155100,6 +155597,7 @@
               "restrictLoopbackMcp",
               "disableDiagnostics",
               "disableCardSharing",
+              "disableTerminal",
               "disableUsageConnection",
               "disableSecretsWithoutAsking",
               "disablePersonalResources",
@@ -205599,7 +206097,8 @@
                     "session",
                     "files",
                     "update",
-                    "control"
+                    "control",
+                    "terminal"
                   ]
                 },
                 "versions": {
@@ -205734,7 +206233,8 @@
                     "session",
                     "files",
                     "update",
-                    "control"
+                    "control",
+                    "terminal"
                   ]
                 },
                 "versions": {
@@ -205861,7 +206361,8 @@
                     "session",
                     "files",
                     "update",
-                    "control"
+                    "control",
+                    "terminal"
                   ]
                 },
                 "versions": {
@@ -222216,6 +222717,149 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "device_terminal"
+                                },
+                                "deviceId": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "changedOn": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "name",
+                                "on"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "terminal_opened"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "folder": {
+                                  "type": "string"
+                                },
+                                "home": {
+                                  "type": "boolean"
+                                },
+                                "device": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "computer",
+                                "folder",
+                                "home"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "terminal_ended"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                },
+                                "folder": {
+                                  "type": "string"
+                                },
+                                "home": {
+                                  "type": "boolean"
+                                },
+                                "device": {
+                                  "type": "string"
+                                },
+                                "startedAt": {
+                                  "type": "number"
+                                },
+                                "end": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "how": {
+                                          "type": "string",
+                                          "const": "exited"
+                                        },
+                                        "exit": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "how",
+                                        "exit"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "how": {
+                                          "type": "string",
+                                          "const": "closed"
+                                        }
+                                      },
+                                      "required": [
+                                        "how"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "how": {
+                                          "type": "string",
+                                          "const": "policy"
+                                        }
+                                      },
+                                      "required": [
+                                        "how"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "how": {
+                                          "type": "string",
+                                          "const": "lost"
+                                        }
+                                      },
+                                      "required": [
+                                        "how"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "computer",
+                                "folder",
+                                "home",
+                                "startedAt",
+                                "end"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "stop_unasked"
                                 },
                                 "held": {
@@ -222733,6 +223377,21 @@
                               "required": [
                                 "type",
                                 "section"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "terminal_shown"
+                                },
+                                "computer": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type"
                               ]
                             },
                             {
@@ -230342,6 +231001,149 @@
             "properties": {
               "type": {
                 "type": "string",
+                "const": "device_terminal"
+              },
+              "deviceId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "on": {
+                "type": "boolean"
+              },
+              "changedOn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "on"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "terminal_opened"
+              },
+              "computer": {
+                "type": "string"
+              },
+              "folder": {
+                "type": "string"
+              },
+              "home": {
+                "type": "boolean"
+              },
+              "device": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "computer",
+              "folder",
+              "home"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "terminal_ended"
+              },
+              "computer": {
+                "type": "string"
+              },
+              "folder": {
+                "type": "string"
+              },
+              "home": {
+                "type": "boolean"
+              },
+              "device": {
+                "type": "string"
+              },
+              "startedAt": {
+                "type": "number"
+              },
+              "end": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "how": {
+                        "type": "string",
+                        "const": "exited"
+                      },
+                      "exit": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "how",
+                      "exit"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "how": {
+                        "type": "string",
+                        "const": "closed"
+                      }
+                    },
+                    "required": [
+                      "how"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "how": {
+                        "type": "string",
+                        "const": "policy"
+                      }
+                    },
+                    "required": [
+                      "how"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "how": {
+                        "type": "string",
+                        "const": "lost"
+                      }
+                    },
+                    "required": [
+                      "how"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "computer",
+              "folder",
+              "home",
+              "startedAt",
+              "end"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
                 "const": "stop_unasked"
               },
               "held": {
@@ -230849,6 +231651,21 @@
             "required": [
               "type",
               "section"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "terminal_shown"
+              },
+              "computer": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
             ]
           },
           {
@@ -235838,6 +236655,12 @@
           "words",
           "notes"
         ]
+      }
+    },
+    "inf:terminals": {
+      "payload": {
+        "type": "object",
+        "properties": {}
       }
     },
     "inf:auth:prompt": {
@@ -249600,6 +250423,9 @@
             },
             "scheduler": {
               "type": "boolean"
+            },
+            "opensTerminal": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -251509,6 +252335,9 @@
                     "disableCardSharing": {
                       "type": "boolean"
                     },
+                    "disableTerminal": {
+                      "type": "boolean"
+                    },
                     "disableUsageConnection": {
                       "type": "boolean"
                     },
@@ -251829,6 +252658,9 @@
                     "disableCardSharing": {
                       "type": "boolean"
                     },
+                    "disableTerminal": {
+                      "type": "boolean"
+                    },
                     "disableUsageConnection": {
                       "type": "boolean"
                     },
@@ -252146,6 +252978,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableTerminal": {
+                "default": false,
+                "type": "boolean"
+              },
               "disableUsageConnection": {
                 "default": false,
                 "type": "boolean"
@@ -252434,6 +253270,7 @@
               "restrictLoopbackMcp",
               "disableDiagnostics",
               "disableCardSharing",
+              "disableTerminal",
               "disableUsageConnection",
               "disableSecretsWithoutAsking",
               "disablePersonalResources",
@@ -255828,7 +256665,8 @@
                     "session",
                     "files",
                     "update",
-                    "control"
+                    "control",
+                    "terminal"
                   ]
                 },
                 "versions": {
@@ -276474,6 +277312,9 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 30000
+                },
+                "running": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -276538,6 +277379,9 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 500
+                },
+                "running": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -276732,6 +277576,389 @@
                 "status"
               ]
             }
+          ]
+        }
+      }
+    }
+  },
+  "personTerminalOrders": {
+    "change": "open-terminal",
+    "requests": {
+      "inf:computer-terminal:open": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "folder": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "cols": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 1000
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "required": [
+                "run",
+                "cols",
+                "rows"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "opened": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "terminal": {
+                  "type": "object",
+                  "properties": {
+                    "run": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "folder": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "home": {
+                      "type": "boolean"
+                    },
+                    "shell": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "startedAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "run",
+                    "folder",
+                    "home",
+                    "shell",
+                    "startedAt"
+                  ]
+                }
+              },
+              "required": [
+                "opened",
+                "terminal"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "opened": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "why": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "full",
+                    "folder-missing",
+                    "no-terminal"
+                  ]
+                }
+              },
+              "required": [
+                "opened",
+                "why"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:computer-terminal:list": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "response": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "run": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "folder": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "home": {
+                "type": "boolean"
+              },
+              "shell": {
+                "type": "string",
+                "minLength": 1
+              },
+              "startedAt": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "run",
+              "folder",
+              "home",
+              "shell",
+              "startedAt"
+            ]
+          }
+        }
+      },
+      "inf:computer-terminal:end": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "run": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "sure": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "run",
+                "sure"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ended": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "ended"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ended": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "running": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "ended",
+                "running"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:computer-terminal:closed": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "how": {
+                  "type": "string",
+                  "const": "exited"
+                },
+                "exit": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "how",
+                "exit"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "how": {
+                  "type": "string",
+                  "const": "closed"
+                }
+              },
+              "required": [
+                "how"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "how": {
+                  "type": "string",
+                  "const": "policy"
+                }
+              },
+              "required": [
+                "how"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "how": {
+                  "type": "string",
+                  "const": "lost"
+                }
+              },
+              "required": [
+                "how"
+              ]
+            }
+          ]
+        }
+      },
+      "inf:computer-terminal:places": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "maxItems": 1000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "folder": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "underHome": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "origin": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "id",
+                  "folder"
+                ]
+              }
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "home": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "folder": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "id",
+                  "folder"
+                ]
+              }
+            },
+            "off": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "home",
+            "projects"
           ]
         }
       }

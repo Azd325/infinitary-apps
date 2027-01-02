@@ -422,6 +422,18 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "The captain's own keys in a terminal, which the first mate never reads or types in; nothing is set",
   ],
   "inf:terminal:resize": ["window", "The room a window gives a terminal; nothing is set"],
+  "inf:terminal:open": [
+    "consent",
+    "The captain's own press opens a terminal of theirs; the first mate shows the places with show-terminal",
+  ],
+  "inf:terminal:end": [
+    "window",
+    "The captain's own press ends a terminal of theirs; nothing is set",
+  ],
+  "inf:devices:set-terminal": [
+    "consent",
+    "Opens or closes a computer to a terminal from the captain's other devices, on their own press in Settings -> Devices",
+  ],
   "inf:browsers:invite": [
     "credential",
     "A browser's one-use link is a credential the first mate never holds; only Settings -> Devices shows it",

@@ -148,6 +148,8 @@ describe("the command catalog", () => {
       "allowance.reader",
       "allowance.budget",
       "models.check",
+      "terminal.end", // INF-25060's plan: Keyboard settings can give each a key.
+      "terminal.send-selection",
       "devices.try-again",
       "cards.go-to",
       "cards.show-section", // The approved section plan: Go to a section is chosen by name.
@@ -309,6 +311,10 @@ describe("the command catalog", () => {
       "allowance.reader",
       "allowance.budget",
       "models.check",
+      "terminal.open",
+      "terminal.new",
+      "terminal.end",
+      "terminal.send-selection",
       "devices.try-again",
       "cards.go-to",
       "cards.show-section", // The approved section plan: Go to a section is chosen by name.

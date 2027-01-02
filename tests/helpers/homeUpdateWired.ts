@@ -1,4 +1,5 @@
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
+import type { PersonTerminal } from "@shared/personTerminals";
 import type { UpdateStatus } from "@shared/update";
 import { vi } from "vitest";
 import type { CoreDispatcherOptions } from "../../src/core/dispatcher";
@@ -20,7 +21,10 @@ export type WindowAsk = Parameters<OwnWindow["ask"]>[0];
  * the app's own; stood in are the release feed the home would read, and the
  * window's program, which records each request and answers with `shown`.
  */
-export function wiredHomeUpdates(openTasks: readonly TaskRecord[] = []) {
+export function wiredHomeUpdates(
+  openTasks: readonly TaskRecord[] = [],
+  terminals: readonly PersonTerminal[] = [],
+) {
   const shown: UpdateStatus = {
     currentVersion: "0.8.13-alpha.4",
     channel: "alpha",
@@ -74,6 +78,7 @@ export function wiredHomeUpdates(openTasks: readonly TaskRecord[] = []) {
       jobs: { runningCount: () => 0, runningByOwner: () => new Map() },
       computers: { list: () => [] },
       tasks: { get: () => undefined, listOpen: () => openTasks },
+      terminals: { list: () => ({ terminals }) },
     },
     host: { macUpdates: {} },
     emit: () => {},

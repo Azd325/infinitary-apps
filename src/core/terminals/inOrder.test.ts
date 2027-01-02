@@ -193,3 +193,25 @@ it("gives a window that comes late the last 10,000 lines", async () => {
   expect([lines.at(-1), lines.length]).toEqual(["line 12000", 10_004]);
   terminals.dispose();
 });
+
+it("tells a window between two reads that the person's shell ended, once its lines are gone", async () => {
+  const terminals = new Terminals();
+  const { process, write, exit } = shell();
+  await terminals.open(
+    "run",
+    NARROW,
+    () => process,
+    () => ({ running: () => "" }),
+  );
+  write("a secret");
+  exit();
+  await terminals.ended("run");
+  const late = () => terminals.read({ ...new TerminalReader(NARROW).next("run", 0), after: 8 });
+  await expect.poll(async () => late()).toMatchObject({ state: "ended", data: "" });
+  await new Promise((later) => setTimeout(later, 20));
+  expect(await late()).toMatchObject({ state: "ended", data: "" });
+  expect(
+    JSON.stringify(await terminals.read(new TerminalReader(NARROW).next("run", 0))),
+  ).not.toContain("secret");
+  terminals.dispose();
+});

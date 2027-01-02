@@ -112,6 +112,7 @@ const ALL_ON = {
   disableBuiltInBrowserEngine: true,
   disableComputerUse: true,
   disableSecretsWithoutAsking: true,
+  disableTerminal: true,
   // An unreadable address allows no kind of remote connection (docs/managed-policy.md).
   allowRemoteAccess: [],
   requireLocalApproval: true,

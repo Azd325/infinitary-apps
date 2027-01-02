@@ -53,6 +53,10 @@ function systemModifiers(modifiers: readonly WindowKeyModifier[]): WindowKeyModi
   return [...new Set(modifiers.map((modifier) => (modifier === "meta" ? "control" : modifier)))];
 }
 
+/** Command search's modifiers while a terminal has the keyboard: a shell takes Ctrl+K (docs/keyboard.md). */
+export const SEARCH_IN_TERMINAL: readonly WindowKeyModifier[] =
+  process.platform === "darwin" ? ["meta"] : ["control", "shift"];
+
 /** The presses this worker has made, so each has its own number (`pressWindowKey`). */
 let presses = 0;
 
@@ -189,9 +193,10 @@ export async function runFromSearch(
   app: ElectronApplication,
   page: Page,
   command: string,
+  { inTerminal = false }: { inTerminal?: boolean } = {},
 ): Promise<void> {
   const search = commandSearch(page);
-  await pressWindowKey(app, "k", ["meta"]);
+  await pressWindowKey(app, "k", inTerminal ? SEARCH_IN_TERMINAL : ["meta"]);
   await expect(search.row(command)).toBeVisible();
   await expect
     .poll(() => search.field.evaluate((field) => field.ownerDocument.activeElement === field))

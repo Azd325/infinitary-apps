@@ -37,6 +37,7 @@ import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
 import { useOpenTerminalWords } from "../terminals/openTerminals";
 import { abilitiesLead, DeviceAbilities, type FirstMateSwitches } from "./DeviceAbilities";
 import { TailscaleWayRow } from "./DevicesLinks";
+import { DeviceTerminal } from "./DeviceTerminal";
 import { DirectedLine } from "./DirectedLine";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
@@ -403,6 +404,14 @@ export function DeviceRow({
         onTurn={async (on, startWaiting) =>
           (await edits?.of(device.id).setScheduler(on, startWaiting)) ?? null
         }
+      />
+      <DeviceTerminal
+        computerId={device.id}
+        label={label}
+        on={device.opensTerminal}
+        inFront={device.id === selfDeviceId}
+        reached={device.inReach === true && !settling}
+        onTurn={async (on) => edits?.of(device.id).setTerminal(on)}
       />
       {restarts && (
         <div className="fm-devices-row-acts">

@@ -17,6 +17,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableCardSharing` | switch | `true` turns off sharing cards as links: no card offers Share, the panel refuses Create link and Update link, and Settings > General says so under Card links, where the open links stay listed to copy or end (`docs/card-links.md`, "Which cards offer Share"). |
 | `disableUsageConnection` | switch | `true` turns off the person's own reporting connection in Settings > Intelligence: none can be added or edited, and a saved one sends nothing and drops what waits, while it stays saved with Remove still offered (`docs/usage-report.md`, "Under an administrator's policy"). A company's Claude Code reporting setup is not this connection and keeps reporting. |
 | `disableSecretsWithoutAsking` | switch | `true` turns off Always allowed and For this project for kept secrets: Settings > Secrets shows the choice off, the Secrets card offers neither, and every secret set to Always allowed or allowed in a project asks before each use again, while both stay saved for when the policy is lifted (`docs/secrets.md`, "Always allowed" and "For this project"). |
+| `disableTerminal` | switch | `true` turns off the person's own terminals: none opens, and the ones open end. On the first mate's computer it covers every computer reached through it; on any other, that computer's own. A step in its card still runs (`docs/terminals.md`, "Who may use one"). |
 | `disablePersonalResources` | switch | `true` turns off the person's own global instructions and skills, and their own runbooks, copies of built-ins included (`docs/personal-resources.md`, `docs/runbooks.md`). |
 | `disableClaudePluginSkills` | switch | `true` turns off skills from the person's turned-on Claude Code plugins (`docs/personal-resources.md`, "Claude Code plugins"). |
 | `disableRepositorySkills` | switch | `true` turns off skills from a working copy's own folders and runbooks and panels from a project's own `.infinitary` folder, panels its runbooks list included; its `AGENTS.md` or `CLAUDE.md` still loads (`docs/claude-client.md`, `docs/antigravity-client.md`, `docs/runbooks.md` "From a project", `docs/project-files.md` "Panels"). |
@@ -385,8 +386,18 @@ One owner keeps it on every computer, `LocalYes` (`src/core/policy/localYes.ts`)
 
 What waits for it:
 
-- a home's order to a computer that runs work, read in `startHelper`'s `onInvoke` before it reaches its owner (`gateHomeOrder`, `src/core/policy/localYesOrders.ts`): opening a crew conversation and giving it words (`inf:session:open`, `prompt`, `steer`), every file order but letting a copy go, and each of the four update orders;
+- a home's order to a computer that runs work,
+  read in `startHelper`'s `onInvoke` before it reaches its owner (`gateHomeOrder`,
+  `src/core/policy/localYesOrders.ts`):
+  opening a crew conversation and giving it words (`inf:session:open`,
+  `prompt`,
+  `steer`),
+  every file order but letting a copy go,
+  opening a terminal (`inf:computer-terminal:open`),
+  and each of the four update orders;
   the files command of a task there starts with one file order (`docs/files/another-user.md`, "How the home knows"), so it waits for the same yes;
+- reading, typing in and sizing a terminal the person opened there (`gateTerminalUse`), before the exchange and again once it answers, so a yes that ends shows nothing more of one left open;
+  listing and ending them never waits;
 - a home's update over Remote Login (`update --from-home`,
   `docs/helper.md`,
   "Started by the home"),

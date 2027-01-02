@@ -420,6 +420,10 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:devices:set-scheduler", () =>
           invoke("inf:devices:set-scheduler", computerId, on, startWaiting),
         ),
+      setTerminal: (computerId, on) =>
+        readableRequest("inf:devices:set-terminal", () =>
+          invoke("inf:devices:set-terminal", computerId, on),
+        ),
       setHours: (target, hours) =>
         readableRequest("inf:devices:set-hours", () =>
           invoke("inf:devices:set-hours", target, hours),
@@ -728,6 +732,12 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       read: (ask) => invoke("inf:terminal:read", ask),
       type: (typed) => invoke("inf:terminal:type", typed),
       resize: (size) => invoke("inf:terminal:resize", size),
+      places: () => invoke("inf:terminal:places"),
+      list: () => invoke("inf:terminal:list"),
+      open: (start) =>
+        readableRequest("inf:terminal:open", () => invoke("inf:terminal:open", start)),
+      end: (ask) => readableRequest("inf:terminal:end", () => invoke("inf:terminal:end", ask)),
+      onChange: (listener) => subscribe("inf:terminals", listener),
     },
     projects: {
       list: () => invoke("inf:projects:list"),

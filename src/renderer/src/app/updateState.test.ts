@@ -1,5 +1,4 @@
 import type { UpdateStatus } from "@shared/update";
-import { UPDATE_STEP_WORDS } from "@shared/updateWords";
 import { afterEach, expect, it, vi } from "vitest";
 import { channelLocked, installOfferedUpdate, useUpdateState } from "./updateState";
 

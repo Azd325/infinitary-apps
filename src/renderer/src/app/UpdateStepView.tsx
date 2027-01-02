@@ -1,3 +1,4 @@
+import { TERMINAL_OWN_ID } from "@shared/personTerminals";
 import type { UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
 import { useEffect, useState } from "react";
@@ -118,10 +119,11 @@ export function UpdateStepText({
   strong?: boolean;
   onAction?: (action: UpdateStepAction) => void;
 }) {
-  // A window that controls another updates itself alone; the computers' terminals run on.
+  // A window that controls another updates itself alone: it ends its own terminals, and the computers' run on.
   const home = useShellStore((s) => !isView(s.thisMac));
   const terminals = useOpenTerminalWords(
-    home && (step.primary.action === "install" || step.primary.action === "copy"),
+    step.primary.action === "install" || step.primary.action === "copy",
+    home ? undefined : TERMINAL_OWN_ID,
   );
   return (
     <div

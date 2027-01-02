@@ -33,6 +33,7 @@
   "localYesNotNow": "ليس الآن",
   "localYesRefusedOn": "قال الشخص عند {computer}: «ليس الآن».",
   "localYesSession": "فتح محادثات الطاقم هنا وإرسال رسائل إليها",
+  "localYesTerminal": "فتح طرفية على هذا الحاسوب واستخدامها",
   "localYesTitle": "يطلب {device} استخدام هذا الحاسوب",
   "localYesUpdate": "تحديث Infinitary هنا من {from} إلى {to}",
   "localYesUpdateThere": "يبقى Infinitary هناك كما هو حتى يسمح الشخص عند ذلك الكمبيوتر بهذا التحديث.",

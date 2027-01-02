@@ -59,6 +59,14 @@ import { checkModels, computerModelCheck, offersModelCheck } from "../settings/m
 import { startSecretsMove } from "../settings/secretsMove";
 import { sayInWindow } from "../settings/useSettingSave";
 import { askWrapped } from "../settings/wrappedAsk";
+import {
+  endTerminal,
+  pickPlace,
+  selectionRefusal,
+  sendSelection,
+  terminalShown,
+  toggleTerminals,
+} from "../terminals/personTerminals";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { callRefusal, mainMessageRefusal } from "./composer";
@@ -763,6 +771,11 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   // Settings → Devices, where each Mac this Mac stopped trying over its own
   // SSH is tried once more and says how it went.
+  "terminal.open": () =>
+    toggleTerminals(document.activeElement?.closest("[data-terminals]") != null),
+  "terminal.new": () => void pickPlace(),
+  "terminal.end": () => void endTerminal(),
+  "terminal.send-selection": sendSelection,
   "devices.try-again": () => {
     useShellStore.setState({ view: "settings", settingsSection: "devices" });
     void window.infinitary.devices.tryAgain().catch(() => {});
@@ -918,6 +931,8 @@ function windowFacts(s: ShellState): WindowFacts {
     dialogOpen: modalOpen(),
     onCall: anyCallOn(),
     callElsewhere: callElsewhere() !== null,
+    terminalShown: terminalShown(),
+    terminalSelection: selectionRefusal(),
     viewerPointAt: viewerPointAt() !== null,
     viewerOpen: document.querySelector("[data-picture-viewer], [data-file-viewer]") !== null,
     browserPointAt: (() => {

@@ -19,11 +19,13 @@ Chaque réglage est un interrupteur : `true` désactive sa partie, et `false`, o
 | `disableCardSharing` | Le partage de cartes sous forme de liens. Aucune carte ne propose **Partager**, et les liens actifs restent listés dans les Réglages pour être copiés ou pour y mettre fin. |
 | `disableUsageConnection` | Les rapports d’utilisation propres à la personne. Aucune connexion de rapports ne peut être ajoutée ou modifiée dans les Réglages, et celle déjà enregistrée n’envoie rien, tandis que **Retirer** reste proposé. Une configuration de rapports d’entreprise dans les réglages gérés de Claude Code n’est pas cette connexion et continue d’envoyer ses rapports. |
 | `disableSecretsWithoutAsking` | **Toujours autorisée** et **Autoriser pour ce projet** pour les secrets gardés. Réglages → **Secrets** affiche ce choix désactivé, la carte d’un secret ne propose ni l’un ni l’autre, et chaque secret sur Toujours autorisée ou autorisé dans un projet demande de nouveau avant chaque utilisation. Les deux restent enregistrés et s’appliquent de nouveau quand la politique est levée. |
+| `disableTerminal` | Les terminaux de la personne. Aucun ne s’ouvre sur cet ordinateur, et ceux qui sont ouverts se terminent. |
 
 Chaque ordinateur lit sa propre stratégie.
 Quand une tâche tourne sur un autre ordinateur de la personne, elle suit la plus stricte des stratégies des deux ordinateurs, si bien qu’une stratégie sur l’ordinateur où vit le second vaut aussi pour le travail qu’il envoie ailleurs.
 Les Diagnostics, la connexion de rapports d’utilisation et les cartes partagées n’envoient que depuis l’ordinateur où vit le second, donc `disableDiagnostics`, `disableUsageConnection` et `disableCardSharing` s’appliquent là.
 Secrets décide aussi de chaque utilisation sur cet ordinateur, donc `disableSecretsWithoutAsking` s’applique là.
+Sur l’ordinateur où vit le second, `disableTerminal` vaut pour chaque ordinateur joint par son intermédiaire ; sur tout autre, pour cet ordinateur seulement.
 
 Une version d’Infinitary qui ne connaît pas une clé la liste dans les Réglages et ne désactive rien pour elle.
 
@@ -58,7 +60,7 @@ Sous Windows, régler cette stratégie sur **Désactivé**, ou l’activer sans 
 Un interrupteur de plus, `requireLocalApproval`, laisse l’accès à distance actif mais demande d’abord.
 Sur un ordinateur dont la propre stratégie le met à `true`, aucun autre appareil ne pilote Infinitary sur place tant que la personne devant cet ordinateur n’a pas donné son accord :
 
-- le second d’un autre ordinateur qui y ouvre une conversation de l’équipage, lui envoie des messages, en copie un fichier ou y met à jour Infinitary ;
+- le second d’un autre ordinateur qui y ouvre une conversation de l’équipage, lui envoie des messages, en copie un fichier, y ouvre ou y utilise un terminal ou y met à jour Infinitary ;
 - une fenêtre sur un autre ordinateur, ou un téléphone ou une tablette, qui pilote le second qui y vit.
 
 La personne répond dans la fenêtre d’Infinitary sur cet ordinateur, dans une notification du système avec **Autoriser** et **Pas maintenant**, ou, sur un ordinateur sans écran, avec `work allow` et `work end` dans un terminal.

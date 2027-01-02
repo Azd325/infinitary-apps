@@ -12,7 +12,7 @@ The captain chose complete keyboard access with conventional controls and custom
 | What is saved, which keys a command may take, clashes, the installed map and a refused change | `src/shared/keymap.ts` (`savedKeymapSchema`, `bindingProblem`, `clashesWith`, `resolveBindings`, `keymapRefusal`) |
 | The installed map, the window's commands heard before the page, and recording | `src/main/keyboard.ts` (`InstalledKeymap`, `followWindowCommands`, `recordWindowKeys`) |
 | Where the keys are kept | `ShellPreferencesService.keymap` (the `keyboard` settings row) on the Mac that holds the first mate, `ViewLook.keymap` on one that controls it, switched by the shell's `SwitchablePreferences` (`src/main/shell.ts`) |
-| Keys while a terminal holds the keyboard | `src/main/keyboard.ts` (`typesInTerminal`, `pressInTerminal`), told by the `inf:keyboard:terminal` request; `src/renderer/src/terminals/TerminalView.tsx` |
+| Keys while a terminal holds the keyboard | `pressInTerminal` (`src/shared/keyboard.ts`), which the main process (`typesInTerminal`, `src/main/keyboard.ts`) and a paired browser's page (`src/web/bridge.ts`) ask, told by the `inf:keyboard:terminal` request; `src/renderer/src/terminals/TerminalView.tsx` |
 | The size commands' handlers | `src/main/windowSize.ts` (`sizeCommands`), held once by `src/main/shell.ts` (`Shell.size`) |
 | The app menu: the app's name in About, Hide and Quit, the size items, Check for Updates…, Settings…, Keyboard Settings…, Reset All Keys… and the Help menu's What’s New | `src/main/appMenu.ts` (`nameAppMenu`, `installAppMenu`, `resetAllKeysAfterAsking`) |
 | The shell's window commands: told to the page by id | `src/main/keyboard.ts` (`shellCommands`), the `inf:keyboard:command` push (`src/shared/ipc.ts`) |
@@ -175,6 +175,10 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `allowance.reader`, Set an allowance reader | window, run by the shell page | none: chosen by name (quota, hub, gateway, usage, limit, command and measure find it too) |
 | `allowance.budget`, Set a spending budget | window, run by the shell page | none: chosen by name (budget, spend, cost, dollars, money, limit, pay, OpenRouter and Bedrock find it too) |
 | `models.check`, Check for new models | window, run by the shell page | none: chosen by name (models, refresh, new, list, subscription and account find it too) |
+| `terminal.open`, Open terminal | window, run by the shell page | ⌃` (Ctrl+` on Linux and Windows; shell, console, command line, zsh, bash and PowerShell find it too); pressed in the terminal it puts the view away ("In a terminal") |
+| `terminal.new`, New terminal | window, run by the shell page | ⇧⌃` (Ctrl+Shift+` on Linux and Windows); lists where one can open |
+| `terminal.end`, End this terminal | window, run by the shell page | none: chosen by name, while a terminal is shown |
+| `terminal.send-selection`, Send selection to first mate | window, run by the shell page | none: chosen by name, while something is selected in the terminal shown |
 | `devices.try-again`, Try again to reach your computers | window, run by the shell page | none: chosen by name (devices, ssh, reconnect and connect find it too), only where Devices shows |
 | `project-focus.open`, Focus on a project | window, run by the shell page | ⇧⌘P (filter, project and pill find it too) |
 | `project-focus.clear`, Show all projects | window, run by the shell page | none: chosen by name (filter, focus, project and clear find it too) |
@@ -288,7 +292,11 @@ A layout whose brackets need another modifier reaches the cards through command 
 
 The catalog, and a panel's suggested key, are written as a Mac writes them.
 Each computer's keyboard reads them through its key system (`KeySystem` in `src/shared/platform.ts`, from `desktopConventions`): a Mac's are the keys as written, and on Linux, and Windows when it comes, Ctrl takes ⌘'s place (the captain's pick on FI3-1432).
-`systemChord` and `systemKeys` (`src/shared/keyboard.ts`) turn a chord that holds ⌘ into the same chord holding Ctrl, and leave out a chord a Mac holds ⌃ for, since Ctrl already holds ⌘'s place there.
+`systemChord` and `systemKeys` (`src/shared/keyboard.ts`) turn a chord that holds ⌘ into the same chord holding Ctrl,
+and leave out a chord a Mac holds ⌃ for,
+since Ctrl already holds ⌘'s place there;
+⌃` and ⇧⌃` alone stay as written (`TERMINAL_KEYS`),
+since every terminal there opens on them.
 So on Linux Ctrl+K searches, Ctrl+L goes to the main message and Ctrl+Plus, Ctrl+Minus and Ctrl+0 change the size, while the message box's Mac-style Control keys (Ctrl+U, Ctrl+K, Ctrl+W, Ctrl+Y and Ctrl+P) have no key; ↑ still brings back the last message.
 A ⌥⌘ arrow has no key there either: Ctrl+Alt and an arrow switches workspaces on Linux desktops such as GNOME, Xfce and Cinnamon and turns the screen with some Windows graphics drivers (`DESKTOP_ARROW_CHORDS`), so `views.left` and `views.right` are reached by name and by the view switch, and a recording refuses those chords.
 `catalogKeys(id, system)` is a command's own keys on a system and `catalogBindings(system)` the catalog's; `DEFAULT_BINDINGS` is the Mac's.
@@ -525,6 +533,10 @@ The main process's own commands, the size keys, are never refused by the page.
   as that item does,
   and opens Subscriptions so each row says how its check ended (`docs/model-lists.md`,
   "Checking one account now").
+- `terminal.open`, Open terminal, brings the last terminal back, or lists where one can open, with the keyboard in it; `terminal.new`, New terminal, lists the places every time.
+  In the list ↑ and ↓ move, Return opens and Esc goes back to the terminal behind it (`docs/terminals.md`, "Your own terminals").
+- `terminal.end`, End this terminal, ends the one shown, and asks in its line first while a command runs, with focus on Keep it open.
+- `terminal.send-selection`, Send selection to first mate, attaches the selected lines to the message and puts the keyboard there.
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
 - `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings and while there is only one project.
 - `project-focus.clear`, Show all projects, lets the window's project focus go; it refuses while every project is shown.
@@ -616,12 +628,13 @@ A panel's page counts an ask for focus it was born with as an earlier one, never
 
 ## In a terminal
 
-A terminal in a card (`docs/terminals.md`) gives its shell every key but the window's own, and never holds the keyboard:
+A terminal (`docs/terminals.md`), a step's or the person's own, gives its shell every key but the window's own, and never holds the keyboard:
 
 - F6 and ⇧F6 leave it as they leave any part; Esc and Tab go to the shell.
 - On a Mac the ⌘ keys stay the window's, ⌘C and ⌘V included, and every Control key goes to the shell.
 - On Linux and Windows Ctrl with a letter goes to the shell.
-  The window's own Ctrl keys take Shift as well, as terminals there do: Ctrl+Shift+C copies, Ctrl+Shift+V pastes and Ctrl+Shift+K searches commands.
+  The window's own Ctrl keys take Shift as well, as terminals there do: Ctrl+Shift+C copies, Ctrl+Shift+V pastes, Ctrl+Shift+K searches commands and Ctrl+Shift+F finds in the terminal's lines.
+- ⌃` and ⇧⌃` stay the window's on every system: Open terminal puts the view away, and New terminal lists the places.
 - Dictation does not type into it.
 
 The main process hears window keys before the page, so the terminal tells it when it takes and gives up the keyboard (`typesInTerminal`); a page that loads anew starts with none.
@@ -881,6 +894,7 @@ It takes focus only if the captain began no other press since the pointing: a cl
 A card that took focus in the middle of that press would turn away the click it ends in, such as one on the next Tasks row, because a frame's click counts only while its frame holds focus (INF-551).
 The window counts each press as it begins, a pointer going down or a key that is not a held key repeating, on its own page and inside every frame, whose bridge says so (`pressed`; `src/renderer/src/app/presses.ts`).
 So the card still comes forward and shows, and focus stays where the captain's press put it.
+The person's own terminals keep the same rule, whatever brings one up (`docs/terminals.md`, "Your own terminals").
 A frame's notice reaches the window in the order the frame sent it, but the frame's process can send it late, after the window has read the task pointed at and drawn its card (INF-1146).
 A pointing from a panel therefore asks that panel's frame to answer (`hearFrameOut`, `FrameController.heard`), and the card decides on focus once every frame asked has answered, while it is still the card shown for that pointing.
 A press can also begin in the frame that holds focus after that frame answered and just before the card takes focus, and its notice then arrives after the card took it (INF-8505).
@@ -997,6 +1011,7 @@ One finding runs at a time, in whichever entry the stage shows: a card, a past c
 - ⌘F, or Find in this card, the first row of the head's ⋯ menu between Point at and Maximize, opens a find field in the head in place of the meta line, the task's key and the model chip, so nothing under the head moves (`CardFindField.tsx`).
   Focus goes into the field with its words selected; ⌘F while it is open selects them again.
 - Matching starts as the person types and ignores case, accents and curly quotes, reads a Greek final sigma (ς) as σ, since a capital Σ alone lowercases to σ, and reads a run of spaces, in the words and in what was typed, as the one space a page draws (`findMatches` in `src/shared/cardFind.ts`); the field counts "2 of 7" in reading order, title, body, facts strip and thread, or says there are no matches.
+- In the terminals view it looks through the shell's kept lines instead, and selects the current match (`findInTerminal`, `src/renderer/src/terminals/terminalFind.ts`).
 - What is read is the words shown: prose, code, tables, a figure's labels, a folded section's summary and its words while it is closed; never a script, a style, a field's value, a picture's description or words hidden on their own (`visibility`, `display: none`, `hidden`), which no opening shows.
 - Enter or ⌘G goes to the next match and Shift+Enter or ⇧⌘G to the previous one, round past either end; the current match comes into the part of each scroller holding it that a person reads, clear of what an outer box or the window cuts off, and a closed folded section that holds it opens and stays open.
 - Vim and tmux search as Vim does (INF-8998's plan): / on the shown card opens the field, Enter leaves it for the card, whole and ringed and never one of its buttons, with the field, its words and every match still there, and n and ⇧N go to the next and the previous match while not typing, beside ⌘G and ⇧⌘G; ⌘F or / goes back to the field.
@@ -1213,7 +1228,15 @@ Each preset is the catalog's keys with the commands it changes replaced (`preset
   Since Ctrl+F moves right and Ctrl+G cancels there, Find in this card is Alt+S, Emacs's search prefix, and F3 and Shift+F3 go to the next and the previous match.
   Anywhere, Alt+X searches commands, Ctrl+G cancels, which leaves a message too, Ctrl+N, Ctrl+P, Ctrl+F and Ctrl+B move, a message's cursor included, Alt+V pages up, Ctrl+S finds a task and Ctrl+Tab steps through a card's tabs; in a message Ctrl+K deletes to the end of the line and Alt+Y puts it back; while not typing, < and >, and Ctrl+H with b or n, do what they do on a Mac.
   So Ctrl+K no longer searches commands and Ctrl+B no longer opens the task board there, which Ctrl+X Ctrl+B does (the captain's picks on INF-3547's later piece 5), and Ctrl+S no longer saves the picture viewer's picture there, which Ctrl+X Ctrl+S, Emacs's own save, does; every other Linux key stays.
-- VS Code holds no plain key: ⇧⌘P and F1 search commands, ⌘P finds a task, ⌘K starts a second key (⌘K ⌘S Keyboard settings, ⌘K Z maximize, ⌘K W put aside, ⌘K ⌘ and an arrow the part that way), ⌃` shows the crewmate, ⌃R the project focus, ⌃Tab a card's tabs and F7 the next revised part.
+- VS Code holds no plain key:
+  ⇧⌘P and F1 search commands,
+  ⌘P finds a task,
+  ⌘K starts a second key (⌘K ⌘S Keyboard settings,
+  ⌘K Z maximize,
+  ⌘K W put aside,
+  ⌘K ⌃` the crewmate, ⌘K ⌘ and an arrow the part that way), ⌃` opens the terminal as in every preset,
+  ⌃R the project focus,
+  ⌃Tab a card's tabs and F7 the next revised part.
 - tmux is Vim's keys, as tmux borrows Vim's to move inside content, and tmux's prefix layer, which works anywhere, in the middle of a sentence too: the prefix, ⌃B, then : for command search, ? for Keyboard settings, s for the project focus, w or f for Find a task, n and p for the next and the previous card, o for the next part and an arrow for the part that way, z to maximize a card, d to put it aside and [ for the card cursor (`TMUX_LAYER`, while `g c` keeps Go to the card's body); a session is a project, a window a card and a pane a part of the window.
   Vim's keys that start with the prefix are left out, so with ⌃B Vim's ⌃B page up is gone on a Mac, and on a Ctrl system Open task board's Ctrl+B (Vim's ⌘B there), leaving it g b while not typing (`tmuxKeys`).
   A command lists Vim's own keys first, then the layer's, then the catalog's keys or a panel's suggested key Vim keeps, so a hint names a key of the preset's own: Find a task lists the layer's keys before the Tasks panel's ⇧⌘F.
@@ -1519,6 +1542,13 @@ and its rules are in `docs/live-voice/mute-key.md`.
   `tests/e2e/keyboard-presets.spec.ts`: one journey per preset, each driven by its own keys - Vim chosen on a new profile with no Legacy, Emacs on a Mac, VS Code, Tmux driven by its prefix mid-sentence with its prefix moved in the Prefix row and Reset, and an updated profile on Legacy with its changed key - each picked in the Preset row, keeping its changes across another pick, and Reset all keys returning to it.
   `tests/e2e/keyboard-settings.spec.ts`: opening Keyboard settings from command search, recording a key, a refused key, a key moved from another command, a two-key shortcut, and a restart that keeps them all in the window, the hints and the app menu until Reset all keys.
   `tests/e2e/row-press-card-appears.spec.ts`: a decision a Tasks row pointed at appears without taking the focus a press begun since holds in the Tasks panel, also when the window hears of that press only after the card took focus, and that press's click opens the next row's record.
+  `tests/e2e/open-terminal.spec.ts`:
+  a terminal opened by its key at the lit place,
+  hidden and brought back,
+  a second as a tab,
+  End's question kept by Escape,
+  lines sent from command search,
+  and one opened from its computer's row in Devices.
   `tests/e2e/terminal-here.spec.ts`: a step run in its card by keys alone, its prompt answered there, F6 out of the terminal, and Close terminal.
   `tests/e2e/whats-new.spec.ts`: Show what's new from command search and the Help menu, bringing an open release note to the front and a closed one back read-only, from Settings and the first mate, by a key recorded for it, and refused before any note.
   `tests/e2e/task-board.spec.ts`: Open task board from the Tasks header in both states and by ⌘B, one board on a repeat, the arrows through every lane, Enter to a record, the board kept while it pages, the selected tile as the turn's hint, Find on task board and Show dropped tasks from command search, Esc in its order, and a fresh board after Hide.
