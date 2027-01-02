@@ -175,6 +175,7 @@
   "commandMoveUpWords": "mũi tên, lên, trước",
   "commandNoScreenHelp": "Để khởi động thuyền phó của bạn ở đây mà không có cửa sổ, hãy xem các lệnh:",
   "commandNoticeCopy": "Sao chép chi tiết",
+  "commandNoticeInstalling": "Infinitary đang cài đặt bản cập nhật. Ứng dụng sẽ tự mở khi cập nhật xong.",
   "commandNoticeMacLogUnreadable": "Thuyền phó của bạn không thể khởi chạy. Tài khoản này không thể đọc nhật ký macOS để xem lý do.",
   "commandNoticeMacNeverRan": "macOS đã được yêu cầu khởi chạy thuyền phó của bạn nhưng chưa bao giờ chạy. Hãy khởi chạy tại đây để chạy trong cửa sổ này.",
   "commandNoticeMacReason": "macOS không thể khởi chạy thuyền phó của bạn: {reason}",

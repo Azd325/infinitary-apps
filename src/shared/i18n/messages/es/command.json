@@ -175,6 +175,7 @@
   "commandMoveUpWords": "flecha, arriba, anterior",
   "commandNoScreenHelp": "Para iniciar aquí tu primer oficial sin ventana, consulta los comandos:",
   "commandNoticeCopy": "Copiar detalles",
+  "commandNoticeInstalling": "Infinitary está instalando una actualización. Se abrirá solo cuando termine.",
   "commandNoticeMacLogUnreadable": "Tu primer oficial no pudo iniciarse. Esta cuenta no puede leer el registro de macOS que podría explicar por qué.",
   "commandNoticeMacNeverRan": "Se pidió a macOS que iniciara a tu primer oficial, pero nunca lo ejecutó. Inícialo aquí para ejecutarlo en esta ventana.",
   "commandNoticeMacReason": "macOS no pudo iniciar a tu primer oficial: {reason}",

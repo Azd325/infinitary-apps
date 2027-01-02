@@ -16,6 +16,7 @@ The title at `--text-md`, weight 500, `--fg-1`: "Infinitary stopped", or "Infini
 Under it one line at `--text-sm` / `--fg-2` saying what happened and what the window does about it.
 While whatever started the command at boot is expected to start it again, the line ends "This window waits for it." and there is no way to start it here.
 Once nothing will start it again, or nothing did in time, the line ends "Start it here to carry on in this window." beside a command, and says Start it here starts it again beside the program the window started.
+While a Windows PC installs an update, the title is "Infinitary is updating" and the line says Infinitary is installing an update and opens by itself once the update is done, however the command ended; Quit is the only button.
 The line names how the command ended only as far as its own record says: stopped, ended for its update, could not start, or "stopped without saying why" when it left no record.
 Where it recorded why it could not start, the line gives that reason, while its entry tries again and once nothing does.
 A command that runs and does not answer says so, "running but not answering", and offers to wait for it or start it here, which stops that command first.

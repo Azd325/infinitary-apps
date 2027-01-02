@@ -730,10 +730,13 @@ test("the Windows hand-over does nothing for an update let go, keeps a copy stil
   // The file that says an update is still wanted, which stands unless a step lets its update go.
   const wanted = join(root, "update.wanted");
   writeFileSync(wanted, "");
-  const handOver = (values: Omit<Parameters<typeof windowsHandOverScript>[0], "wanted">) =>
+  const handOver = (values: Omit<Parameters<typeof windowsHandOverScript>[0], "wanted" | "hold">) =>
     start([
       "-EncodedCommand",
-      Buffer.from(windowsHandOverScript({ wanted, ...values }), "utf16le").toString("base64"),
+      Buffer.from(
+        windowsHandOverScript({ wanted, hold: join(root, "update.installing"), ...values }),
+        "utf16le",
+      ).toString("base64"),
     ]);
   // The app the hand-over waits for, already ended.
   const endedApp = async () => {

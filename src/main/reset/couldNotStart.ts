@@ -23,13 +23,15 @@ import { resetWithoutFirstMate } from "./withoutFirstMate";
 export function couldNotStartYet(input: {
   place: ResetPlace;
   hidden: boolean;
+  /** Ends this start with why, when the screen itself could not be shown. */
+  failed: (error: unknown) => Promise<void>;
   /** Starts the app again and quits this one. */
   restart: () => Promise<void>;
 }): boolean {
   const { dataDir } = input.place;
   const earlier = earlierStartAttempts(dataDir);
   if (earlier >= START_ATTEMPTS_SHOWN) {
-    void showCouldNotStart({
+    showCouldNotStart({
       dataDir,
       hidden: input.hidden,
       restart: input.restart,
@@ -38,7 +40,7 @@ export function couldNotStartYet(input: {
         questionConfirms: true,
         restart: input.restart,
       }),
-    });
+    }).catch(input.failed);
     return true;
   }
   noteStartAttempt(dataDir, earlier);

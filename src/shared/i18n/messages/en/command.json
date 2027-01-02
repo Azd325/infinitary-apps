@@ -175,6 +175,7 @@
   "commandMoveUpWords": "arrow, up, previous",
   "commandNoScreenHelp": "To start your first mate here with no window, see the commands:",
   "commandNoticeCopy": "Copy details",
+  "commandNoticeInstalling": "Infinitary is installing an update. It opens by itself once the update is done.",
   "commandNoticeMacLogUnreadable": "Your first mate could not start. This account cannot read the macOS log that may say why.",
   "commandNoticeMacNeverRan": "macOS was asked to start your first mate and never ran it. Start it here to run it in this window.",
   "commandNoticeMacReason": "macOS could not start your first mate: {reason}",

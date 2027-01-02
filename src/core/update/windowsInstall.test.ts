@@ -17,6 +17,7 @@ import {
   windowsHandOverProblem,
   windowsHandOverScript,
 } from "./windowsInstall";
+import { handOverHold } from "./windowsInstalling";
 
 // INF-4258, as INF-5230's plan re-scoped INF-4243's piece 7: a Windows copy
 // downloads its channel's installer, refuses a SHA-256 mismatch, saves the
@@ -125,6 +126,7 @@ describe("the in-app Windows update", () => {
       windowsHandOverScript({
         pid: 4242,
         wanted: f.wanted[0] as string,
+        hold: handOverHold(f.dataRoot),
         installer: join(updatesIn(f.dataRoot), f.name),
         executable: EXECUTABLE,
         resultFile: join(f.dataRoot, WINDOWS_HAND_OVER_RESULT),
@@ -155,6 +157,7 @@ describe("the in-app Windows update", () => {
       windowsHandOverScript({
         pid: 4242,
         wanted: f.wanted[0] as string,
+        hold: handOverHold(f.dataRoot),
         installer: join(updatesIn(f.dataRoot), f.name),
         executable: EXECUTABLE,
         dataDir: openedOn,
@@ -188,6 +191,7 @@ describe("the in-app Windows update", () => {
       windowsHandOverScript({
         pid: 4242,
         wanted: f.wanted[0] as string,
+        hold: handOverHold(f.dataRoot),
         installer: join(updatesIn(f.dataRoot), f.name),
         executable: EXECUTABLE,
         resultFile: join(f.dataRoot, WINDOWS_HAND_OVER_RESULT),
@@ -312,6 +316,7 @@ describe("the in-app Windows update", () => {
       windowsHandOverScript({
         pid: 4242,
         wanted: f.wanted[0] as string,
+        hold: handOverHold(f.dataRoot),
         installer: join(updatesIn(f.dataRoot), f.name),
         executable: EXECUTABLE,
         resultFile: join(f.dataRoot, WINDOWS_HAND_OVER_RESULT),

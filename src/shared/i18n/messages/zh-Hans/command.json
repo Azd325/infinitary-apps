@@ -175,6 +175,7 @@
   "commandMoveUpWords": "方向键, 上, 上一个",
   "commandNoScreenHelp": "要在这里无窗口启动你的大副，请查看这些命令：",
   "commandNoticeCopy": "复制详情",
+  "commandNoticeInstalling": "Infinitary 正在安装更新。更新完成后会自动打开。",
   "commandNoticeMacLogUnreadable": "无法启动你的大副。此账户无法读取可能说明原因的 macOS 日志。",
   "commandNoticeMacNeverRan": "已请求 macOS 启动你的大副，但它从未运行。在这里开始它，即可在此窗口中运行。",
   "commandNoticeMacReason": "macOS 无法启动你的大副：{reason}",

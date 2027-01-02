@@ -175,6 +175,7 @@
   "commandMoveUpWords": "seta, cima, anterior",
   "commandNoScreenHelp": "Para iniciar aqui seu imediato sem janela, veja os comandos:",
   "commandNoticeCopy": "Copiar detalhes",
+  "commandNoticeInstalling": "O Infinitary está instalando uma atualização. Ele abre sozinho quando a atualização terminar.",
   "commandNoticeMacLogUnreadable": "Seu imediato não conseguiu iniciar. Esta conta não pode ler o registro do macOS que pode explicar por quê.",
   "commandNoticeMacNeverRan": "O macOS foi solicitado a iniciar seu imediato, mas nunca o executou. Inicie-o aqui para executá-lo nesta janela.",
   "commandNoticeMacReason": "O macOS não conseguiu iniciar seu imediato: {reason}",

@@ -54,6 +54,7 @@ async function mainChunks(): Promise<Rollup.OutputChunk[]> {
       ssr: true,
       rollupOptions: {
         input: {
+          start: resolve(repo, "src/main/start.ts"),
           index: resolve(repo, "src/main/index.ts"),
           app: resolve(repo, "src/main/app.ts"),
         },
@@ -68,6 +69,28 @@ async function mainChunks(): Promise<Rollup.OutputChunk[]> {
     },
   })) as Rollup.RollupOutput;
   return output.output.filter((item): item is Rollup.OutputChunk => item.type === "chunk");
+}
+
+let chunksOnce: ReturnType<typeof mainChunks> | undefined;
+/** One build, which both tests read. */
+const builtChunks = () => (chunksOnce ??= mainChunks());
+
+/** Every package the chunks the given chunk loads before any dynamic import name, Node's own modules left out. */
+function staticPackages(chunks: Rollup.OutputChunk[], entry: Rollup.OutputChunk): string[] {
+  const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+  const seen = new Set<string>();
+  const packages = new Set<string>();
+  const visit = (chunk: Rollup.OutputChunk) => {
+    if (seen.has(chunk.fileName)) return;
+    seen.add(chunk.fileName);
+    for (const name of chunk.imports) {
+      const next = byName.get(name);
+      if (next) visit(next);
+      else if (!builtins.has(name)) packages.add(name);
+    }
+  };
+  visit(entry);
+  return [...packages].sort();
 }
 
 /** Every module in the chunks the given chunks load before any dynamic import: themselves and their static imports, all the way down. */
@@ -92,7 +115,7 @@ function staticModules(
 }
 
 test("the window's main process loads none of the core's start until the core starts", async () => {
-  const chunks = await mainChunks();
+  const chunks = await builtChunks();
   const facade = (path: string) =>
     chunks.find((chunk) => chunk.facadeModuleId === resolve(repo, path));
   // A start evaluates the main entry's static chunks, then src/main/app.ts's.
@@ -115,4 +138,23 @@ test("the window's main process loads none of the core's start until the core st
   expect(app.dynamicImports).toContain(core.fileName);
   const started = staticModules(chunks, core);
   expect(CORE_ROOTS.filter((root) => !started.has(root))).toEqual([]);
+});
+
+/**
+ * Outside issue #3936: a copy opened while a Windows installer still writes it finds out from the
+ * entry alone, and says so with words the app's one archive holds: a package kept beside that
+ * archive, as koffi's native code is, may not be written yet.
+ */
+test("the entry reaches no package before it knows whether the app is still being installed", async () => {
+  const chunks = await builtChunks();
+  const holding = (path: string) =>
+    chunks.find((chunk) => chunk.moduleIds.includes(resolve(repo, path)));
+  const start = holding("src/main/start.ts");
+  const notice = holding("src/main/installingNotice.ts");
+  expect(start?.isEntry).toBe(true);
+  if (!start || !notice) throw new Error("The entry or its notice is no chunk of the build.");
+  expect(staticPackages(chunks, start)).toEqual([]);
+  expect(staticModules(chunks, start).has("src/main/index.ts")).toBe(false);
+  // zod is plain JavaScript, inside the archive.
+  expect(staticPackages(chunks, notice)).toEqual(["zod"]);
 });

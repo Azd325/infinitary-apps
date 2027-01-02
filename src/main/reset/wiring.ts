@@ -56,10 +56,15 @@ export function resetsFor(input: {
   const watch = resetWatch(input.dataDir);
   return {
     /** Shows Infinitary could not start instead of this start, answering true (./couldNotStart.ts). */
-    couldNotStart: (hidden: boolean, window: () => Buffer | undefined): boolean =>
+    couldNotStart: (
+      hidden: boolean,
+      window: () => Buffer | undefined,
+      failed: (error: unknown) => Promise<void>,
+    ): boolean =>
       input.countsStarts &&
       couldNotStartYet({
         hidden,
+        failed,
         restart,
         place: {
           ...spot,
@@ -70,6 +75,11 @@ export function resetsFor(input: {
     started: () => {
       if (input.countsStarts) clearStartAttempts(input.dataDir);
     },
+    /**
+     * The first mate of the command this window opened beside welcomed it: that start counted
+     * nothing itself, and the count an earlier start of this window's own left goes.
+     */
+    welcomed: () => clearStartAttempts(input.dataDir),
     /**
      * Quits at a startup question the person answered Quit (Linux git or
      * sandbox, Windows Git setup): no start failed, so the count goes too.

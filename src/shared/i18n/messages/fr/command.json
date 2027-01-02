@@ -175,6 +175,7 @@
   "commandMoveUpWords": "flèche, haut, précédent",
   "commandNoScreenHelp": "Pour lancer ici votre second sans fenêtre, consultez les commandes :",
   "commandNoticeCopy": "Copier les détails",
+  "commandNoticeInstalling": "Infinitary installe une mise à jour. L’application s’ouvrira d’elle-même une fois la mise à jour terminée.",
   "commandNoticeMacLogUnreadable": "Votre second n’a pas pu démarrer. Ce compte ne peut pas lire le journal macOS qui pourrait en indiquer la raison.",
   "commandNoticeMacNeverRan": "macOS a été invité à démarrer votre second, mais ne l’a jamais lancé. Démarrez-le ici pour le lancer dans cette fenêtre.",
   "commandNoticeMacReason": "macOS n’a pas pu démarrer votre second : {reason}",

@@ -175,6 +175,7 @@
   "commandMoveUpWords": "화살표, 위, 이전",
   "commandNoScreenHelp": "여기서 창 없이 일등항해사를 시작하려면 명령 목록을 확인하세요:",
   "commandNoticeCopy": "세부 정보 복사",
+  "commandNoticeInstalling": "Infinitary가 업데이트를 설치하고 있어요. 업데이트가 끝나면 저절로 열려요.",
   "commandNoticeMacLogUnreadable": "일등항해사를 시작하지 못했어요. 이 계정은 이유가 있을 수 있는 macOS 로그를 읽을 수 없어요.",
   "commandNoticeMacNeverRan": "macOS에 일등항해사 시작을 요청했지만 한 번도 실행되지 않았어요. 여기서 시작하면 이 창에서 실행해요.",
   "commandNoticeMacReason": "macOS가 일등항해사를 시작하지 못했어요: {reason}",

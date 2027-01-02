@@ -968,6 +968,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
 export const FREEZE_JOURNEY = {
   paths: [
     "src/core/freeze/",
+    "src/main/start.ts",
     "src/main/index.ts",
     "src/main/app.ts",
     "src/main/mainWindow.ts",

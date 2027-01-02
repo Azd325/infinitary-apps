@@ -175,6 +175,7 @@
   "commandMoveUpWords": "šipka, nahoru, předchozí",
   "commandNoScreenHelp": "Chcete-li tu spustit svého prvního důstojníka bez okna, podívejte se na příkazy:",
   "commandNoticeCopy": "Zkopírovat podrobnosti",
+  "commandNoticeInstalling": "Infinitary instaluje aktualizaci. Po jejím dokončení se samo otevře.",
   "commandNoticeMacLogUnreadable": "Váš první důstojník se nemohl spustit. Tento účet nemůže číst log macOS, který by mohl uvádět důvod.",
   "commandNoticeMacNeverRan": "macOS byl požádán o spuštění vašeho prvního důstojníka, ale nikdy ho nespustil. Spusťte ho tady a poběží v tomto okně.",
   "commandNoticeMacReason": "macOS nemohl spustit vašeho prvního důstojníka: {reason}",
