@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "clarify-call-attachment-counts",
+      "reason": "Clarifies the internal card documentation without changing the app or what a call reads."
+    }
+  ]
+}
