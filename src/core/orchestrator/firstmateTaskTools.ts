@@ -1045,6 +1045,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           ...given,
           holds: input.holds,
           until: input.until,
+          ...(cited.heardAt === undefined ? {} : { heardAt: cited.heardAt }),
         });
         if (declared.ok) {
           tookEffect(record.id, `Recorded your override on ${record.key}: ${record.title}`);

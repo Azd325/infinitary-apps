@@ -214,6 +214,7 @@
   "taskNoteSameFiles": "{head} a les mêmes fichiers que {reviewed} : la revue et la preuve de cette version le couvrent.",
   "taskNoteStepPutOff": "Vous avez reporté cette étape avec « Pas maintenant ». {back}.",
   "taskNoteStepPutOffNothing": "Vous avez reporté cette étape avec « Pas maintenant ». Rien n'est prévu pour ramener sa carte ; « Afficher la carte » dans cette tâche la réaffiche.",
+  "taskOverrideCrewStopped": "Vos mots ne lèvent plus {holds} sur cette tâche : {why}.",
   "taskOverrideDirectionGone": "Votre consigne d:{direction} n’est plus en vigueur : elle ne lève plus {holds} sur cette tâche.",
   "taskOverrideDirectionPaused": "Votre consigne d:{direction} est en pause ou n’a pas été confirmée par votre clic : elle ne lève plus {holds} sur cette tâche.",
   "taskOverrideDirectionRevised": "Votre consigne d:{direction} a une nouvelle révision : elle ne lève plus {holds} sur cette tâche.",

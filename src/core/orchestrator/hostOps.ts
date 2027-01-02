@@ -53,6 +53,7 @@ import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
 import type { DirectionCards } from "./directionCards";
 import { stallCardId } from "./idleLadder";
+import { crewStopReason } from "./mergeAuthorization";
 import { folderGone, folderGoneText } from "./missingFolder";
 import { awaitsGo } from "./readyGo";
 import { crewRefusedOf } from "./refusedAccounts";
@@ -908,6 +909,12 @@ export class HostOps {
    * review's stop moves the change it reads and stops its running turn, as
    * any move to the backlog does; the task's own crewmate declares its stop
    * in its report, so its turn ends with that report and is left to end.
+   *
+   * Unlike a move by the captain or the first mate (`moveToBacklog`), a stop
+   * says the change is not ready, so every merge approval given before it ends
+   * as it is recorded (`KeptApproval.endForCrewStop`): the stopping turn's end
+   * would otherwise merge it. That holds for a task already in the backlog too,
+   * whose approval that earlier move kept.
    */
   crewStop(taskId: string, stop: CrewStop): { ok: boolean; text: string } {
     const record = this.core.options.tasks.get(taskId);
@@ -919,12 +926,16 @@ export class HostOps {
       stop,
     });
     if (!result.ok) return result;
-    if (!result.changed)
+    const merge = this.stopMerge(taskId, stop);
+    if (!result.changed) {
+      // i18n-exempt: the report tool's receipt, served only to the crewmate
+      const effect = merge ? "did not move it" : "changed nothing";
       return {
         ok: true,
         // i18n-exempt: the report tool's receipt, served only to the crewmate
-        text: `${key} already waits in the backlog, so the stop changed nothing: it waits for a start there.`,
+        text: `${key} already waits in the backlog, so the stop ${effect}: it waits for a start there.${merge ? ` ${merge}` : ""}`,
       };
+    }
     // What an earlier send let through waits for the start too, as a move to the backlog's interrupt does.
     this.core.facts.revokeSends(record.id);
     this.core.ladder.withdrawStallCard(taskId);
@@ -944,8 +955,46 @@ export class HostOps {
     return {
       ok: true,
       // i18n-exempt: the report tool's receipt, served only to the crewmate
-      text: `${key} moved to the backlog with your stop. It goes to no review and hears no review handoff until a recorded start: the captain's Start, or the first mate's start citing the captain's words or the reason that cleared.`,
+      text: `${key} moved to the backlog with your stop. It goes to no review and hears no review handoff until a recorded start: the captain's Start, or the first mate's start citing the captain's words or the reason that cleared.${merge ? ` ${merge}` : ""}`,
     };
+  }
+
+  /** End what may still merge a task its crew stopped; what the crewmate is told of it, if anything. */
+  private stopMerge(taskId: string, stop: CrewStop): string | undefined {
+    const { approvals, locks } = this.core.settling;
+    const words = this.core.overrides.endForCrewStop(taskId, stop);
+    const { ended, sent } = approvals.endForCrewStop(taskId, stop);
+    // A merge clicked during the turn waits for its end, which the stop does not let it reach.
+    // One past that wait and not sent yet stops at its last look (`SettleService.mergeBoundary`).
+    const calledOff =
+      locks.cancelWait(
+        taskId,
+        // i18n-exempt: part of the refusal a merge tool answers, whose card line is `crewStopReason`
+        stop.by === "review" ? "its review stopped it" : "its crewmate stopped it",
+        crewStopReason(stop),
+      ) || locks.mergeUnsent(taskId);
+    const { tasks } = this.core.options;
+    const holds = (!ended && calledOff) || tasks.get(taskId)?.delivery?.mergeStop?.holds;
+    tasks.delivery.recordChangeEvidence(taskId, {
+      mergeStop: { by: stop.by, at: this.core.now(), ...(holds ? { holds } : {}) },
+    });
+    const told: string[] = [];
+    if (ended || calledOff)
+      told.push(
+        // i18n-exempt: the report tool's receipt, served only to the crewmate
+        `The stop ${ended ? "ended the merge approval it had" : "called off the merge that had not gone out yet"}: nothing merges, even once it starts again, until the captain clicks Merge on its merge card. After the start, put its merge card up again if none is open.`,
+      );
+    if (words)
+      told.push(
+        // i18n-exempt: the report tool's receipt, served only to the crewmate
+        "The captain's earlier words no longer let it merge without asking first: only words they give after the stop do.",
+      );
+    if (sent)
+      told.push(
+        // i18n-exempt: the report tool's receipt, served only to the crewmate
+        "A merge of it had already gone to the project's host before the stop and may still go in: the stop cannot call it back, so read the pull request before you count on it waiting.",
+      );
+    return told.length > 0 ? told.join(" ") : undefined;
   }
 
   /** A started task with no crewmate and no saved conversation, which a Start opens a new one for. */

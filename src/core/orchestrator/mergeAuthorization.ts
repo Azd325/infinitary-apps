@@ -16,6 +16,7 @@ import { isHostAssessment } from "@shared/planCritique";
 import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, ownsBatches, type RepoDelivery } from "@shared/repos";
 import { mergeQuestionDecides } from "@shared/taskPolicies";
+import type { CrewStop } from "@shared/tasks";
 import { appTool, seatTool } from "../axi/appToolWords";
 import { standing } from "../batches/line";
 import { type ForgeRepo, forgeLocationOf } from "../forge";
@@ -677,14 +678,24 @@ export function endedAuthorization(
   };
 }
 
+/** Why a stop the crew declared ended a yes to merge, in a line's words. */
+export function crewStopReason(stop: Pick<CrewStop, "by">): SaidPart {
+  return saidPart(
+    stop.by === "review" ? "recordNoteMergeWhyReviewStopped" : "recordNoteMergeWhyCrewmateStopped",
+  );
+}
+
 /**
  * The approval ended in a way that holds the task's merge for the captain
- * (FI3-304 section 2): he withdrew it, it was interrupted, his newer guidance
- * changed the work, or a repair changed it on a task the captain decides
- * (`changedWorkDecider`). Project autonomy does not reach past that
+ * (FI3-304 section 2): he withdrew it, it was interrupted, its crew stopped
+ * the task, his newer guidance changed the work, or a repair changed it on a
+ * task the captain decides (`changedWorkDecider`). A merge the app keeps no
+ * approval for, called off by such a stop, holds the same way
+ * (`TaskDelivery.mergeStop`). Project autonomy does not reach past that
  * hold - only a new click does.
  */
 export function mergeHold(delivery: TaskDelivery | null | undefined): string | undefined {
+  if (delivery?.mergeStop?.holds) return englishOf(crewStopReason(delivery.mergeStop));
   const authorization = delivery?.mergeAuthorization;
   if (!authorization?.holds) return undefined;
   if (authorization.status !== "revoked" && authorization.status !== "invalidated")

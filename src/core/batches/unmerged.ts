@@ -24,6 +24,10 @@ export type BatchUnmerged = {
   readiness: ForgeReadiness;
 };
 
+/** Whether the open batch's merge went to the host at its version: in its merge queue, or sent and not confirmed. */
+export const mergeUnderWay = (open: OpenBatch | undefined): boolean =>
+  !!open && (open.queued === open.head || open.unconfirmed?.head === open.head);
+
 /**
  * The open batch's wait once its owner should hear it: its checks passed at its version with
  * nothing holding it `BATCH_UNMERGED_WAKE_MS` ago or more. A batch waiting on a member's
@@ -36,8 +40,7 @@ export function unmergedWait(
 ): Pick<BatchUnmerged, "waitedMs" | "tries" | "said"> | undefined {
   const merging = mergingAt(open);
   if (!open || !merging) return undefined;
-  if (open.waits?.length || open.queued === open.head || open.unconfirmed?.head === open.head)
-    return undefined;
+  if (open.waits?.length || mergeUnderWay(open)) return undefined;
   const waitedMs = now - merging.since;
   if (waitedMs < BATCH_UNMERGED_WAKE_MS) return undefined;
   return { waitedMs, tries: merging.tries ?? 0, ...(merging.said ? { said: merging.said } : {}) };

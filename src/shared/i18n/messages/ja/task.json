@@ -176,6 +176,7 @@
   "taskNoteSameFiles": "{head} は {reviewed} と同じファイルなので、そこでのレビューと証明がこのバージョンにも適用されます。",
   "taskNoteStepPutOff": "「今はしない」でこのステップを後回しにしました。{back}。",
   "taskNoteStepPutOffNothing": "「今はしない」でこのステップを後回しにしました。カードを戻す設定はありません。このタスクの「カードを表示」で再表示できます。",
+  "taskOverrideCrewStopped": "{why}。そのため、あなたの言葉はこのタスクで{holds}の保留を越えられなくなりました。",
   "taskOverrideDirectionGone": "あなたの方針 d:{direction} は有効でなくなったため、このタスクで{holds}の保留を越えられなくなりました。",
   "taskOverrideDirectionPaused": "あなたの方針 d:{direction} は一時停止中か、あなたのクリックで確認されていないため、このタスクで{holds}の保留を越えられなくなりました。",
   "taskOverrideDirectionRevised": "あなたの方針 d:{direction} が改訂されたため、このタスクで{holds}の保留を越えられなくなりました。",

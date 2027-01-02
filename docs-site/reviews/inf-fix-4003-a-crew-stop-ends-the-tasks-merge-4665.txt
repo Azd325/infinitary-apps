@@ -1,0 +1,11 @@
+reviewed ar/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed de/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed es/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed fr/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed ja/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed ko/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed pt-br/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed ru/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed vi/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed zh-hans/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed zh-hant/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a

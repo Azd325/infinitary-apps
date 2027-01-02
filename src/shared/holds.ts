@@ -319,6 +319,12 @@ export type HoldOverride = {
    * on an override saved before it was kept.
    */
   card?: string;
+  /**
+   * When the captain gave the words, which recording them, or recording them again, never moves:
+   * a stop the crew declared after this ends their pass on asking first. Absent where their
+   * source kept no time, which `at` then gives.
+   */
+  heardAt?: number;
   at: number;
 };
 
@@ -471,6 +477,12 @@ export function directionOverrideEndedWords(
 ): string {
   // i18n-exempt: served to a crewmate, never shown to a person
   return `The captain's direction d:${override.direction.id} was revised or retired, so the standing override on this task that cited it ended: ${holdNames(override.holds)} hold again, and its words no longer stand in for your consent asks.`;
+}
+
+/** What a crewmate is served when a stop its crew declared ends the captain's words on asking first. */
+export function crewStopOverrideEndedWords(override: Pick<HoldOverride, "holds">): string {
+  // i18n-exempt: served to a crewmate, never shown to a person
+  return `The stop declared on this task ended what the captain's words had passed on it: ${holdNames(override.holds)} holds again, so its merge waits for the captain's click on its merge card, or for words they give after the stop.`;
 }
 
 /** What a crewmate is served when the captain takes his override back (INF-1216). */

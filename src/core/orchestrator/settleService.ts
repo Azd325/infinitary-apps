@@ -177,6 +177,9 @@ export class SettleService {
     return (head?: string, mark?: boolean): LastLookRefusal | undefined => {
       const record = this.host.tasks.get(taskId);
       if (!record || TaskService.isClosed(record)) return MERGE_HOLD_REFUSAL.closed;
+      // A stop its crew declared since this merge was asked for ends that yes, the captain's too.
+      if (record.delivery?.mergeStop?.at !== initial?.delivery?.mergeStop?.at)
+        return MERGE_HOLD_REFUSAL.crewStopped;
       if (
         click &&
         record.delivery?.completionOffers?.some(
@@ -1335,6 +1338,12 @@ export class SettleService {
     // before the first await, and retain it until the close is recorded and
     // answered; the working copy goes behind that (`TaskClosing.putAway`).
     const lease = this.locks.claim(taskId, mode);
+    const asked = this.host.tasks.get(taskId);
+    const stopped = asked?.delivery?.mergeStop;
+    if (asked && stopped?.holds && clickedByCaptain(asked, actor))
+      this.host.tasks.delivery.recordChangeEvidence(taskId, {
+        mergeStop: { by: stopped.by, at: stopped.at },
+      });
     const boundary = this.mergeBoundary(
       lease,
       taskId,
@@ -1370,7 +1379,7 @@ export class SettleService {
             return {
               ok: false,
               text: `Cannot ${mode} task ${taskId}: ${waited.cancelled} while it waited for its crewmate's turn to end.`,
-              ...reasonOf(saidPart("settleHoldMergeWayChanged")),
+              ...reasonOf(waited.reason),
             };
           // The app's own merge waits out a direction's first read here too: refused for it, a
           // merge resumed after a restart would have no card left to go on from.

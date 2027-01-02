@@ -400,7 +400,7 @@ function nextMoveTail(facts: NextMoveFacts): string {
 /** What a crew stop holds and the only starts it takes, for each wake that meets one. */
 function crewStopRule(stop: CrewStop): string {
   // i18n-exempt: served to the first mate's model, never shown to a person
-  return `It waits until ${stop.until}. While it waits nothing returns to review and no review handoff reaches it. Start it with ${seatTool("update_task")} start_now only on the captain's words to start it (from naming where they are, or this turn's) or once what it waits for has cleared (reason naming what cleared)`;
+  return `It waits until ${stop.until}. While it waits nothing returns to review and no review handoff reaches it. Any merge approval given before the stop has ended, and a start brings none back. Start it with ${seatTool("update_task")} start_now only on the captain's words to start it (from naming where they are, or this turn's) or once what it waits for has cleared (reason naming what cleared)`;
 }
 
 /**

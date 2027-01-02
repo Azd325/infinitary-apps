@@ -113,6 +113,7 @@ The board never merges anything: a merge happens only on the task's merge card.
 A crewmate can stop its own task when the project's instructions, a check or your words say to pause before its review goes on.
 The task goes back to the backlog, and its status names who stopped it and why.
 Nothing goes back to review until you press **Start**, or your first mate starts it on your words or once what it waited for has cleared.
+The stop also ends any merge approval given before it, so nothing merges until you click Merge again; a merge already sent to your project's host may still go in.
 Its **Activity** says who started it again and on what.
 
 ## A task's card

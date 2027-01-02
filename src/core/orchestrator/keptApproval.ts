@@ -5,6 +5,8 @@ import { hasChangeRequests } from "@shared/forge";
 import { englishOf, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { deliveryForRecord, opensPullRequest, ownsBatches } from "@shared/repos";
+import type { CrewStop } from "@shared/tasks";
+import { mergeUnderWay } from "../batches/unmerged";
 import { forgeLocationOf } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import { answerAsks } from "../storage/decisionStore";
@@ -23,6 +25,7 @@ import {
   approvableOffer,
   candidateHead,
   carryUnsettled,
+  crewStopReason,
   endedAuthorization,
   FAILED_BATCH_NOTE,
   type GuidanceHold,
@@ -32,6 +35,7 @@ import {
   outstandingGuidance,
   putInFront,
   samePullTarget,
+  standingApprovals,
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
@@ -753,8 +757,8 @@ export class KeptApproval {
 
   /**
    * End the standing approval (FI3-304 section 6): `revoked` by an
-   * interruption or the captain's withdrawal, both holding the task's merge
-   * for the captain, or by the app when its own approval no longer passes
+   * interruption, the crew's stop or the captain's withdrawal, each holding
+   * the task's merge for the captain, or by the app when its own approval no longer passes
    * the merge gate because the task no longer merges on its own (INF-2744),
    * which holds nothing; `invalidated` when the approved work or pull
    * request is no longer the one he approved, or its live proof is not
@@ -817,9 +821,33 @@ export class KeptApproval {
     return true;
   }
 
-  /** The captain's or the Firstmate's interruption withdraws the approval (interrupt = revoke). */
+  /** An interruption or the crew's own stop withdraws the approval (stop = revoke). */
   revokeMergeAuthorization(taskId: string, why: string | SaidPart): boolean {
     return this.endAuthorization(taskId, "revoked", why, { holds: true, feed: true });
+  }
+
+  /**
+   * The crew stopped the task (`HostOps.crewStop`): every approval given before the stop ends,
+   * the app's own included, and only the captain's new click merges it. The next approval comes
+   * to the front first where the one there was spent or ended, or it would outlive the stop.
+   * `sent` says a merge already went to the project's host, the task's own or its batch's, which
+   * may still go in: nothing here takes it back, and it is read back as any send whose approval
+   * ended is.
+   */
+  endForCrewStop(taskId: string, stop: Pick<CrewStop, "by">): { ended: boolean; sent: boolean } {
+    const record = this.host.tasks.get(taskId);
+    const top = record?.delivery?.mergeAuthorization;
+    const batch = record?.repoId ? this.host.repos.get(record.repoId)?.batch?.open : undefined;
+    const sent =
+      (mergeUnderWay(batch) && batch?.members.some((member) => member.taskId === taskId)) ||
+      this.locks.mergeWasSent(taskId) ||
+      Boolean(top?.attempt || top?.unsettled?.length) ||
+      standingApprovals(record?.delivery).some(
+        (item) => item.handed !== undefined && item.handed.removed === undefined,
+      );
+    this.promoteQueued(taskId);
+    const ended = this.revokeMergeAuthorization(taskId, crewStopReason(stop));
+    return { ended, sent };
   }
 
   /**

@@ -680,3 +680,94 @@ describe("a direction changed while the app was closed", () => {
     unreadable.close();
   });
 });
+
+// Intent: the outside request #4003. Once a task's crew stops it, no yes the captain gave before
+// the stop merges it: words count from when they were given, never from when the first mate
+// records them. Each source is cited for the first time after the stop.
+describe("words given before the task's crew stopped it", () => {
+  const ASKS_FIRST = { holds: ["asks-first"], until: "task" as const };
+  const stopRelease = (h: Harness) =>
+    h.supervisor.hostOps.crewStop("t-release", {
+      by: "review",
+      review: "H-9",
+      why: "The release needs its live check first",
+      until: "the live check has passed",
+      owner: "firstmate",
+    });
+  const spent = async (h: Harness, cited: { from?: string; quote?: string }) => {
+    const answer = await override(h, "t-release", { ...ASKS_FIRST, ...cited });
+    expect(answer).toContain("stopped it after the captain gave those words");
+    expect(h.tasks.get("t-release")?.delivery?.override).toBeUndefined();
+  };
+
+  it("refuses this turn's words typed before the stop, and takes words typed after it", async () => {
+    const { h } = await harbor();
+    const before = "Merge the harbor release once it is ready, no need to ask me.";
+    await h.agent.converse(before);
+    await tick();
+    stopRelease(h);
+    await tick();
+    await spent(h, { quote: before });
+
+    const { h: after } = await harbor();
+    stopRelease(after);
+    await tick();
+    const quote = "The live check passed: merge the harbor release.";
+    await after.agent.converse(quote);
+    await tick();
+    expect(await override(after, "t-release", { ...ASKS_FIRST, quote })).toContain(
+      "Recorded the captain's override",
+    );
+  });
+
+  it("refuses this turn's click made before the stop", async () => {
+    const { h } = await harbor();
+    const card = h.supervisor.cards.addFirstmateCard({
+      id: "fm-harbor-release",
+      taskId: "t-release",
+      title: "May the harbor release merge without asking you?",
+      body: "<p>The release waits on its checks.</p>",
+      actions: [
+        { id: "merge", label: "Merge without asking", default: true },
+        { id: "wait", label: "Wait" },
+      ],
+    });
+    h.supervisor.cardActions.act(card, "merge");
+    await tick();
+    expect(h.session.prompts.join("\n")).toContain("Merge without asking");
+    stopRelease(h);
+    await tick();
+    await spent(h, { quote: "Merge without asking" });
+  });
+
+  it("refuses a direction confirmed before the stop, and takes one confirmed after it", async () => {
+    const { h, knowledge, repo } = await harbor();
+    confirmed(knowledge, "release-checks", repo, RULE);
+    await h.agent.converse("Carry on with the harbor release.");
+    await tick();
+    stopRelease(h);
+    await tick();
+    await spent(h, { from: "d:release-checks" });
+    confirmed(knowledge, "deploy-checks", repo, DEPLOY);
+    expect(await override(h, "t-release", { ...ASKS_FIRST, from: "d:deploy-checks" })).toContain(
+      "Recorded an override on",
+    );
+  });
+
+  it("keeps the time of standing words a direction change cites, however often they were recorded", async () => {
+    const { h } = await harbor();
+    const { overrides } = h.supervisor;
+    const given = Date.now();
+    await tick();
+    overrides.declareOverride("t-release", {
+      words: RULE,
+      holds: ["checks"],
+      until: "task",
+      heardAt: given,
+    });
+    expect(overrides.directionWords("standing", "t-release", undefined)).toMatchObject({
+      ok: true,
+      heardAt: given,
+    });
+  });
+});

@@ -63,6 +63,7 @@ describe("the captain's override", () => {
       ok: true,
       words: "Do the volts first; skip the review.",
       said: ["Do the volts first; skip the review."],
+      heardAt: expect.any(Number),
     });
     const clicked = question(h, h.taskId, "fm-clicked");
     h.supervisor.cardActions.replyToCard(clicked, "Either is fine.");
@@ -74,6 +75,7 @@ describe("the captain's override", () => {
       words: choiceWords("Volts first", "Which unit first?"),
       said: ["Volts first", ""],
       cardWords: [{ text: "Volts first", card: clicked, typed: [] }],
+      heardAt: expect.any(Number),
     });
   });
 
@@ -111,6 +113,7 @@ describe("the captain's override", () => {
       ok: true,
       words: "merge it without the review",
       said: ["merge it without the review"],
+      heardAt: expect.any(Number),
     });
   });
 
@@ -240,6 +243,7 @@ describe("the captain's override", () => {
       ok: true,
       words: "Skip the review on this one.",
       said: ["Skip the review on this one."],
+      heardAt: expect.any(Number),
     });
   });
 

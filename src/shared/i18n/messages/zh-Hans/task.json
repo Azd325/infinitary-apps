@@ -176,6 +176,7 @@
   "taskNoteSameFiles": "{head} 与 {reviewed} 文件相同，因此那里的审查和证明也涵盖它。",
   "taskNoteStepPutOff": "你用“暂不”推迟了此步骤。{back}。",
   "taskNoteStepPutOffNothing": "你用“暂不”推迟了此步骤。没有设置任何内容让卡片回来；在此任务上点“显示卡片”可再次显示。",
+  "taskOverrideCrewStopped": "你的话在这个任务上不再越过{holds}的暂缓：{why}。",
   "taskOverrideDirectionGone": "你的指引 d:{direction} 已不再有效，它在这个任务上不再越过{holds}的暂缓。",
   "taskOverrideDirectionPaused": "你的指引 d:{direction} 已暂停或没有经你点击确认，它在这个任务上不再越过{holds}的暂缓。",
   "taskOverrideDirectionRevised": "你的指引 d:{direction} 有了新的修订，它在这个任务上不再越过{holds}的暂缓。",

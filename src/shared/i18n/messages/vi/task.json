@@ -176,6 +176,7 @@
   "taskNoteSameFiles": "{head} có cùng các tệp với {reviewed}, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.",
   "taskNoteStepPutOff": "Bạn đã hoãn bước này bằng “Để sau”. {back}.",
   "taskNoteStepPutOffNothing": "Bạn đã hoãn bước này bằng “Để sau”. Chưa đặt gì để đưa thẻ trở lại; “Hiện thẻ” trong nhiệm vụ này sẽ hiện lại thẻ.",
+  "taskOverrideCrewStopped": "Lời của bạn không còn vượt qua {holds} trên tác vụ này: {why}.",
   "taskOverrideDirectionGone": "Chỉ dẫn d:{direction} của bạn không còn hiệu lực, nên nó ngừng vượt qua {holds} trên tác vụ này.",
   "taskOverrideDirectionPaused": "Chỉ dẫn d:{direction} của bạn đang tạm dừng hoặc chưa được bạn nhấp xác nhận, nên nó ngừng vượt qua {holds} trên tác vụ này.",
   "taskOverrideDirectionRevised": "Chỉ dẫn d:{direction} của bạn có phiên bản mới, nên nó ngừng vượt qua {holds} trên tác vụ này.",

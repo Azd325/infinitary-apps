@@ -1086,6 +1086,7 @@ export class CrewSupervisor {
       // Before any approval runs again, so a ban not read yet holds it.
       this.readDirectionsAhead();
       this.settling.settle.resumePendingSettles();
+      this.overrides.resumeCrewStops();
       this.settling.kept.resumeMergeAuthorizations();
       // A direction revised or retired while the app was closed ends the
       // override that cited it now.

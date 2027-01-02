@@ -145,6 +145,7 @@ describe("the checks exception on a batch branch", () => {
       words,
       said: [words],
       cardWords: [{ text: words, card: CARD, typed: [] }],
+      heardAt: expect.any(Number),
     });
     expect(alreadyAllowed(h.at.tasks, record, MOVED).override).toBeUndefined();
     expect(keptYeses(h.at.tasks, record, MOVED).some((yes) => yes.card === "standing")).toBe(false);

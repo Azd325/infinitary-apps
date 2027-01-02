@@ -1578,7 +1578,10 @@ A failed batch still needs a repair.
   the captain's choice in INF-2114,
   and so does the task record's Switch now,
   which stops the turn only to switch models and carry the work on ([the task record](task-record.md),
-  "Switching a started task to another model")) or the captain's own words through `update_task withdraw_merge`,
+  "Switching a started task to another model");
+  a stop its crewmate or its review declares ends it as the stop is recorded,
+  for a task already in the backlog too ([the task board](task-board.md),
+  "A stop the crew declared")) or the captain's own words through `update_task withdraw_merge`,
   or by the app when its own approval no longer passes the merge gate because the task no longer merges on its own (`KeptMerge.runFront`);
   invalidated by changed work,
   a closed or swapped pull request,
@@ -1775,6 +1778,16 @@ The crewmate judges first whether the captain's reply, click or Crewmate tab lin
 A crewmate never records one itself: its refusal tells it to report the captain's words.
 The first mate judges which holds the words pass and may record them before any refusal names a hold, when the captain's words grant ahead, such as "keep going and don't ask me again on this task".
 Only the captain's words take it back; stopping a crewmate leaves it standing.
+A stop the crew declares on the task ends its pass on `asks-first` as the stop is recorded and leaves its other holds passed (`CaptainOverrides.endForCrewStop`,
+[the task board](task-board.md),
+"A stop the crew declared").
+Recording the same words again does not bring it back:
+an override naming `asks-first` is refused when the words it rests on,
+this turn's or those `from` cites,
+were given at or before the task's newest such stop (`TaskDelivery.mergeStop`,
+`HoldOverride.heardAt`).
+Several messages answered together count from the earliest,
+and a direction counts from the captain's click on its words ([when a yes was given](saved-data/direction-words-time.md)).
 An override that names a fixed limit, or a soft hold with its own way, is refused whole before consent is read: nothing is recorded, and the refusal ends with each such hold's own sentence (`overrideRefusal`).
 Empty `holds` takes it back, and a new declaration replaces the old one.
 The row is a `note` event on the timeline with one feed line, quoting the captain's words and naming the holds and how long; a new event kind would be a contract major.

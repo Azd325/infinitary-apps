@@ -333,6 +333,7 @@ export const MERGE_HOLD_REFUSAL = {
   scheduled: "the task is waiting for its scheduled continuation",
   reviewQuestions: "the review's open ",
   closed: "the task closed",
+  crewStopped: "its crew stopped it, so only the captain's new click merges it",
   settingsChanged: "its policies changed; recheck the current requirements before trying again",
   destinationChanged: "the requested destination does not match its current delivery policy",
   crewmateWorking: "its crewmate is still working",
@@ -382,6 +383,10 @@ const MERGE_HOLD_RULES: readonly FixedRule[] = [
   {
     test: opensWith(MERGE_HOLD_REFUSAL.reviewQuestions),
     line: saidPart("settleHoldReviewQuestions"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.crewStopped),
+    line: saidPart("settleHoldApprovalEnded"),
   },
   {
     test: (error) => error.replace(/\.$/, "") === MERGE_HOLD_REFUSAL.closed,
