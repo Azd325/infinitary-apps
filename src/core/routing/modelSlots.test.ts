@@ -8,6 +8,7 @@ import {
 import type { ModelsCatalogView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
+import { resolveModel } from "../orchestrator/firstmateModelPick";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { type AccountModels, ModelSlots, NEW_MARK_MS } from "./modelSlots";
@@ -1292,33 +1293,69 @@ describe("Mistral's starting levels", () => {
 });
 
 describe("Mistral's listing for a route written in models.json (issue #692)", () => {
+  // A hand-written route: an id outside the managed catalog, one inside it.
   const route: AccountModels["models"] = [
+    { provider: "mistral", id: "my-own-mistral-model" },
     { provider: "mistral", id: "mistral-large-2512" },
-    { provider: "mistral", id: "mistral-large-4" },
   ];
   const viaCodex: AccountModels = { ...codex, models: [...codex.models, ...route] };
+  const managed: AccountModels = {
+    accountId: "acct-mistral",
+    accountLabel: "key",
+    providerId: "mistral",
+    models: [{ provider: "mistral", id: "mistral-large-4" }],
+  };
+  const ids = (slots: ModelSlots) => slots.listedOf(route).map((model) => model.id);
 
-  it("lists and names every model of the route while no Mistral account serves it", () => {
-    const { slots } = build([viaCodex]);
-    expect(slots.listedOf(route).map((model) => model.id)).toEqual(route.map((m) => m.id));
-    const view = slots.view();
-    expect(view.models.filter((row) => row.provider === "mistral")).toHaveLength(2);
-    expect(view.byName.filter((row) => row.provider === "mistral")).toHaveLength(0);
+  it("lists every model of the route that no Mistral account serves", () => {
+    for (const accounts of [[viaCodex], [viaCodex, managed]]) {
+      const { slots } = build(accounts);
+      expect(ids(slots)).toEqual(["my-own-mistral-model", "mistral-large-2512"]);
+      const view = slots.view();
+      expect(view.models.filter((row) => row.provider === "mistral").map((row) => row.id)).toEqual(
+        expect.arrayContaining(["my-own-mistral-model", "mistral-large-2512"]),
+      );
+      expect(view.byName.filter((row) => row.provider === "mistral")).toEqual([]);
+    }
   });
 
-  it("gives a route-only install a first mate model", () => {
-    const { slots } = build([{ ...viaCodex, models: route }]);
-    expect(slots.listedOf(route)).toHaveLength(2);
-  });
-
-  it("lists Mistral by its own rule once an account serves it", () => {
-    const account: AccountModels = {
-      accountId: "acct-mistral",
-      accountLabel: "key",
-      providerId: "mistral",
-      models: route,
+  it("applies the lean rule only to what a Mistral account serves", () => {
+    const serving: AccountModels = {
+      ...managed,
+      models: [...managed.models, { provider: "mistral", id: "mistral-large-2512" }],
     };
-    const { slots } = build([viaCodex, account]);
-    expect(slots.listedOf(route).map((model) => model.id)).toEqual(["mistral-large-4"]);
+    const { slots } = build([viaCodex, serving]);
+    expect(ids(slots)).toEqual(["my-own-mistral-model"]);
+    const view = slots.view();
+    expect(view.byName.map((row) => row.id)).toContain("mistral-large-2512");
+  });
+
+  it("gives an install with only the route, with no account rows, a first mate model", () => {
+    const { slots, settings } = build([]);
+    const available = route;
+    const picked = resolveModel(
+      {
+        availableModels: () => available,
+        listedModels: () => slots.listedOf(available),
+        slotsOf: (model: { provider: string; id: string }) => slots.slotsOf(model),
+        quotaModels: () => undefined,
+        settings,
+      } as unknown as Parameters<typeof resolveModel>[0],
+      undefined,
+    );
+    expect(picked?.provider).toBe("mistral");
+  });
+
+  it("places no level on a route a remote Mistral account does not serve", () => {
+    const small = { provider: "mistral", id: "mistral-small-2603" };
+    const { slots } = build([{ ...viaCodex, models: [...viaCodex.models, small] }, managed]);
+    slots.reconcile();
+    expect(slots.slotsOf(small)).toEqual([]);
+    slots.reset();
+    expect(slots.slotsOf(small)).toEqual([]);
+    expect(slots.slotsOf({ provider: "mistral", id: "mistral-large-4" })).toEqual([
+      "high",
+      "medium",
+    ]);
   });
 });

@@ -197,11 +197,13 @@ export class ModelSlots {
     // runtime also serves the person's models.json providers, which are not
     // the account's.
     const hadHistory = new Set(state.seen.map((key) => parseOfferingKey(key).provider));
-    const starters = this.starterOf();
+    const accounts = this.options.accounts();
+    const served = mistralServedKeys(accounts);
+    const starters = this.starterOf(served);
     // An earlier version recorded a Mistral route no account served as seen
     // with no level. The first Mistral account places those once: only while
     // no Mistral model holds a level and the person has set none.
-    const accounted = this.servesMistral();
+    const accounted = accounts.some((row) => row.providerId === MISTRAL_PROVIDER_ID);
     const lateMistral =
       accounted &&
       !state.own &&
@@ -209,13 +211,13 @@ export class ModelSlots {
         (key) => parseOfferingKey(key).provider === MISTRAL_PROVIDER_ID,
       );
 
-    for (const account of this.options.accounts()) {
+    for (const account of accounts) {
       const announce = this.options.canAnnounce?.(account.accountId) ?? true;
-      const listed = announce ? this.listedKeysOf([account]) : new Set<string>();
+      const listed = announce ? this.listedKeysOf([account], state, served) : new Set<string>();
       for (const model of account.models) {
         const key = offeringKey(model);
-        // A Mistral route no account serves is no offering yet.
-        if (model.provider === MISTRAL_PROVIDER_ID && !accounted) continue;
+        // A Mistral route no Mistral account serves is no offering yet.
+        if (model.provider === MISTRAL_PROVIDER_ID && !served.has(key)) continue;
         if (seen.has(key)) {
           const late =
             lateMistral && model.provider === MISTRAL_PROVIDER_ID
@@ -312,7 +314,7 @@ export class ModelSlots {
   /** The rungs that stand in for levels nobody set: the starter map, the listed models, then every signed-in one. */
   private fallback(available: PiModelRef[]): RoutableLevels {
     const approved = new Set(allStarterKeys());
-    const starters = this.starterOf();
+    const starters = this.starterOf(mistralServedKeys(this.options.accounts()));
     const defaults = available.flatMap((model) => {
       const key = offeringKey(model);
       if (!approved.has(key)) return [];
@@ -348,18 +350,21 @@ export class ModelSlots {
   /**
    * `available` narrowed to what is listed (docs/model-lists.md). A model
    * from a provider the listing does not track - the user's own models.json
-   * providers - is always listed, and so is a Mistral model while no Mistral
-   * account serves it: then it can only be the person's own route.
+   * providers - is always listed, and so is a Mistral model no Mistral
+   * account serves: it can only be the person's own route.
    */
   listedOf<T extends PiModelRef>(available: readonly T[]): T[] {
-    const listed = this.listedKeysOf(this.options.accounts());
-    const accounted = this.servesMistral();
-    return available.filter(
-      (model) =>
-        listed.has(offeringKey(model)) ||
+    const accounts = this.options.accounts();
+    const served = mistralServedKeys(accounts);
+    const listed = this.listedKeysOf(accounts, this.read(), served);
+    return available.filter((model) => {
+      const key = offeringKey(model);
+      return (
+        listed.has(key) ||
         !isTrackedProvider(model.provider) ||
-        (model.provider === MISTRAL_PROVIDER_ID && !accounted),
-    );
+        (model.provider === MISTRAL_PROVIDER_ID && !served.has(key))
+      );
+    });
   }
 
   /**
@@ -628,7 +633,7 @@ export class ModelSlots {
    */
   reset(providerId?: string): void {
     const state = this.read();
-    const starters = this.starterOf();
+    const starters = this.starterOf(mistralServedKeys(this.options.accounts()));
     for (const key of this.offeredKeys()) {
       const { provider, id } = parseOfferingKey(key);
       if (providerId && provider !== providerId) continue;
@@ -775,17 +780,17 @@ export class ModelSlots {
   private listedKeysOf(
     accounts: readonly AccountModels[],
     state: ModelSlotsState = this.read(),
+    served: ReadonlySet<string> = mistralServedKeys(accounts),
   ): Set<string> {
     const kept = this.keptKeys(state);
     const listed = new Set<string>();
     for (const account of accounts) {
       for (const key of listedKeysIn(account.models, kept)) listed.add(key);
     }
-    if (!this.servesMistral()) {
-      for (const account of accounts) {
-        for (const model of account.models) {
-          if (model.provider === MISTRAL_PROVIDER_ID) listed.add(offeringKey(model));
-        }
+    for (const account of accounts) {
+      for (const model of account.models) {
+        const key = offeringKey(model);
+        if (model.provider === MISTRAL_PROVIDER_ID && !served.has(key)) listed.add(key);
       }
     }
     return listed;
@@ -843,19 +848,18 @@ export class ModelSlots {
     return keys;
   }
 
-  private servesMistral(): boolean {
-    return this.options.accounts().some((row) => row.providerId === MISTRAL_PROVIDER_ID);
-  }
-
   /**
    * The starter map, except that a Mistral model starts at a level only
    * where a Mistral account serves it: a route the person wrote in models.json
    * has no account to budget or pause, so it is never placed for them.
    */
-  private starterOf(): (provider: string, id: string) => readonly Slot[] {
-    const accounted = this.servesMistral();
+  private starterOf(
+    served: ReadonlySet<string>,
+  ): (provider: string, id: string) => readonly Slot[] {
     return (provider, id) =>
-      provider === MISTRAL_PROVIDER_ID && !accounted ? [] : starterSlots(provider, id);
+      provider === MISTRAL_PROVIDER_ID && !served.has(offeringKey({ provider, id }))
+        ? []
+        : starterSlots(provider, id);
   }
 
   private offeredKeys(): Set<string> {
@@ -920,6 +924,16 @@ function dropMark(state: ModelSlotsState, key: string): void {
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index]);
+}
+
+/** The Mistral models a Mistral account serves: the only ones the lean list and the levels govern. */
+function mistralServedKeys(accounts: readonly AccountModels[]): Set<string> {
+  const keys = new Set<string>();
+  for (const account of accounts) {
+    if (account.providerId !== MISTRAL_PROVIDER_ID) continue;
+    for (const model of account.models) keys.add(offeringKey(model));
+  }
+  return keys;
 }
 
 function listedKeysIn(models: readonly PiModelRef[], kept: ReadonlySet<string>): Set<string> {

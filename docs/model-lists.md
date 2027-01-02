@@ -39,7 +39,7 @@ Families are data, beside `STARTER_SLOTS` in `src/shared/modelSlots.ts`:
   - Kimi Code lists `k3` and `kimi-for-coding` only, its two starters (captain, 2026-10-19: "k3 high, kimi-for-coding medium only"); `k3-256k` and the highspeed row stay reachable by name.
   - OpenRouter's rows are its own `~vendor/family-latest` aliases for Infinitary's families.
   - A provider outside the table - the person's own `models.json` providers - lists everything.
-  - A Mistral model lists everything while no Mistral account serves it: then it can only come from the person's own `models.json` route.
+  - A Mistral model no Mistral account serves lists and stays by name: it can only come from the person's own route, a `models.json` entry or a Mistral key saved in the base sign-in file, never the computer's `MISTRAL_API_KEY` alone. A Mistral account's own models follow the rule above.
 - **"Newest"** is the version rule `newerId` routes by (the line is the id's prefix and suffix around the version).
   The probe digest shows every computed newest, so a misfire is visible.
 - **`HELD_BACK`** lists starter rows deliberately left a generation behind, each with the reason.
