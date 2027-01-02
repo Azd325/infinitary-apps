@@ -221,12 +221,15 @@ export function scratch() {
       sizeHeadroom = "",
       mainFiles = "",
       reuse = "",
+      saved,
     }: {
       origin?: string;
       serverUrl?: string;
       sizeHeadroom?: string;
       mainFiles?: string;
       reuse?: string;
+      /** A sign-in the checkout saved for `serverUrl`, as actions/checkout saves its own. */
+      saved?: string;
     } = {},
   ) => {
     // GitHub with no run naming any commit of the branch, unless the test gives its own.
@@ -236,6 +239,7 @@ export function scratch() {
     // The remote the step lists after the checkout fetched it, such as a
     // stand-in for GitHub's.
     if (origin) at("remote", "set-url", "origin", origin);
+    if (saved) at("config", `http.${serverUrl}/.extraheader`, `AUTHORIZATION: basic ${saved}`);
     const files = {
       GITHUB_ENV: join(dir, "github-env"),
       GITHUB_OUTPUT: join(dir, "github-output"),

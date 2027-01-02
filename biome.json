@@ -1143,6 +1143,7 @@
         "!tests/android-tools.test.ts",
         "!tests/batch-regenerate.test.ts",
         "!tests/stale-version.test.ts",
+        "!tests/stale-version-full-run.test.ts",
         "!tests/journey-groups.test.ts",
         "!tests/checks-mode.test.ts",
         "!tests/rebase-recheck.test.ts",

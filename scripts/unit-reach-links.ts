@@ -1517,6 +1517,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "tests/release-workflows-reused-check.test.ts",
     ],
   },
+  // The full Linux run's second try, whose test reads each action its steps name.
+  {
+    owns: (path) => /^\.github\/actions\/(?:write-stale-again|change-base)\//.test(path),
+    readers: ["tests/stale-version-full-run.test.ts"],
+  },
   {
     owns: (path) => path === ".github/workflows/phone.yml",
     readers: [

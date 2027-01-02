@@ -53,6 +53,22 @@ export function failedTestFiles(log) {
   return files;
 }
 
+/**
+ * How many of the unhandled errors Vitest's summary counts its log names no
+ * test file for, such as one from a worker that ended. No rerun of the files
+ * `failedTestFiles` names reaches such an error.
+ */
+export function unnamedErrors(log) {
+  let counted = 0;
+  let named = 0;
+  for (const raw of log.split("\n")) {
+    const line = raw.replace(LOG_PREFIX, "").replace(COLORS, "").trimEnd();
+    counted += Number(/^\s*Errors\s+(\d+) errors?$/.exec(line)?.[1] ?? 0);
+    if (UNHANDLED_IN.test(line)) named += 1;
+  }
+  return Math.max(0, counted - named);
+}
+
 const FAILED = ["failure", "timed_out", "cancelled"];
 
 /**

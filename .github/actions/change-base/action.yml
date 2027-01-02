@@ -13,6 +13,12 @@ inputs:
   reuse-request:
     description: Let a pushed job stand on a completed manual branch check for the same commit and scope
     default: "false"
+  version-only:
+    description: Set to true in a run that skips no step for a version, so this one only finds it and says nothing of which steps run
+    default: "false"
+  working-directory:
+    description: The checkout to read, when it is not the workspace
+    default: .
 outputs:
   scope:
     description: The base (and for the code checks, current main and size base) the check reads
@@ -28,11 +34,13 @@ runs:
   steps:
     - id: find
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
       env:
         FROM: ${{ inputs.from }}
         SIZE_HEADROOM: ${{ inputs.size-headroom }}
         MAIN_FILES: ${{ inputs.main-files }}
         REUSE_REQUEST: ${{ inputs.reuse-request }}
+        VERSION_ONLY: ${{ inputs.version-only }}
         EVENT: ${{ github.event_name }}
         BATCH_RUNS_TOKEN: ${{ github.token }}
         OWN_BRANCH: ${{ github.ref_name }}
@@ -55,11 +63,13 @@ runs:
           echo "::add-mask::$auth"
           # Runs one git command with the run's token, three tries at most. The
           # branch checkout saves no sign-in, and GitHub refuses some unsigned
-          # reads, so the token rides that command alone.
+          # reads, so the token rides that command alone. The empty value drops
+          # the sign-in actions/checkout saves, since GitHub refuses two.
           signed() {
+            header="http.${GITHUB_SERVER_URL:-https://github.com}/.extraheader"
             for try in 1 2 3; do
-              if GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL:-https://github.com}/.extraheader" \
-                GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" "$@"; then
+              if GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0="$header" GIT_CONFIG_VALUE_0= \
+                GIT_CONFIG_KEY_1="$header" GIT_CONFIG_VALUE_1="AUTHORIZATION: basic $auth" "$@"; then
                 return 0
               fi
               [ "$try" = 3 ] || sleep $((try * ${PRACTICE_LIST_PAUSE_SECONDS:-10}))
@@ -137,7 +147,9 @@ runs:
           # practice version was found through such a commit, so it never
           # skips a step. A read that fails runs every step too.
           others=$started_on
-          if [ -n "$others" ] || others=$(git rev-list "$base..HEAD" | python3 -I "$GITHUB_ACTION_PATH/other-branches.py"); then
+          if [ "$VERSION_ONLY" = true ]; then
+            echo "This branch is built on $kind."
+          elif [ -n "$others" ] || others=$(git rev-list "$base..HEAD" | python3 -I "$GITHUB_ACTION_PATH/other-branches.py"); then
             if [ -z "$others" ]; then
               in_batch=true
               echo "batch=$base" >> "$GITHUB_OUTPUT"
