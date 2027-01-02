@@ -15,6 +15,7 @@ import {
   backendForProvider,
   isOfferedProvider,
   isOneActiveProvider,
+  MISTRAL_PROVIDER_ID,
   PROVIDER_CATALOG,
   providerServesRole,
 } from "@shared/providers";
@@ -223,6 +224,18 @@ export class Flagship {
     return this.options.vault
       .list(modelProvider)
       .find((account) => this.onAllProjects(account.id) && this.heldByFact(account.id))?.id;
+  }
+
+  /**
+   * The account a model chosen now is saved with. Mistral keeps the
+   * connection admission read (`seatAccountFor`), so a pinned account limited
+   * to selected projects stays the seat's instead of a sibling taking it;
+   * every other provider takes its derived default.
+   */
+  admittedAccountFor(providerId: string): string | undefined {
+    return providerId === MISTRAL_PROVIDER_ID
+      ? this.seatAccountFor(providerId)
+      : this.deriveForProvider(providerId);
   }
 
   resolveAccountId(modelProvider: string | undefined): string | undefined {

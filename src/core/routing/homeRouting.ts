@@ -19,7 +19,12 @@ import type { QuotaService } from "../quota/quotaService";
 import type { DecisionStore } from "../storage/decisionStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { AccountSelector, AccountSelectorOptions } from "./accountRouter";
-import { computerBoardModels, computerServedSpeed, heldReadings } from "./computerPool";
+import {
+  computerBoardModels,
+  computerServedSpeed,
+  heldReadings,
+  managedMistralOn,
+} from "./computerPool";
 import { ModelSlots } from "./modelSlots";
 import type { PlacedWorkScores } from "./placedWork";
 import { PreferredSwitches } from "./preferredSwitches";
@@ -120,6 +125,7 @@ export function startHomeRouting(options: {
   const slots = new ModelSlots({
     settings,
     baseModels: () => auth.customProviderModels(),
+    managedElsewhere: () => managedMistralOn(computerSignIns.view?.() ?? []),
     speeds: () => {
       // Each computer's word is read, and narrowed, once for the whole board.
       const now = Date.now();

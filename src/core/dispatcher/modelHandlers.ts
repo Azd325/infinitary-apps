@@ -26,8 +26,10 @@ type ModelHandlers = {
  * (docs/model-lists.md). The core dispatcher validates requests and authority before these calls.
  */
 export function modelHandlers(services: CoreServices, emit: CoreEventSink): ModelHandlers {
-  // One admission rule for the first mate's lists and its save: the connection the seat binds opens the model.
+  // One admission rule for the first mate's lists and its save: a Mistral model needs a seat that
+  // can stand on Mistral and a connection that opens it, as Auto reads them.
   const openable = (model: { provider: string; id: string }) =>
+    (model.provider !== MISTRAL_PROVIDER_ID || services.flagship.servesFirstmate(model.provider)) &&
     services.slots.openableHere(model, services.flagship.seatAccountFor(model.provider));
   return {
     "inf:settings:firstmate-model:get": () => services.settings.getFirstmateModel(),

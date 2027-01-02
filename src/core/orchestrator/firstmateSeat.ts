@@ -829,7 +829,7 @@ export class FirstmateSeat {
    */
   async applyModelSetting(model: { provider: string; id: string } | null): Promise<void> {
     const flagship = this.options.flagship;
-    const accountId = model ? flagship?.deriveForProvider(model.provider) : undefined;
+    const accountId = model ? flagship?.admittedAccountFor(model.provider) : undefined;
     const seat = this.boundSeat;
     // A pick that takes the seat to another account or backend is a move:
     // the ledger says why, and the attachment that carries it out tells its
@@ -1561,6 +1561,19 @@ export class FirstmateSeat {
               this.options.openableModel?.(model) !== false,
           )
       : undefined;
+    // A model the connection cannot open is refused, never swapped for another.
+    if (
+      modelId &&
+      !named &&
+      this.options
+        .availableModels()
+        .some((held) => held.provider === providerId && held.id === modelId)
+    ) {
+      this.raiseTurnFailureCard(
+        m.accountsMistralNotOpenable({ provider: this.providerNameOf(providerId) }),
+      );
+      return;
+    }
     const model = named
       ? { provider: named.provider, id: named.id }
       : deriveModelForProvider(this.options, providerId);
@@ -1577,7 +1590,7 @@ export class FirstmateSeat {
       fromAccount !== undefined &&
       flagship?.providerOf(fromAccount) === providerId &&
       flagship.isEligible(fromAccount);
-    const accountId = stays ? fromAccount : flagship?.deriveForProvider(providerId);
+    const accountId = stays ? fromAccount : flagship?.admittedAccountFor(providerId);
     const fromProvider =
       (fromAccount ? flagship?.providerOf(fromAccount) : undefined) ?? this.boundSeat?.provider;
     const pause = fromAccount ? flagship?.pause(fromAccount) : undefined;

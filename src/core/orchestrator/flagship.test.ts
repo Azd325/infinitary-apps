@@ -329,6 +329,26 @@ describe("Flagship", () => {
     expect(flagship(0).sibling("acct_a", "measured")).toBeUndefined();
   });
 
+  it("saves a Mistral choice on the pinned account the seat binds, never a sibling (issue #692)", () => {
+    const vault = {
+      ...vaultOf([
+        { id: "acct_pin", providerId: "mistral", label: "Pinned", enabled: true },
+        { id: "acct_all", providerId: "mistral", label: "Open", enabled: true },
+      ]),
+      limitedToSync: (accountId: string) => (accountId === "acct_pin" ? ["proj_work"] : undefined),
+    };
+    const flagship = new Flagship({
+      vault,
+      settings: settingsOf("acct_pin"),
+      quota: { latest: () => undefined },
+      baseRuntime,
+    });
+    expect(flagship.seatAccountFor("mistral")).toBe("acct_pin");
+    expect(flagship.admittedAccountFor("mistral")).toBe("acct_pin");
+    // Every other provider still takes its derived default.
+    expect(flagship.deriveForProvider("mistral")).toBe("acct_all");
+  });
+
   it("offers another provider for rung 2 only when one has measured headroom", () => {
     const flagship = new Flagship({
       vault: vaultOf([

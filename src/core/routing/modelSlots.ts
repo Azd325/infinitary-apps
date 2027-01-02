@@ -130,6 +130,8 @@ export type ModelSlotsOptions = {
   accounts: () => AccountModels[];
   /** The models the base runtime opens with no account: the person's own models.json and base sign-in routes. */
   baseModels?: () => readonly PiModelRef[];
+  /** The Mistral models a Mistral account on a computer that runs work serves, as that computer said, before the board drops a duplicate. */
+  managedElsewhere?: () => ReadonlySet<string>;
   quotaModels: () => ModelsCatalogView | undefined;
   /**
    * What the user named outside the slots - routing pins and the Firstmate
@@ -200,7 +202,7 @@ export class ModelSlots {
     // the account's.
     const hadHistory = new Set(state.seen.map((key) => parseOfferingKey(key).provider));
     const accounts = this.options.accounts();
-    const served = mistralServedKeys(accounts);
+    const served = this.seededKeys(accounts);
     const starters = this.starterOf(served);
     // An earlier version recorded a Mistral route no account served as seen
     // with no level. The first Mistral account places those once: only while
@@ -689,7 +691,7 @@ export class ModelSlots {
    */
   reset(providerId?: string): void {
     const state = this.read();
-    const starters = this.starterOf(mistralServedKeys(this.options.accounts()));
+    const starters = this.starterOf(this.seededKeys(this.options.accounts()));
     for (const key of this.offeredKeys()) {
       const { provider, id } = parseOfferingKey(key);
       if (providerId && provider !== providerId) continue;
@@ -889,6 +891,11 @@ export class ModelSlots {
     }
     for (const ref of this.options.kept?.() ?? []) kept.add(offeringKey(ref));
     return kept;
+  }
+
+  /** The Mistral models a starting level is placed for: any computer's Mistral account serves them. */
+  private seededKeys(accounts: readonly AccountModels[]): Set<string> {
+    return new Set([...mistralServedKeys(accounts), ...(this.options.managedElsewhere?.() ?? [])]);
   }
 
   /** The Mistral models this computer's own Mistral accounts serve. */

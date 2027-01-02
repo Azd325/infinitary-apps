@@ -252,7 +252,9 @@ export function computerPool(
   );
   const add = (provider: string, id: string, name = id) => {
     const key = `${provider}/${id}`;
-    if (seen.has(key) || !accounts.has(provider)) return;
+    // A Mistral model a serving account reports is a route every account there opens, so it
+    // stays in the pool when the Mistral account itself is left out by Use on.
+    if (seen.has(key) || (!accounts.has(provider) && provider !== MISTRAL_PROVIDER_ID)) return;
     seen.add(key);
     extra.push({ provider, id, name });
   };
@@ -371,6 +373,26 @@ export function withLeftOut<Pool extends ComputerPool>(
     if (whole?.managedMistral?.has(key)) managedMistral.add(key);
   }
   return { ...pool, leftOut, managedMistral };
+}
+
+/**
+ * The Mistral models an enabled Mistral account on a computer that runs work
+ * serves, read from what each computer says of its accounts before the board
+ * drops a model this Mac also offers: a starting level is placed for these.
+ */
+export function managedMistralOn(devices: readonly DeviceSignIns[]): Set<string> {
+  const keys = new Set<string>();
+  for (const device of devices) {
+    const signIns = device.signIns;
+    for (const row of signIns?.served ?? []) {
+      const account = signIns?.accounts.find((entry) => entry.id === row.accountId);
+      if (account?.providerId !== MISTRAL_PROVIDER_ID || !account.enabled || !account.connected)
+        continue;
+      for (const model of row.models)
+        if (model.provider === MISTRAL_PROVIDER_ID) keys.add(servedModelKey(model));
+    }
+  }
+  return keys;
 }
 
 /** Automatic placement never expands a sign-in into the home's provider catalog. */

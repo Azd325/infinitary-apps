@@ -7,14 +7,19 @@ import {
   STARTER_SLOTS,
 } from "@shared/modelSlots";
 import type { ModelsCatalogView } from "@shared/quota";
-import type { ComputerSignIns } from "@shared/signIns";
+import type { ComputerSignIns, DeviceSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
 import { choiceOver } from "../../../tests/helpers/accountSelectors";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { resolveModel } from "../orchestrator/firstmateModelPick";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
-import { actualComputerPool } from "./computerPool";
+import {
+  actualComputerPool,
+  computerBoardModels,
+  managedMistralOn,
+  withLeftOut,
+} from "./computerPool";
 import { type AccountModels, ModelSlots, NEW_MARK_MS } from "./modelSlots";
 
 function build(accounts: AccountModels[], catalog?: ModelsCatalogView) {
@@ -1403,6 +1408,91 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
       choice,
     );
     expect([...(pool?.managedMistral ?? [])]).toEqual(["mistral/mistral-small-2603"]);
+  });
+
+  const viewOf = (id: string, providerId: string, enabled = true): AccountView => ({
+    id,
+    providerId,
+    kind: "api_key",
+    label: id,
+    enabled,
+    connected: true,
+    pinned: false,
+    createdAt: 1,
+  });
+
+  it("keeps a shared route a work computer's other account reports when Use on leaves its Mistral account out (issue #692)", () => {
+    const signIns = (mistralEnabled: boolean): ComputerSignIns => ({
+      providers: [],
+      accounts: [viewOf("w-codex", "openai-codex"), viewOf("w-mistral", "mistral", mistralEnabled)],
+      quota: null,
+      served: [
+        { accountId: "w-codex", models: [{ provider: "mistral", id: own.id }] },
+        { accountId: "w-mistral", models: [{ provider: "mistral", id: small.id }] },
+      ],
+    });
+    const catalog = [
+      { provider: "mistral", id: small.id, name: "Small 4" },
+      { provider: "mistral", id: own.id, name: own.id },
+    ];
+    const whole = actualComputerPool(
+      "work",
+      signIns(true),
+      catalog,
+      0,
+      choiceOver("work", signIns(true), () => 0),
+    );
+    const task = actualComputerPool(
+      "work",
+      signIns(false),
+      catalog,
+      0,
+      choiceOver("work", signIns(false), () => 0),
+    );
+    const pool = withLeftOut(task as NonNullable<typeof task>, whole);
+    expect(pool.available.map((model) => model.id)).toEqual([own.id]);
+    expect(pool.leftOut?.map((model) => model.id)).toEqual([small.id]);
+    expect([...(pool.managedMistral ?? [])]).toEqual(["mistral/mistral-small-2603"]);
+  });
+
+  it("places a work account's starting level through the home board's own projection (issue #692)", () => {
+    const routeSmall = { ...codex, models: [...codex.models, small] };
+    const device: DeviceSignIns = {
+      deviceId: "work-1",
+      name: "work",
+      onThisMac: false,
+      reach: "in-reach",
+      asOf: 0,
+      signIns: {
+        providers: [],
+        accounts: [viewOf("w-mistral", "mistral")],
+        quota: null,
+        served: [{ accountId: "w-mistral", models: [{ provider: "mistral", id: small.id }] }],
+      },
+    } as DeviceSignIns;
+    const home = [routeSmall];
+    // The board drops the work row: this Mac's Codex account reports the same id.
+    expect(computerBoardModels([device], home)).toEqual([]);
+    const settings = new SettingsStore(openInMemoryDatabase());
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [...home, ...computerBoardModels([device], home)],
+      managedElsewhere: () => managedMistralOn([device]),
+      quotaModels: () => undefined,
+    });
+    const there = new Set(["mistral/mistral-small-2603"]);
+    slots.reconcile();
+    expect(slots.slotsOf(small, there)).toEqual(["low"]);
+    expect(slots.slotsOf(small)).toEqual([]);
+    slots.setSlotMembership("openai-codex/gpt-6-sol", "high", true);
+    expect(slots.slotsOf(small)).toEqual([]);
+    slots.reset();
+    expect(slots.slotsOf(small)).toEqual([]);
+    // A deliberate Simple choice for the home route is kept across an unrelated edit.
+    slots.setSlotMembership("mistral/mistral-small-2603", "low", false);
+    slots.setSlotMembership("mistral/mistral-small-2603", "low", true);
+    slots.setSlotMembership("openai-codex/gpt-6-sol", "medium", true);
+    expect(slots.slotsOf(small)).toEqual(["low"]);
   });
 
   it("keeps a work computer's seeded level off a home route of the same id, through any later edit (issue #692)", () => {
