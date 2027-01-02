@@ -195,7 +195,7 @@ export class Flagship {
   /**
    * Resolve the flagship at an attachment point: the persisted pin while it
    * is healthy, else a derived default (most headroom among the model
-   * provider's eligible accounts) persisted so it never silently changes.
+   * provider's eligible accounts, those that list a Mistral model first) persisted so it never silently changes.
    * No eligible account means the base runtime (custom providers, e2e) -
    * for a Pi provider. The binding names the seat backend that serves it:
    * a Claude account's is the machine's own login, which the app never
@@ -269,13 +269,15 @@ export class Flagship {
       return accountId;
     }
     const derived = this.deriveForProvider(modelProvider, modelId);
+    const { eligible, opening } = this.candidatesFor(modelProvider, modelId);
+    const narrowed = opening.length > 0 && opening.length < eligible.length;
     if (accountId !== undefined && accountId === derived) {
       this.options.settings.setFirstmateAccount(derived);
       this.record("derived", derived, [
         persisted && persisted !== derived
           ? `the pinned ${this.labelOf(persisted) ?? persisted} cannot serve ${modelProvider}`
           : `no account pinned for ${modelProvider}`,
-        `picked ${this.labelOf(derived) ?? derived}: most headroom among eligible accounts`,
+        `picked ${this.labelOf(derived) ?? derived}: most headroom among ${narrowed ? "the accounts that list the model" : "eligible accounts"}`,
       ]);
     } else if (persisted) {
       this.options.settings.setFirstmateAccount(null);
@@ -298,14 +300,19 @@ export class Flagship {
     return usedOn(this.options.vault.limitedToSync?.(accountId), null);
   }
 
-  /** The best eligible account of a provider on All projects, by headroom at pin time. */
-  deriveForProvider(providerId: string, modelId?: string, onlyOpening = false): string | undefined {
+  private candidatesFor(providerId: string, modelId?: string) {
     const eligible = this.options.vault
       .list(providerId)
       .filter((account) => this.isEligible(account.id) && this.onAllProjects(account.id));
-    // An account that lists the model comes first; with none, the seat stands where it did before.
     const opening = eligible.filter((account) => this.opensModel(providerId, modelId, account.id));
-    const candidates = opening.length > 0 || onlyOpening ? opening : eligible;
+    return { eligible, opening };
+  }
+
+  /** The best eligible account of a provider on All projects, by headroom at pin time. */
+  deriveForProvider(providerId: string, modelId?: string): string | undefined {
+    const { eligible, opening } = this.candidatesFor(providerId, modelId);
+    // An account that lists the model comes first; with none, the seat stands where it did before.
+    const candidates = opening.length > 0 ? opening : eligible;
     if (candidates.length === 0) return undefined;
     const measured = candidates
       .map((account) => ({ account, headroom: this.headroom(account.id) }))

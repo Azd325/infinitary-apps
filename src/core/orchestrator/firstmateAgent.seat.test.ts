@@ -1768,6 +1768,9 @@ describe("a fresh Mistral first mate choice uses the connection that admitted it
       expect.objectContaining({ accountId: "acct_c" }),
     ]);
     expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
+    expect(t.ledger.flatMap((entry) => entry.reasons)).toContain(
+      "picked acct_c: most headroom among the accounts that list the model",
+    );
   });
 
   it("moves to the sibling that lists the saved model, not the one with most headroom", async () => {

@@ -388,7 +388,7 @@ export class ModelSlots {
    * Whether the connection the first mate's seat binds on this computer can
    * open a model. Mistral is the one provider whose runtimes differ by
    * account: `boundAccount` is the account the seat binds for it (the
-   * pinned, or the one with most headroom; none binds the base runtime).
+   * one `Flagship.seatAccountFor` chooses; none binds the base runtime).
    * An account opens only its own catalog, and the base runtime opens a
    * model no Mistral account on this computer serves. Every other provider
    * opens as before.

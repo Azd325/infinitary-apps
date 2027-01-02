@@ -1051,8 +1051,8 @@ export class FirstmateSeat {
     const label = flagship.labelOf(accountId);
     // A removed account has no siblings of its own: the model's provider does.
     const provider = this.options.settings.getFirstmateModel()?.provider;
-    const derived =
-      !label && provider ? flagship.deriveForProvider(provider, undefined, true) : undefined;
+    const found = !label && provider ? flagship.deriveForProvider(provider) : undefined;
+    const derived = found && flagship.opensSavedModel(found) ? found : undefined;
     const sibling =
       flagship.sibling(accountId) ??
       (derived ? { id: derived, label: flagship.labelOf(derived) ?? derived } : undefined);
