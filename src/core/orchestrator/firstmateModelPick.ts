@@ -34,7 +34,9 @@ export function deriveModelForProvider(
   options: ModelPickOptions,
   providerId: string,
 ): ModelRef | undefined {
-  const available = options.availableModels().filter((model) => model.provider === providerId);
+  const available = options
+    .availableModels()
+    .filter((model) => model.provider === providerId && options.openableModel?.(model) !== false);
   if (available.length === 0) return undefined;
   return deriveFrom(options, available);
 }

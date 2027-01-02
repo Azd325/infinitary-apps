@@ -135,6 +135,13 @@ export const modelSlotsStateSchema = z.object({
    * and the starting levels stand in (docs/routing.md, "The fallback").
    */
   own: z.boolean().optional(),
+  /**
+   * Mistral offerings whose levels are the starting ones seeded for a managed
+   * account, not chosen by the person. A computer whose own Mistral account
+   * does not serve the model reads none of it; a person's choice or a level
+   * change drops the mark. Absent: none.
+   */
+  starting: z.array(z.string()).optional(),
 });
 export type ModelSlotsState = z.infer<typeof modelSlotsStateSchema>;
 
@@ -513,6 +520,8 @@ export const slotModelViewSchema = z.object({
   isNew: z.boolean().optional(),
   /** The computer the model runs on, when it is not this Mac's. */
   place: z.string().min(1).max(64).optional(),
+  /** False when the connection the first mate's seat binds cannot open the model; absent otherwise. The board still lists it. */
+  firstmateOpen: z.literal(false).optional(),
 });
 export type SlotModelView = z.infer<typeof slotModelViewSchema>;
 

@@ -364,10 +364,12 @@ export function withLeftOut<Pool extends ComputerPool>(
     (model) => !kept.has(`${model.provider}/${model.id}`),
   );
   if (leftOut.length === 0) return pool;
-  const managedMistral = new Set([
-    ...(pool.managedMistral ?? []),
-    ...(whole?.managedMistral ?? []),
-  ]);
+  // Only the ids Use on left out take their owner from the whole pool.
+  const managedMistral = new Set(pool.managedMistral ?? []);
+  for (const model of leftOut) {
+    const key = `${model.provider}/${model.id}`;
+    if (whole?.managedMistral?.has(key)) managedMistral.add(key);
+  }
   return { ...pool, leftOut, managedMistral };
 }
 

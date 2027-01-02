@@ -197,31 +197,42 @@ export class Flagship {
   }
 
   /**
-   * The account the seat would bind for a provider, read without pinning
-   * it: the pin while it is eligible, else the derived default. Undefined
-   * binds the base runtime.
+   * The account the seat binds for a provider, read without changing
+   * anything: the pin while it is eligible, else the derived default, else
+   * a pin or an All projects account a fact holds. Undefined binds the base
+   * runtime. `resolveAccountId` applies this decision; admission reads it.
    */
-  seatAccountFor(modelProvider: string): string | undefined {
-    const persisted = this.options.settings.getFirstmateAccount();
-    if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {
-      return persisted;
-    }
-    return isCustomApiProvider(modelProvider) ? undefined : this.deriveForProvider(modelProvider);
-  }
-
-  resolveAccountId(modelProvider: string | undefined): string | undefined {
+  seatAccountFor(modelProvider: string | undefined): string | undefined {
     const persisted = this.options.settings.getFirstmateAccount();
     if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {
       return persisted;
     }
     if (!modelProvider) return undefined;
     // A generated connection is never derived or cleared by availability.
-    // Its model/account choice is an explicit user placement, even while paused.
     if (isCustomApiProvider(modelProvider)) {
       return persisted && this.providerOf(persisted) === modelProvider ? persisted : undefined;
     }
     const derived = this.deriveForProvider(modelProvider);
-    if (derived) {
+    if (derived) return derived;
+    // A pin a fact pauses with nothing to replace it stays bound, and so
+    // does an All projects account paused by a fact: admission pauses the
+    // seat on it rather than the base runtime answering.
+    if (persisted && this.providerOf(persisted) === modelProvider && this.heldByFact(persisted)) {
+      return persisted;
+    }
+    return this.options.vault
+      .list(modelProvider)
+      .find((account) => this.onAllProjects(account.id) && this.heldByFact(account.id))?.id;
+  }
+
+  resolveAccountId(modelProvider: string | undefined): string | undefined {
+    const persisted = this.options.settings.getFirstmateAccount();
+    const accountId = this.seatAccountFor(modelProvider);
+    if (!modelProvider || isCustomApiProvider(modelProvider) || accountId === persisted) {
+      return accountId;
+    }
+    const derived = this.deriveForProvider(modelProvider);
+    if (accountId !== undefined && accountId === derived) {
       this.options.settings.setFirstmateAccount(derived);
       this.record("derived", derived, [
         persisted && persisted !== derived
@@ -230,24 +241,9 @@ export class Flagship {
         `picked ${this.labelOf(derived) ?? derived}: most headroom among eligible accounts`,
       ]);
     } else if (persisted) {
-      // A pin a fact pauses (a lost sign-in, a refusal, no client, a spent
-      // allowance) with nothing to replace it stays bound: admission pauses
-      // the seat on it and asks, rather than the seat answering on the base
-      // runtime as if nothing were wrong.
-      if (this.providerOf(persisted) === modelProvider && this.heldByFact(persisted)) {
-        return persisted;
-      }
       this.options.settings.setFirstmateAccount(null);
     }
-    // Nothing pinned can serve, but an account of the model's provider on
-    // All projects is paused by a fact: the seat stands on it the same way,
-    // unpinned.
-    return (
-      derived ??
-      this.options.vault
-        .list(modelProvider)
-        .find((account) => this.onAllProjects(account.id) && this.heldByFact(account.id))?.id
-    );
+    return accountId;
   }
 
   private heldByFact(accountId: string): boolean {

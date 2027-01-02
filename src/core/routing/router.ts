@@ -681,6 +681,7 @@ export class Router {
         ? this.withheldCause(
             input,
             options.pool ? (options.pool.withheld ?? []) : (this.options.withheldModels?.() ?? []),
+            managedOf(options.pool),
           )
         : undefined;
     if (withheld) {
@@ -948,16 +949,7 @@ export class Router {
     const held = withheld.filter((model) => !pooled.has(`${model.provider}/${model.id}`));
     if (held.length === 0) return undefined;
     const available = [...input.available, ...held.map(({ provider, id }) => ({ provider, id }))];
-    // A withheld account's Mistral models are its own (`withheldModelsOf`).
-    const routable = this.options.slots?.routable(
-      available,
-      [],
-      managed &&
-        new Set([
-          ...managed,
-          ...held.filter((model) => model.provider === MISTRAL_PROVIDER_ID).map(offeringKey),
-        ]),
-    );
+    const routable = this.options.slots?.routable(available, [], managed);
     // A withheld account reads no allowance, so its models may have no
     // catalog row - a computer's pool lists only what serves there - and a
     // model with no row is never walked while the catalog lists others: each

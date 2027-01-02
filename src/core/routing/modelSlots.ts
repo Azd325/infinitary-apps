@@ -128,6 +128,8 @@ export type ModelSlotsOptions = {
   /** Whether each of this computer's accounts' list names Persistent for a model, while fresh. */
   persistent?: (accountId: string, ref: PiModelRef) => boolean;
   accounts: () => AccountModels[];
+  /** The models the base runtime opens with no account: the person's own models.json and base sign-in routes. */
+  baseModels?: () => readonly PiModelRef[];
   quotaModels: () => ModelsCatalogView | undefined;
   /**
    * What the user named outside the slots - routing pins and the Firstmate
@@ -224,7 +226,7 @@ export class ModelSlots {
               ? starters(model.provider, model.id)
               : [];
           if (late.length > 0) {
-            state.assignments[key] = [...late];
+            seedLevels(state, key, late);
             changed = true;
           }
           continue;
@@ -233,7 +235,7 @@ export class ModelSlots {
         state.seen.push(key);
         changed = true;
         const seed = starters(model.provider, model.id);
-        if (seed.length > 0) state.assignments[key] = [...seed];
+        if (seed.length > 0) seedLevels(state, key, seed);
         if (hadHistory.has(model.provider) && listed.has(key)) {
           notices.push({
             providerId: model.provider,
@@ -395,7 +397,12 @@ export class ModelSlots {
     const mine = this.options
       .accounts()
       .filter((row) => !row.place && row.providerId === MISTRAL_PROVIDER_ID);
-    if (boundAccount === undefined) return !mistralServedKeys(mine).has(key);
+    if (boundAccount === undefined) {
+      return (
+        this.options.baseModels?.().some((held) => offeringKey(held) === key) ??
+        !mistralServedKeys(mine).has(key)
+      );
+    }
     return mistralServedKeys(mine.filter((row) => row.accountId === boundAccount)).has(key);
   }
 
@@ -473,18 +480,18 @@ export class ModelSlots {
   /**
    * The slots one offering sits in, empty when it is off. A Mistral model no
    * Mistral account serves where this is read (`managed`: the models a work
-   * computer's account serves; this computer's own accounts when absent) keeps
-   * only a level other than the starting one: that level was seeded for a
-   * managed account elsewhere, whatever the person edited since, and is no
-   * placement of a route the base runtime serves.
+   * computer's account serves; this computer's own accounts when absent) holds
+   * no placement while its levels are still the starting ones seeded for a
+   * managed account (`ModelSlotsState.starting`): a level the person set is
+   * kept, and the route the base runtime serves has none of its own.
    */
   slotsOf(ref: PiModelRef, managed?: ReadonlySet<string>): Slot[] {
     const key = offeringKey(ref);
-    const slots = this.read().assignments[key] ?? [];
+    const state = this.read();
+    const slots = state.assignments[key] ?? [];
     if (ref.provider !== MISTRAL_PROVIDER_ID || (managed ?? this.homeServed()).has(key))
       return slots;
-    const starting = starterSlots(ref.provider, ref.id);
-    return sameIds(slots, starting) ? [] : slots;
+    return state.starting?.includes(key) ? [] : slots;
   }
 
   /**
@@ -561,6 +568,7 @@ export class ModelSlots {
       : current.filter((existing) => existing !== slot);
     if (next.length > 0) state.assignments[key] = next;
     else delete state.assignments[key];
+    unmarkStarting(state, key);
     if (next.length !== current.length) state.own = true;
     // The person has placed it themselves: it is no longer news.
     dropMark(state, key);
@@ -661,6 +669,10 @@ export class ModelSlots {
     state.seen = state.seen.filter((key) => !key.startsWith(prefix));
     for (const key of Object.keys(state.assignments))
       if (key.startsWith(prefix)) delete state.assignments[key];
+    if (state.starting) {
+      state.starting = state.starting.filter((key) => !key.startsWith(prefix));
+      if (state.starting.length === 0) delete state.starting;
+    }
     for (const key of Object.keys(state.arrived ?? {}))
       if (key.startsWith(prefix)) dropMark(state, key);
     for (const key of Object.keys(state.reasoning ?? {}))
@@ -682,8 +694,11 @@ export class ModelSlots {
       const { provider, id } = parseOfferingKey(key);
       if (providerId && provider !== providerId) continue;
       const seed = starters(provider, id);
-      if (seed.length > 0) state.assignments[key] = [...seed];
-      else delete state.assignments[key];
+      if (seed.length > 0) seedLevels(state, key, seed);
+      else {
+        delete state.assignments[key];
+        unmarkStarting(state, key);
+      }
     }
     if (!providerId) delete state.own;
     this.write(state);
@@ -970,6 +985,19 @@ function dropMark(state: ModelSlotsState, key: string): void {
   if (!state.arrived) return;
   delete state.arrived[key];
   if (Object.keys(state.arrived).length === 0) delete state.arrived;
+}
+
+/** Writes a starting level; a Mistral one is marked, so a person's own choice can be told from it. */
+function seedLevels(state: ModelSlotsState, key: string, seed: readonly Slot[]): void {
+  state.assignments[key] = [...seed];
+  if (parseOfferingKey(key).provider !== MISTRAL_PROVIDER_ID) return;
+  state.starting = [...new Set([...(state.starting ?? []), key])];
+}
+
+function unmarkStarting(state: ModelSlotsState, key: string): void {
+  if (!state.starting?.includes(key)) return;
+  state.starting = state.starting.filter((existing) => existing !== key);
+  if (state.starting.length === 0) delete state.starting;
 }
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {

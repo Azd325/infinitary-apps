@@ -10,6 +10,7 @@ import {
   computerBoardModels,
   computerServedSpeed,
   computerPool as poolBy,
+  withLeftOut,
 } from "./computerPool";
 import { route } from "./routingEngine";
 
@@ -684,4 +685,26 @@ it("reads a work computer's fresh served speed, whether or not this Mac offers t
   const dayOld = grokThere(now - 24 * 60 * 60 * 1000 - 1);
   expect(computerServedSpeed([dayOld], { provider: "xai", id: "grok-4.7" })).toBeUndefined();
   expect(computerBoardModels([dayOld], [])[0]?.models[0]?.servedSpeed).toBeUndefined();
+});
+
+describe("withLeftOut and Mistral ownership (issue #692)", () => {
+  type Pool = Parameters<typeof withLeftOut>[0];
+  const ref = (id: string) => ({ provider: "mistral", id });
+  it("takes ownership from the whole pool only for the ids left out", () => {
+    const whole = {
+      available: [ref("a"), ref("b"), ref("shared")],
+      managedMistral: new Set(["mistral/a", "mistral/b"]),
+    };
+    const pool = { available: [ref("a"), ref("shared")], managedMistral: new Set(["mistral/a"]) };
+    const out = withLeftOut(pool as unknown as Pool, whole as unknown as Pool);
+    expect([...(out.managedMistral ?? [])].sort()).toEqual(["mistral/a", "mistral/b"]);
+    const unrelated = withLeftOut(
+      {
+        available: [ref("a"), ref("shared")],
+        managedMistral: new Set(["mistral/a"]),
+      } as unknown as Pool,
+      { ...whole, managedMistral: new Set(["mistral/a", "mistral/shared"]) } as unknown as Pool,
+    );
+    expect([...(unrelated.managedMistral ?? [])].sort()).toEqual(["mistral/a"]);
+  });
 });

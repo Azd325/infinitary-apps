@@ -1554,7 +1554,12 @@ export class FirstmateSeat {
     const named = modelId
       ? this.options
           .availableModels()
-          .find((model) => model.provider === providerId && model.id === modelId)
+          .find(
+            (model) =>
+              model.provider === providerId &&
+              model.id === modelId &&
+              this.options.openableModel?.(model) !== false,
+          )
       : undefined;
     const model = named
       ? { provider: named.provider, id: named.id }

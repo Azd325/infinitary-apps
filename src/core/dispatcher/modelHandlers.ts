@@ -26,6 +26,9 @@ type ModelHandlers = {
  * (docs/model-lists.md). The core dispatcher validates requests and authority before these calls.
  */
 export function modelHandlers(services: CoreServices, emit: CoreEventSink): ModelHandlers {
+  // One admission rule for the first mate's lists and its save: the connection the seat binds opens the model.
+  const openable = (model: { provider: string; id: string }) =>
+    services.slots.openableHere(model, services.flagship.seatAccountFor(model.provider));
   return {
     "inf:settings:firstmate-model:get": () => services.settings.getFirstmateModel(),
 
@@ -60,7 +63,7 @@ export function modelHandlers(services: CoreServices, emit: CoreEventSink): Mode
       if (
         model !== null &&
         model.provider === MISTRAL_PROVIDER_ID &&
-        (!services.slots.openableHere(model, services.flagship.seatAccountFor(model.provider)) ||
+        (!openable(model) ||
           !services
             .availableModels()
             .some((held) => held.provider === model.provider && held.id === model.id))
@@ -95,9 +98,15 @@ export function modelHandlers(services: CoreServices, emit: CoreEventSink): Mode
     // What a picker may offer: the listed pool (docs/model-lists.md) plus the
     // user's own models.json providers. Everything else served stays
     // reachable by name through the slot view's `byName`.
-    "inf:models:available": () => services.slots.listedOf(services.availableModels()),
+    "inf:models:available": () =>
+      services.slots.listedOf(services.availableModels()).filter(openable),
 
-    "inf:models:slots": () => services.slots.view(),
+    "inf:models:slots": () => {
+      const view = services.slots.view();
+      const mark = (row: (typeof view.byName)[number]) =>
+        openable(row) ? row : { ...row, firstmateOpen: false as const };
+      return { ...view, models: view.models.map(mark), byName: view.byName.map(mark) };
+    },
 
     "inf:models:slots:set": (key, slot, on) => {
       const separator = key.indexOf("/");

@@ -1420,6 +1420,15 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
     // A level the person sets to something else stays theirs.
     slots.setSlotMembership("mistral/mistral-small-2603", "high", true);
     expect(slots.slotsOf(small)).toContain("high");
+    // A choice equal to the starting level is the person's too.
+    slots.setSlotMembership("mistral/mistral-small-2603", "high", false);
+    slots.setSlotMembership("mistral/mistral-small-2603", "low", false);
+    slots.setSlotMembership("mistral/mistral-small-2603", "low", true);
+    expect(slots.slotsOf(small)).toEqual(["low"]);
+    // Reset seeds the work computer's starting level again, and it is no home placement.
+    slots.reset();
+    expect(slots.slotsOf(small, there)).toEqual(["low"]);
+    expect(slots.slotsOf(small)).toEqual([]);
     // A home account that serves it places it normally.
     const homeAccount = build([managedOf([small])]);
     homeAccount.slots.reconcile();

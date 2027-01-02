@@ -119,6 +119,7 @@ export function startHomeRouting(options: {
   } = {};
   const slots = new ModelSlots({
     settings,
+    baseModels: () => auth.customProviderModels(),
     speeds: () => {
       // Each computer's word is read, and narrowed, once for the whole board.
       const now = Date.now();
