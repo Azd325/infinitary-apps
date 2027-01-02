@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it } from "vitest";
 import type { CoreServices } from "../coreServices";
 import { type AccountModels, ModelSlots } from "../routing/modelSlots";
@@ -22,16 +23,27 @@ function handlers(
     quotaModels: () => undefined,
     baseModels: () => [route],
   });
+  const saved: { provider: string; id: string }[] = [];
   const services = {
     slots,
+    saved,
     availableModels: () => [large, route],
+    vault: { list: () => [{ id: "acct-mistral", enabled: serves }] },
+    firstRun: { reconcile: () => {} },
+    settings: { getFirstmateModel: () => saved.at(-1) ?? null },
+    firstmate: {
+      applyModelSetting: async (model: { provider: string; id: string } | null) => {
+        if (model) saved.push(model);
+      },
+    },
     flagship: {
+      ineligibilityReason: () => "Mistral is paused.",
       seatAccountFor: () => boundAccount,
       servesFirstmate: () => serves,
       providerNameOf: () => "Mistral",
     },
-  } as unknown as CoreServices;
-  return modelHandlers(services, () => {});
+  };
+  return { ...modelHandlers(services as unknown as CoreServices, () => {}), saved };
 }
 
 describe("the first mate's Mistral choices share one admission rule (issue #692)", () => {
@@ -42,7 +54,10 @@ describe("the first mate's Mistral choices share one admission rule (issue #692)
     ]);
     await expect(
       bound["inf:settings:firstmate-model:set"]({ provider: "mistral", id: route.id }),
-    ).rejects.toThrow(/Mistral/);
+    ).rejects.toThrow(m.accountsMistralNotOpenable({ provider: "Mistral" }));
+    expect(bound.saved).toEqual([]);
+    await bound["inf:settings:firstmate-model:set"]({ provider: "mistral", id: large.id });
+    expect(bound.saved).toEqual([large]);
     const base = handlers(undefined);
     // A limited account leaves the seat on the base runtime, which cannot open the account's model.
     expect(await base["inf:models:available"]()).toEqual([]);
@@ -56,11 +71,14 @@ describe("the first mate's Mistral choices share one admission rule (issue #692)
     // The managed account is paused, so the board lists no Mistral account and the route is listed.
     const open = handlers(undefined, true, []);
     expect((await open["inf:models:available"]()).map((model) => model.id)).toContain(route.id);
+    await open["inf:settings:firstmate-model:set"]({ provider: "mistral", id: route.id });
+    expect(open.saved).toEqual([{ provider: "mistral", id: route.id }]);
     // Its account still blocks the seat: the picker and the setter agree on refusing.
     const blocked = handlers(undefined, false, []);
     expect(await blocked["inf:models:available"]()).toEqual([]);
     await expect(
       blocked["inf:settings:firstmate-model:set"]({ provider: "mistral", id: route.id }),
-    ).rejects.toThrow();
+    ).rejects.toThrow("Mistral is paused.");
+    expect(blocked.saved).toEqual([]);
   });
 });

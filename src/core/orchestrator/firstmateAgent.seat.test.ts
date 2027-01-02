@@ -1639,3 +1639,71 @@ describe("a quit while the seat attaches: nothing it started writes after the qu
     expect(f.cards()).toEqual([]);
   });
 });
+
+const mistralLarge = { provider: "mistral", id: "mistral-large-4" };
+const mistralRoute = { provider: "mistral", id: "my-own-mistral-model" };
+
+/** Two Mistral accounts, the seat's pin limited to selected projects, and a connection that opens only Large 4. */
+function mistralSeatOf(options: { pinEnabled?: boolean } = {}) {
+  const t = setupWithFlagship({
+    accounts: [
+      {
+        id: "acct_pin",
+        providerId: "mistral",
+        label: "Pinned",
+        enabled: options.pinEnabled ?? true,
+        connected: true,
+        useOn: ["proj_work"],
+      },
+      { id: "acct_all", providerId: "mistral", label: "Open", enabled: true, connected: true },
+    ],
+    availableModels: [mistralLarge, mistralRoute],
+    openableModel: (model) => model.id === mistralLarge.id,
+  });
+  t.settings.setFirstmateAccount("acct_pin");
+  return t;
+}
+
+const mistralSeatHooks = (agent: FirstmateAgent) =>
+  (agent as unknown as { seat: { moveFlagship(target: string): Promise<void> } }).seat;
+
+describe("a fresh Mistral first mate choice uses the connection that admitted it (issue #692)", () => {
+  it("saves a model with the pinned account the seat binds, not a sibling", async () => {
+    const t = mistralSeatOf();
+    await t.agent.applyModelSetting(mistralLarge);
+    expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
+    expect(t.settings.getFirstmateAccount()).toBe("acct_pin");
+  });
+
+  it("moves to a named model on that same connection", async () => {
+    const t = mistralSeatOf();
+    await mistralSeatHooks(t.agent).moveFlagship(`mistral/${mistralLarge.id}`);
+    expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
+    expect(t.settings.getFirstmateAccount()).toBe("acct_pin");
+  });
+
+  it("saves the admitted connection when the seat stands on a sibling Mistral account", async () => {
+    const t = mistralSeatOf();
+    const seat = mistralSeatHooks(t.agent) as unknown as { boundAccountId: string | undefined };
+    seat.boundAccountId = "acct_all";
+    await mistralSeatHooks(t.agent).moveFlagship(`mistral/${mistralLarge.id}`);
+    expect(t.settings.getFirstmateAccount()).toBe("acct_pin");
+  });
+
+  it("refuses a named model the connection cannot open or that has gone, and changes nothing", async () => {
+    const t = mistralSeatOf();
+    await t.agent.applyModelSetting(mistralLarge);
+    for (const target of [`mistral/${mistralRoute.id}`, "mistral/gone-model"]) {
+      await mistralSeatHooks(t.agent).moveFlagship(target);
+      expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
+      expect(t.settings.getFirstmateAccount()).toBe("acct_pin");
+    }
+  });
+
+  it("refuses a Mistral move while no account can stand the seat", async () => {
+    const t = mistralSeatOf({ pinEnabled: false });
+    t.account("acct_all").enabled = false;
+    await mistralSeatHooks(t.agent).moveFlagship(`mistral/${mistralLarge.id}`);
+    expect(t.settings.getFirstmateModel()).not.toEqual(mistralLarge);
+  });
+});

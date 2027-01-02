@@ -1421,7 +1421,7 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
     createdAt: 1,
   });
 
-  it("keeps a shared route a work computer's other account reports when Use on leaves its Mistral account out (issue #692)", () => {
+  it("offers no shared route a work computer's runtime cannot attach once Use on leaves its Mistral account out (issue #692)", () => {
     const signIns = (mistralEnabled: boolean): ComputerSignIns => ({
       providers: [],
       accounts: [viewOf("w-codex", "openai-codex"), viewOf("w-mistral", "mistral", mistralEnabled)],
@@ -1450,8 +1450,11 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
       choiceOver("work", signIns(false), () => 0),
     );
     const pool = withLeftOut(task as NonNullable<typeof task>, whole);
-    expect(pool.available.map((model) => model.id)).toEqual([own.id]);
-    expect(pool.leftOut?.map((model) => model.id)).toEqual([small.id]);
+    // The shared route has no Mistral account to open it there, so no binding is offered for it.
+    expect(pool.available).toEqual([]);
+    expect(task?.modelAccounts.has(`mistral/${own.id}`)).toBe(false);
+    expect(pool.leftOut?.map((model) => model.id).sort()).toEqual([own.id, small.id].sort());
+    // Only the model a Mistral account there serves is managed; the shared route is not.
     expect([...(pool.managedMistral ?? [])]).toEqual(["mistral/mistral-small-2603"]);
   });
 
@@ -1493,6 +1496,36 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
     slots.setSlotMembership("mistral/mistral-small-2603", "low", true);
     slots.setSlotMembership("openai-codex/gpt-6-sol", "medium", true);
     expect(slots.slotsOf(small)).toEqual(["low"]);
+  });
+
+  it("seeds the work account's starter for a home route an older install already recorded as seen (issue #692)", () => {
+    const routeSmall = { ...codex, models: [...codex.models, small] };
+    const device = {
+      deviceId: "work-1",
+      name: "work",
+      onThisMac: false,
+      reach: "in-reach",
+      asOf: 0,
+      signIns: {
+        providers: [],
+        accounts: [viewOf("w-mistral", "mistral")],
+        quota: null,
+        served: [{ accountId: "w-mistral", models: [{ provider: "mistral", id: small.id }] }],
+      },
+    } as DeviceSignIns;
+    const settings = new SettingsStore(openInMemoryDatabase());
+    const state = settings.getModelSlots();
+    state.seen.push("mistral/mistral-small-2603");
+    settings.setModelSlots(state);
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [routeSmall, ...computerBoardModels([device], [routeSmall])],
+      managedElsewhere: () => managedMistralOn([device]),
+      quotaModels: () => undefined,
+    });
+    slots.reconcile();
+    expect(slots.slotsOf(small, new Set(["mistral/mistral-small-2603"]))).toEqual(["low"]);
+    expect(slots.slotsOf(small)).toEqual([]);
   });
 
   it("keeps a work computer's seeded level off a home route of the same id, through any later edit (issue #692)", () => {

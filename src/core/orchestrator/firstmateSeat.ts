@@ -10,7 +10,7 @@ import { gatewayWayText } from "@shared/gatewayRefusal";
 import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
 import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
-import { backendForProvider, catalogEntry } from "@shared/providers";
+import { backendForProvider, catalogEntry, MISTRAL_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
@@ -1561,13 +1561,11 @@ export class FirstmateSeat {
               this.options.openableModel?.(model) !== false,
           )
       : undefined;
-    // A model the connection cannot open is refused, never swapped for another.
+    // A Mistral move is admitted as Settings and Auto admit it: a seat that can stand on Mistral and
+    // a connection that opens the named model. A stale or blocked target is refused, never swapped.
     if (
-      modelId &&
-      !named &&
-      this.options
-        .availableModels()
-        .some((held) => held.provider === providerId && held.id === modelId)
+      providerId === MISTRAL_PROVIDER_ID &&
+      ((modelId && !named) || !this.options.flagship?.servesFirstmate(providerId))
     ) {
       this.raiseTurnFailureCard(
         m.accountsMistralNotOpenable({ provider: this.providerNameOf(providerId) }),
@@ -1590,7 +1588,11 @@ export class FirstmateSeat {
       fromAccount !== undefined &&
       flagship?.providerOf(fromAccount) === providerId &&
       flagship.isEligible(fromAccount);
-    const accountId = stays ? fromAccount : flagship?.admittedAccountFor(providerId);
+    // Mistral saves the connection admission read, not the account the seat stands on now.
+    const accountId =
+      stays && providerId !== MISTRAL_PROVIDER_ID
+        ? fromAccount
+        : flagship?.admittedAccountFor(providerId);
     const fromProvider =
       (fromAccount ? flagship?.providerOf(fromAccount) : undefined) ?? this.boundSeat?.provider;
     const pause = fromAccount ? flagship?.pause(fromAccount) : undefined;

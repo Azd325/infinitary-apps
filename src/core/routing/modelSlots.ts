@@ -207,7 +207,8 @@ export class ModelSlots {
     // An earlier version recorded a Mistral route no account served as seen
     // with no level. The first Mistral account places those once: only while
     // no Mistral model holds a level and the person has set none.
-    const accounted = accounts.some((row) => row.providerId === MISTRAL_PROVIDER_ID);
+    const accounted =
+      accounts.some((row) => row.providerId === MISTRAL_PROVIDER_ID) || served.size > 0;
     const lateMistral =
       accounted &&
       !state.own &&

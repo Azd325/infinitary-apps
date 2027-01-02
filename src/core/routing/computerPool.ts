@@ -252,9 +252,7 @@ export function computerPool(
   );
   const add = (provider: string, id: string, name = id) => {
     const key = `${provider}/${id}`;
-    // A Mistral model a serving account reports is a route every account there opens, so it
-    // stays in the pool when the Mistral account itself is left out by Use on.
-    if (seen.has(key) || (!accounts.has(provider) && provider !== MISTRAL_PROVIDER_ID)) return;
+    if (seen.has(key) || !accounts.has(provider)) return;
     seen.add(key);
     extra.push({ provider, id, name });
   };
