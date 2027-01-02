@@ -3615,7 +3615,7 @@
     {
       "from": "environments",
       "to": "tasks",
-      "why": "runs a closing task's stops inside"
+      "why": "runs a closing task's stops inside, and has a task's row sent again when its cloud sandbox changes"
     },
     {
       "from": "environments",

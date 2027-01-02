@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: 作業を受け付けていません",
   "placeReasonWorkDisabledHere": "このコンピューター: 作業を受け付けていません",
   "placeRunningAs": "{user} として実行",
+  "placeSandbox": "{provider} のサンドボックスで",
+  "placeSandboxStopped": "{provider} のサンドボックスで（停止中）",
   "placeSignInWait": "このコンピューターの {provider} のサインインが使えなくなったため待機中です。再び使えるようになると自動で始まります。",
   "placeSourceHomeWait": "{computer} から {task} の作業が戻るのを待っています。その作業が保存されると自動で始まります。",
   "placeSpareCpuHeldWait": "開始できる空き処理能力のある、条件に合うコンピューターを待っています。開始中のほかのタスクも、その余裕の一部を確保しています。既存の作業は始まった場所に残ります。",

@@ -595,13 +595,14 @@ struct PhoneSettingsSheet: View {
     }
 
     /// Group crew animation is this device's own choice (docs/ios.md, "Grouping the crew"), shown as the computer
-    /// shows its own: once the computer answers its grouping and two projects of the person's own are on its board, or
-    /// a second computer runs work, or the choice is other than By computer. Tab reaches it; the arrows move the choice.
+    /// shows its own: once the computer answers its grouping, when `PhoneCrewGrouping.offered`. Tab reaches it; the
+    /// arrows move the choice.
     private var groupingShown: Bool {
         guard session.homeGroupsCrew, let appearance else { return false }
         let drawn = PhoneCrewGrouping.drawn(saved: appearance.crewGrouping, heard: session.crewGrouping, homeGroupsCrew: true)
-        return drawn != "computer" || !session.computers.isEmpty
-            || (session.board?.projects.filter { $0.archived != true && !PhoneCrewGroups.builtIn($0) }.count ?? 0) >= 2
+        let own = session.board?.projects.filter { $0.archived != true && !PhoneCrewGroups.builtIn($0) } ?? []
+        return PhoneCrewGrouping.offered(drawn: drawn, ownProjects: own.count, otherComputers: !session.computers.isEmpty,
+                                         tasks: session.board?.tasks ?? [])
     }
 
     private static var groupingChoices: [PhoneChoice] {

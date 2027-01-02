@@ -1038,7 +1038,7 @@ export type CrewSupervisorOptions = {
   /** The accounts a task may run at in a cloud sandbox, on the first mate's own computer; absent, none does. */
   cloud?: Pick<
     import("../environments/cloudSandboxes").CloudSandboxes,
-    "offered" | "asks" | "automatic" | "spent" | "allow"
+    "offered" | "asks" | "automatic" | "spent" | "sandboxOf" | "allow"
   >;
   /** This computer's task containers; absent, a task whose commands run in one is refused here. */
   environments?: Pick<

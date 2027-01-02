@@ -12,6 +12,7 @@ import { textOf } from "@shared/cardHeadings";
 import { REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
 import { parseDocument } from "htmlparser2";
 import { MOCK_MODEL_ID, MOCK_MODEL_LABEL, MOCK_PROVIDER_ID } from "../e2e/mockModels";
+import { buildPlanState, raiseBuildPlan } from "./phoneBuildPlan";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 const seededCardIds = new WeakMap<Core, Map<string, string>>();
@@ -859,7 +860,8 @@ export async function cardClosed(
  * `POST swipe-held-arrival`, `POST swipe-held-change`, `POST swipe-plan-fixture`, `GET swipe-plan-critique`,
  * `POST swipe-finding-fixture`, `GET swipe-finding-advice`, `POST swipe-careful-fixture`, `GET swipe-review-presses`,
  * `POST swipe-discard-fixture`, `POST swipe-discard-tall-fixture`, `POST swipe-strip-fixture`, `POST swipe-strip-rewrite`,
- * `POST swipe-stopped-note-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part, and
+ * `POST swipe-stopped-note-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part,
+ * `POST swipe-build-plan` and `GET swipe-build-state` for the `cards-build` part, and
  * `POST tap-wait-fixture`, `POST tap-wait-change`, `POST tap-wait-closed-fixture` and `POST tap-wait-close` for the
  * `cards-undo` part, which reads the same state.
  */
@@ -901,6 +903,9 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
   if (route === "GET swipe-finding-advice") return swipeFindingAdvice(core);
   if (route === "POST swipe-careful-fixture") return await seedSwipeCarefulFixture(core);
   if (route === "GET swipe-review-presses") return reviewPresses.get(core) ?? {};
+  if (route === "POST swipe-build-plan")
+    return { ...(await reviewMenu(core)), ...(await raiseBuildPlan(core)) };
+  if (route === "GET swipe-build-state") return await buildPlanState(core);
   if (route === "GET swipe-decide-state") {
     const cards = core.services.supervisor.cards;
     const ids = seededCardIds.get(core) ?? new Map<string, string>();

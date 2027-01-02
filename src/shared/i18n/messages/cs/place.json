@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: nepřijímá práci",
   "placeReasonWorkDisabledHere": "Tento počítač: nepřijímá práci",
   "placeRunningAs": "Běží jako {user}",
+  "placeSandbox": "v sandboxu u {provider}",
+  "placeSandboxStopped": "v sandboxu u {provider}, zastaveno",
   "placeSignInWait": "Čeká na přihlášení ke službě {provider} na tomto počítači, které už nefunguje. Spustí se sám, jakmile bude znovu fungovat.",
   "placeSourceHomeWait": "Čeká, až se práce úkolu {task} vrátí z počítače {computer}. Spustí se sám, jakmile bude tato práce uložena.",
   "placeSpareCpuHeldWait": "Ke spuštění čeká na kompatibilní počítač s volným výkonem procesoru. Část jeho kapacity drží také jiné úkoly, které se právě spouštějí. Rozpracovaná práce zůstává tam, kde začala.",

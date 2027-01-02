@@ -211,7 +211,8 @@ So the task gets a clone at the place its working copy would have (`src/core/wor
 with a note beside it,
 `<folder>.clone.json`,
 naming the task,
-the project's folder and the branch.
+the project's folder and the branch,
+and the same note in `copy-notes/<task>.clone.json`, which stays when the folder of working copies is cleared (`docs/saved-data/own-copy-note.md`).
 `syncTaskClone` brings the clone's commits to the project's repository after each turn,
 before each app command,
 and before a merge,
@@ -282,6 +283,25 @@ A task that was inside and opens again where its driver shares a folder has its 
 - **A container that stopped** holds the only copy, so it is started again (`environment/start`), never replaced.
   One that is gone is made again from the mirror, which is as new as the last app command or turn.
   Only the driver's own word that there is no such environment counts as gone; a runtime that does not answer does not.
+
+#### The clone's folder is gone
+
+A person, a cleaner or a disk can take the clone's folder from the computer while the copy inside still holds commits and edits.
+That copy is then the only one, so no reading takes the missing folder for a clone with nothing to bring:
+
+- **The folder is made again** by the next thing that reads the task's work: an app command, a turn's end, a close, a machine's rest, or the next start's `sweep` of a closed task.
+  `syncTaskClone` clones it from the project once more, on the task's branch as the project holds it, and brings everything inside into it, what came out before included.
+  The branch a person committed to since stays theirs, as above.
+- **The container goes only after that.**
+  Its commits are then in the project and its edits in the folder made again, which a close saves and removes as it does any clone.
+- **If the work cannot be brought out**, as with a runtime that does not answer or a project's folder that is gone too, the container and its record stay.
+  The close says that the working copy was kept and why, and the next sweep tries again.
+  With another folder in the clone's place, that folder is left as it is and the container stays (`docs/task-record.md`, "Only the task's own copy goes").
+- **A rested cloud sandbox's `home`** counts only while the clone's folder that took its work stands, since edits on no commit are in that folder alone.
+  With the folder gone, the sandbox is started and read again before it is deleted.
+- **On a computer that runs work** the task still counts as having a working copy there, so its home keeps asking for that work, and the task's data, which names the container, stays.
+- **A discard** reads nothing and lets the container go.
+- What git ignores in the copy, and a clone whose work was never inside, such as one a container shares, are not made good: the folder gone was their only copy.
 
 What does not come back with the work:
 
@@ -414,6 +434,9 @@ A secret goes inside only for a run the person allows once (`docs/secrets.md`, "
 A machine starts from the provider's own template, with the size the project's `devcontainer.json` asks for; its image is not used there.
 At E2B a machine has its template's size, and only some accounts may ask for another as it is made.
 So the driver builds a template for each size it is first asked for, named such as `workenv-base-2x4096`, and leaves it in the person's account for the next machine.
+
+The app's own views learn only the provider of a task's sandbox and whether it stands still (`sandboxOf`, `TaskView.sandbox`), from the choice of an account until the provider lets the machine go.
+Each change, a lease that runs out included, sends the task's row again, and the crew animation groups the crew by it (`docs/crew-orbits.md`, "Crew in cloud sandboxes").
 
 ### Within the limit and the lease
 

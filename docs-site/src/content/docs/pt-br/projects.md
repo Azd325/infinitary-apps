@@ -201,6 +201,7 @@ Isso vale para uma tarefa que você ou o projeto dela enviou para lá.
 Uma tarefa que uma diretriz permanente envia para lá começa em um computador no lugar disso, também enquanto o projeto dela ainda precisa do seu **Permitir**.
 O cartão que pede isso cita a diretriz, e **Rodar em um computador** também faz com que ele pare de perguntar sobre esse projeto até outra diretriz enviar trabalho para lá.
 Os detalhes dela dizem por que ela espera e, depois, qual provedor a roda e quanto ela custou até agora.
+Na animação da tripulação, agrupada por computador, os tripulantes de cada provedor orbitam juntos sob o nome dele, e o resumo de um tripulante diz quando o sandbox dele está parado.
 Uma tarefa já iniciada fica com o provedor dela até você tirá-la de lá.
 Para isso, aperte **Mover para um computador** no registro dela ou diga ao seu imediato.
 Os arquivos e commits dela vão para o computador onde seu imediato mora, o sandbox é excluído depois que eles chegam, e a mesma conversa continua lá.

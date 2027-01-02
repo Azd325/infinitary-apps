@@ -401,6 +401,9 @@ The protected owner serializes replacements and compares both the displayed vers
 The Settings form and a Forget offer carry that revision, so removing and re-adding the same reference cannot make an old form or offer apply to its replacement.
 The revision is derived when metadata is read, without changing existing records' authenticated encoding.
 Metadata includes an environment label, which grants no authority.
+A whole reading of the vault opens its records together,
+64 at a time (`RECORDS_AT_ONCE`),
+since on a busy computer each record read alone waits its own turn and a list then grows by that wait with every kept secret.
 A record an earlier version sealed with project/computer discovery links keeps them inside its authenticated bytes: it still opens, its revision is unchanged, and the links are never read as metadata or written again.
 Replacing such a value writes the record without them.
 Removing or replacing a value invalidates the prepared program uses of that secret (`SecretWrites`, each secret's own count of writes).
@@ -1816,6 +1819,7 @@ A paired view reaches this through three channels, answered in `SecretsSettings`
 - `inf:secrets:approvals` reads one device's enrollment and the uses waiting now, described as their approval cards describe them; a use's challenge goes only to an enrolled device.
   It also lists each waiting bring that hands kept keys to its program (`brings`): its card, pass, prepared request, digest, expiry, program and the kept keys it gives, with its challenge only for an enrolled device; an older home sends none.
   Each requested secret comes with its name, environment label, reference and version as the use prepared them, never its value, so two secrets with the same name stay apart.
+  It reads the kept secrets' metadata only while a use waits, to tell those names apart.
 - `inf:secrets:enroll` offers a device's key.
   A Windows PC asked to approve whose Windows Hello is not set up sends `cannot: "windows-hello"` instead of a key (`secret-approver-windows-hello.md`), and its waiting row then says to set Windows Hello up on it.
   It raises a host card only while Secrets is set up and open and the key is one the home reads that it does not already hold for that device, or the key it holds offered from a paired phone it has not linked that key to.
@@ -1824,6 +1828,21 @@ A paired view reaches this through three channels, answered in `SecretsSettings`
 
 A computer that controls a first mate asks these three, `inf:secrets:bring` with the picked rows and any signed decision ("Bringing secrets from another tool"), `inf:secrets:keep`, which carries the values typed on an ask's card with its one-time pass ("Asking to keep a secret"), and Settings → Secrets' own requests ("From a window on another computer"); a use's rehearsal stays on the home (`docs/view.md`, "What the window asks").
 KWallet and KeePassXC need their own prompt; GNOME Keyring also accepts its password from another window ("From a window on another computer").
+
+### A list that comes late
+
+A phone knows a use's card from the card itself (`PhoneSecrets.asksUse`), so the approvals list may come late, fail or keep changing (#2917):
+
+- Until the list names the card's use, or while it names other rows than the card draws, the card says the phone is still reading the request from the computer.
+  Every Allow is dimmed, names no computer to go to, sends nothing and keeps nothing to send later.
+- Not now works at once: it goes as the card's own choice, which refuses every row the card lists and needs neither the list nor a signature.
+- Each Secrets change starts a read of its own, up to four at once; a change past those is read once one of them ends.
+  An answer is shown unless one asked for later already came, so changes that come faster than the computer answers cannot keep a list from landing.
+- A press on Bring into Secrets asks for a list of its own, however many reads are out, and goes on once that list lands or fails.
+- A failed read keeps the last list, whose uses the home still checks one by one as they are decided.
+  The phone reads again after 2 seconds, then 4, up to a minute, while the newest read failed or a use card in reach has no use in the list.
+- The read never counts as a computer that stopped answering (`request`'s `waits`, `docs/ios.md`), so a busy home's list may take minutes and still land.
+- A decision is answered as soon as the home answers it, before the next list comes.
 
 ### Signed removals
 

@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: لا يقبل العمل",
   "placeReasonWorkDisabledHere": "هذا الحاسوب: لا يقبل العمل",
   "placeRunningAs": "التشغيل باسم {user}",
+  "placeSandbox": "في بيئة معزولة لدى {provider}",
+  "placeSandboxStopped": "في بيئة معزولة لدى {provider}، متوقفة",
   "placeSignInWait": "في الانتظار: تسجيل الدخول إلى {provider} على هذا الحاسوب لم يعد يعمل. تبدأ تلقائيًا عندما يعمل مجددًا.",
   "placeSourceHomeWait": "في الانتظار: يعود عمل {task} من {computer}. تبدأ من تلقاء نفسها بعد حفظ ذلك العمل.",
   "placeSpareCpuHeldWait": "في انتظار حاسوب متوافق فيه قدرة معالجة متاحة للبدء. وتحجز مهام أخرى تبدأ الآن جزءًا من سعته أيضًا. يبقى العمل الحالي حيث بدأ.",

@@ -780,11 +780,11 @@ The shared feed samples every two seconds while crew work goes on - a crewmate's
   Process-time deltas use the corresponding process endpoints, so local declared-run accounting and task Use cover the same refresh interval.
   A missing CPU list, changed processor count, reset counter, empty delta or interrupted window is unknown, never idle.
 - The desktop host supplies memory facts in bytes through `HostCapabilities.resourceMemory`; work mode supplies the same adapter (`src/main/host/resourceMemory.ts`).
-  Linux supplies `MemAvailable` separately from free memory.
+  Linux supplies `MemAvailable` separately from free memory, and a level it works out ([its rule](helper/linux-memory-level.md)).
   On Windows, Electron's free memory is Windows' available physical memory, the same estimate, so the adapter supplies it as both, with no swap (`docs/windows.md`, "Automatic on a Windows home").
   On macOS, the adapter supplies free, purgeable and file-backed memory from Electron, and inactive memory, speculative memory and macOS's pressure level read fresh with each sample from the kernel's own answers (`host_statistics64`, `host_page_size` and `kern.memorystatus_vm_pressure_level`, through Koffi on its worker threads, `src/main/host/macMemoryNative.ts`), without starting a program.
   A field whose native answer fails its checks, such as its size, return code or bounds, or an Intel build under Rosetta, reads from its own bounded command instead (`vm_stat` or `sysctl`).
-  A development or end-to-end run stands in the pressure level with `INFINITARY_MEMORY_PRESSURE` (`normal`, `warning` or `critical`) in place of that read; a packaged build always reads macOS.
+  A development or end-to-end run stands in the pressure level with `INFINITARY_MEMORY_PRESSURE` (`normal`, `warning` or `critical`) in place of that read; a packaged build never does.
   The sampler awaits that read.
   A failed system read omits those facts and keeps Electron's.
   The sampler does not add the Mac figures or claim they are Linux's available-memory estimate.
@@ -827,7 +827,7 @@ The published startup entry also carries `startup: true` and a name in the homeâ
 Viewers use the marker to translate that name locally, leaving other disk names unchanged.
 The existing mount walk identifies the startup root (including the Macâ€™s data volume and Windows system drive) and recognizes disk names under `/Volumes` on a Mac and per-user media folders on Linux.
 It never adds a probe: an unwatched startup disk, any other Windows drive letter or an arbitrary mount folder supplies no entry.
-A panel is handed installed memory, that figure, Mac pressure, known disks and graphics use, not the raw memory counts (`docs/personal-panels.md`).
+A panel is handed installed memory, that figure, memory pressure, known disks and graphics use, not the raw memory counts (`docs/personal-panels.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it, once no last good reading stands in for it.
 An expired refusal or observation reads stale; no raw history is kept.
 

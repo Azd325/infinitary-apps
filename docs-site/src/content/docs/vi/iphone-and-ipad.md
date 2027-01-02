@@ -134,6 +134,7 @@ Khi có nhiều máy tính, **Của bạn** liệt kê chủ đề từ từng m
 
 Cài đặt → Giao diện → **Nhóm hình động thủy thủ đoàn** trên iPhone hoặc iPad của bạn là của riêng thiết bị đó.
 Chọn **Theo máy tính**, **Theo dự án** hoặc **Không nhóm**, xếp mọi thành viên ngồi quanh thuyền phó.
+**Theo máy tính** cũng xếp thủy thủ đoàn trong sandbox đám mây thành một nhóm cho mỗi nhà cung cấp, chẳng hạn **E2B**.
 Máy tính và các thiết bị khác của bạn giữ lựa chọn riêng, và thành viên trên một máy tính ngoài tầm với vẫn ở cùng máy tính đó.
 Ban đầu nó theo lựa chọn của máy tính của bạn.
 

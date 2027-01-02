@@ -122,6 +122,7 @@
   "phoneCardsApprovalAsks": "Cada Permitir aqui pede {confirmation}.",
   "phoneCardsApprovalComputer": "Use um Mac ou PC com Windows configurado para aprovar o uso de segredos.",
   "phoneCardsApprovalOnDevices": "{computer} não consegue confirmar que é você, então permita esta vez em {devices}.",
+  "phoneCardsApprovalReading": "Ainda lendo este pedido de {computer}…",
   "phoneCardsApprovalStillWaiting": "{computer} não aceitou esta decisão. O uso continua aguardando.",
   "phoneCardsApprovalTurnOn": "Para permitir aqui, ative Aprova usos de segredos em Ajustes. Você também pode permitir em {computer}.",
   "phoneCardsCameraNotAllowed": "Permita a Câmera para o Infinitary em Ajustes para tirar uma foto.",

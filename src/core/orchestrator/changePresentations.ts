@@ -68,7 +68,7 @@ import { hostWords } from "./storyHostWords";
 import { offerStory, type StoryOffer } from "./storyOffer";
 import { renameFor, StoryReconciliation } from "./storyReconcile";
 import { checkRetained, hash } from "./storyRetainedMedia";
-import { keptRevisions, sameStoryWords, shownRevision } from "./storyRevisions";
+import { confirmedStory, keptRevisions, sameStoryWords, shownRevision } from "./storyRevisions";
 import { filledSections, type RankedCardSection, unansweredAsk } from "./storySections";
 import { batchSquash, observedSquashSource, publishedSquash, squashReading } from "./storySquash";
 import { StoryValidation, withKeptEvidence } from "./storyValidation";
@@ -956,19 +956,29 @@ export class ChangePresentations {
 
   /**
    * Takes back a branch confirmation its batch did not take, such as one whose write at the
-   * project's batches was dropped unrun (`BatchTurnDropped`): the completion goes back to
-   * `before`, so the merge card reads the story as not confirmed and opening it again
-   * confirms it and sends it to the batch again.
+   * project's batches was dropped unrun (`BatchTurnDropped`): the completion goes back to the
+   * one `before` the confirmation, with the story it names, which the confirmation let go. So
+   * the merge card reads the newest story as not confirmed, opening it again confirms it and
+   * sends it to the batch again, and until then the earlier one still counts for the batch.
    */
   async unconfirmBranch(
     taskId: string,
     branch: string,
-    before: ChangePresentationRecord["completion"],
+    before: ChangePresentationRecord | undefined,
   ): Promise<void> {
     await this.serial(taskId, () =>
       this.save(taskId, branch, (kept) => {
         const { completion: _confirmed, ...rest } = this.required(kept);
-        return before ? { ...rest, completion: before } : rest;
+        if (!before?.completion) return rest;
+        const story = confirmedStory(before);
+        const lost = story && !rest.revisions.some((saved) => saved.revision === story.revision);
+        return {
+          ...rest,
+          ...(lost
+            ? { revisions: [...rest.revisions, story].sort((a, b) => a.revision - b.revision) }
+            : {}),
+          completion: before.completion,
+        };
       }),
     );
   }
@@ -1013,15 +1023,45 @@ export class ChangePresentations {
 
   /**
    * The change as `confirmBranch` last confirmed it on `branch`, with the words its batch's
-   * commit takes. Undefined while its newest story is not confirmed there, or went to a pull
-   * request of its own.
+   * commit takes: a newer story saved for the same version takes nothing from it until it is
+   * confirmed. Undefined while none is confirmed there, once a newer story describes another
+   * version (`setAsideOnBranch`), or where its story went to a pull request of its own.
    */
   confirmedOnBranch(taskId: string, branch: string) {
+    const last = this.lastConfirmed(taskId, branch);
+    return last && last.newest.head === last.change.head ? last.change : undefined;
+  }
+
+  /**
+   * The change as last confirmed on `branch` where a newer story describes another version and is
+   * not confirmed yet, so the confirmed one no longer counts, and `newer`, that story.
+   */
+  setAsideOnBranch(taskId: string, branch: string) {
+    const last = this.lastConfirmed(taskId, branch);
+    return last && last.newest.head !== last.change.head
+      ? { change: last.change, newer: last.newest }
+      : undefined;
+  }
+
+  private lastConfirmed(taskId: string, branch: string) {
     const record = this.options.tasks.delivery.changePresentation(taskId, branch);
-    const head = record?.completion?.head;
-    if (!record || !head || record.published || record.publication) return undefined;
-    if (readyPresentation(record)?.head !== head) return undefined;
-    return { taskId, branch, head, ...this.batchCommit(taskId, branch, head) };
+    const story = record && confirmedStory(record);
+    const newest = record?.revisions.at(-1);
+    if (!story || !newest) return undefined;
+    return { newest, change: { taskId, branch, head: story.head, ...batchSquash(story) } };
+  }
+
+  /** The story a batch reads of the change at `head`: the one confirmed or published there. */
+  private batchStory(
+    taskId: string,
+    branch: string,
+    head: string,
+    number?: number,
+  ): ChangePresentation {
+    const confirmed = confirmedStory(this.ledger(taskId, branch, number));
+    return confirmed?.head === head
+      ? confirmed
+      : this.publishedStory(taskId, branch, head, undefined, number);
   }
 
   /**
@@ -1030,7 +1070,7 @@ export class ChangePresentations {
    */
   batchSubject(taskId: string, branch: string, head: string): string | undefined {
     try {
-      const { title, squashSubject } = this.batchCommit(taskId, branch, head);
+      const { title, squashSubject } = batchSquash(this.batchStory(taskId, branch, head));
       return squashSubject ?? title;
     } catch {
       return undefined;
@@ -1054,7 +1094,7 @@ export class ChangePresentations {
     const under = this.forBatch.get(taskId);
     const read = async () => {
       const story = await this.atWidenedAudience(
-        this.publishedStory(taskId, branch, head, undefined, number),
+        this.batchStory(taskId, branch, head, number),
         forge,
       );
       if (!hostedPresentation(story.destination))

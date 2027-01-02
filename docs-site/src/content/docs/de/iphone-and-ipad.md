@@ -134,6 +134,7 @@ Mit mehreren Computern zeigt **Deine** die Designs von jedem davon, und das gew�
 
 Einstellungen → Erscheinungsbild → **Crew-Animation gruppieren** gilt nur für dein iPhone oder iPad.
 Wähle **Nach Computer**, **Nach Projekt** oder **Keine Gruppen**, das jedes Crewmitglied um deinen ersten Offizier setzt.
+**Nach Computer** gibt auch der Crew in Cloud-Sandboxes eine Gruppe für jeden Anbieter, etwa **E2B**.
 Dein Computer und deine anderen Geräte behalten ihre eigene Wahl, und ein Crewmitglied auf einem unerreichbaren Computer bleibt bei diesem Computer.
 Es beginnt mit der Wahl deines Computers.
 

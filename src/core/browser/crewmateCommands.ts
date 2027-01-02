@@ -230,6 +230,8 @@ export type BrowserActInput = {
     | "upload";
   ref?: string;
   text?: string;
+  /** `type`: add the text at the field's cursor, key by key, instead of replacing what it holds. */
+  at?: "cursor";
   submit?: boolean;
   option?: string;
   key?: string;

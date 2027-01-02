@@ -134,6 +134,7 @@ Com vários computadores, **Seus** mostra os temas de cada um, e o que você esc
 
 Ajustes → Aparência → **Agrupar a animação da tripulação** no seu iPhone ou iPad é só dele.
 Escolha **Por computador**, **Por projeto** ou **Sem agrupar**, que posiciona todos os tripulantes ao redor do seu imediato.
+**Por computador** também dá à tripulação em sandboxes na nuvem um grupo para cada provedor, como **E2B**.
 Seu computador e seus outros dispositivos mantêm a própria escolha, e um tripulante em um computador fora de alcance fica com esse computador.
 Começa com a escolha do seu computador.
 

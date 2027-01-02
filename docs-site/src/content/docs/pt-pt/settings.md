@@ -114,8 +114,9 @@ Nada do que lá está pode ser alterado na app; consulte [Gerir o Infinitary na 
 - **Rótulos da tripulação** escolhe o que mostra o rótulo de cada tripulante na animação da tripulação: **Modelo**, **Chave da tarefa**, **Título curto**, a predefinição, que resume a tarefa em poucas palavras, ou **Desativado**.
   Os rótulos aparecem enquanto uma órbita tiver 12 tripulantes ou menos, e apontar para um tripulante continua a abrir o resumo dele.
 - **Agrupar a animação da tripulação** distribui a tripulação na animação de três formas. **Por computador** é a predefinição, **Por projeto** junta a tripulação de cada projeto, seja qual for o computador que a executa, e **Sem agrupar** põe todos os tripulantes à volta do seu imediato.
+  **Por computador** também dá à tripulação em [sandboxes na nuvem](/pt-pt/projects/#cloud-sandboxes) um grupo para cada fornecedor, como o **E2B**.
   Só se define neste computador, por isso os seus outros computadores e telemóveis mantêm a sua própria escolha.
-  Aparece quando tem dois ou mais projetos, ou um segundo computador que executa trabalho, e a pesquisa de comandos e o seu imediato também a podem mudar.
+  Aparece quando tem dois ou mais projetos, um segundo computador que executa trabalho ou tripulantes numa sandbox na nuvem, e a pesquisa de comandos e o seu imediato também a podem mudar.
 - **Véu da janela**, num Mac, define que parte da cor do tema cobre o fundo desfocado.
   A predefinição é 40%, que mantém as palavras legíveis sobre um ambiente de trabalho claro.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome dado pelos seus autores, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.

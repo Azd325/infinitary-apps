@@ -3102,6 +3102,7 @@ A pass asked while another waits joins it, so a project has at most one pass wai
 A write asked inside a crewmate's request names, while it waits, what it waits behind as that request's step, such as `waiting for infinitary's batch pass, running 9m` ("The home's limit on a request" in `docs/helper.md`).
 A crewmate's own write, such as a declared fix or a confirmed story, that has not started after two minutes (`CREW_WRITE_TURN_MS`), or whose request the home's limit ended, leaves the line unrun, and the crewmate hears that nothing of it was recorded and to send it again (`BATCH_TURN_WORDS.dropped`).
 A story's confirmation whose write was dropped leaves the story unconfirmed, so the merge card's walk stops with those words and its next call confirms the story again (`ChangePresentations.unconfirmBranch`).
+The story confirmed before it, if any, counts for the batch again meanwhile.
 A declaration that the held batch passed with the repair's own fix withdrawn takes one turn, so the pass it asks for never comes between the two.
 A write the app makes for the captain, such as the approval a merge click records, a withdrawal or a control from Settings, is never dropped.
 Start now, Pause and Resume are answered before their turn comes: each is saved first, outside the record a running pass keeps ("Batch controls").
@@ -4326,6 +4327,12 @@ from the story the app keeps (`startDeclaredTrial`,
 `BatchesOptions.confirmedFix`),
 so a batch that holds again,
 a start that failed and an app that closed in between need no second confirmation.
+A newer story saved for the same version takes nothing from that one until it is confirmed,
+so a merge card call that prepares a story and then stops, such as for missing live proof, leaves the run owed,
+and the batch's description keeps the confirmed words (`confirmedStory`, `src/core/orchestrator/storyRevisions.ts`).
+A story saved for another version turns the run off, since the confirmed story no longer describes what the task offers and the newer one is not confirmed;
+a start still waiting its turn then starts nothing (`confirmedNow`, `src/core/batches/trial.ts`),
+and the answers of `prepare_change` and of a merge card call that stops say so and how to bring it back: confirm the story of the version now committed (`ChangePublication.earlyRunOff`).
 A pass starts one only while none stands: the awaited fix's, or else the newest declared first.
 It never tries again a version the last try found cannot be the run on that held version, until its story is confirmed again.
 A fix declared at another commit than its confirmed story's runs only where the confirmed version builds on the held one, since any other is earlier work whose fix is still to confirm.

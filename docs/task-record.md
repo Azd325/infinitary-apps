@@ -251,6 +251,7 @@ Such a row has no working copy here, so the boot keeps it active once its conver
 
 A task's folder can be missing while the task is open: a person or another program moved it, or the disk it is on is not there.
 That closes nothing.
+A clone whose work is inside its container is made again where it was (`docs/worker-environments.md`, "The clone's folder is gone").
 The app never looks before a turn; it reads whether the folder is there once a turn or a reopen failed (`missingFolder`, `src/core/session/missingFolder.ts`).
 When it is not, the words wait unspent and go again by the honest retry (`docs/inbox.md`), the first time after 90 s and at most every 15 min, so the task goes on by itself once the folder is back.
 The timeline names the folder and where it belongs (`feedProblemFolderMissing`): on each turn that fails for it, and once for a conversation that cannot be opened again until one opens.
@@ -1199,9 +1200,9 @@ and the removal of that computer.
 - **Commits a task's own clone made off its branch** are saved with the branch when another folder stands in the clone's place.
   Its container stays, since it can hold the only copy of the task's latest work (`AnotherInClonesPlace`).
   It goes with the task's cleanup once the clone is back in its place.
+  With nothing in the clone's place it goes too, once the clone is made there again and holds its work (`docs/worker-environments.md`, "The clone's folder is gone").
   A discard keeps it at the home and lets it go on a computer that runs work.
-  On either computer it also goes at the first start that finds nothing in the clone's place.
-  Until then a computer that runs work keeps the task's data, which names the container, when the home asks to remove it.
+  Until it goes, a computer that runs work keeps the task's data, which names the container, when the home asks to remove it.
 - **A start** that finds a folder with files and no `.git` at its task's place refuses and leaves it (`createTaskWorktree`): it can be a person's, or the task's own copy whose `.git` is gone.
   A folder with no files in it is replaced.
 - **A move** to another computer or repository writes that line in place of the one that says the copy was removed.

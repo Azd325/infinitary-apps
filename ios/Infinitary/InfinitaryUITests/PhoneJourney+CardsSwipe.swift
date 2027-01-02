@@ -511,7 +511,7 @@ extension PhoneJourney {
         try await waitForHomeAction("swipe-careful", expectedActionID: "review-carefully")
     }
 
-    private enum MenuOpening { case chevron, hold, keys }
+    enum MenuOpening { case chevron, hold, keys }
 
     /// Picks the computer's model on a review button's menu, opened from its chevron, by holding its words or, on an iPad,
     /// with Option-Command-2, and waits until the button names it.

@@ -906,6 +906,10 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       inputCame();
       await commands.insertText(text);
     },
+    typeKeys: async (target, text, withinMs) => {
+      inputCame();
+      return commands.typeKeys(target, text, withinMs);
+    },
     press: async (key) => {
       inputCame();
       await commands.press(key);

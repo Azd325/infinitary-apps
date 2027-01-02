@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: nimmt keine Arbeit an",
   "placeReasonWorkDisabledHere": "Dieser Computer: nimmt keine Arbeit an",
   "placeRunningAs": "Läuft als {user}",
+  "placeSandbox": "in einer Sandbox bei {provider}",
+  "placeSandboxStopped": "in einer Sandbox bei {provider}, gestoppt",
   "placeSignInWait": "Wartet auf die {provider}-Anmeldung auf diesem Computer, die nicht mehr funktioniert. Sie startet von selbst, sobald die Anmeldung wieder funktioniert.",
   "placeSourceHomeWait": "Wartet, bis die Arbeit von {task} von {computer} zurückkommt. Sie startet von selbst, sobald diese Arbeit gesichert ist.",
   "placeSpareCpuHeldWait": "Wartet auf einen passenden Computer mit freier Rechenleistung zum Starten. Andere startende Aufgaben belegen ebenfalls einen Teil seines Platzes. Bestehende Arbeit bleibt, wo sie begonnen hat.",

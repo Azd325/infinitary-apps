@@ -138,7 +138,13 @@ export class MergeCardSteps {
         return taken;
       });
       const story = this.context.options.tasks.delivery.changePresentation(taskId, branch);
-      return { ...walk, ...(branch && story?.revisions.length ? { branch } : {}) };
+      const off =
+        walk.stop && branch ? await this.publication.earlyRunOff(taskId, branch) : undefined;
+      return {
+        ...walk,
+        did: [...walk.did, ...(off ? [off] : [])],
+        ...(branch && story?.revisions.length ? { branch } : {}),
+      };
     } finally {
       // A story the walk stopped before preparing leaves no staged copy behind.
       if (staged) await presentations?.discardStaged(taskId, staged);

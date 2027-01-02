@@ -118,6 +118,7 @@
   "phoneCardsApprovalAsks": "这里的每次“允许”都需要 {confirmation}。",
   "phoneCardsApprovalComputer": "请在已设置为可批准密钥使用的 Mac 或 Windows 电脑上操作。",
   "phoneCardsApprovalOnDevices": "{computer} 无法确认是你本人，请在 {devices} 上允许这一次。",
+  "phoneCardsApprovalReading": "仍在从 {computer} 读取这个请求…",
   "phoneCardsApprovalStillWaiting": "{computer} 没有接受这个决定。这次使用仍在等待。",
   "phoneCardsApprovalTurnOn": "要在这里允许，请在“设置”中开启“批准机密使用”。你也可以在 {computer} 上允许。",
   "phoneCardsCameraNotAllowed": "请在“设置”中允许 Infinitary 访问“相机”以拍照。",

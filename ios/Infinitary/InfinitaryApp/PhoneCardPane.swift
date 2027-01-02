@@ -122,9 +122,12 @@ struct PhoneCardPane: View {
     @State var discardOffer: PhoneSwipeCardVersion?
     /// INF-16705: Review carefully on someone else's pull request whose author's record covers this version asks first.
     @State var carefulOffer: PhoneSwipeCardVersion?
-    /// Counts each time a question on the card's face is to be shown at the card's end: laid out (showsWhole), or brought
-    /// back (keepQuestion).
+    /// Counts each time a question on the card's face, or the line of picks, is to be shown at the card's end: laid out
+    /// (showsWhole), or a question brought back (keepQuestion).
     @State var questionMoves = 0
+    /// A setting was just picked on this screen and the line does not name it yet: the line then shows the card's end as
+    /// its picks change, where a pick kept from before or made on another screen leaves the card where it is read.
+    @State var buildPicked = false
     /// When that question is brought back (PhoneQuestionHold); an object, so a scroll's readings draw nothing.
     @State var questionHold = PhoneQuestionPlace()
     @State var photoSelection: [NSItemProvider] = []

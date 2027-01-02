@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}：不接受工作",
   "placeReasonWorkDisabledHere": "这台电脑：不接受工作",
   "placeRunningAs": "以 {user} 身份运行",
+  "placeSandbox": "在 {provider} 的沙盒中",
+  "placeSandboxStopped": "在 {provider} 的沙盒中，已停止",
   "placeSignInWait": "等待中：这台电脑上的 {provider} 登录已不再可用。恢复可用后会自动开始。",
   "placeSourceHomeWait": "等待 {task} 的工作从 {computer} 传回。这项工作保存后，它会自动开始。",
   "placeSpareCpuHeldWait": "等待一台有空闲处理能力可以开始的兼容电脑。其他正在开始的任务也占用了它的部分空间。已有的工作留在开始的地方。",

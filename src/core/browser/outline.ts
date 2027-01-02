@@ -189,6 +189,15 @@ export class RefBook {
     this.typed.set(target, text);
   }
 
+  /**
+   * The crewmate typed this at the element's cursor, which held `held`. The
+   * whole is the crewmate's to read only when all of `held` was.
+   */
+  noteAdded(target: number, held: string, text: string): void {
+    const own = this.holdsTyped(target, held) ? this.typed.get(target) : "";
+    if (own || !squash(held)) this.typed.set(target, `${own}${text}`);
+  }
+
   /** Whether the element holds just what the crewmate typed into it: then it is the crewmate's to read. */
   holdsTyped(target: number, value: string): boolean {
     const typed = this.typed.get(target);

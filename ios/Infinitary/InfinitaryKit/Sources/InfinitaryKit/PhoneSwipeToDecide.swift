@@ -225,7 +225,8 @@ public enum PhoneSwipeDecision {
             || (effect["kind"].text == "host" && effect["op"].text == "restore-account")
             || (effect["kind"].text == "host" && effect["op"].text == "secrets-decision"
                 && !(PhoneSecretAsk.of(card) != nil && action["declines"].flag)
-                && !PhoneSecretBring.isDecision(action, on: card))
+                && !PhoneSecretBring.isDecision(action, on: card)
+                && !PhoneSecrets.refusesUse(action, on: card))
     }
 
     /// Whether an action opens the task's browser for the person, which this phone shows (docs/ios.md, "A task's browser").

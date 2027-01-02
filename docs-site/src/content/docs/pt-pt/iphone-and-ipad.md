@@ -134,6 +134,7 @@ Com vários computadores, **Os seus** lista os temas de cada um deles, e o que e
 
 Definições → Aparência → **Agrupar a animação da tripulação**, no seu iPhone ou iPad, é só desse dispositivo.
 Escolha **Por computador**, **Por projeto** ou **Sem agrupar**, que senta todos os tripulantes à volta do seu imediato.
+**Por computador** também dá à tripulação em sandboxes na nuvem um grupo para cada fornecedor, como o **E2B**.
 O seu computador e os seus outros dispositivos mantêm a escolha deles, e um tripulante num computador fora de alcance fica com esse computador.
 Começa com a escolha do seu computador.
 

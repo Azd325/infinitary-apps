@@ -386,7 +386,7 @@ Würden die Aufgaben auf einem anderen Computer laufen als der Plan, nennt eine 
 Es gilt nur für diese Karte, und deine anderen Fenster zeigen es auch.
 Was du für eine Aufgabe schreibst, hat für diese Aufgabe Vorrang.
 Wähl **Übliche Einstellungen** oder drück Entf auf dem Pfeil, um alles zu löschen, was du gewählt hast.
-In den Apps für iPhone, iPad und Android hat der Knopf keinen Pfeil und gibt mit den üblichen Einstellungen frei.
+In den Apps für iPhone, iPad und Android öffnest du dasselbe Menü, indem du auf den Pfeil tippst oder den Knopf gedrückt hältst.
 
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 

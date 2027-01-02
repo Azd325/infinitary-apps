@@ -11,7 +11,7 @@ const family = (name: string) => ALL.filter((part) => part.split("-")[0] === nam
 // The parts whose journeys open Settings and read what it draws (scripts/phone-owner-witnesses.ts finds the rest of a
 // page's readers); Settings opens on a press, so its sheet is no part's launch path.
 const SETTINGS = [
-  "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "settings-pages",
+  "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "google-rows", "settings-pages",
   "settings-community", "settings-items", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
   "cards-capture",
 ];
@@ -84,6 +84,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhonePagerControls.swift",
     // The model menu on a card's review buttons, which every card's foot draws (PhoneCardFoot.swift) and every card's
     // draft keeps (PhoneCardDrafts.swift).
+    "ios/Infinitary/InfinitaryApp/PhoneMenuSplit.swift",
     "ios/Infinitary/InfinitaryApp/PhoneReviewSplit.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneReviewModels.swift",
     // Whose pull request a card is about, on the head's first line under the bar, and the question before Review
@@ -281,6 +282,12 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   // The cards-run part's automation run card on the test home.
   { parts: ["cards-run"], files: ["tests/helpers/phoneRunCard.ts"] },
+  // The settings menu on a ready plan card's approval, which only its own part opens, and that part's plans on the test home.
+  { parts: ["cards-build"], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneBuildSplit.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBuildMenu.swift",
+    "tests/helpers/phoneBuildPlan.ts",
+  ] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/CardRuntime/sha256.ts",
@@ -341,6 +348,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/CardCaptureViews.swift",
     "tests/helpers/phoneCapture.ts",
     "tests/helpers/simulatorMicrophone.ts",
+    "tests/e2e/virtualMac.ts",
     "tests/e2e/scenarios/capture-page.html",
   ] },
   { parts: ["cards-capture", "call"], files: ["ios/Infinitary/InfinitaryApp/CardCapture.swift"] },

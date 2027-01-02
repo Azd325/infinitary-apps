@@ -17,6 +17,7 @@ import type { Scenario, ScenarioAnswer } from "../e2e/mockProvider";
 import { providerMessages } from "../e2e/providerRequest";
 import { hangsOnce } from "../e2e/scenarios/interruptFirstmate";
 import { buildAxiProcess } from "./axiProcessBuild";
+import { phoneBuildPlanScenarios } from "./phoneBuildPlan";
 import { BEFORE_CALLS, callAsks } from "./phoneCall";
 import { clearPhoneCards } from "./phoneCrewCards";
 import { scratchDir } from "./scratchDirs";
@@ -372,9 +373,10 @@ export const olderHome = (command = ""): readonly string[] => {
   return without;
 };
 
-/** The scripted answers the browser, call and talk-compose parts ask for. */
+/** The scripted answers the browser, call, talk-compose and cards-build parts ask for. */
 export const crewAsks = (options: { call?: boolean }) => [
   phoneBrowserCrew,
   hangsOnce,
+  ...phoneBuildPlanScenarios,
   ...callAsks(options),
 ];

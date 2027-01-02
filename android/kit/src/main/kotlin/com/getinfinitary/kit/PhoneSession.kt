@@ -978,6 +978,7 @@ class PhoneSession(
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         drafts.readsReviewModels(PhoneContract.reviewModelMenu in changes)
+        drafts.readsBuildSettings(PhoneContract.buildMenu in changes)
         homeStampsFeed = PhoneContract.feedPushStamp in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         usage.welcomed(changes)
@@ -1383,7 +1384,8 @@ class PhoneSession(
     /**
      * A read or change of the computer's by its contract name. `waits` false is for an answer that comes only once
      * something outside the computer happened, such as a sign-in's once the browser is back, so its wait never counts
-     * toward the computer having stopped answering.
+     * toward the computer having stopped answering; nor does the list of approvals', which a busy computer may take
+     * minutes over (`secretsHome`).
      */
     suspend fun ask(channel: PhoneRequest, args: List<JsonElement> = emptyList(), waits: Boolean = true): JsonElement =
         invoke(channel.raw, changes = channel.changes, args, waits)

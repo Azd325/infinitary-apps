@@ -140,7 +140,7 @@ including receiver-owned age or an explicit unavailable reason (`PanelComputerRe
 "Shared live readings").
 A panel declares it in `reads` and calls `reads.subscribe("computers.resources", listener)`; no server module or polling background task is needed.
 All subscribing screens and panels use the same core source and cache, not one sampler per panel.
-A fresh reading gives a panel installed memory, the one memory-used figure, pressure on a Mac and an optional `disks` list with names and free and total bytes.
+A fresh reading gives a panel installed memory, the one memory-used figure, the memory pressure a Mac or Linux computer reads and an optional `disks` list with names and free and total bytes.
 Show the figure as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown, never zero and never a panel's own math.
 Its observation carries `graphics.busyFraction`, the share of the graphics chip in use, only from a Mac with an Apple chip; absent is unknown, never zero.

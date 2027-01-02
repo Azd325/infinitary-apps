@@ -131,6 +131,18 @@ export const BATCH_OPEN_WORDS = {
   /** A confirm of a held batch's fix that starts no early run, with why (`Batches.revise`). */
   // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
   noRun: (why: string) => `Note: the held batch starts no early run with this version: ${why}.`,
+  /** A story saved at another version than the confirmed one a held batch's early run waited to start with. */
+  // i18n-exempt: served to the crewmate in prepare_change's and show_merge_card's answers, never shown to a person
+  runOff: (
+    confirmed: string,
+    newer: Pick<ChangePresentation, "revision" | "head">,
+    committed: string | undefined,
+  ) =>
+    `Note: the held batch's early run with this task's fix is off. The batch was to start it with the story confirmed at ${confirmed}, and story revision ${newer.revision}, saved since, describes another version and is not confirmed. To bring the run back, push the committed version${
+      newer.head === committed
+        ? ` and confirm that story with ${appTool("open_change")} presentation ${newer.revision}`
+        : `, prepare its story with ${appTool("prepare_change")} and confirm the revision that answers with ${appTool("open_change")}`
+    }: the batch then runs its checks with that version.`,
   /** Said before a story is confirmed, while the earlier words can still be kept (#1080). */
   // i18n-exempt: served to the crewmate in prepare_change's answer, never shown to a person
   willRestartChecks: (earlier: string) =>
@@ -309,10 +321,11 @@ export class ChangePublication {
           saved && !(fork && isForkReview(fork))
             ? this.willRestartChecks(located, branch, saved)
             : undefined;
+        const off = await this.earlyRunOff(taskId, branch);
         return {
           revision,
           ...(fallback ? { fallback } : {}),
-          said: `Prepared presentation ${revision} for ${staged.head}. ${destination ? `${storyAudience(destination)} ` : ""}No file was uploaded and no card was shown. Pass presentation: ${revision} to ${appTool("open_change")} after review and pushing; pass the same current published revision to ${appTool("emit_card")} after checks pass.${fallback ? ` ${fallback}` : ""}${restarts ? ` ${restarts}` : ""}`,
+          said: `Prepared presentation ${revision} for ${staged.head}. ${destination ? `${storyAudience(destination)} ` : ""}No file was uploaded and no card was shown. Pass presentation: ${revision} to ${appTool("open_change")} after review and pushing; pass the same current published revision to ${appTool("emit_card")} after checks pass.${[fallback, restarts, off].flatMap((note) => (note ? [` ${note}`] : [])).join("")}`,
         };
       } catch (caught) {
         if (isSignInForgeFailure(caught))
@@ -401,6 +414,22 @@ export class ChangePublication {
     const change = { taskId: record.id, head: story.head, ...batchSquash(story) };
     const earlier = batches && replacedWords(batches, change);
     return earlier && BATCH_OPEN_WORDS.willRestartChecks(commitSubject(earlier));
+  }
+
+  /**
+   * What prepare_change and a merge card that stopped say while a story at another version than
+   * the confirmed one keeps a held batch from starting the early run it owes the task's fix.
+   * Only a story at the committed version can be confirmed, so only that one is named.
+   */
+  async earlyRunOff(taskId: string, branch: string): Promise<string | undefined> {
+    const repo =
+      branch === this.options.tasks.get(taskId)?.branch
+        ? this.context.ownBatch(taskId, "own")
+        : undefined;
+    const aside = repo && this.options.presentations?.setAsideOnBranch(taskId, branch);
+    if (!aside || !this.context.batches?.owesRun(repo.id, aside.change)) return undefined;
+    const committed = await this.presentationHead(taskId).catch(() => undefined);
+    return BATCH_OPEN_WORDS.runOff(aside.change.head, aside.newer, committed);
   }
 
   /**
@@ -1073,7 +1102,7 @@ export class ChangePublication {
           : undefined;
       if (batchRoute) {
         if (input.around) return BATCH_OPEN_WORDS.around;
-        const before = this.options.tasks.delivery.changePresentation(taskId, branch)?.completion;
+        const before = this.options.tasks.delivery.changePresentation(taskId, branch);
         noteStep(OPEN_STEPS.confirming);
         const confirmed = await presentations.confirmBranch(
           taskId,

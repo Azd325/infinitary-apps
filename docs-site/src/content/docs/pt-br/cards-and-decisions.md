@@ -386,7 +386,7 @@ Quando as tarefas rodariam em outro computador que não o do plano, uma linha ac
 Vale só para esse cartão, e suas outras janelas também mostram.
 O que você escrever para uma tarefa vale mais para essa tarefa.
 Escolha **Ajustes habituais**, ou aperte Delete na seta, para limpar tudo o que escolheu.
-Nos apps de iPhone, iPad e Android, o botão não tem seta e aprova com os ajustes habituais.
+Nos apps de iPhone, iPad e Android, toque na seta, ou mantenha o botão pressionado, para abrir o mesmo menu.
 
 ## Pedir uma crítica de um plano {#critique-a-plan}
 

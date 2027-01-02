@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: not taking work",
   "placeReasonWorkDisabledHere": "This computer: not taking work",
   "placeRunningAs": "Running as {user}",
+  "placeSandbox": "in a sandbox at {provider}",
+  "placeSandboxStopped": "in a sandbox at {provider}, stopped",
   "placeSignInWait": "Waiting for the {provider} sign-in on this computer, which no longer serves. It starts by itself once it serves again.",
   "placeSourceHomeWait": "Waiting for {task}'s work to come back from {computer}. It starts by itself once that work is saved.",
   "placeSpareCpuHeldWait": "Waiting for a compatible computer with spare processing capacity to start. Other tasks that are starting also hold some of its room. Existing work stays where it started.",

@@ -3,6 +3,7 @@ import { machineLoginOutcomeSchema } from "./accounts";
 import { sentLineFields } from "./attachments";
 import { CREDITS_REFUSED_STATES, CUT_OFF_CLASSES } from "./authFailure";
 import { gatewayRefusalSchema } from "./claudeAccess";
+import { taskSandboxSchema } from "./cloudSandboxes";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
@@ -862,6 +863,12 @@ export const fmEventSchema = z.discriminatedUnion("type", [
      * an older core, and on a non-work row.
      */
     projectId: z.string().optional(),
+    /**
+     * A work task's cloud sandbox as its row says (`TaskView.sandbox`), null
+     * for none, so the crew stage seats it before the board. Absent from an
+     * older core, and on a non-work row.
+     */
+    sandbox: taskSandboxSchema.nullable().optional(),
     closedReason: z
       .enum([
         "landed",

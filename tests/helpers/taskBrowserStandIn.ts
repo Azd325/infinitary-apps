@@ -4,6 +4,7 @@ import type { TaskBrowserField } from "@shared/taskBrowser";
 import { onTestFinished } from "vitest";
 import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
+import type { HostTyped } from "../../src/core/browser/keys";
 import type { BrowserNode } from "../../src/core/browser/outline";
 import type { ProjectServer } from "../../src/core/browser/projectServer";
 import {
@@ -292,6 +293,17 @@ export class FakePage implements HostBrowserPage {
   };
   insertText = async (text: string) => {
     this.effects.push(`insert ${text}`);
+  };
+  /** What stops the next typing at the cursor short, and after how many characters. */
+  typingStops: HostTyped | undefined;
+  /** The time each typing at the cursor was given, in milliseconds. */
+  typingWithin: number[] = [];
+  typeKeys = async (target: number, text: string, withinMs: number): Promise<HostTyped> => {
+    this.typingWithin.push(withinMs);
+    const stops = this.typingStops ?? { typed: Array.from(text).length };
+    const typed = Array.from(text).slice(0, stops.typed).join("");
+    if (typed) this.effects.push(`type ${target} ${typed}`);
+    return stops;
   };
   press = async (key: string) => {
     this.effects.push(`press ${key}`);

@@ -201,6 +201,7 @@ Isto aplica-se a uma tarefa que tenha sido enviada para lá por si ou pelo proje
 Uma que uma diretriz permanente envie para lá começa antes num computador, também enquanto o projeto dela ainda precisar do seu **Permitir**.
 O cartão que o pede cita a diretriz, e **Executar num computador** também faz com que deixe de perguntar sobre esse projeto até outra diretriz enviar trabalho para lá.
 Os detalhes da tarefa dizem porque espera e, mais tarde, que fornecedor a executa e quanto custou até ao momento.
+Na animação da tripulação, agrupada por computador, os tripulantes de cada fornecedor orbitam juntos sob o nome dele, e o resumo de um tripulante diz quando a sandbox dele está parada.
 Uma tarefa que já começou fica no seu fornecedor até a tirar de lá.
 Para isso, prima **Mover para um computador** no registo dela, ou diga-o ao seu imediato.
 Os ficheiros e commits dela vêm para o computador onde o seu imediato está, a sandbox é eliminada assim que chegarem, e a mesma conversa continua aí.

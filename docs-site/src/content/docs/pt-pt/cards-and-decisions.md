@@ -386,7 +386,7 @@ Quando as tarefas fossem executadas num computador diferente do do plano, uma li
 Vale só para esse cartão, e as suas outras janelas também a mostram.
 O que escrever para uma tarefa prevalece nessa tarefa.
 Escolha **Definições habituais**, ou prima Delete na seta, para limpar todas as escolhas.
-Nas apps para iPhone, iPad e Android, o botão não tem seta e aprova com as definições habituais.
+Nas apps para iPhone, iPad e Android, toque na seta, ou mantenha o botão premido, para abrir o mesmo menu.
 
 ## Criticar um plano {#critique-a-plan}
 

@@ -386,7 +386,7 @@ Khi các tác vụ sẽ chạy trên máy tính khác với máy đã chạy k�
 Lựa chọn chỉ áp dụng cho thẻ đó, và các cửa sổ khác của bạn cũng hiện nó.
 Những gì bạn viết cho một tác vụ được ưu tiên cho tác vụ đó.
 Chọn **Cài đặt thường dùng**, hoặc nhấn Delete trên mũi tên, để xóa mọi lựa chọn.
-Trong ứng dụng iPhone, iPad và Android, nút không có mũi tên và duyệt với cài đặt thường dùng.
+Trong ứng dụng iPhone, iPad và Android, chạm vào mũi tên, hoặc nhấn giữ nút, để mở cùng menu đó.
 
 ## Phản biện một kế hoạch {#critique-a-plan}
 

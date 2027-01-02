@@ -38,7 +38,14 @@ import { GIT_FOR_WINDOWS } from "../../src/core/windowsGit";
 import { START_HERE_ARG } from "../../src/main/besideRun";
 import { LINK_WORDS } from "../../src/main/linkCommand";
 import { PERSON_WORD_ARG, WORD_TEMP_DIR } from "../../src/main/personWordArg";
-import { commandPipe, commandPipeHeld, RUN_LAST_STOP, RUN_MARKER } from "../../src/main/runCommand";
+import {
+  commandPipe,
+  commandPipeHeld,
+  RUN_LAST_STOP,
+  RUN_MARKER,
+  type RunMarker,
+  RunMarkerSchema,
+} from "../../src/main/runCommand";
 import { BOOT_WORDS } from "../../src/main/startAtBoot";
 import { TAILSCALE_USAGE } from "../../src/main/tailscaleCommand";
 import { GIT_SETUP_WORDS } from "../../src/main/windowsGitSetup";
@@ -410,6 +417,15 @@ test("the Windows installer installs for this person, offers Git, starts the com
     const label = runLabelOf("release");
     const user = userInfo().username;
     const keepTask = (name: string) => keep(name, JSON.stringify(runTask(label), null, 2));
+    // The command's own note, which names its process and how far its start has come.
+    const readMarker = (): RunMarker | null => {
+      try {
+        const noted = JSON.parse(readFileSync(join(dataDir, RUN_MARKER), "utf8"));
+        return RunMarkerSchema.safeParse(noted).data ?? null;
+      } catch {
+        return null;
+      }
+    };
     const expectRunning = async (signInTriggers: string) => {
       await expect.poll(() => runTask(label)?.state, { timeout: 120_000 }).toBe("Running");
       const task = runTask(label);
@@ -421,7 +437,20 @@ test("the Windows installer installs for this person, offers Git, starts the com
       expect(task?.signInTriggers).toBe(signInTriggers);
       // One command, which Task Scheduler started, never the window.
       await expect.poll(() => runProcesses().length, { timeout: 60_000 }).toBe(1);
-      expect(runProcesses()[0]?.parent).not.toBe("explorer.exe");
+      const [command] = runProcesses();
+      expect(command?.parent).not.toBe("explorer.exe");
+      // Its program runs seconds before its doors open: a command asked sooner is told Infinitary
+      // is open here but did not answer, and a stop asked before its note is never read. A command
+      // that ended by force leaves its note behind, so the note must name this process.
+      await expect
+        .poll(
+          () => {
+            const marker = readMarker();
+            return marker && marker.pid === command?.pid ? marker.progress?.step : null;
+          },
+          { timeout: 120_000 },
+        )
+        .toBe("connected");
     };
     const stopRun = async () => {
       // What the window's Stop does on Windows: ask through the data folder.
@@ -840,16 +869,6 @@ test("the Windows installer installs for this person, offers Git, starts the com
     // withdrawn, and the stop is called ended only once no program runs under the run's number.
     // A bystander program the stop does not name keeps running. The run is named only once its
     // own note names the one command Task Scheduler started.
-    const readMarker = (): { pid: number; startedAt: string } | null => {
-      try {
-        const marker = JSON.parse(readFileSync(join(dataDir, RUN_MARKER), "utf8"));
-        return typeof marker?.pid === "number" && typeof marker.startedAt === "string"
-          ? { pid: marker.pid, startedAt: marker.startedAt }
-          : null;
-      } catch {
-        return null;
-      }
-    };
     await expect
       .poll(
         () => {
@@ -860,7 +879,8 @@ test("the Windows installer installs for this person, offers Git, starts the com
         { timeout: 60_000 },
       )
       .toBe(true);
-    const marked = readMarker() as { pid: number; startedAt: string };
+    const { pid, startedAt } = readMarker() as RunMarker;
+    const marked = { pid, startedAt };
     const bystander = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
       stdio: "ignore",
     });

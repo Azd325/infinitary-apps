@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: không nhận việc",
   "placeReasonWorkDisabledHere": "Máy tính này: không nhận việc",
   "placeRunningAs": "Đang chạy dưới tên người dùng {user}",
+  "placeSandbox": "trong sandbox tại {provider}",
+  "placeSandboxStopped": "trong sandbox tại {provider}, đã dừng",
   "placeSignInWait": "Đang chờ: đăng nhập {provider} trên máy tính này không còn hoạt động. Việc sẽ tự bắt đầu khi đăng nhập hoạt động lại.",
   "placeSourceHomeWait": "Đang chờ công việc của {task} được đưa về từ {computer}. Nó tự bắt đầu ngay khi công việc đó được lưu.",
   "placeSpareCpuHeldWait": "Đang chờ một máy tính tương thích còn trống năng lực xử lý để bắt đầu. Các tác vụ khác đang bắt đầu cũng giữ một phần chỗ của máy. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.",

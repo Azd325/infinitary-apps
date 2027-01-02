@@ -501,11 +501,12 @@ import Observation
 
     /// No write is queued or retried. A lost reply is explicitly an unknown outcome.
     public func request<T: Decodable & Sendable>(_ channel: PhoneRequest, args: [Any] = [], as: T.Type = T.self) async throws -> T {
-        try await request(channel, args: args, as: T.self, waits: true)
+        try await request(channel, args: args, as: T.self, waits: channel != .secretApprovals)
     }
 
     /// `waits` false is an ask the computer answers only once the person finishes elsewhere, such as a sign-in in a
-    /// browser: it never counts as a computer that stopped answering.
+    /// browser: it never counts as a computer that stopped answering. Nor does the list of approvals, which a busy
+    /// computer may take minutes over: cut for it, the phone asked for the whole list again and it never landed (#2917).
     public func request<T: Decodable & Sendable>(_ channel: PhoneRequest, args: [Any] = [], as: T.Type = T.self, waits: Bool) async throws -> T {
         let answer = try await invoke(channel.rawValue, changes: channel.changes, args: args, waits: waits)
         try Task.checkCancellation()
@@ -1110,7 +1111,7 @@ import Observation
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
             "changes": [PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneGoogleWords.chat, PhoneContract.secretsAsk, PhoneContract.secretsBring,
-                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks, PhoneContract.reviewModelMenu, PhoneContract.settingsCurrent,
+                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.endedCardDrafts, PhoneContract.broughtOverPicks, PhoneContract.reviewModelMenu, PhoneContract.buildMenu, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
                         PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
@@ -1302,6 +1303,7 @@ import Observation
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
             homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
             cardDrafts.takesReviewModels = homeChanges.contains(PhoneContract.reviewModelMenu)
+            cardDrafts.takesBuildSettings = homeChanges.contains(PhoneContract.buildMenu)
             homeStampsFeed = homeChanges.contains(PhoneContract.feedPushStamp)
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)

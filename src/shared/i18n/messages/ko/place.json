@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: 작업을 받지 않아요",
   "placeReasonWorkDisabledHere": "이 컴퓨터: 작업을 받지 않아요",
   "placeRunningAs": "{user}(으)로 실행",
+  "placeSandbox": "{provider} 샌드박스에서",
+  "placeSandboxStopped": "{provider} 샌드박스에서, 중지됨",
   "placeSignInWait": "이 컴퓨터의 {provider} 로그인이 더 이상 작동하지 않아 대기 중입니다. 다시 작동하면 저절로 시작됩니다.",
   "placeSourceHomeWait": "{computer}에서 {task}의 작업이 돌아오기를 기다리는 중입니다. 그 작업이 저장되면 저절로 시작합니다.",
   "placeSpareCpuHeldWait": "시작할 처리 능력 여유가 있는 호환 컴퓨터를 기다리는 중이에요. 시작 중인 다른 작업도 그 여유의 일부를 잡고 있어요. 기존 작업은 시작한 곳에 그대로 있어요.",

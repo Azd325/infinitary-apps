@@ -22,7 +22,16 @@ One command in its shell, `infinitary-browser-axi`, on Pi and the Claude client 
 
 - `open`, `back`, `forward` and `reload` open the task's browser at an address or move it, and `selectpage` switches to its other page ("A second page").
 - `snapshot` reads the page again: from its top, from a line with `--from`, around some words with `--find`, or every line with `--full`; with a ref it reads a cut passage in full, and `wait` waits up to ten seconds for some words to appear first ("Reading a long page").
-- `click`, `hover`, `drag`, `fill` (typing into a field, replacing what it holds, or choosing a list's option), `fillform`, `press` and `scroll` use the page with real input.
+- `click`,
+  `hover`,
+  `drag`,
+  `fill` (typing into a field,
+  replacing what it holds,
+  or choosing a list's option),
+  `fillform`,
+  `typeat` (adding text at a field's cursor,
+  key by key),
+  `press` and `scroll` use the page with real input.
 - `upload` gives a page that asked for a file one from the task's working copy ("A page that asks for a file").
 - `screenshot` photographs the visible page, the whole page, or with `--uid` one element's visible part, into the task's evidence folder, where the crewmate opens it with its read tool; once the captain has handed the browser back it needs `--reason` ("A signed-in page").
 - A file a page downloads is saved in the task's evidence folder, and the next answer says where ("A download").
@@ -792,6 +801,62 @@ since it may listen for nothing but the pointer (`CHOOSE_OPTION`,
 - A pick that would not be the one asked is refused in words: no such option, two with that label, a turned-off option, one the page covers, or clearing a list with `fill @ref ""`.
 - The script runs in the page's own world, so its words only name an outcome, and the element pressed is only ever the one it returns (`chosenWords`).
 
+### Typing at the cursor
+
+`typeat` adds text at one field's own cursor (`action: "type"` with `at: "cursor"`),
+so a page that answers keys,
+such as a message box that lists people after `@`,
+hears them:
+`fill` puts its text in at once and sends no key.
+Each character is one key down and one key up (`Input.dispatchKeyEvent`),
+named after its key on the US layout with Shift where that key needs it (`strokeOf`,
+`src/core/browser/keys.ts`);
+a character that layout has no key for,
+such as é or an emoji,
+types itself with no key named.
+A crewmate types `@` and part of a name, picks from the list with `press ArrowDown` and `press Enter`, and types the rest with `typeat` again.
+
+What the field holds stays: nothing is selected, and text the page itself selects once the field has the focus is kept, with the cursor put after it.
+A page may do that a moment later,
+from a timer or on its next frame,
+so the first key waits until the field's own document has drawn two frames,
+or five seconds at most:
+a hidden page on Linux X11 or Windows draws about once a second.
+A page that selects the text later still has it replaced by the next key.
+A field that already has the focus keeps its cursor where it is; one that does not gets it where the page puts it, so `press End` with its ref comes first to add after its text.
+
+In the field's own document, a key does something only in the field the ref names (`src/main/host/pageTyping.ts`):
+
+- A page may move the focus between any two steps, from a timer say, and a space on a focused button, such as Pay, would press it.
+  So while the typing runs, and only then, a listener on the page's window hears each key before the page's own controls and cancels one that is not going to the field.
+- A character counts as typed only when its key reached the field.
+  Typing stops at the first that did not, and before the next key once the field no longer has the focus; the answer says how many characters went in.
+  A key down that makes the page move on is not counted, since the listener went with that page.
+- That listener hears only the keys of the field's own document,
+  and the page may move the focus into another one just as a key is sent:
+  into a frame,
+  or from a framed field to the page around it.
+  A button there needs both halves of a space to be pressed,
+  so the host looks after each half,
+  and sends the key up only once the key down reached the field and the field still has the focus.
+  What stays open is one half on its own in the other document.
+  A key down there is not counted and no key follows it,
+  but it can still add its character to a field,
+  or set off a control that acts on the key down itself.
+  A key up there can set off only a control that acts on the key up alone.
+- A page whose own script stops keys at the window before that listener hears them gets one character, which is not counted, and the typing stops.
+- A line break, a tab or another control character is refused before any key: as a key it is Enter, which can send a form, or Tab.
+- A control that is not an editable text field, a password field and a human check's field are refused with nothing typed.
+  `fill` still fills a password field on a page of the crewmate's own project.
+- A field the page turns into a password field as it gets the focus, or while it is typed into, gets no character after that.
+- No new character starts once twenty seconds have passed since the command began, reading the page and waiting for its frames included.
+  The key up of the last one still goes.
+  Ten seconds of the command's bound are left for it and for the answer, which says how far the typing got.
+
+Once the captain has held the page, the field reads as the crewmate's own only when all it held before was: empty, or just what the crewmate had typed.
+
+### Scrolling and photographs
+
 A scroll without a ref accepts `top` or `bottom` as well as `up` and `down`.
 Top and bottom scroll the document to its edge, and answer with the lines on screen, as other scrolls do.
 Up and down send a real wheel, and the host does not return until that scroll has ended, or until a one-second bound when the page never says so, so the answer is not read at the old position.
@@ -921,10 +986,11 @@ A page another page opened is its own hidden window, made the same way as the fi
 
 A page that opens a window goes on only once that window has its page guard ("A site's asks").
 Chrome's engine holds each new window until its guard is in (`waitForDebuggerOnStart`).
-The built-in engine has no such hold for a window Electron makes, so there the two sides meet:
+The built-in engine has no such hold for a window Electron makes, so there the host makes both sides wait, the new window's own page and the page that opened it:
 
-- the host sends the new window its guard while the engine is still making that window, before anything runs in it (`guardDocument`, `src/main/host/pageDocument.ts`);
-- the page stops at a `debugger` statement in its own guard as soon as it has opened a window (`openWindow`,
+- the host sends the new window its guard while the engine is still making that window, before its own load begins (`guardDocument`, `src/main/host/pageDocument.ts`);
+- the new window's first document waits until that guard is in, so no script of it, or of a frame in it, runs without the guard, but for one kind of `blob:` page ("The new window's first document");
+- the page that opened it stops at a `debugger` statement in its own guard as soon as it has opened a window (`openWindow`,
   `src/main/host/pageGuard.ts`),
   and once every window that browser is opening has its guard or is gone (`OpeningWindows`,
   `src/main/host/openingWindows.ts`),
@@ -939,6 +1005,31 @@ A `debugger` statement of the page's own takes the same way through the host and
 Opening a window needs 256 KB of the page's stack free for the stop; with less, the page gets the RangeError any call gives it there, and no window.
 Chrome and Edge never take the stop, which hangs a page there.
 In the built-in engine the guard also leaves a page no picture-in-picture window (`documentPictureInPicture`), which Electron closes as it opens.
+
+### The new window's first document
+
+Chromium answers a command sent while a document loads only once that document is in, beside its first script.
+So in the built-in engine the host holds the new window's own request in its session's request hook until the guard is answered, then lets it go on (`src/main/host/firstDocument.ts`).
+The request stays the site's own, with its opener, its referrer and a form's body, and a window that is gone first never sends it.
+There is no time limit: a slow computer makes the page later, never unguarded.
+
+- A window without an opener has no renderer until a document is in, so nothing would answer the guard while that document waits.
+  The host gives it one by beginning an empty load, which it ends at once (`startRenderer`).
+  The engine connects a protocol client attached before the renderer was there, such as Playwright in the journeys, only as a load ends, and the guard waits with it.
+  Nothing may start the renderer before that load.
+  The engine may ask a page that has one whether it can be left, as it does under Playwright's switches, and a load ended before that answer ends unheard.
+- The request the host holds is the one to the site itself, so the new window's load goes past the site's service worker until the guard is in.
+  That includes a page on its opener's own site: an answer's `Cross-Origin-Opener-Policy` may part the page from its opener, in a process that has no guard yet.
+  Where a worker covers the address, the host then starts the same load over with its worker, before the site has had any request.
+  The address policy already judged that one address, so it is not asked about it again.
+  Only that address skips the question: a request for any other is judged as usual.
+  The page sees the new start as a reload (`performance`'s navigation type), and one that kept its opener, on the same site or another, sees no referrer.
+  A form is never sent twice, so a form that opens a window always goes to the site itself, and a page a redirect leads to loads without its worker.
+- A `blob:` page opened without an opener is not held:
+  no hook hears of its load,
+  and starting it over would lose its opener page's content security policy,
+  or the page itself once the site revokes its address.
+  On a busy computer its first script can still run before the guard is in.
 
 The captain's view watches the current page, and the card's tab strip names each page Browser and its title ("The view").
 While the captain holds the browser, the captain's pick of a page's tab makes that page current for the captain's input, and for the crewmate's fresh look once the captain hands it back.
@@ -1898,7 +1989,11 @@ The browser's review rule and both browser wakes that meet an unknown outcome ca
 **Never sent twice.**
 The browser never sends a form twice.
 The host page knows whether its document is the answer to a form that was sent - the browser's own request for it was a `POST`, read when it commits (`src/main/host/taskBrowser.ts`) - and refuses to reload it (`FORM_RESEND`, `src/core/host.ts`), whoever asks.
-Tracking starts in the session's first document-request callback, before the request continues: a second page without an opener can commit its document before its window reaches `drivePage`.
+Tracking starts in the session's first document-request callback,
+before the request continues,
+for a second page without an opener too:
+its window reaches `drivePage` first,
+then its load begins ("The new window's first document").
 The same refusal reaches every caller:
 
 - the crewmate's `infinitary-browser-axi reload` answers in words that it did not reload, and its line in the view reads `did not resend a form`;
@@ -1999,11 +2094,7 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
 - Every page uses an ordinary Chrome user agent, without Infinitary's name and version or Electron's token; reloading and navigating keep it.
   The host sets it on each page through Electron, and makes it Electron's fallback (`app.userAgentFallback`) when the task browser is made, before any page opens.
   A page a website opens loads its first document with the identity its renderer and session start from, since native popup navigation ignores Electron's per-page override (`electron/electron#45897`), so the fallback is what that page shows.
-  The page's protocol does not carry the identity:
-  once its window is made,
-  a command to a page opened without an opener reaches its renderer only after the first document commits,
-  when its first script may already have run.
-  Holding that document until the command answers stalls the page whenever another protocol client, such as Playwright in the journeys, attached to it first.
+  The page's protocol does not carry the identity, so it needs no command answered before the first document ("The new window's first document").
   The app's own windows show only its own files, so the fallback changes nothing a person sees there.
   A website-opened second page keeps its native navigation, opener and form body, with the ordinary identity in its first request, its first script's `navigator.userAgent` and its first fetch.
   The host never reloads such a page to change its identity, since that could repeat a form submission.
@@ -2356,6 +2447,30 @@ stopping a fill,
 or a pick after the press that opens its list,
 on a page move,
 element captures and whole-page privacy and captain-control guards.
+It also holds typing at the cursor sending only the text's keys,
+refused before any key for a line break,
+a tab or a control that is not a text field,
+saying how far it got when it stopped,
+its twenty seconds counted from the command's start,
+and reading back after a handback only a field the crewmate typed all of.
+`pageProtocol.typing.test.ts` holds the key events of each character against a stand-in engine,
+and no key,
+a key up included,
+once the field lost the focus,
+went with its page or became a password field.
+It also holds that no new character starts past the time given,
+while the key up of the last one still goes.
+`tests/browser/page-typing.test.ts` runs that typing on a real Chromium page:
+a key sent just after the focus moved does nothing and is not counted,
+a space sent just after it moved into a frame,
+or out of the field's own,
+presses no button there,
+a character is not counted when the page moves the focus into a frame as it hears the key down,
+and one the page puts in itself is,
+the page's keys go again once the typing has ended,
+a field in closed shadow roots takes its text,
+so does one on a page with a form or frame named `host`,
+and text the page selects from a timer or on the next frame stays.
 `outline.test.ts` also holds a frame's document read under its site's line with refs to its controls, a frame it could not read, a human check's frame named with its controls' refs carrying its site, and a value the captain typed inside a frame hidden.
 `taskBrowsers.actions.test.ts` also holds every action on a human check's control refused before anything reaches the page, while the rest of the page stays the crewmate's.
 `taskBrowsers.handoff.test.ts` holds `withdraw` keeping the browser and its pages and handing the commands back, refused with nothing waiting and once the captain holds the browser.
@@ -2422,24 +2537,51 @@ and the page telling of its window and then stopping at any points among them,
 or two windows with a frame of the page stopping too,
 a stopped page is answered and goes on exactly when each window being opened as it stopped is guarded or gone;
 and a page of an engine that holds each new window itself is never stopped.
+`firstDocument.test.ts` holds the new window's own wait the same way,
+in every order of its load starting,
+its request,
+the session telling its service workers and the window being guarded,
+closed or its process gone,
+for a page and a sent form,
+at an address a worker covers and one it does not,
+sent on to another address by the site or by its worker:
+the request goes on exactly when the guard is in,
+the site hears it once,
+and the policy hears each requested address once.
 `tests/e2e/task-browser-opened-window.spec.ts` drives the real core and host in an Electron of its own (`tests/fixtures/opened-window/entry.ts`),
 since Playwright holds each window of an app it started:
 a window a page's script opens,
 and one opened by a link,
 a form or a script at an address on the site or another one,
+with and without an opener,
+by a page that stays busy after it,
+or at an address the site's service worker answers,
+parts from its opener or sends to another site,
 has its guard,
 and so has a frame inside it,
 by the time any page's script reads them,
+with the main process held still as each of those documents commits,
+the way a busy computer holds it;
+the address policy is asked once about each address a new window requests;
 a page gets no window it did not stop for,
 and the page goes on when the window closes or cannot be prepared,
 and past a `debugger` statement of its own.
-`tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site: the frame reads under its site's line, the crewmate types into its field and sends it with Enter, the page believes it is in front, and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock, with its notice.
+`tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site:
+the frame reads under its site's line,
+the crewmate types into its field and sends it with Enter,
+then adds to it at the cursor,
+the page believes it is in front,
+and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock,
+with its notice.
 It also opens a page in the built-in engine that starts every kind of worker, one of them in that frame:
 each runs and reports to its site,
 none reaches a server the crewmate did not open,
 and the protocol attached to the frame alone.
 `wheelScroll.test.ts` holds that a wheel does not return until that scroller's scroll has ended, and that a page already at that edge does not wait.
 `tests/e2e/task-browser-actions.spec.ts` exercises the real core delegate and Electron host in the hermetic launcher: hover reveals a menu, two fields hold their values, real pointer input drops an item, edge scrolls reach their content, and a crop photographs one element.
+Typing at the cursor opens a page's @ list and adds the rest after the picked name.
+It keeps text the page selects at once, from a timer or on the next frame, and leaves a password field empty, one the page makes on the focus included.
+It stops when the page moves the focus to its Pay button, in its input event or from a timer over twenty rounds, with nothing paid and the answer counting what the field holds.
 On Linux it also waits until the browser has slowed the hidden page.
 It then drags in a list on the page and in one inside a frame from another site.
 Each item lands, and the drag waits for no frame at each move.

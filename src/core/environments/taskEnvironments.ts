@@ -35,7 +35,7 @@ import {
   submodulesInside,
   takeOverInside,
 } from "../workspace/insideCopy";
-import { syncTaskClone, withCloneTurn } from "../workspace/taskClone";
+import { holdsBrought, syncTaskClone, withCloneTurn } from "../workspace/taskClone";
 import { UnsupportedWork } from "../workspace/workMove";
 import { pathExists } from "../workspace/worktreeLink";
 import type { CloudHosts, Hosts } from "./cloudDriver";
@@ -529,7 +529,7 @@ export class TaskEnvironments {
    */
   async #end(taskId: string, kept: Kept): Promise<void> {
     const host = this.#hostOf(kept)?.work;
-    if (!kept.home) await this.#bringAll(taskId, kept);
+    if (!(await isHome(kept))) await this.#bringAll(taskId, kept);
     await host?.destroy(kept.id);
     this.#files.delete(kept.id);
     forgetInside(kept.id);
@@ -564,20 +564,22 @@ export class TaskEnvironments {
    * own in the working copy, for a merge or the like under way in it,
    * and for one that is gone with work in it: the task's next turn there opens
    * another from what is here, and can move. One that stopped with its work
-   * home starts only for `keep`, or when it was not asked before it stopped,
-   * since the account may start none now.
+   * home starts only for `keep`, when it was not asked before it stopped, or
+   * when that work's folder here is gone since, as the account may start none
+   * now.
    */
   bringHome(taskId: string, keep: readonly string[] = []): Promise<void> {
     return this.#inTurn(taskId, async () => {
       const kept = await readKept(this.#keptFile(taskId));
       if (kept?.runtime !== CLOUD) return;
+      const home = await isHome(kept);
       let held = kept.home;
-      if (keep.length || typeof held !== "object") {
+      if (keep.length || !home || typeof held !== "object") {
         // Without `home`, so that the sandbox itself is read.
         const { home: _, ...whole } = kept;
         if ((await this.#bringAll(taskId, whole, keep)) === "brought")
           held = await this.#uncarried(whole);
-        else if (keep.length || (kept.entered && !kept.home)) throw new Error(WORDS.sandboxGone);
+        else if (keep.length || (kept.entered && !home)) throw new Error(WORDS.sandboxGone);
       }
       const { stays, submodules = [] } = typeof held === "object" ? held : {};
       if (stays !== undefined) throw new UnsupportedWork(stays);
@@ -1100,6 +1102,12 @@ async function sharedFolders({ cwd, folders }: OpenTask): Promise<HostSpec["fold
     [cwd, ...folders].map(async (folder) => ({ path: await realpath(folder), source: folder })),
   );
   return [...own, ...real.filter(({ path, source }) => path !== source)];
+}
+
+/** Whether all a stopped machine holds is in the clone here, as its rest noted (`#rest`), and that clone still holds it. */
+async function isHome({ home, spec }: Kept): Promise<boolean> {
+  const cwd = pathHere(spec.workspace?.path ?? "");
+  return Boolean(home && cwd && (await holdsBrought(cwd)));
 }
 
 async function found(

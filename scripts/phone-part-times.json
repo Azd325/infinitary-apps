@@ -150,7 +150,10 @@
     "iphone": 47348
   },
   "google": {
-    "iphone": 196683
+    "iphone": 90000
+  },
+  "google-rows": {
+    "iphone": 90000
   },
   "languages": {
     "iphone": 154766
@@ -249,6 +252,10 @@
   "cards-swipe": {
     "ipad": 334316,
     "iphone": 305681
+  },
+  "cards-build": {
+    "ipad": 163525,
+    "iphone": 194355
   },
   "call": {
     "ipad": 123102,

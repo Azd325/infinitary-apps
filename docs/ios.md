@@ -205,6 +205,10 @@ A gap in numbering drops the cursor and reconnects rather than silently losing u
 Successful frames and pongs update the last-heard time.
 A connection is cut for silence, never because an answer is slow (INF-2668): quiet for `ReadOnlySession.patience` (the captain's 20 s, two missed pings) while nothing is awaited, or for `ReadOnlySession.answerWait` while the welcome or a read is out, since a pong waits behind an answer on its way.
 URLSession's WebSocket reports no bytes before a whole message arrives, so silence is measured in frames, parts of a frame and pongs; a read the computer leaves unanswered that long while it sends neither a frame nor a part, though it answers every ping, and a Leave unanswered for 15 s, cut it too.
+The list of approvals is outside that last rule,
+as an ask the person finishes elsewhere is (`request`'s `waits`),
+since a busy home may take minutes over it (`docs/secrets.md`,
+"A list that comes late").
 The phone works out its preferred address order once a connection first reaches its address, not on every frame (INF-2773).
 Each round dials every saved and nearby address together (INF-2157): private IPv4 candidates first and the rest a quarter second later (`ReadOnlySession.privateLead`, RFC 8305's attempt delay), so the private network wins when both answer.
 The first attempt whose WebSocket opens (`PinnedTransport.opened`, after the pinned TLS, the phone's key and the upgrade) is kept and greeted; the others are closed before any hello, so each round makes one welcomed connection.
@@ -865,6 +869,8 @@ and Allow for this task when the home's `formats` lists the task kind and every 
 a card that gives a secret to a connection or a key field shows its one Allow instead of both;
 the phone signs each allow with Face ID and sends Not now itself (`docs/secrets.md`,
 "Remote decisions").
+Until the computer's list names the use, the card says the phone is still reading and only Not now takes a press (`docs/secrets.md`,
+"A list that comes late").
 An ask to keep a secret draws one masked field per secret above its buttons (`PhoneSecretAsk`,
 `PhoneCardActions.swift`),
 each under its name with its place and,
@@ -1132,10 +1138,38 @@ with an older computer they are plain buttons and press as Auto.
 - A pick starts nothing: it shows in the button, "Critique with" and the model's name in the accent color, and Auto clears it.
   It is a part of the card's draft beside the answers ("Unsent picks on the phone" above), so it shows on every other screen a moment later and goes with the card.
 - The press carries it as `reviewModel` beside the answers (`PhoneReviewModels.pick`), only when it was made on that button and the computer reads picks.
-- The menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
+- `PhoneMenuSplit` draws the pill for this menu and the approval's, and its menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
   With an iPad's keyboard ⌥⌘2 opens the shown card's menu.
 
 The `cards-swipe` part picks a model on each of the three buttons and reads the pick on the computer, and on the iPad opens the menu with ⌥⌘2, picks with ↓ and Return and closes it with Escape.
+
+### The approval's settings menu
+
+A ready plan's approval carries the settings menu the computer's does (`docs/task-graph.md`,
+"Settings picked at approval"),
+on Android too,
+while the computer's welcome lists `build-menu` and marks the action `builds`;
+with an older computer it is a plain button and approves with the usual settings.
+
+- `PhoneBuildSplit` draws it on the same pill as the review button's, as the card's primary button.
+  A tap on the words approves.
+  A tap on the chevron, or a long press on the words, opens the menu: Usual settings, then a row for each setting with its value now, which opens its choices.
+  The rows keep that order when the menu opens above its button, where UIKit would turn them upside down.
+- The rows are read from the computer (`inf:cards:build-menu`) each time the menu opens, naming the computer picked, since a model's room is that computer's.
+  `PhoneBuildMenu` in the kit keeps, words and sends the picks.
+  It words Cloud sandbox in the phone's language, whatever name the computer sent or the draft kept.
+- A start time is picked on the system's own wheel in a sheet, which Set keeps and Cancel leaves alone.
+  The computer reads the clock time in the phone's time zone.
+- A pick starts nothing and never changes the button's words: the picks stand in one line above the buttons (`card-build-picks`) until Usual settings clears them.
+  The card scrolls to its end after a pick on this screen, so the longer line leaves the button whole.
+  They are a part of the card's draft, as a review button's model is.
+- The press carries them as `buildSettings` beside the answers, only on the button they were picked for.
+  With an iPad's keyboard ⌥⌘1 opens the shown card's menu.
+
+The `cards-build` part (`PhoneJourney+CardsBuild.swift`) approves one plan with nothing picked and one with a model,
+a start time,
+a priority and merging picked,
+and reads both plans' builds on the computer.
 
 ### Text size
 
@@ -1257,7 +1291,14 @@ While Appearance is open the control holds focus and the left and right arrow ke
 It sits on the system's glass and opens at full height, since its sections do not fit half a screen.
 Leave, or Forget while out of reach, is a small button in the hairline outline at the trailing edge of the computer's own row on Your computer; its alert says what leaving costs.
 While the computer's Secrets are set up and open, This phone's side shows Secrets approvals: the Approves secret uses switch, the code to compare with the computer's card, or that this device can allow uses, and Set up approvals again in place of the switch for a damaged record.
-The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer, from the connection itself rather than a view's restart, which SwiftUI skips when several changes arrive in one frame: each change starts a read of its own, and only the newest read's answer is shown.
+The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer,
+from the connection itself rather than a view's restart,
+which SwiftUI skips when several changes arrive in one frame:
+each change starts a read of its own,
+up to four at once,
+and an answer is shown unless one asked for later already came;
+a failed read keeps the last answer and is read again (`docs/secrets.md`,
+"A list that comes late").
 While the keyboard is open, Done takes Settings' place in the leading slot and the Hide keyboard command (Shift-Command-K) dismisses it without sending or clearing the draft.
 A keyboard-will-show or did-show notice brings a keyboard only when its keyboard frame has height and the view holding the keyboard's focus takes text, so neither Done nor the message box's keyboard flag follow any other, and a will-hide takes it away (`onPhoneKeyboard`, `phoneKeyboardArrives`, `phoneFocusTakesText`).
 When an iPhone Duo turns or its window moves between its displays, iOS posts one with no height, or, once a keyboard has shown in the other pose, with that keyboard's frame while nothing takes text, and no will-hide follows it.
@@ -1490,10 +1531,15 @@ The phone's Settings → Appearance holds Group crew animation, this device's ow
 Three pills sit under its name with the line "Set on this iPhone only.
 Your computer and your other devices keep their own choice."
 (iPad on an iPad); they are one Tab stop whose left and right arrows move the choice.
-The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
+The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, crew work in a cloud sandbox, or the choice is other than By computer.
 A device with no saved choice takes the computer's current choice once: the phone reads it at each reach (`inf:settings:crew-grouping:get`) and from the preferences push, and saves the first it hears as its own (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is (`PhoneCrewGrouping.drawn`).
 Under a home without `crew-grouping`, the scene groups by computer.
 By project or with No grouping, the crew scene seats each crewmate in the group the desktop's rule picks (`PhoneCrewGroups`, a port of `crewGroups.ts`), and `PhoneCrewGroupsTests` replays that rule's own readings (`PhoneCrewGroups.generated.json`, from `scripts/generate-phone-scene.ts`).
+By computer,
+crew in cloud sandboxes sit in their provider's group after every computer,
+as on the desktop (`docs/crew-orbits.md`,
+"Crew in cloud sandboxes"),
+and freeze and dim with the first mate's computer's own crew while the phone cannot reach it.
 With No grouping, every crewmate in reach sits on the first mate's ring, which has no name, and an away computer's crew keep that computer's group.
 By project, the first mate's ring takes the middle project's name while its crew sit there, and otherwise has no name and no name button, as on the desktop.
 The middle project is the one project of the person's own with crew, else the phone's own project focus ("The project filter" below), as the window's focus on the desktop; a summary's light falls on its computer's crew, while the focus alone still lights its project, as on the desktop.
@@ -2397,6 +2443,10 @@ Under these buttons, the computer's own line says what the client file is and th
 A computer from before the `google-own-client-setup` change sends no `client`, so the row offers its sign-in as before and never asks it to keep a client.
 The phone check's computer names no client of its own, as a released build, so its google part sets up the stand-in's own client by pasting its file (`tests/helpers/phoneGoogle.ts`); its first sign-in leaves Drive unticked on the stand-in's page, as a client in Production with no end date, so the row shows the sign-in without Drive before Sign in again adds it.
 The isolated phone check opens no browser: the simulator shares its computer's loopback address, where the sign-in itself listens, so its google part pastes the address the stand-in Google sends the browser to (`tests/helpers/phoneGoogle.ts`), and `PhoneSignInReturnTests` drives the real listener with a real request.
+It pastes from the field's own menu rather than typing, since that address names every permission the sign-in grants and grows with them (`pasteGoogleAddress`).
+Its google-rows part starts on a computer that signed in by itself (`google-sign-in` there),
+so Google Cloud's steps and a second account run apart from the setup and the first sign-ins,
+which together ran near one part's time limit.
 
 ## Settings pages in the computer's words
 
@@ -2838,7 +2888,9 @@ Inside a part the journey asks its test home, which does it the same way, and a 
 `POST turn-book`, `POST turn-side-left` and `POST turn-side-right` turn the open Duo.
 `POST key-tab`, `POST key-return`, `POST key-down` and `POST key-escape` press a key.
 On any device XCTest's typist sends no key event for Escape, so a part whose row in `PHONE_PARTS` is marked `keys` gets the same key route on the iPhone and the iPad, and the gate builds the helper for it too; the `project-filter`, `talk-compose`, `talk-tasks` and `cards-carried` parts press Escape that way (`pressKeyThroughHome`).
-An open UIKit menu ignores the arrows and Return that typist sends and takes them from the key route, so on the iPad `cards-swipe` walks, picks from and closes the review button's model menu that way.
+An open UIKit menu ignores the arrows and Return that typist sends and takes them from the key route,
+so on the iPad `cards-swipe` and `cards-build` walk,
+pick from and close the review button's model menu and the approval's settings menu that way.
 The `fold` part (`testLayoutFollowsTheFold`) checks INF-4210's promises: closed, the one column under the tab strip, upright and on its side alike, since the closed Duo's outer screen keeps the app upright as it turns, and open like a book the sidebar beside the stage reaching the fold with the card beside it.
 With panels shown, the open Duo turns onto its side and back like a book four times, each side twice, and Home's card comes back to the place and width it had like a book each time (INF-4539): TestFlight 0.16.0 narrowed the card from 338 to 239 points on each turn back, since the column kept a fold inset read in the middle of the turn.
 The message box under the sidebar keeps its place and width through the same turns (INF-4838), where it had shrunk to about half the sidebar after each turn back.
@@ -2858,11 +2910,13 @@ three join parts (`join-read`,
 three talk parts (`talk-compose`,
 `talk-tasks`,
 `talk-drafts`),
-four cards parts (`cards-merge`,
+five cards parts (`cards-merge`,
 `cards-stack` (the asked line and which cards the stack holds as they are held,
 seen,
 paged,
 ended and closed),
+`cards-build` (the settings menu on a ready plan's approval,
+its line of picks and the builds it files),
 `cards-form`,
 `cards-media`),
 `cards-files` (a card's files as rows,
@@ -2945,7 +2999,12 @@ INF-9448),
 `tasks-rest` (a task waiting on others and one put off by you listed last in Working under their sub-lines,
 INF-7344),
 `google` (Google's row in Settings,
+from its setup to its sign-in and Sign out,
 INF-3454),
+`google-rows` (that row once signed in:
+what Google Cloud still needs,
+checked again on the return,
+and a second account's own row),
 `settings-pages` (Settings' Projects,
 Intelligence,
 Runbooks,
@@ -3230,7 +3289,8 @@ In that mode `INFINITARY_TEST_NEARBY_SSH` (`name|host|port`) names the one stand
 because a simulator has no camera and hears the microphone of the computer it runs on;
 the cards-capture part sets it.
 A simulator still plays a capturing card's sound through a device that has the Mac's own input, so macOS asks for the microphone on behalf of its `SimulatorTrampoline`;
-in the check's throwaway virtual Mac, where nobody answers, the part's test home grants it first (`tests/helpers/simulatorMicrophone.ts`), and on a Mac someone uses that person answers.
+it asks at the first sound any part makes, a notification's included, and while the question waits every later sound in a simulator waits too, so a card that starts sound then stops responding.
+In the check's throwaway virtual Mac, where nobody answers, the gate grants it before it starts a simulator (`tests/helpers/simulatorMicrophone.ts`), and on a Mac someone uses that person answers.
 `INFINITARY_TEST_RETRIED_CARD_LAG` (seconds) holds a retried card body's drawn height that long before its web view takes it, standing in for a loaded computer; every cards part sets it, so the stalled-answer check taps a body that has drawn but not yet grown.
 `INFINITARY_TEST_MENU_TAP_REDRAW` (`1`) has the app redraw its workspace 10 ms into each touch on a menu item, clearing a reply notice when one shows, and count each menu the card pager sets between that redraw and the pick under `menu-tap-probe`; the pick part's `testMenuPickSurvivesAWorkspaceRedraw` sets it (INF-2095, INF-4536).
 It first verifies the independent published-contract client can join and read the sample card.
@@ -3446,6 +3506,7 @@ Native package tests exercise the Mac-produced link and certificate fixture and 
 They check the Secrets approval key's storage through a stand-in that answers with the Keychain's own statuses.
 With a stand-in home that answers as `SecretsSettings` does, they check that turning on Approves secret uses keeps a kept key the phone could not read before and replaces only a record it refuses.
 They check that several Secrets changes that arrive together end at the home's last answer, even when the earlier reads answer after it.
+They run every order of up to six changes, answers, failures and waits through the approvals list, and every press on a card of up to three rows against every list of them.
 They check that a damaged record is refused by loading, by turning on Approves secret uses and by a new key, that a locked phone never offers to set up again, and that only Set up approvals again replaces it, leaving it on a failed read, an unsupported device, a changed record or a failed write.
 App-hosted tests repair a missing certificate in the disposable simulator's own Keychain and inject protected-data read failures to check retry and the joining explanation.
 An app-hosted test replaces the approval key in that Keychain and reads the new key under the same device name.

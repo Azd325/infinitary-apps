@@ -127,3 +127,7 @@ reviewed pt-pt/your-other-computers.md #move-your-first-mate read=6549b808774c0e
 reviewed pt-pt/your-other-computers.md #keep-a-copy-on-another-computer read=c4424dfafb4edd46 lines=48c0be62,c0bfadf6
 reviewed pt-pt/your-other-computers.md #take-over read=19f4e92e86e7fecd lines=753f2cb2,3e457dd8
 reviewed pt-pt/your-other-computers.md #how-computers-find-each-other read=4c91a8cd0a8e4731 lines=d6ec7dba,aa93d341,5e248eb0
+reviewed pt-pt/cards-and-decisions.md #choose-settings-as-you-approve-a-plan read=31571077541e2281 lines=765f6306,5d0587dc
+reviewed pt-pt/iphone-and-ipad.md #group-the-crew-animation read=0c5bda2fc867da7b lines=a1360a06
+reviewed pt-pt/projects.md #cloud-sandboxes read=baf9525e70520b15 lines=9018642a
+reviewed pt-pt/settings.md #appearance read=6b5497d32b7892ee lines=94435559,957f25af,e8afa6a3

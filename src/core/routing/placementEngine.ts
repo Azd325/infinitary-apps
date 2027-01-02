@@ -477,7 +477,7 @@ function startPastRoom(
   };
 }
 
-/** The Mac's memory level where macOS says one above normal, else which room is short. */
+/** The computer's memory level where it reads one above normal, else which room is short. */
 function roomShortOf({ rejections, resources }: PlacementEvaluation): RoomShort {
   const level =
     resources.status === "fresh" ? resources.observation.memory.memoryPressure : undefined;
@@ -485,7 +485,7 @@ function roomShortOf({ rejections, resources }: PlacementEvaluation): RoomShort 
   return rejections.includes("memory-busy") ? "memory" : "processor";
 }
 
-/** `byRoom`, with a Mac at critical after every computer it ties with: both show no memory left. */
+/** `byRoom`, with one at critical after every computer it ties with: both show no memory left. */
 function byRoomPastWait(a: PlacementEvaluation, b: PlacementEvaluation): number {
   const critical = (row: PlacementEvaluation) => Number(roomShortOf(row) === "critical");
   return (b.score ?? 0) - (a.score ?? 0) || critical(a) - critical(b) || byRoom(a, b);
@@ -509,7 +509,8 @@ function byRoom(a: PlacementEvaluation, b: PlacementEvaluation): number {
  * request #929): macOS warns when it starts compressing, not when nothing
  * more can start. Every current reading of the physical computer must say
  * normal or warning, so another user's critical or unread level there keeps
- * it out, as Linux and Windows, which report no such level, are.
+ * it out. Linux and Windows are out at any level: a Linux computer above
+ * normal is at the end of its available memory, not starting to compress.
  */
 function macsBelowCritical(candidates: readonly PlacementCandidate[]): Set<string> {
   const below = new Set<string>();

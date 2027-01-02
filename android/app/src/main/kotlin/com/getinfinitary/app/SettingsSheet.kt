@@ -242,8 +242,8 @@ fun SettingsSheet(
     LaunchedEffect(session, google) { session.follow { google?.refresh() } }
     // A page the computer stopped answering leaves for the list.
     LaunchedEffect(googleState?.read) { if (page == SettingsPage.Integrations && googleState?.read != true) page = SettingsPage.List }
-    // Secrets approvals leaves for the list once the computer stops offering them or a read of them fails. A window made
-    // anew waits for its first answer: until then the approvals read nothing, as after a failed read.
+    // Secrets approvals leaves for the list once the computer stops offering them. A window made anew waits for its first
+    // answer: until then the approvals read nothing. A read that fails keeps the last answer, so the page stays.
     var approvalsSeen by remember { mutableStateOf(false) }
     LaunchedEffect(approves, approvalsAnswer) {
         if (approves) approvalsSeen = true
@@ -610,7 +610,8 @@ private fun FoldSplit(prefs: PhoneFoldPrefs) {
 /**
  * Group crew animation is this phone's own choice (docs/android.md, "Grouping the crew"), shown where the computer shows
  * its own, ahead of Theme: once the computer answers its grouping and two projects of the person's own are on its
- * board, or a second computer runs work, or the choice is other than By computer. A pick is kept on this phone alone.
+ * board, or a second computer runs work, or crew work in cloud sandboxes, or the choice is other than By computer. A
+ * pick is kept on this phone alone.
  */
 @Composable
 private fun CrewGrouping(session: PhoneSession, appearance: PhoneAppearance, device: String) {
@@ -622,7 +623,8 @@ private fun CrewGrouping(session: PhoneSession, appearance: PhoneAppearance, dev
     val computers by session.computers.collectAsState()
     val grouping = PhoneCrewGrouping.drawn(saved, heard, groups)
     val own = board?.projects.orEmpty().count { project -> project.archived != true && project.repo?.let { it.kind != "personal" } == true }
-    if (!groups || (grouping == "computer" && computers.isEmpty() && own < 2)) return
+    val inCloud = board?.tasks.orEmpty().any { it.sandbox?.name != null }
+    if (!groups || (grouping == "computer" && computers.isEmpty() && own < 2 && !inCloud)) return
     val choices = listOf(
         PhoneChoice("computer", PhoneMessages.`settingsAppearanceCrewGroupingComputer`()),
         PhoneChoice("project", PhoneMessages.`settingsAppearanceCrewGroupingProject`()),

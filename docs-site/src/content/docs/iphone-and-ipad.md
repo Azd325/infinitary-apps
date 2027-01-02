@@ -134,6 +134,7 @@ With several computers, **Yours** lists the themes from each of them, and the on
 
 Settings → Appearance → **Group crew animation** on your iPhone or iPad is its own.
 Choose **By computer**, **By project** or **No grouping**, which seats every crewmate around your first mate.
+**By computer** also gives the crew in cloud sandboxes a group for each provider, such as **E2B**.
 Your computer and your other devices keep their own choice, and a crewmate on a computer out of reach stays with that computer.
 It starts with your computer's choice.
 

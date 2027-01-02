@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: não aceita trabalho",
   "placeReasonWorkDisabledHere": "Este computador: não aceita trabalho",
   "placeRunningAs": "A executar como {user}",
+  "placeSandbox": "numa sandbox em {provider}",
+  "placeSandboxStopped": "numa sandbox em {provider}, parada",
   "placeSignInWait": "À espera do início de sessão do {provider} neste computador, que deixou de funcionar. A tarefa começa automaticamente assim que voltar a funcionar.",
   "placeSourceHomeWait": "À espera que o trabalho de {task} volte de {computer}. A tarefa começa automaticamente assim que esse trabalho estiver guardado.",
   "placeSpareCpuHeldWait": "À espera de um computador compatível com capacidade de processamento livre para começar. Outras tarefas que estão a começar também ocupam parte do espaço. O trabalho existente fica onde começou.",

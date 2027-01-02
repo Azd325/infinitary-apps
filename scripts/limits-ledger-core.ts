@@ -212,6 +212,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/diskBrakeWindow.ts": {
     DISK_BRAKE_FLOOR_BYTES: physical("the approved free disk space floor for pausing a sustained writer"),
   },
+  "src/core/placed/linuxPressure.ts": {
+    LINUX_SHORT_MAX_BYTES: physical(
+      "a Linux computer with less available memory reads short: new heavy runs wait and the first mate hears; runs start again once memory is freed",
+    ),
+  },
   "src/core/placed/lineDisk.ts": {
     LINE_DISK_MAX_AGE_MS: record(
       "an older disk reading holds no heavy run, as a computer whose disk cannot be read; the next fresh reading under the floor holds new runs again",

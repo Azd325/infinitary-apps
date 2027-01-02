@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer} : n’accepte pas de travail",
   "placeReasonWorkDisabledHere": "Cet ordinateur : n’accepte pas de travail",
   "placeRunningAs": "Sous l’utilisateur {user}",
+  "placeSandbox": "dans une sandbox chez {provider}",
+  "placeSandboxStopped": "dans une sandbox chez {provider}, arrêtée",
   "placeSignInWait": "En attente de la connexion {provider} sur cet ordinateur, qui ne fonctionne plus. Elle démarre d’elle-même dès que la connexion fonctionne à nouveau.",
   "placeSourceHomeWait": "En attente du retour du travail de {task} depuis {computer}. Elle démarre d’elle-même dès que ce travail est enregistré.",
   "placeSpareCpuHeldWait": "En attente d’un ordinateur compatible avec de la puissance de calcul libre pour démarrer. D’autres tâches qui démarrent occupent aussi une partie de sa place. Le travail existant reste là où il a commencé.",

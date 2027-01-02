@@ -31,8 +31,8 @@ export type SettingsPlace = {
    * the first mate lives or on a computer that may reset it (`homeResets`);
    * `material` on a desktop whose window can use system translucency;
    * `tmux` only under the tmux preset; `grouping` only where Group crew
-   * animation shows (two projects, a second computer that runs work, or a
-   * choice other than By computer); `presence` only where this computer
+   * animation shows (two projects, a second computer that runs work, crew in
+   * a cloud sandbox, or a choice other than By computer); `presence` only where this computer
    * watches whether you are away; `app-window` in
    * the app's own windows, never in a paired web browser, which keeps no
    * first mates; `dictation` in the app's own windows, never

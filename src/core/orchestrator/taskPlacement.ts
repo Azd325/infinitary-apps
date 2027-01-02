@@ -3,6 +3,7 @@ import type { CutOffClass } from "@shared/authFailure";
 import type { AccountBudget } from "@shared/budget";
 import { budgetWords } from "@shared/budgetWords";
 import { isRepairAssessment } from "@shared/checkRepair";
+import type { TaskSandbox } from "@shared/cloudSandboxes";
 import { formatUsd } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HERE, PLACE_SAID } from "@shared/deviceNames";
@@ -916,6 +917,18 @@ export class TaskPlacement {
     return this.options.tasks.projectedFact(record, this.placeFact, () =>
       this.readTaskPlace(record),
     );
+  }
+
+  /**
+   * The cloud sandbox a crewmate works in, by its provider alone
+   * (`TaskView.sandbox`): only while its task is active and runs in the
+   * cloud, so one that leaves its sandbox names none in the same update.
+   */
+  taskSandbox(record: TaskRecord): TaskSandbox | undefined {
+    if (record.kind !== "work" || record.status !== "active" || !this.inCloud(record))
+      return undefined;
+    const sandbox = this.options.cloud?.sandboxOf(record.id);
+    return sandbox && { provider: sandbox.provider, ...(sandbox.stopped ? { stopped: true } : {}) };
   }
 
   private readTaskPlace(record: TaskRecord): TaskPlace | undefined {

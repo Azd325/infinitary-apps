@@ -119,6 +119,8 @@ export const cardRequests = {
   drafts: "inf:cards:drafts", draft: "inf:cards:draft",
   // What a review button's model menu lists, read each time the captain opens it.
   reviewModels: "inf:cards:review-models",
+  // What a ready plan card's Approve button menu lists, read each time the captain opens it.
+  buildMenu: "inf:cards:build-menu",
   // INF-7850 part 2: a card's file for the captain, a piece of 1 MB at a time, which the phone opens in its viewer.
   file: "inf:cards:file",
   // A crewmate's card held for its close-out, a card away for its critique or advice among them, brought forward on a tap.

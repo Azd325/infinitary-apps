@@ -110,8 +110,9 @@ import {
   makeTaskClone,
   repositoryAt,
   syncTaskClone,
+  takeCloneAway,
 } from "./taskClone";
-import { taskCloneAt } from "./taskCloneFile";
+import { keptCloneAt, taskCloneAt } from "./taskCloneFile";
 import { trackedIntegrationRefs } from "./trackedIntegrationRefs";
 import {
   assertCheckoutRoot,
@@ -1480,9 +1481,8 @@ export class WorkspaceService {
     await letGoOf(workspace.cwd);
     await refuseMounts(workspace.cwd);
     if ((await folderAtCopy(workspace)) === "foreign") return this.leaveFolder(workspace, options);
-    if (taskCloneAt(workspace.cwd)) {
-      await this.takeFromPath(workspace.cwd);
-      await forgetTaskClone(workspace.cwd);
+    if (keptCloneAt(workspace.cwd)) {
+      await takeCloneAway(workspace.cwd, () => this.takeFromPath(workspace.cwd));
     } else if (!(await this.parkInPool(workspace))) {
       if (dirname(resolve(workspace.cwd)) === resolve(this.paths.worktreesDir)) {
         await this.takeFromPath(workspace.cwd);

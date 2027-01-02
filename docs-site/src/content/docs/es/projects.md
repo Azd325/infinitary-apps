@@ -201,6 +201,7 @@ Eso vale para una tarea que tú o su proyecto enviaron allí.
 Una que una directriz permanente envía allí empieza en una computadora en su lugar, también mientras a su proyecto le falta tu **Permitir**.
 La tarjeta que lo pide cita la directriz, y **Ejecutar en una computadora** hace además que deje de preguntar por ese proyecto hasta que otra directriz envíe trabajo allí.
 Sus detalles dicen por qué espera y, después, qué proveedor la ejecuta y cuánto ha costado hasta ahora.
+En la animación de la tripulación, agrupada por computadora, los tripulantes de cada proveedor orbitan juntos bajo su nombre, y el resumen de un tripulante dice cuándo su sandbox está detenido.
 Una tarea que ya empezó se queda con su proveedor hasta que la saques de allí.
 Para hacerlo, presiona **Mover a una computadora** en su registro o díselo a tu primer oficial.
 Sus archivos y confirmaciones llegan a la computadora donde vive tu primer oficial, el sandbox se elimina cuando han llegado y la misma conversación sigue allí.

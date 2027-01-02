@@ -133,6 +133,7 @@ Avec plusieurs ordinateurs, **Les vôtres** montre les thèmes de chacun, et cel
 
 Réglages → Apparence → **Grouper l’animation de l’équipage** sur votre iPhone ou iPad lui est propre.
 Choisissez **Par ordinateur**, **Par projet** ou **Sans groupes**, qui place tous les équipiers autour de votre second.
+**Par ordinateur** donne aussi à l’équipage dans les sandbox cloud un groupe par fournisseur, comme **E2B**.
 Votre ordinateur et vos autres appareils gardent leur propre choix, et un équipier sur un ordinateur hors de portée reste avec cet ordinateur.
 Il part du choix de votre ordinateur.
 

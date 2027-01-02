@@ -573,7 +573,7 @@ export function placementHoursWait(
 export const placementWaitKindSchema = z.enum(["model", "room", "other"]);
 export type PlacementWaitKind = z.infer<typeof placementWaitKindSchema>;
 
-/** What a computer refused only for room is short of: the Mac's memory level where macOS says one, else memory or processors. */
+/** What a computer refused only for room is short of: the computer's memory level where it reads one above normal, else memory or processors. */
 export const roomShortSchema = z.enum(["critical", "warning", "memory", "processor"]);
 export type RoomShort = z.infer<typeof roomShortSchema>;
 

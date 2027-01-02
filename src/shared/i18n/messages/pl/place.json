@@ -123,6 +123,8 @@
   "placeReasonWorkDisabled": "{computer}: nie przyjmuje pracy",
   "placeReasonWorkDisabledHere": "Ten komputer: nie przyjmuje pracy",
   "placeRunningAs": "Działa jako {user}",
+  "placeSandbox": "w piaskownicy w {provider}",
+  "placeSandboxStopped": "w piaskownicy w {provider}, zatrzymana",
   "placeSignInWait": "Oczekiwanie na logowanie do dostawcy {provider} na tym komputerze, które przestało działać. Zadanie uruchomi się samo, gdy logowanie znów zacznie działać.",
   "placeSourceHomeWait": "Oczekiwanie, aż praca zadania {task} wróci z komputera {computer}. Zadanie uruchomi się samo, gdy ta praca zostanie zapisana.",
   "placeSpareCpuHeldWait": "Oczekiwanie na zgodny komputer z wolną mocą obliczeniową, na którym zadanie może się uruchomić. Część jego miejsca zajmują też inne uruchamiane zadania. Rozpoczęta praca zostaje tam, gdzie się zaczęła.",

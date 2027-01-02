@@ -6,7 +6,7 @@ import type { SecretsUnlock } from "@shared/secretsUnlock";
 import type { TaskBrowserField, TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
-import type { BrowserKey } from "./browser/keys";
+import type { BrowserKey, HostTyped } from "./browser/keys";
 import type { BrowserNode } from "./browser/outline";
 import type { LinkPreviewDrawer } from "./cardLinks/linkPreview";
 import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
@@ -564,6 +564,18 @@ export type HostBrowserPage = {
   focus: (target: number, options?: { selectAll?: boolean }) => Promise<void>;
   /** Text typed into whatever has focus, as a person's typing would arrive. */
   insertText: (text: string) => Promise<void>;
+  /**
+   * Type at a field's own cursor, each character a key down and a key up,
+   * so a page that answers keys hears them. What the field holds stays, text
+   * the page selects as the field gets the focus too. A key that arrives once
+   * the field has lost the focus does nothing, unless the page moved the focus
+   * into another document, such as a frame, as the key was sent: then its key
+   * down or its key up goes there, never both. No key follows a key down that
+   * missed the field. No new character starts after `withinMs`, while the key
+   * up of the last one still goes. Answers how many characters' keys reached
+   * the field. A password field gets none.
+   */
+  typeKeys: (target: number, text: string, withinMs: number) => Promise<HostTyped>;
   press: (key: BrowserKey) => Promise<void>;
   scroll: (direction: "up" | "down" | "top" | "bottom") => Promise<void>;
   /**

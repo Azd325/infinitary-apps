@@ -124,6 +124,7 @@ import {
   declaredRun,
   followTrial,
   mergedAtTrial,
+  owesRun,
   startDeclaredTrial,
   startTrial,
   type TrialNotStarted,
@@ -272,7 +273,8 @@ export type BatchesOptions = TaskReads & {
   /**
    * The story `taskId` last confirmed on its own branch, at the version confirmed, for its
    * batch's early run: the app keeps it, so a pass reads it whenever the declaration comes.
-   * Undefined while none is confirmed. Absent, only a confirmation itself starts a run.
+   * Undefined while none is confirmed or a newer story describes another version. Absent, only
+   * a confirmation itself starts a run.
    */
   confirmedFix?: (repo: RepoView, taskId: string) => ConfirmedFix | undefined;
   /**
@@ -728,6 +730,11 @@ export class Batches {
   /** What the held batch does with `taskId`'s declared fix as it stands (`declaredRun`). */
   earlyRun(repoId: string, taskId: string): DeclaredRun | undefined {
     return declaredRun(this.trials, repoId, taskId);
+  }
+
+  /** Whether the held batch still owes `fix`, as confirmed, its early run (`owesRun`). */
+  owesRun(repoId: string, fix: ConfirmedFix): boolean {
+    return owesRun(this.trials, repoId, fix);
   }
 
   /** What an early run with a held batch's fix reaches of this owner (`TrialOwner`). */
