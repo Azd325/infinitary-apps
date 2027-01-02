@@ -380,6 +380,12 @@ El menú al final de la fila tiene:
 - **Quitar**: el trabajo de las tareas vuelve a casa, y luego Infinitary elimina sus sandboxes y olvida la clave.
 
 Si más adelante el proveedor rechaza la clave, la fila lo dice y acepta una nueva en su lugar.
+
+Si el proveedor no crea ningún sandbox para tu cuenta, por ejemplo antes de que contrates un plan allí, la fila lo dice con las palabras del propio proveedor.
+Las tareas nuevas usan entonces tu siguiente cuenta.
+Resuélvelo con el proveedor y luego pulsa **Volver a intentar** en la fila.
+Eso crea un sandbox y lo elimina, y el proveedor puede cobrarlo.
+
 Tu primer oficial y tu tripulación pueden ver la lista de sandboxes activos y leer el costo de este mes.
 No pueden crear ni eliminar un sandbox de esta manera, y nunca ven la clave.
 

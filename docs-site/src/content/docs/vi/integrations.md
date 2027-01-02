@@ -380,6 +380,12 @@ Menu ở cuối hàng có:
 - **Gỡ bỏ**: công việc của các tác vụ trở về, rồi Infinitary xóa các sandbox của chúng và quên khóa.
 
 Nếu sau này nhà cung cấp từ chối khóa, hàng sẽ báo điều đó và nhận khóa mới ngay tại chỗ.
+
+Nếu nhà cung cấp không tạo sandbox nào cho tài khoản của bạn, chẳng hạn trước khi bạn đăng ký gói ở đó, hàng sẽ báo điều đó bằng lời của chính nhà cung cấp.
+Khi đó tác vụ mới dùng tài khoản tiếp theo của bạn.
+Hãy giải quyết với nhà cung cấp, rồi nhấn **Thử lại** trên hàng.
+Thao tác này tạo một sandbox rồi xóa nó, và nhà cung cấp có thể tính phí.
+
 Thuyền phó và thủy thủ đoàn có thể xem danh sách sandbox đang hoạt động và đọc chi phí tháng này.
 Họ không thể tạo hay xóa sandbox bằng cách này, và không bao giờ thấy khóa.
 

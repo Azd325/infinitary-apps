@@ -182,6 +182,8 @@ export type EnvironmentClouds = {
   forgets(connection: string): string | undefined;
   /** The one a task with no sandbox starts in. It throws the reason when none takes it. */
   choose(taskId: string): string;
+  /** Whether its provider makes no machine for the account, so that `choose` passes it over. */
+  unable(connection: string): boolean;
   /** Why a task's commands cannot run now, in the sandbox it has or in a new one; undefined when they can. */
   refusal(taskId: string, at?: { connection: string; id: string }): SaidPart | undefined;
 };
@@ -452,7 +454,12 @@ export class TaskEnvironments {
       kept = { ...at, id, spec };
       // Written first: a container made just before the app ends is still found by its close.
       await writeKept(file, kept);
-      environment = await hosts.work.create(kept.id, kept.spec);
+      try {
+        environment = await hosts.work.create(kept.id, kept.spec);
+      } catch (error) {
+        await this.#unmade(task.taskId, kept);
+        throw error;
+      }
     }
     const { id } = kept;
     // Opening a conversation is no work, so it leaves a machine that has stopped as it is.
@@ -485,6 +492,20 @@ export class TaskEnvironments {
     if (kept?.runtime === CLOUD && hosts && (kept.entered || (await holding(hosts.work, kept.id))))
       return { runtime, connection: kept.connection };
     return { runtime, connection: this.#options.cloud.choose(taskId) };
+  }
+
+  /**
+   * Forgets a new machine whose provider makes none for the account, so the
+   * task's next start asks nothing of that account and takes the one chosen
+   * then. Nothing ran in it, and one that came up all the same ends by its lease.
+   */
+  async #unmade(taskId: string, kept: Kept): Promise<void> {
+    if (kept.runtime !== CLOUD || !this.#options.cloud?.unable(kept.connection)) return;
+    await this.#hostOf(kept)
+      ?.work.destroy(kept.id)
+      // i18n-exempt: a log line
+      .catch((error: unknown) => this.#options.log?.(`${kept.id} stays: ${String(error)}`));
+    await this.#forget(taskId);
   }
 
   /** A task's files in whichever account its sandbox is, for a conversation that outlives the first. */
@@ -1251,11 +1272,15 @@ export class TaskEnvironments {
    * Leaves a cloud account for good: the work of each task there comes home,
    * then its machine is deleted. One that fails stays with its machine, and is
    * named in what is thrown (`TasksStay`). The conversations go on, and their
-   * next command opens a sandbox somewhere else. `refused` is an account whose
-   * key no longer works: nobody can ask what else it holds, so with no task's
-   * work left there it goes too.
+   * next command opens a sandbox somewhere else. `closed` tells an account that
+   * answers nobody by the error of asking what else it holds, such as one whose
+   * key no longer works: with no task's work left there it goes too.
    */
-  async leave(connection: string, tasks: Iterable<string>, refused: boolean): Promise<void> {
+  async leave(
+    connection: string,
+    tasks: Iterable<string>,
+    closed: (error: unknown) => boolean,
+  ): Promise<void> {
     const cloud = this.#account(connection);
     if (!cloud) return;
     this.#leaving.add(connection);
@@ -1283,7 +1308,7 @@ export class TaskEnvironments {
         });
       if (stay.length) throw new TasksStay(stay, repositories);
       const left = await cloud.work.list().catch((error: unknown) => {
-        if (refused) return [];
+        if (closed(error)) return [];
         throw error;
       });
       for (const { id } of left) await cloud.work.destroy(id);

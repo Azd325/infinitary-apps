@@ -13,6 +13,8 @@
   "placeCloudNotServedWait": "클라우드 샌드박스를 기다리는 중이에요. {provider}는 이 프로젝트에 쓰이지 않아요. 설정 → 연동에서 ‘사용 범위’를 바꾸면 저절로 시작돼요.",
   "placeCloudPausedWait": "일시 정지된 {provider}를 기다리는 중이에요. 설정 → 연동에서 다시 켜면 저절로 시작돼요.",
   "placeCloudSandbox": "클라우드 샌드박스",
+  "placeCloudUnableSaidWait": "이 계정에 샌드박스를 만들어 주지 않는 {provider}를 기다리는 중이에요: “{said}” {provider}에서 해결하고 설정 → 연동의 해당 행에서 ‘다시 시도’를 누르면 저절로 시작돼요.",
+  "placeCloudUnableWait": "이 계정에 샌드박스를 만들어 주지 않는 {provider}를 기다리는 중이에요. {provider}에서 해결하고 설정 → 연동의 해당 행에서 ‘다시 시도’를 누르면 저절로 시작돼요.",
   "placeDirectedAwayWait": "지침에 따라 {computer}이(가) 돌아오기를 기다리는 중이에요: “{direction}”. 기존 작업은 시작한 곳에 그대로 있어요.",
   "placeDirectedChose": "자동이 지침 “{direction}”에 따라 {computer}을(를) 골랐어요.",
   "placeDirectedHoldWait": "지침이 {computer}에서 작업을 맡도록 허락할 때까지 기다리는 중이에요: “{direction}”. 기존 작업은 시작한 곳에 그대로 있어요.",

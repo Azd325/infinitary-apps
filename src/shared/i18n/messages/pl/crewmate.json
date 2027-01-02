@@ -23,6 +23,8 @@
   "crewmateCloudNotAllowed": "Kod tego projektu nie może jeszcze trafić do dostawcy {provider}. Zezwól na to w ustawieniach projektu, w wierszu „Działa na”, a potem uruchom zadanie ponownie.",
   "crewmateCloudNotServed": "{provider} nie obsługuje tego projektu. Zmień „Używaj w” w Ustawienia → Integracje, a potem uruchom zadanie ponownie.",
   "crewmateCloudPaused": "{provider} ma pauzę, więc nie ruszy tam żadna piaskownica w chmurze. Wznów go w Ustawienia → Integracje, a potem uruchom zadanie ponownie.",
+  "crewmateCloudUnable": "{provider} nie tworzy żadnej piaskownicy dla tego konta. Załatw to z dostawcą {provider}, kliknij „Spróbuj ponownie” w jego wierszu w Ustawienia → Integracje, a potem uruchom zadanie ponownie.",
+  "crewmateCloudUnableSaid": "{provider} nie tworzy żadnej piaskownicy dla tego konta: „{said}” Załatw to z dostawcą {provider}, kliknij „Spróbuj ponownie” w jego wierszu w Ustawienia → Integracje, a potem uruchom zadanie ponownie.",
   "crewmateCompacted": "Jego rozmowa została skrócona, żeby się zmieścić.",
   "crewmateContainerMissing": "Na komputerze {computer} nie ma programu {runtime}, w którym działają polecenia tego zadania. Zainstaluj go tam, a potem uruchom zadanie ponownie.",
   "crewmateContainerMissingHere": "Na tym komputerze nie ma programu {runtime}, w którym działają polecenia tego zadania. Zainstaluj go, a potem uruchom zadanie ponownie.",

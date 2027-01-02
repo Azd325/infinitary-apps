@@ -19,7 +19,7 @@ export const servesProject = (row: IntegrationView, projectId: string | null): b
   (row.useOn === undefined || (projectId !== null && row.useOn.includes(projectId)));
 
 /** Whether the account can start a machine, as far as its own row says. */
-const starts = (row: CloudRow) => !row.paused && row.health !== "needs_reauth";
+const starts = (row: CloudRow) => !row.paused && row.health !== "needs_reauth" && !row.noSandboxes;
 
 /** What a project's Runs on says of the accounts that serve it. */
 export type ProjectClouds = {

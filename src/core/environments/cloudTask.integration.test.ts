@@ -75,7 +75,7 @@ let barred: string | undefined;
 let first: string;
 /** The one a new task starts in from the moment any account is asked. */
 let next: string | undefined;
-/** The accounts whose key was used, in turn. */
+/** The accounts whose key was used in this test, in turn. */
 let asked: string[];
 /** Holds how often the provider and its machines can still be reached, while a test counts that. */
 let reach: string;
@@ -173,6 +173,8 @@ const quoted = (word: string) => `'${word.replaceAll("'", "'\\''")}'`;
 function environments(clock: Pick<CloudHostsOptions, "now" | "later"> = {}): TaskEnvironments {
   for (const one of opened) one.dispose();
   const stateDir = join(root, "state");
+  // An app of an earlier test can still be asking as its machines go.
+  const ours = root;
   const made = new TaskEnvironments({
     stateDir,
     scriptsDir: join(root, "scripts"),
@@ -184,6 +186,7 @@ function environments(clock: Pick<CloudHostsOptions, "now" | "later"> = {}): Tas
       name: () => "E2B",
       forgets: () => "E2B",
       refusal: () => undefined,
+      unable: () => standIn.refusal !== undefined,
       choose: () => {
         if (barred) throw new Error(barred);
         return first;
@@ -197,7 +200,7 @@ function environments(clock: Pick<CloudHostsOptions, "now" | "later"> = {}): Tas
           execScript: resolve("worker-environments/drivers/cloud/exec.sh"),
           owner: "this-app",
           withKey: async (call) => {
-            asked.push(connection);
+            if (root === ours) asked.push(connection);
             if (existsSync(reach)) {
               const left = Number(readFileSync(reach, "utf8"));
               if (left <= 0) throw new Error("the provider cannot be reached");
@@ -470,6 +473,20 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     expect(standIn.machines.size).toBe(0);
   });
 
+  // INF-25993's goal: "New tasks skip a marked account for the next one in the order".
+  it("starts in the next account once the first one's provider has refused the account", async () => {
+    const { task } = await project();
+    const app = environments();
+    standIn.refusal = { status: 402, message: "Add a card first." };
+    await expect(app.open(task)).rejects.toThrow("Add a card first.");
+    standIn.refusal = undefined;
+    first = "e2b-2";
+    asked = [];
+    await app.open(task);
+    expect(new Set(asked)).toEqual(new Set(["e2b-2"]));
+    expect(record().connection).toBe("e2b-2");
+  });
+
   // INF-23026's approved design, Remove: "brings their work home, deletes the sandboxes, then forgets
   // the key"; its tasks go on in the next account.
   it("has its work home when the person removes its account, and goes on in another", async () => {
@@ -479,7 +496,7 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     await run(enter, "git commit -q --allow-empty -m first", cwd);
     const [before] = standIn.machines.keys();
     first = "e2b-2";
-    await app.leave("e2b", [TASK], false);
+    await app.leave("e2b", [TASK], () => false);
     expect(await commits()).toBe("first");
     expect(standIn.machines.size).toBe(0);
 
@@ -496,7 +513,7 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     const { enter } = await app.open(task);
     await run(enter, "git commit -q --allow-empty -m first", cwd);
     key = "a key the provider refuses";
-    await expect(app.leave("e2b", [TASK], true)).rejects.toThrow(TasksStay);
+    await expect(app.leave("e2b", [TASK], () => true)).rejects.toThrow(TasksStay);
     expect(standIn.machines.size).toBe(1);
     key = KEY;
     await app.close(TASK);

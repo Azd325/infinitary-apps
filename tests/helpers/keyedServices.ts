@@ -77,6 +77,18 @@ const KINDS = {
     takes: () => [],
     refuses: { status: 401, body: { code: 401, message: "Invalid API key" } },
   },
+  boat: {
+    header: "authorization",
+    lead: "Bearer ",
+    takes: () => ({ sandboxes: [] }),
+    refuses: { status: 401, body: { code: "unauthorized", message: "Unauthorized" } },
+  },
+  agent37: {
+    header: "authorization",
+    lead: "Bearer ",
+    takes: () => ({ data: [] }),
+    refuses: { status: 401, body: { error: { code: "unauthorized", message: "Unauthorized" } } },
+  },
   gitlab: {
     header: "authorization",
     lead: "Bearer ",
@@ -85,11 +97,17 @@ const KINDS = {
   },
 } satisfies Record<string, Kind>;
 
+type Answering = (
+  request: Pick<Asked, "method" | "path">,
+) => { status: number; body: unknown } | undefined;
+
 export type KeyedService = {
   url: string;
   asked: Asked[];
   /** It takes this key alone from now on. */
   takes: (key: string) => void;
+  /** Its own answer to a request that carries the key, in place of the usual one where it gives any. */
+  answers: (answer: Answering) => void;
   close: () => Promise<void>;
 };
 
@@ -97,6 +115,7 @@ export async function keyedService(kind: keyof typeof KINDS, first: string): Pro
   const { header, lead = "", takes, refuses }: Kind = KINDS[kind];
   let key = first;
   const asked: Asked[] = [];
+  let own: Answering = () => undefined;
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -105,10 +124,12 @@ export async function keyedService(kind: keyof typeof KINDS, first: string): Pro
       const sent = request.headers[header];
       const carried =
         typeof sent === "string" && sent.startsWith(lead) ? sent.slice(lead.length) : undefined;
-      const answer = carried === key ? { status: 200, body: takes(body) } : refuses;
+      const { method = "", url: path = "" } = request;
+      const answer =
+        carried === key ? (own({ method, path }) ?? { status: 200, body: takes(body) }) : refuses;
       asked.push({
-        method: request.method ?? "",
-        path: request.url ?? "",
+        method,
+        path,
         headers: request.headers,
         body,
         key: carried,
@@ -124,6 +145,9 @@ export async function keyedService(kind: keyof typeof KINDS, first: string): Pro
     asked,
     takes: (next) => {
       key = next;
+    },
+    answers: (next) => {
+      own = next;
     },
     close: () =>
       new Promise((resolve) => {

@@ -109,6 +109,10 @@ function integrationRowView(
     const refused = m.integrationsCloudRefused();
     return { tone: "danger", label: refused, reauth: false, badge: refused, problem: refused };
   }
+  if (integration.noSandboxes) {
+    const unable = m.integrationsCloudUnableState();
+    return { tone: "warn", label: unable, reauth: false, badge: unable, problem: unable };
+  }
   if (integration.kind !== "mcp" && !integration.cloud) {
     const row = forgeRowView({ name: integration.name, state: integration.health });
     return {
@@ -256,7 +260,7 @@ export function IntegrationRow({
             {client.words}
           </span>
         ) : row.problem ? (
-          <span className="fm-forges-state" data-tone="danger">
+          <span className="fm-forges-state" data-tone={row.tone === "warn" ? "warn" : "danger"}>
             {row.problem}
           </span>
         ) : integration.paused ? (

@@ -30,6 +30,7 @@ import {
   CARD_VIEW,
   CARD_VOICE_PRESSES,
   type CardReads,
+  CLOUD_ACCOUNT_UNABLE,
   CLOUD_INTEGRATION,
   CLOUD_UNREAD,
   COLOR_THEME,
@@ -286,6 +287,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, MCP_OWN_APP_TOKEN_HOST) ? [] : ["signInTokenHost"]),
     // X's credits line, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, X_INTEGRATION) ? [] : ["outOfCredits"]),
+    // Why a cloud account makes no sandbox, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, CLOUD_ACCOUNT_UNABLE) ? [] : ["noSandboxes"]),
     // Discord's rows and chip, a kind an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, DISCORD_INTEGRATION) ? [] : [DISCORD_UNREAD]),
     // The accounts at cloud sandbox providers, a kind an older view's strict integrations view cannot read.

@@ -77,18 +77,30 @@ export interface Provider {
   open(handle: string, script: string): Promise<Stream>;
   /** Forgets what this computer keeps of the machine. */
   forget?(handle: string): Promise<void>;
+  /** Reads whether the account could make a machine now, for a provider that tells without making one. */
+  plan?(): Promise<void>;
 }
 
 export type ProviderName = "e2b" | "boat" | "agent37";
 
 /**
+ * What an answer says of the account itself: it makes machines, or it makes
+ * none until the person settles something with the provider, in the provider's
+ * own words where it gave any. A passing fault, such as a rate limit or an
+ * outage, says neither.
+ */
+export type AccountWord = { makes: true } | { unable: string };
+
+/**
  * Applies the person's key to one use of it. The key goes nowhere else, and no
  * error holds it. `refused` tells whether what came back is the provider
- * turning the key down, for a caller that keeps that beside the key.
+ * turning the key down, and `account` what it says of the account, for a
+ * caller that keeps both beside the key.
  */
 export type WithKey = <T>(
   use: (key: string) => Promise<T>,
   refused?: (answer: T) => boolean,
+  account?: (answer: T) => AccountWord | undefined,
 ) => Promise<T>;
 
 /** The time a stopped machine is kept with its files, after which its provider deletes it. */
@@ -104,7 +116,11 @@ export type Ask = {
   headers?: Record<string, string>;
   /** Answers that are this call's own to read, beside every success. */
   allow?: readonly number[];
+  /** What this call's answer says of the account; undefined when it says nothing. */
+  account?: ReadAccount;
 };
+
+type ReadAccount = (status: number, body: unknown) => AccountWord | undefined;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -120,7 +136,10 @@ export class Api {
     this.#withKey = withKey;
   }
 
-  async ask(path: string, { method = "GET", body, headers, allow = [] }: Ask = {}): Promise<Reply> {
+  async ask(
+    path: string,
+    { method = "GET", body, headers, allow = [], account }: Ask = {},
+  ): Promise<Reply> {
     for (let attempt = 1; ; attempt++) {
       let response: Response;
       let text: string;
@@ -141,6 +160,7 @@ export class Api {
             return [answer, await answer.text()] as const;
           },
           ([answer]) => answer.status === 401,
+          account && (([{ status }, said]) => account(status, parsed(said))),
         );
       } catch (error) {
         if (error instanceof EnvironmentError) throw error;
@@ -155,6 +175,9 @@ export class Api {
       if (response.ok || allow.includes(status)) {
         return { status, body: answer, headers: response.headers };
       }
+      // Asked again, an account that makes none would only say so again.
+      const word = account?.(status, answer);
+      if (word && "unable" in word) throw failureFor(status, answer, false);
       const again = status === 429 || status === 502 || status === 503 || status === 504;
       if (again && attempt < TRIES) {
         const after = Number(response.headers.get("retry-after"));
@@ -185,11 +208,44 @@ function failureFor(status: number, body: unknown, retry: boolean): EnvironmentE
   return providerFailed(`the provider answered ${status}: ${said}`, retry || status >= 500);
 }
 
-export function messageIn(body: unknown): string {
+export const messageIn = (body: unknown): string => saidIn(body) ?? "no reason given";
+
+/** The provider's own words, on one line. */
+function saidIn(body: unknown): string | undefined {
   const { message, error } = (body ?? {}) as { message?: unknown; error?: { message?: unknown } };
   const said = typeof message === "string" ? message : error?.message;
-  return typeof said === "string" ? said.slice(0, 300) : "no reason given";
+  if (typeof said !== "string") return undefined;
+  return said.replace(/\s+/g, " ").trim().slice(0, 300) || undefined;
 }
+
+/** The provider's own code for a refusal, in whichever of these fields it writes one. */
+function codeIn(body: unknown): string | undefined {
+  const { code, error } = (body ?? {}) as { code?: unknown; error?: unknown };
+  const nested = (error as { code?: unknown } | null | undefined)?.code;
+  return [code, error, nested].find((one) => typeof one === "string");
+}
+
+type Refuses = (answer: { status: number; code: string | undefined }) => boolean;
+
+/**
+ * Reads a call that only an account in good standing gets through. HTTP's
+ * own code for a payment that is due always refuses the account; `refuses`
+ * adds what else this provider says it by, as a status or a code and never as
+ * words.
+ */
+export const accountRefusal =
+  (refuses: Refuses = () => false): ReadAccount =>
+  (status, body) =>
+    status === 402 || refuses({ status, code: codeIn(body) })
+      ? { unable: saidIn(body) ?? "" }
+      : undefined;
+
+/** The same for a call that starts a machine, whose success says that the account makes them. */
+export const machineAnswer = (refuses?: Refuses): ReadAccount => {
+  const refusal = accountRefusal(refuses);
+  return (status, body) =>
+    status >= 200 && status < 300 ? { makes: true } : refusal(status, body);
+};
 
 /** The first of a provider's sizes that holds what is asked. */
 export function smallest(

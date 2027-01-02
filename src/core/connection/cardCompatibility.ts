@@ -158,6 +158,8 @@ export const GOOGLE_CHAT_UNREAD = "googleChat";
 export const MCP_OWN_APP_TOKEN_HOST = contractChange("mcp-own-app-token-host");
 /** X's row: its credits line and a second row's kept app (`x-integration.md`). */
 export const X_INTEGRATION = contractChange("x-integration");
+/** A cloud account whose provider makes no sandbox for it (`cloud-account-unable.md`). */
+export const CLOUD_ACCOUNT_UNABLE = contractChange("cloud-account-unable");
 /** Discord's kind, its rows and its setup's request (`discord-integration.md`). */
 export const DISCORD_INTEGRATION = contractChange("discord-integration");
 /** What `unreadLook` names for a view without `discord-integration`. */
@@ -588,6 +590,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
         "runsRevision",
         "runsAt",
         "outOfCredits",
+        "noSandboxes",
         ...INTEGRATION_USE_ON_FIELDS,
       ].filter((field) => unread.includes(field));
       const rows =
@@ -755,6 +758,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("runsRevision") ||
       unread.includes("runsAt") ||
       unread.includes("outOfCredits") ||
+      unread.includes("noSandboxes") ||
       INTEGRATION_USE_ON_FIELDS.some((field) => unread.includes(field)) ||
       unread.includes("signInAttempt") ||
       unread.includes("signInTokenHost"))

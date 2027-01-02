@@ -8,7 +8,7 @@ import { openIntegrations } from "../app/shellCommands";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
 import { isView } from "../devices/viewWords";
-import { CloudYes } from "./CloudIntegration";
+import { CloudYes, unableWords } from "./CloudIntegration";
 import { type CloudRow, cloudRows, projectClouds } from "./cloudConnections";
 import { PolicyRow } from "./PolicyRow";
 import { RunsOnControl, runsOnDescription } from "./RunsOn";
@@ -157,7 +157,9 @@ function Where({
         .map(({ name }) => name)
         .reduce((first, next) => m.settingsRunsInCloudThen({ first, next }))
     : refused
-      ? m.integrationsCloudNewKeyWords({ provider: refused.name })
+      ? refused.noSandboxes
+        ? unableWords(refused, refused.noSandboxes)
+        : m.integrationsCloudNewKeyWords({ provider: refused.name })
       : serving.length
         ? m.settingsRunsInCloudPaused()
         : connected.length

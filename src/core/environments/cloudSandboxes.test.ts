@@ -98,6 +98,7 @@ const none = {
   forgets: () => undefined,
   choose: () => "",
   refusal: () => undefined,
+  unable: () => false,
 };
 
 beforeEach(async () => {
@@ -269,6 +270,13 @@ describe("a new task's account", () => {
         expect(await cloud.reaches("e2b")).toBe(false);
       },
     ],
+    [
+      "whose provider makes it no sandbox",
+      async () => {
+        stand.answers(() => ({ status: 403, body: { code: 403, message: "Team is blocked" } }));
+        expect(await cloud.reaches("e2b")).toBe(false);
+      },
+    ],
   ])("skips one %s", async (_, set) => {
     await set();
     expect(chosen()).toBe("e2b-2");
@@ -347,6 +355,20 @@ describe("a task that no cloud provider can take", () => {
     expect(refused()).toBeUndefined();
   });
 
+  // INF-25993's goal: a refusal for the account "marks the row the way a refused key does, quoting the provider".
+  it.each([
+    ["in the provider's own words", "Team is blocked.", "this account: “Team is blocked.” Settle"],
+    ["alone where the provider gave none", undefined, "this account. Settle"],
+  ])("says that the provider makes the account no sandbox, %s", async (_, message, words) => {
+    await cloud.add(e2b);
+    cloud.allow(["e2b"], ["website"]);
+    stand.answers(() => ({ status: 403, body: { code: 403, message } }));
+    await cloud.reaches("e2b");
+    expect(refused()).toBe(
+      `E2B makes no sandbox for ${words} that with E2B, press Try again on its row in Settings → Integrations, then start the task again.`,
+    );
+  });
+
   // INF-25100's goal: "a person on a Windows computer can connect a cloud sandbox provider and run
   // crew in its sandboxes, as on a Mac or Linux."
   it("takes a task on Windows as on a Mac", async () => {
@@ -391,6 +413,63 @@ describe("a task that no cloud provider can take", () => {
     const said = cloud.clouds.refusal("task", { connection: "e2b", id: "task.0" } as never);
     expect(said && wordSaid(said)).toBe(needs("E2B"));
   });
+});
+
+// INF-25993's goal: "Where a provider answers plan state without making one, connecting reads it too."
+describe("an account whose provider tells its plan", () => {
+  const unable = () => cloud.connections()[0]?.unable;
+  const at = async (provider: "boat" | "agent37", path: string, status: number, body: unknown) => {
+    await stand.close();
+    stand = await keyedService(provider, KEY);
+    stand.answers((asked) => (asked.path === path ? { status, body } : undefined));
+    cloud.dispose();
+    secrets.restart();
+    cloud = open();
+    await cloud.add({ provider, key: KEY });
+  };
+  const LIMITS = "/api/v1/limits";
+  const BILLING = "/v1/billing";
+
+  it.each([
+    ["boat", LIMITS, { canStart: false, checkoutRequired: true }],
+    ["agent37", BILLING, { past_due: true, balance_usd: 12 }],
+    ["agent37", BILLING, { past_due: false, balance_usd: 0, auto_top_up: null }],
+    // Its billing page: a create needs "one day of the instance's running rate", $0.1552 at this size.
+    ["agent37", BILLING, { past_due: false, balance_usd: 0.155, auto_top_up: null }],
+  ] as const)(
+    "is marked as it is connected at %s, by %s saying %j",
+    async (provider, path, body) => {
+      await at(provider, path, 200, body);
+      expect(unable()).toBe("");
+      // Reading it made no machine.
+      expect(stand.asked.every(({ method }) => method === "GET")).toBe(true);
+      stand.answers(() => undefined);
+      await cloud.setKey(provider, KEY);
+      expect(unable()).toBeUndefined();
+    },
+  );
+
+  it.each([
+    // Another limit, such as its sandboxes running at once, passes by itself.
+    ["boat", LIMITS, 200, { canStart: false, checkoutRequired: false }],
+    ["boat", LIMITS, 404, { message: "Not found" }],
+    ["agent37", BILLING, 200, { past_due: false, balance_usd: 12 }],
+    ["agent37", BILLING, 200, { past_due: false, balance_usd: 0.1552, auto_top_up: null }],
+    ["agent37", BILLING, 200, { past_due: false, balance_usd: 0, auto_top_up: { enabled: true } }],
+  ] as const)(
+    "is connected unmarked at %s when %s answers %i %j",
+    async (provider, path, status, body) => {
+      await at(provider, path, status, body);
+      expect(unable()).toBeUndefined();
+    },
+  );
+});
+
+it("removes an account whose provider blocked it and so answers nothing of it", async () => {
+  await cloud.add(e2b);
+  stand.answers(() => ({ status: 403, body: { code: 403, message: "Team is blocked" } }));
+  await cloud.remove("e2b");
+  expect(cloud.connections()).toEqual([]);
 });
 
 // The approved plan for the crew animation's provider groups (INF-24136): each task names its

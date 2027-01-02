@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { CLOUD_NAMES, type CloudProvider } from "@shared/cloudSandboxes";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
-import type { WithKey } from "../../../worker-environments/drivers/cloud/provider.ts";
+import type { AccountWord, WithKey } from "../../../worker-environments/drivers/cloud/provider.ts";
 import { ORIGINS, PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
 import { providerFailed } from "../../../worker-environments/lib/protocol.ts";
 import { hostEnv } from "../hostEnv";
@@ -21,16 +21,19 @@ export type CloudKeysDeps = {
     IntegrationKeys,
     "shown" | "keepHidden" | "forgetHidden" | "registerBroker" | "use"
   >;
-  store: Pick<CloudConnectionStore, "get" | "refs" | "mark">;
-  /** Hears that a provider turned a key down, or takes it again. */
+  store: Pick<CloudConnectionStore, "get" | "refs" | "mark" | "setUnable">;
+  /** Hears that a provider turned a key or its account down, or takes it again. */
   marked: () => void;
   /** Answers in every provider's place in a development run or a test. */
   address?: string | undefined;
 };
 
+/** What a provider says of a key, and with one it takes, why its account makes no sandbox, where it says so. */
+export type TriedKey = { key: "taken" | "refused" | "unanswered"; unable?: string | undefined };
+
 export type CloudKeys = {
   /** Asks the provider whether it takes the key, which costs nothing and changes nothing. */
-  tried(provider: CloudProvider, key: string): Promise<"taken" | "refused" | "unanswered">;
+  tried(provider: CloudProvider, key: string): Promise<TriedKey>;
   /** Where a key of this provider is sent. */
   origin(provider: CloudProvider): string;
   /** The one way a connection's driver uses its key, which stays in this process. */
@@ -57,7 +60,11 @@ export function cloudKeys(deps: CloudKeysDeps): CloudKeys {
     tried: (provider, key) => tried(provider, key, address),
     withKey:
       (connection) =>
-      async <T>(keyed: (key: string) => Promise<T>, refused?: (answer: T) => boolean) => {
+      async <T>(
+        keyed: (key: string) => Promise<T>,
+        refused?: (answer: T) => boolean,
+        account?: (answer: T) => AccountWord | undefined,
+      ) => {
         const one = store.get(connection);
         // i18n-exempt: a command's own failure, which its crewmate reads in English
         if (!one) throw providerFailed("the person has disconnected this provider", false);
@@ -88,23 +95,31 @@ export function cloudKeys(deps: CloudKeysDeps): CloudKeys {
         // i18n-exempt: a command's own failure, which its crewmate reads in English
         if (!came) throw providerFailed(`${name}'s key could not be read from Secrets`, true);
         if ("error" in came) throw came.error;
-        // An answer that says nothing of the key leaves its mark as it is.
-        if (refused && store.mark(ref, refused(came.answer))) marked();
+        // An answer that says nothing of the key, or of its account, leaves that mark as it is.
+        const key = refused !== undefined && store.mark(ref, refused(came.answer));
+        const word = account?.(came.answer);
+        const standing = word !== undefined && store.setUnable(ref, unableIn(word));
+        if (key || standing) marked();
         return came.answer;
       },
   };
 }
 
+const unableIn = (word: AccountWord) => ("unable" in word ? word.unable : undefined);
+
 async function tried(
   provider: CloudProvider,
   key: string,
   address: string | undefined,
-): Promise<"taken" | "refused" | "unanswered"> {
+): Promise<TriedKey> {
   let refusal = false;
+  let unable: string | undefined;
   const asked = PROVIDERS[provider]({
-    withKey: async (keyed, refused) => {
+    withKey: async (keyed, refused, account) => {
       const answer = await keyed(key);
       refusal = refused?.(answer) ?? false;
+      const word = account?.(answer);
+      if (word) unable = unableIn(word);
       return answer;
     },
     // A list opens no connection to a machine, so nothing is written there.
@@ -114,10 +129,13 @@ async function tried(
   });
   try {
     await asked.list("environment", "none");
-    return "taken";
   } catch {
-    return refusal ? "refused" : "unanswered";
+    // Its account is refused only once the key itself was taken.
+    if (unable === undefined) return { key: refusal ? "refused" : "unanswered" };
   }
+  // Without this answer a task learns it, as at a provider that has none to give.
+  if (unable === undefined) await asked.plan?.().catch(() => undefined);
+  return { key: "taken", ...(unable === undefined ? {} : { unable }) };
 }
 
 /** One request of the driver's, its key applied inside Secrets; the journal keeps only which provider it was for. */

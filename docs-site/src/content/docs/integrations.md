@@ -380,6 +380,12 @@ The menu at the end of the row has:
 - **Remove**: the tasks' work comes home, then Infinitary deletes their sandboxes and forgets the key.
 
 If the provider refuses the key later, the row says so and takes a new one in its place.
+
+If the provider makes no sandbox for your account, such as before you start a plan there, the row says so in the provider's own words.
+New tasks then use your next account.
+Settle it with the provider, then press **Try again** on the row.
+That makes one sandbox and deletes it again, which the provider may charge for.
+
 Your first mate and your crew can list the active sandboxes and read this month's cost.
 They cannot make or delete a sandbox this way, and they never see the key.
 

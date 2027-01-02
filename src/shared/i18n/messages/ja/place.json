@@ -13,6 +13,8 @@
   "placeCloudNotServedWait": "クラウドサンドボックスを待っています。{provider} はこのプロジェクトでは使われません。設定 → 連携で「使用先」を変えると、自動で始まります。",
   "placeCloudPausedWait": "一時停止中の {provider} を待っています。設定 → 連携で再開すると、自動で始まります。",
   "placeCloudSandbox": "クラウドサンドボックス",
+  "placeCloudUnableSaidWait": "このアカウントにサンドボックスを作成しない {provider} を待っています：「{said}」{provider} 側で解決し、設定 → 連携のその行で「再試行」を押すと、自動で始まります。",
+  "placeCloudUnableWait": "このアカウントにサンドボックスを作成しない {provider} を待っています。{provider} 側で解決し、設定 → 連携のその行で「再試行」を押すと、自動で始まります。",
   "placeDirectedAwayWait": "方針どおり {computer} が戻るのを待っています:「{direction}」。既存の作業は始まった場所に残ります。",
   "placeDirectedChose": "自動は方針「{direction}」に従って {computer} を選びました。",
   "placeDirectedHoldWait": "方針で {computer} が引き受けられるようになるまで待っています:「{direction}」。既存の作業は始まった場所に残ります。",

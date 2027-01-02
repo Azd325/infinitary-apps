@@ -23,6 +23,8 @@
   "crewmateCloudNotAllowed": "El código de este proyecto todavía no puede ir a {provider}. Permítelo en la configuración del proyecto, en «Se ejecuta en», y vuelve a iniciar la tarea.",
   "crewmateCloudNotServed": "{provider} no atiende este proyecto. Cambia su «Usar en» en Configuración → Integraciones y vuelve a iniciar la tarea.",
   "crewmateCloudPaused": "{provider} está en pausa, así que allí no empieza ningún sandbox en la nube. Reanúdalo en Configuración → Integraciones y vuelve a iniciar la tarea.",
+  "crewmateCloudUnable": "{provider} no crea ningún sandbox para esta cuenta. Resuélvelo con {provider}, haz clic en «Volver a intentar» en su fila de Configuración → Integraciones y vuelve a iniciar la tarea.",
+  "crewmateCloudUnableSaid": "{provider} no crea ningún sandbox para esta cuenta: «{said}» Resuélvelo con {provider}, haz clic en «Volver a intentar» en su fila de Configuración → Integraciones y vuelve a iniciar la tarea.",
   "crewmateCompacted": "Su conversación se acortó para que cupiera.",
   "crewmateContainerMissing": "{runtime} no está instalado en {computer}, y los comandos de esta tarea se ejecutan dentro. Instálalo ahí y vuelve a iniciar la tarea.",
   "crewmateContainerMissingHere": "{runtime} no está instalado en esta computadora, y los comandos de esta tarea se ejecutan dentro. Instálalo y vuelve a iniciar la tarea.",

@@ -13,10 +13,13 @@ import { CloudMachines } from "./cloudMachines";
 // Rules: 1. A machine is never given longer than the lease the person has set. 2. With no command
 // running, it stops at the latest one lease after the crewmate last worked in it, or the app started
 // it to read what is inside. 3. What it was given never costs more than the limit the person has
-// set. 4. Once closed, no machine is left.
+// set. 4. Once closed, no machine is left. 5. "A request that may have arrived keeps its cost, so the
+// record is never behind the bill" (docs/worker-environments.md), and one of which no machine came
+// keeps none.
 // Bound: every order of up to 4 of the steps below after a first command, on one task and the real
 // driver, store and machines, over a provider kept in memory whose clock is the test's.
-// Not reached: a provider whose own clock runs slow, a request that takes longer than ten minutes to
+// 5. every step a create can fail at, for good or in passing, with each answer the provider gives after.
+// Not reached: a create asked for again under one id by a later run of the app, a provider whose own clock runs slow, a request that takes longer than ten minutes to
 // arrive, and more than one task at a time (src/core/storage/cloudSpending.bounded.test.ts has two).
 
 const MINUTE = 60_000;
@@ -59,6 +62,14 @@ class Clock {
 }
 const settled = () => new Promise<void>((resolve) => setImmediate(resolve));
 
+const SPEC = {
+  base: { template: "base" },
+  network: { egress: "open" as const },
+  lease: { seconds: 1800 },
+  workspace: { mode: "inside" as const, path: "/work" },
+  labels: { owner: "app" },
+};
+
 type Given = { from: number; until: number };
 
 class World {
@@ -67,6 +78,7 @@ class World {
   readonly accounts: CloudConnectionStore;
   readonly store: CloudSpendingStore;
   readonly given: Given[] = [];
+  readonly provider = this.cloud.provider("app");
   machines: CloudMachines;
   leaseMinutes: 15 | 30 = 30;
   limitUsd = LIMIT;
@@ -102,7 +114,7 @@ class World {
   }
 
   make(): CloudMachines {
-    const driver = new CloudDriver(this.cloud.provider("app"), this.cloud.ledger());
+    const driver = new CloudDriver(this.provider, this.cloud.ledger());
     const exec = driver.exec.bind(driver);
     // A long command goes on until it is let go.
     driver.exec = async (...given) => {
@@ -216,13 +228,7 @@ describe("a task's machine at a cloud provider", () => {
       const world = new World(db);
       await world.machines.handlers()["environment/create"]?.({
         id: ID,
-        spec: {
-          base: { template: "base" },
-          network: { egress: "open" },
-          lease: { seconds: 1800 },
-          workspace: { mode: "inside", path: "/work" },
-          labels: { owner: "app" },
-        },
+        spec: SPEC,
       });
       await world.command();
       for (const name of order) {
@@ -245,4 +251,61 @@ describe("a task's machine at a cloud provider", () => {
     // The steps reach renewals and starts, not only the first lease.
     expect(seen.grants).toBeGreaterThan(seen.orders);
   });
+
+  const FAILS = [
+    "before it is asked",
+    "as it refuses",
+    "with the machine made",
+    "once it told of it",
+  ];
+  const AFTER = ["lists what it has", "answers nothing", "has let it go"];
+  const cases = FAILS.flatMap((fails) =>
+    AFTER.flatMap((after) => [true, false].map((passing) => ({ fails, after, passing }))),
+  );
+  it.each(cases)(
+    "keeps the cost of a create that failed $fails (passing: $passing) only where a machine may be there, when the provider then $after",
+    async ({ fails, after, passing }) => {
+      const world = new World(db);
+      const { provider, cloud } = world;
+      const { create, list, inspect } = { ...provider };
+      let failed = false;
+      const fail = (): never => {
+        failed = true;
+        if (after === "has let it go") cloud.machines.clear();
+        throw providerFailed("no", passing);
+      };
+      const silent = () => {
+        if (failed && after === "answers nothing") throw providerFailed("blocked", false);
+      };
+      provider.list = async (...given) => {
+        if (!failed && fails === "before it is asked") fail();
+        silent();
+        return list(...given);
+      };
+      provider.inspect = async (handle) => {
+        silent();
+        return inspect(handle);
+      };
+      provider.create = async (given) => {
+        if (fails === "as it refuses") fail();
+        const made = await create(given);
+        if (fails === "with the machine made") fail();
+        return made;
+      };
+      provider.open = async () => fail();
+      const asked = world.machines.handlers()["environment/create"]?.({ id: ID, spec: SPEC });
+      await expect(asked).rejects.toThrow();
+      expect(failed).toBe(true);
+
+      const unknown = after === "answers nothing" && fails !== "before it is asked";
+      const there = passing || unknown || cloud.machines.size > 0;
+      // Half an hour at a dollar an hour, at the least.
+      if (there) expect(world.store.usedUsd(ACCOUNT)).toBeGreaterThanOrEqual(0.5);
+      else expect(world.store.usedUsd(ACCOUNT)).toBe(0);
+      // One that was made and went stays on its task's record, and one never made does not.
+      const gone = fails === "once it told of it" ? true : undefined;
+      expect(world.store.latest("task")?.gone).toBe(there ? false : gone);
+      world.machines.dispose();
+    },
+  );
 });

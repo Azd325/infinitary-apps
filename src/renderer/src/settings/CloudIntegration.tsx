@@ -220,6 +220,87 @@ export function CloudNewKey({
   );
 }
 
+/** Each provider's page for an account's plan and payment. */
+const PLANS: Record<CloudProvider, string> = {
+  e2b: "https://console.e2b.dev/?tab=billing",
+  boat: "https://boat.dev/dashboard?tab=billing",
+  agent37: "https://www.agent37.com/dashboard/cloud/billing",
+};
+
+/** Why an account makes no sandbox, and that new tasks pass it over meanwhile. */
+export const unableWords = (row: CloudRow, { said }: NonNullable<CloudRow["noSandboxes"]>) =>
+  said
+    ? m.integrationsCloudUnableSaid({ provider: row.name, said })
+    : m.integrationsCloudUnable({ provider: row.name });
+
+/** An account its provider makes no sandbox for: where to settle that, and one try after it. */
+export function CloudUnable({
+  row,
+  unable,
+  onView,
+}: {
+  row: CloudRow;
+  unable: NonNullable<CloudRow["noSandboxes"]>;
+  onView: (view: IntegrationsView) => void;
+}) {
+  const note = useId();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const { provider } = row.cloud;
+  const title = CLOUD_NAMES[provider];
+  const tryAgain = async () => {
+    setBusy(true);
+    setProblem("");
+    try {
+      const request = { ask: "try" as const, id: row.id };
+      onView((await sendForAnswer(() => window.infinitary.integrations.cloud(request))).view);
+    } catch (caught) {
+      setProblem(said(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div
+      className="fm-integrations-renamed fm-integrations-notice-group"
+      data-integration-cloud-unable={row.id}
+    >
+      <p style={{ margin: 0 }}>{unableWords(row, unable)}</p>
+      <span role="alert" className="fm-integrations-setup-problem">
+        {problem}
+      </span>
+      <div className="fm-forges-aside-actions">
+        <Button
+          variant="secondary"
+          size="sm"
+          data-integration-cloud-plans={row.id}
+          onClick={() => void window.infinitary.app.openExternal(PLANS[provider])}
+        >
+          {m.integrationsCloudPlans({ provider: title })}
+        </Button>
+        {/* A paused account starts nothing, so a try waits for its pause to end. */}
+        {!row.paused && (
+          <Button
+            variant="ghost"
+            size="sm"
+            pending={busy}
+            data-integration-cloud-try={row.id}
+            aria-describedby={note}
+            onClick={() => void tryAgain()}
+          >
+            {m.settingsForgeTryAgain()}
+          </Button>
+        )}
+      </div>
+      {!row.paused && (
+        <span id={note} className="fm-integrations-cloud-hint">
+          {m.integrationsCloudTryNote({ provider: title })}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** An open row's own settings and the tasks running there now, over its actions. */
 export function CloudRowDetail({
   row,

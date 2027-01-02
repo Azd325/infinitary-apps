@@ -13,6 +13,8 @@
   "placeCloudNotServedWait": "Čeká na cloudový sandbox. {provider} neslouží tomuto projektu. Změňte „Použít pro“ v Nastavení → Integrace a úkol začne sám.",
   "placeCloudPausedWait": "Čeká na účet {provider}, který má pauzu. Zapněte ho v Nastavení → Integrace a úkol začne sám.",
   "placeCloudSandbox": "cloudový sandbox",
+  "placeCloudUnableSaidWait": "Čeká na účet {provider}, pro který se nevytváří žádný sandbox: „{said}“ Vyřešte to u poskytovatele {provider}, klikněte na „Zkusit znovu“ v jeho řádku v Nastavení → Integrace a úkol začne sám.",
+  "placeCloudUnableWait": "Čeká na účet {provider}, pro který se nevytváří žádný sandbox. Vyřešte to u poskytovatele {provider}, klikněte na „Zkusit znovu“ v jeho řádku v Nastavení → Integrace a úkol začne sám.",
   "placeDirectedAwayWait": "Čeká, až se počítač {computer} vrátí, jak říká vaše trvalá zásada: „{direction}“. Rozpracovaná práce zůstává tam, kde začala.",
   "placeDirectedChose": "Režim „Automaticky“ vybral {computer} podle vaší trvalé zásady „{direction}“.",
   "placeDirectedHoldWait": "Čeká, až vaše trvalá zásada dovolí, aby ho převzal počítač {computer}: „{direction}“. Rozpracovaná práce zůstává tam, kde začala.",

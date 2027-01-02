@@ -110,6 +110,8 @@ export const integrationCloudRequestSchema = z.discriminatedUnion("ask", [
   z.strictObject({ ask: z.literal("key"), id: idSchema, key: keySchema }),
   z.strictObject({ ask: z.literal("limits"), id: idSchema, limits: cloudLimitsSchema.partial() }),
   z.strictObject({ ask: z.literal("first"), id: idSchema }),
+  /** Makes a sandbox there and deletes it again, which shows whether the provider makes them now. */
+  z.strictObject({ ask: z.literal("try"), id: idSchema }),
   z.strictObject({
     ask: z.literal("allow"),
     ids: z.array(idSchema).min(1).max(100),

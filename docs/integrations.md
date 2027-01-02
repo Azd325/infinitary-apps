@@ -1475,6 +1475,16 @@ The kind is addable whatever system the first mate's computer runs, and a view t
 - **A refused key.**
   A request the provider answers with a refusal marks the key.
   The row then says so and takes another key in place, and the account keeps its limit, its projects and its tasks.
+- **A refused account.**
+  A provider can take the key and still make no sandbox, such as for an account without a plan.
+  Its refusal marks the account, and the row says so in the provider's own words.
+  It is read from the answer's status or code, never from its words: HTTP's 402 at every provider, and what else a provider documents for it in its own file (`worker-environments/drivers/cloud/`).
+  A rate limit, an outage or another passing fault marks nothing.
+  Connecting reads it too where the provider tells it without making a sandbox: boat.dev's limits, Agent37's billing, and any answer of E2B's to a blocked team.
+  New tasks skip the account for the next one in the order.
+  The row leads to the provider's plans, and its Try again makes one sandbox there and deletes it.
+  The mark goes once the provider makes a sandbox, for that try or for a task already there, or as the account takes another key.
+  Only the person's own press makes that try, since the provider may charge for it, and none is made while the account is paused or its monthly limit is full.
 - **The order.**
   New tasks try the accounts in the order the rows stand; Use first in a row's menu moves it before the others.
 - **The yes.**
@@ -1495,7 +1505,7 @@ The kind is addable whatever system the first mate's computer runs, and a view t
   An open task's crew is to save it elsewhere, a closed task is to be discarded, and at E2B and Agent37 the row says that the sandbox is deleted 14 days after it stops.
   When what keeps a stopped sandbox from starting is the pause, Use on or the monthly limit, it names that and the way out.
   A second Remove meanwhile ends as the first one does.
-  With a key the provider refuses, Remove goes through only once no task has work there.
+  With a key or an account the provider refuses, Remove goes through only once no task has work there.
 
 Two actions, both `reads`, answer the first mate, a crewmate and a panel by the rules every action has:
 

@@ -380,6 +380,12 @@ Le menu au bout de la ligne contient :
 - **Retirer** : le travail des tâches rentre chez vous, puis Infinitary supprime leurs sandbox et oublie la clé.
 
 Si le fournisseur refuse la clé plus tard, la ligne le dit et en accepte une nouvelle à sa place.
+
+Si le fournisseur ne crée aucune sandbox pour votre compte, par exemple avant que vous n’y preniez un abonnement, la ligne le dit avec les mots du fournisseur.
+Les nouvelles tâches utilisent alors votre compte suivant.
+Réglez cela avec le fournisseur, puis appuyez sur **Réessayer** dans la ligne.
+Cela crée une sandbox puis la supprime, ce que le fournisseur peut facturer.
+
 Votre second et votre équipage peuvent lister les sandbox actives et lire le coût de ce mois.
 Ils ne peuvent ni créer ni supprimer une sandbox de cette façon, et ne voient jamais la clé.
 

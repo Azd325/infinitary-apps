@@ -548,6 +548,13 @@ export const integrationViewSchema = z
     /** An account at a cloud sandbox provider, for Settings alone (`cloud-sandboxes` change); absent on every other kind. */
     cloud: integrationCloudViewSchema.optional(),
     /**
+     * A cloud sandbox account whose provider makes no sandbox for it, such as
+     * one without its paid plan, in the provider's own words where it gave
+     * any: Settings says so on the row until the provider makes one
+     * (`cloud-account-unable` change).
+     */
+    noSandboxes: z.strictObject({ said: z.string().min(1).max(300).optional() }).optional(),
+    /**
      * The effects whose group line the captain set to Always allowed, so a
      * tool the place adds later takes that rule (docs/integrations.md,
      * "Group rules"). Present, even empty, only from a home that takes the
