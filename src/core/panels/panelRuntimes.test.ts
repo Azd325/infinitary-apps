@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { HostChildProcess } from "../host";
 import { openInMemoryDatabase } from "../storage/db";
+import { panelEnd } from "./panelEnds";
 import type { PanelChildMessage, PanelParentMessage } from "./panelProtocol";
 import {
   type PanelClock,
   type PanelRuntimeServices,
   PanelRuntimes,
   PanelStoppedError,
+  stoppedLine,
 } from "./panelRuntimes";
 import { type PanelRuntimeIdentity, type PanelStop, PanelStops } from "./panelStops";
 
@@ -113,6 +115,7 @@ function setup() {
     beatMs: BEAT,
     silenceMs: SILENCE,
     startMs: START,
+    platform: "darwin",
     onStop: (_runtime, stop) => stopped.push(stop),
   });
   return { clock, children, stops, stopped, runtimes };
@@ -274,8 +277,8 @@ describe("PanelRuntimes' watch", () => {
   });
 
   // #1519, reproduced in INF-13555: an app-wide stop (a Linux scope stop)
-  // ends the panels' processes before the app's quit reaches them, so their
-  // ends read as their own. An exit holds for its launch only; a freeze
+  // ends the panels' processes before the app's quit reaches them, so they
+  // read as ended from outside. An exit holds for its launch only; a freeze
   // holds across launches until Retry.
   it("keeps an exited stop for its launch only, and an unresponsive one across launches", async () => {
     const db = openInMemoryDatabase();
@@ -305,23 +308,94 @@ describe("PanelRuntimes' watch", () => {
     await spinning;
     (children[0] as StandIn).exit(null);
     clock.advance(SILENCE);
+    // Each start the app makes by itself ends at once, until it has made all three.
+    for (let started = 2; started < 5; started += 1) {
+      clock.advance(60_000);
+      await expect(
+        Promise.all([
+          first.start(identity, "/tmp/server.mjs", services),
+          (children[started] as StandIn).exit(null),
+        ]),
+      ).rejects.toBeInstanceOf(PanelStoppedError);
+    }
+    clock.advance(24 * 60 * 60_000);
     expect(first.holding(identity)?.reason).toBe("exited");
     expect(first.holding(frozen)?.reason).toBe("unresponsive");
     await expect(first.start(identity, "/tmp/server.mjs", services)).rejects.toBeInstanceOf(
       PanelStoppedError,
     );
-    expect(children).toHaveLength(2);
+    expect(children).toHaveLength(5);
 
     const next = launch();
     expect(next.holding(identity)).toBeNull();
     expect(next.holding(frozen)?.reason).toBe("unresponsive");
     const again = next.start(identity, "/tmp/server.mjs", services);
-    (children[2] as StandIn).say({ type: "loaded", actions: [], background: [] });
+    (children[5] as StandIn).say({ type: "loaded", actions: [], background: [] });
     await expect(again).resolves.toMatchObject({ state: "running" });
     await expect(next.start(frozen, "/tmp/server.mjs", services)).rejects.toBeInstanceOf(
       PanelStoppedError,
     );
-    expect(children).toHaveLength(3);
+    expect(children).toHaveLength(6);
+  });
+
+  // #2766: only a live panel of the captain's own that something outside ended
+  // starts again by itself; its own exit 15 reads as SIGTERM by Electron's number.
+  it.each<{ who: string; of: Partial<PanelRuntimeIdentity>; own: boolean; again: number }>([
+    { who: "a live panel ended from outside", of: {}, own: false, again: 1 },
+    { who: "one its own code ended", of: {}, own: true, again: 0 },
+    { who: "a crewmate's draft", of: { runtime: "draft" }, own: false, again: 0 },
+    { who: "a panel of the app's", of: { source: "builtin" }, own: false, again: 0 },
+  ])("starts $who again by itself $again times", async ({ of, own, again }) => {
+    const { clock, children, runtimes, stops, stopped } = setup();
+    let asked = 0;
+    runtimes.onStartAgain(() => {
+      asked += 1;
+    });
+    const ended = { ...identity, ...of };
+    const started = runtimes.start(ended, "/tmp/server.mjs", services);
+    const child = children[0] as StandIn;
+    child.say({ type: "loaded", actions: [], background: [] });
+    const runtime = await started;
+    if (own) child.say({ type: "exiting", code: 15 });
+    child.exit(15);
+    const end = own
+      ? { ownExit: true, signal: null, exitCode: 15 }
+      : { ownExit: false, signal: "SIGTERM", exitCode: null };
+    expect(stopped).toMatchObject([{ reason: "exited", ...end }]);
+    expect(stops.holding(ended)).toMatchObject(end);
+    await expect(runtime.invoke("any", null)).rejects.toThrow(
+      again ? /SIGTERM; the app is starting the panel again/ : /Retry it from its panel/,
+    );
+    clock.advance(4_999);
+    expect(asked).toBe(0);
+    clock.advance(24 * 60 * 60_000);
+    expect(asked).toBe(again);
+    expect(runtimes.holding(ended) === null).toBe(again === 1);
+  });
+
+  it("says in the stop's words what ended it", () => {
+    const line = (end: Partial<PanelStop>) =>
+      stoppedLine({
+        incidentId: "",
+        reason: "exited",
+        at: "",
+        silentMs: null,
+        termination: "confirmed",
+        version: "v1",
+        ...end,
+      });
+    expect(line(panelEnd(3, 3, undefined, "darwin"))).toContain(
+      "Its own code ended it, with exit code 3.",
+    );
+    expect(line(panelEnd(undefined, 15, undefined, "darwin"))).toContain("ended by SIGTERM and");
+    expect(line(panelEnd(undefined, 139, undefined, "linux"))).toContain("ended by SIGSEGV and");
+    expect(line(panelEnd(undefined, null, "SIGKILL", "linux"))).toContain("ended by SIGKILL and");
+    expect(line(panelEnd(undefined, 1, undefined, "win32"))).toContain(
+      "ended from outside, with exit code 1 and",
+    );
+    expect(line({})).toBe(
+      "Its background work ended on its own, so the app stopped it; Retry it from its panel once it is fixed.",
+    );
   });
 
   it("starts nothing for a live panel a stop holds, at any version, until Retry", async () => {

@@ -214,3 +214,8 @@ Rest on the dot, or reach it with Tab, to see one line about it.
 Press the dot, or press Enter, to open its details, then use the button there: **Retry**, **Update panel**, **Allow**, **Ask again** or **Ask the first mate**.
 Press Esc to close the details.
 The Infinitary app on your iPhone or iPad shows the same dot; tap it to read the details.
+
+If something outside one of your own panels ends its background work, such as your computer running short of memory, the panel starts again by itself within about a minute.
+It does this up to three times in 24 hours.
+After that it stays stopped until you press **Retry** or open Infinitary again.
+A panel whose own code ends its work, or that stops answering, never starts again by itself.

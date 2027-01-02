@@ -212,6 +212,11 @@ Pulsa el punto, o pulsa Enter, para abrir sus detalles, y usa el botón que hay 
 Pulsa Esc para cerrar los detalles.
 La app Infinitary en tu iPhone o iPad muestra el mismo punto; tócalo para leer los detalles.
 
+Si algo externo termina el trabajo de fondo de uno de tus propios paneles, por ejemplo porque a tu computadora le falta memoria, el panel vuelve a arrancar solo en cerca de un minuto.
+Lo hace hasta tres veces en 24 horas.
+Después queda detenido hasta que pulses **Reintentar** o vuelvas a abrir Infinitary.
+Un panel cuyo propio código termina su trabajo, o que deja de responder, nunca vuelve a arrancar solo.
+
 Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
 Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
 Si otro panel comparte los datos guardados, se conservan en el panel restante.

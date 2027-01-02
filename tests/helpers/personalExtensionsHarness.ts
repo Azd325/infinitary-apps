@@ -9,7 +9,7 @@ import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CoreEventSink } from "../../src/core/events";
-import { PanelRuntimes } from "../../src/core/panels/panelRuntimes";
+import { type PanelClock, PanelRuntimes } from "../../src/core/panels/panelRuntimes";
 import { PanelStops } from "../../src/core/panels/panelStops";
 import { PersonalStore } from "../../src/core/personal/personalStore";
 import { forkChildProcess } from "../../src/core/sql/forkChildProcess";
@@ -35,13 +35,52 @@ export async function until(check: () => boolean): Promise<void> {
   while (!check()) await new Promise((resolve) => setTimeout(resolve, 20));
 }
 
+/** The watch's times a test shortens. */
+type PanelWatch = {
+  silenceMs?: number;
+  restartWaitsMs?: readonly number[];
+  clock?: PanelClock;
+};
+
+/** The waits before a panel starts again by itself, each held until the test says it has passed. */
+export function heldWaits(count = 3) {
+  const marker = 7_000_001;
+  const held = new Set<() => void>();
+  const clock: PanelClock = {
+    now: () => performance.now(),
+    wall: () => new Date(),
+    setInterval: (run, ms) => setInterval(run, ms),
+    clearInterval: (handle) => clearInterval(handle as NodeJS.Timeout),
+    setTimeout: (run, ms) => {
+      if (ms !== marker) return setTimeout(run, ms);
+      held.add(run);
+      return run;
+    },
+    clearTimeout: (handle) => {
+      if (!held.delete(handle as () => void)) clearTimeout(handle as NodeJS.Timeout);
+    },
+  };
+  return {
+    watch: { clock, restartWaitsMs: Array.from({ length: count }, () => marker) },
+    get waiting() {
+      return held.size;
+    },
+    pass: () => {
+      for (const run of [...held]) {
+        held.delete(run);
+        run();
+      }
+    },
+  };
+}
+
 /** Server modules' processes over `db`'s stops, the real panel process; `disposeRuntimes` stops them. */
-export function panelRuntimes(db: AppDatabase, watch: { silenceMs?: number } = {}): PanelRuntimes {
+export function panelRuntimes(db: AppDatabase, watch: PanelWatch = {}): PanelRuntimes {
   const runtimes = new PanelRuntimes({
     spawner: forkChildProcess(PANEL_PROCESS),
     stops: new PanelStops(db),
     beatMs: 100,
-    ...(watch.silenceMs ? { silenceMs: watch.silenceMs } : {}),
+    ...watch,
   });
   runtimesOpen.push(runtimes);
   return runtimes;
@@ -59,7 +98,7 @@ export type PersonalHarness = {
   db: AppDatabase;
 };
 
-export async function harness(watch: { silenceMs?: number } = {}): Promise<PersonalHarness> {
+export async function harness(watch: PanelWatch = {}): Promise<PersonalHarness> {
   const root = realpathSync(scratchDir("infinitary-personal-svc-"));
   const workspaceDir = join(root, "personal");
   const cacheRoot = join(root, "cache");

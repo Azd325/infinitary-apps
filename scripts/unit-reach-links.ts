@@ -115,6 +115,14 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/main/windowsFront.ts",
     readers: ["src/main/host/panelCapture.windows.integration.test.ts"],
   },
+  // This one builds its entries by path, so the import walk misses what they load.
+  {
+    owns: (path) =>
+      path === "src/main/host/panelProcess.ts" ||
+      path === "src/core/panels/panelProcess.ts" ||
+      path === "src/core/panels/panelEnds.ts",
+    readers: ["src/main/host/panelProcess.windows.integration.test.ts"],
+  },
   // What a move offers, refuses or waits for is read further off: the spent allowance's refusal
   // and the hours, unfinished and rehearsal moves through the move harness, and what a move
   // leaves behind through two placed computers (INF-17673).

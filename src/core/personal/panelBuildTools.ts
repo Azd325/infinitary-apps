@@ -127,7 +127,11 @@ export class PanelBuildTools {
       const lines = [
         `${extensionId}: ${formatPanelLint(findings)}`,
         ...(error ? [`compile: ${error.message}`] : []),
-        ...(entry?.stopped ? [`stopped: ${stoppedLine(entry.stopped)}`] : []),
+        ...(entry?.stopped
+          ? [
+              `${entry.stopped.startsAgain ? "starting again" : "stopped"}: ${stoppedLine(entry.stopped)}`,
+            ]
+          : []),
       ];
       sections.push(lines.join("\n"));
     }

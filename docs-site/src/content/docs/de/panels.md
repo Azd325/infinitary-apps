@@ -212,6 +212,11 @@ Drück den Punkt, oder drück Enter, um seine Details zu öffnen, und nutze dann
 Drück Esc, um die Details zu schließen.
 Die Infinitary-App auf deinem iPhone oder iPad zeigt denselben Punkt; tipp darauf, um die Details zu lesen.
 
+Wenn etwas von außen die Hintergrundarbeit eines deiner eigenen Panels beendet, zum Beispiel weil deinem Computer der Speicher ausgeht, startet das Panel innerhalb von etwa einer Minute von selbst wieder.
+Das geschieht bis zu dreimal in 24 Stunden.
+Danach bleibt es gestoppt, bis du **Erneut versuchen** drückst oder Infinitary wieder öffnest.
+Ein Panel, dessen eigener Code die Arbeit beendet oder das nicht mehr antwortet, startet nie von selbst wieder.
+
 Du kannst ein eigenes oder hinzugefügtes Panel direkt aus der Liste entfernen, ohne die Panels wieder einzuschalten, auch im abgesicherten Modus.
 Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in **Einstellungen → Allgemein**. Wähle neben dem Panel **Entfernen** und bestätige das Entfernen.
 Wenn ein anderes Panel dieselben gespeicherten Daten nutzt, bleiben sie bei diesem Panel.

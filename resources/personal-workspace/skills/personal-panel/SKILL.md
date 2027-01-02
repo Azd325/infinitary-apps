@@ -82,7 +82,9 @@ cannot end, a blocking wait - for ten seconds, or a process that ends on its own
 stopped: its actions are refused, its panel shows that its background work stopped with a
 Retry, and it stays stopped through restarts and through your next save until the captain
 presses Retry. Its store stays as it was. A slow `await` (a fetch, a command) is never
-stopped. When you fix a stopped panel, say so in your report: the captain's Retry starts it.
+stopped. A process ended from outside, such as by the system when memory is short, is
+different: the app starts it again by itself, up to three times in 24 hours, and its stop
+line names the signal or exit code. Until then its actions are refused with words saying so. When you fix a stopped panel, say so in your report: the captain's Retry starts it.
 
 ## A PDF or a video the panel shows
 

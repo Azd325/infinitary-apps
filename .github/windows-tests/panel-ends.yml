@@ -1,0 +1,7 @@
+# What ended a panel's background process, told by the process's own word
+# in a real Electron (docs/personal-panels.md, "What ended it"): Windows
+# has no signals, so the code alone cannot say whether the panel's own
+# code ended it. It starts only its own Electron and that Electron's panel
+# processes, writes only throwaway folders, and ends with them.
+name: Tell a panel's own exit from one ended from outside
+test: src/main/host/panelProcess.windows.integration.test.ts

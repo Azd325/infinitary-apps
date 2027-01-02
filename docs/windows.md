@@ -295,6 +295,9 @@ in the same Edge and Chrome and in the built-in task browser (`docs/task-browser
 "What a crewmate reads").
 It runs `src/main/host/panelCapture.windows.integration.test.ts` too ([personal panels](personal-panels.md), "Build, live").
 It photographs a docked personal panel in both themes in a real Electron, beside the app's window shown and minimized.
+It runs `src/main/host/panelProcess.windows.integration.test.ts` too,
+which ends a panel's process by its own code and from outside in a real Electron ([personal panels](personal-panels.md),
+"What ended it").
 It runs `src/main/crashFile.windows.integration.test.ts` too, where a run in a real Electron lets go of its crash files and Windows deletes the folder they are in (`docs/crash-file.md`).
 It runs `src/core/removeWhole.windows.integration.test.ts` too,
 which finishes a reset,

@@ -288,6 +288,9 @@ let shared: unknown = null;
 // A part the panel's code never awaited may fail on its own; the process goes on, as it did in the app.
 process.on("unhandledRejection", (reason) => log(`unhandled: ${errorText(reason)}`));
 process.on("uncaughtException", (error) => log(`uncaught: ${errorText(error)}`));
+// Node raises this only when the code here ends the process, never for a signal, so the app can
+// tell the two apart (./panelEnds.ts).
+process.on("exit", (code) => port.send({ type: "exiting", code }));
 
 port.listen((message) => {
   if (message.type === "load") {
