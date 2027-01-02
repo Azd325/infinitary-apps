@@ -44,6 +44,7 @@ import com.getinfinitary.kit.PhoneBuildPicks
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneJson
+import com.getinfinitary.kit.PhoneMenuReads
 import com.getinfinitary.kit.PhoneReviewModels
 import com.getinfinitary.kit.PhoneReviewPick
 import com.getinfinitary.kit.PhoneSecrets
@@ -52,6 +53,9 @@ import com.getinfinitary.kit.get
 import com.getinfinitary.kit.text
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -283,8 +287,9 @@ class CardChoicesTest {
     /** The plan's foot over a card's kept pick, as the card page draws it on a computer that reads picks. */
     private fun planFoot(dark: () -> Boolean = { false }, chosen: (JsonElement) -> Unit = {}): () -> PhoneReviewPick? {
         var kept by mutableStateOf<PhoneReviewPick?>(null)
+        val reads = PhoneMenuReads(CoroutineScope(Dispatchers.Unconfined))
         val review = ReviewModelChoices(
-            pick = { PhoneReviewModels.pick(kept?.stored, it, homeTakes = true) }, read = { models }, choose = { kept = it },
+            pick = { PhoneReviewModels.pick(kept?.stored, it, homeTakes = true) }, menu = { id -> reads.reader("plan", id) { models } }, choose = { kept = it },
         )
         compose.setContent {
             PhoneLook(dark = dark()) {
@@ -368,10 +373,13 @@ class CardChoicesTest {
           {"key":"anthropic-claude/claude-sonnet-5-6","name":"Sonnet 5.6","level":"medium"}]}""")
 
     /** The parts plan's foot over a card's kept picks, as the card page draws it on a computer that reads them. */
-    private fun partsPlanFoot(dark: () -> Boolean = { false }, chosen: (JsonElement) -> Unit): () -> PhoneBuildPicks? {
+    private fun partsPlanFoot(
+        dark: () -> Boolean = { false }, answer: suspend (String?) -> JsonElement = { settings }, chosen: (JsonElement) -> Unit = {},
+    ): () -> PhoneBuildPicks? {
         var kept by mutableStateOf<PhoneBuildPicks?>(null)
+        val reads = PhoneMenuReads(CoroutineScope(Dispatchers.Unconfined))
         val build = BuildSettingsChoices(
-            picks = { PhoneBuildMenu.picks(kept?.stored, it, homeTakes = true) }, read = { settings },
+            picks = { PhoneBuildMenu.picks(kept?.stored, it, homeTakes = true) }, menu = { id -> reads.reader("plan", id, kept?.computer.orEmpty()) { answer(kept?.computer) } },
             choose = { id, change -> kept = PhoneBuildPicks.changed(kept, id, change) },
         )
         compose.setContent {
@@ -382,6 +390,33 @@ class CardChoicesTest {
             }
         }
         return { kept }
+    }
+
+    /**
+     * The ask, made of the computer's window: "why don't we cache it per card, so if i need to adjust several settings in a
+     * row, i don't need to wait for the reload every single time?" (docs/ios.md, "The rows a card's menu keeps"). While the
+     * computer answers nothing more, the menu opens again on its rows, and after another computer is picked only Model
+     * waits, for that computer's own models, which come into the open page as they are read.
+     */
+    @Test fun aMenuOpensAgainOnItsRowsWhileTheComputerIsStillAnswering() {
+        var held: CompletableDeferred<JsonElement>? = null
+        partsPlanFoot(answer = { held?.await() ?: settings })
+        pickBuildSetting("priority", "priority:high")
+
+        held = CompletableDeferred()
+        pickBuildSetting("model", "model:anthropic-claude/claude-opus-5-6")
+        pickBuildSetting("computer", "computer:mini")
+        compose.onNodeWithTag("build-menu-approve").performClick()
+        compose.onNodeWithTag("build-menu-row-merging").assertIsDisplayed()
+        captureScreenRoboImage(File(pictures, "build-menu-kept.png").path)
+        compose.onNodeWithTag("build-menu-row-model").performClick()
+        compose.onNodeWithTag("build-menu-model:reading").assertIsNotEnabled()
+        compose.onAllNodesWithTag("build-menu-model:anthropic-claude/claude-opus-5-6").assertCountEquals(0)
+        captureScreenRoboImage(File(pictures, "build-menu-models-reading.png").path)
+
+        held.complete(settings)
+        compose.onNodeWithTag("build-menu-model:anthropic-claude/claude-opus-5-6").assertIsDisplayed()
+        compose.onAllNodesWithTag("build-menu-model:reading").assertCountEquals(0)
     }
 
     private fun pickBuildSetting(row: String, choice: String) {

@@ -274,7 +274,7 @@ extension PhoneCardPane {
             id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
             kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
             pick: reviewPick(action),
-            read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
+            reader: session.cardDrafts.menus.reader(card: card.id, button: id) { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
             choose: { session.cardDrafts.pick(card.id, reviewModel: $0) },
             press: { if !endsTypingInstead() { choose(action) } })
             .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
@@ -294,7 +294,9 @@ extension PhoneCardPane {
             id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
             kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
             picks: picks,
-            read: { try await session.ask(.buildMenu, [.string(card.id), .string(id), picks?.computer.map { .string($0) } ?? .null]) },
+            reader: session.cardDrafts.menus.reader(card: card.id, button: id, about: picks?.computer ?? "") {
+                try await session.ask(.buildMenu, [.string(card.id), .string(id), picks?.computer.map { .string($0) } ?? .null])
+            },
             choose: {
                 let before = buildPicks(action)
                 session.cardDrafts.pick(card.id, build: $0, actionID: id)

@@ -147,6 +147,10 @@ object PhoneBuildMenu {
         data class Picks(val change: PhoneBuildPicks.Change) : Does
         /** Opens the system's time picker at a clock reading. */
         data class AsksTime(val at: String) : Does
+        /** Stands in for the picked computer's models until they are read. */
+        data object Waits : Does
+        /** Says why there is nothing to choose. */
+        data object Nothing : Does
     }
 
     /** A setting with its value now; its first choice is what an approval with nothing picked does. */
@@ -158,21 +162,33 @@ object PhoneBuildMenu {
         data class Unread(val why: String) : Listing
     }
 
-    /** A row with nothing to choose, such as Computer on the only one, is left out unless something is picked there. */
-    fun listing(answer: JsonElement, picks: PhoneBuildPicks?): Listing {
-        if (!answer["ok"].flag) return Listing.Unread(PhoneMessages.`buildMenuNone`())
+    /**
+     * Null while the first reading is under way. The models are the picked computer's own: while they are not read, every
+     * other row still stands. A row with nothing to choose, such as Computer on the only one, is left out unless something
+     * is picked there.
+     */
+    fun listing(view: PhoneMenuView, picks: PhoneBuildPicks?): Listing? {
+        val why = when (val read = view.read) {
+            null -> null
+            is PhoneMenuView.Read.Failed -> read.why
+            is PhoneMenuView.Read.Answered -> if (read.said["ok"].flag) null else PhoneMessages.`buildMenuNone`()
+        }
+        val answer = view.latest ?: return why?.let(Listing::Unread)
         val computers = answer["computers"].list.mapNotNull { listed ->
             val id = listed["id"].text ?: return@mapNotNull null
             val name = computerWords(id, listed["name"].text)
             Choice("computer:$id", name, chosen = picks?.computer == id, does = Does.Picks(PhoneBuildPicks.Change.Computer(id, name)))
         }
-        val models = answer["models"].list.mapNotNull { listed ->
+        val models = view.rows?.let { it["models"].list }?.mapNotNull { listed ->
             val key = listed["key"].text ?: return@mapNotNull null
             val name = listed["name"].text ?: key
             Choice("model:$key", name, side = listed["level"].text?.let(PhoneReviewModels::levelWords),
                 detail = PhoneReviewModels.missWords(listed["miss"].text), chosen = picks?.model == key,
                 enabled = listed["miss"].let { it == null || it is JsonNull }, does = Does.Picks(PhoneBuildPicks.Change.Model(key, name)))
-        }
+        } ?: listOf(
+            if (why == null) Choice("model:reading", PhoneMessages.`recordModelMenuReading`(), chosen = false, enabled = false, does = Does.Waits)
+            else Choice("model:unread", PhoneMessages.`recordModelMenuUnread`(), detail = why, chosen = false, enabled = false, does = Does.Nothing),
+        )
         val time = Choice("start:time", PhoneMessages.`buildMenuStartTime`(), side = picks?.startShown, chosen = picks?.start != null,
             does = Does.AsksTime(picks?.start?.time ?: FIRST_TIME))
         return Listing.Rows(listOfNotNull(

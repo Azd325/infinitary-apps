@@ -561,11 +561,11 @@
   },
   "cards-build": {
     "iphone": {
-      "reads": 675,
+      "reads": 1119,
       "launches": 1
     },
     "ipad": {
-      "reads": 600,
+      "reads": 1031,
       "launches": 1
     }
   },

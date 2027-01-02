@@ -801,7 +801,10 @@ a level's Auto adds "by your standing direction" when a direction picked it,
 the planner's model is tagged Planned this, the builder's Built this and, on Advise, the reviewer's Reviewed this,
 and a model that cannot take the run is dim with the record menu's reason.
 The answer a direction gives is kept two minutes per card, so reopening the menu asks no model again.
-The window opens the menu on the rows it last had for that card while it reads them again (`docs/task-graph.md`, "Settings picked at approval").
+The window opens the menu on the rows it last had for that card while it reads them again (`docs/task-graph.md`,
+"Settings picked at approval"),
+and so do the phones (`docs/ios.md`,
+"The rows a card's menu keeps").
 
 A pick starts nothing: the button reads "Critique with", "Advise with" or "Review carefully with" and the model's name in the accent color, or "at" a level for a level's Auto, and the menu checks it.
 Choosing Auto, or Delete or Backspace on the chevron, clears it.

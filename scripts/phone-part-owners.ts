@@ -83,9 +83,10 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // The stage pager's count menu and page chords on Home's first card (PhoneCards.swift).
     "ios/Infinitary/InfinitaryApp/PhonePagerControls.swift",
     // The model menu on a card's review buttons, which every card's foot draws (PhoneCardFoot.swift) and every card's
-    // draft keeps (PhoneCardDrafts.swift).
+    // draft keeps (PhoneCardDrafts.swift), with the rows each menu last read.
     "ios/Infinitary/InfinitaryApp/PhoneMenuSplit.swift",
     "ios/Infinitary/InfinitaryApp/PhoneReviewSplit.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMenuReads.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneReviewModels.swift",
     // The menu on an approval's Allow button (PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryApp/PhoneAllowSplit.swift",

@@ -129,8 +129,8 @@
   ],
   "android": [
     {
-      "reason": "Android's review model menu and approval settings menu say they are reading their rows; iOS's system menu draws its own loading row.",
-      "phrases": ["buildMenuReading", "recordModelMenuReading"]
+      "reason": "Android's approval settings menu says it is reading its rows; iOS's system menu draws its own loading row.",
+      "phrases": ["buildMenuReading"]
     },
     {
       "reason": "Android’s native biometric and device-credential prompt supplies a title and names Android’s authentication options.",

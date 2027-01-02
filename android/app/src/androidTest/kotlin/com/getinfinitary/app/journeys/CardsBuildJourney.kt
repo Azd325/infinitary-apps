@@ -87,7 +87,8 @@ class CardsBuildJourney : CardPagesJourney() {
         tap(By.res("build-start-set"))
         waitForBuildPicks("Starts at 9:30 PM and $model")
         pickBuildSetting("priority", "priority:high")
-        pickBuildSetting("merging", "merging:own")
+        menusOpenOnTheirRows()
+        onlyModelWaits(modelKey)
         waitForBuildPicks("Starts at 9:30 PM, $model, High priority and Merges on its own")
         eventually("Never happened: the line of picks leaving the approval whole on the card") {
             val card = CardNodes.bounds(instrumentation, "card-scroll")
@@ -114,6 +115,70 @@ class CardsBuildJourney : CardPagesJourney() {
         }
     }
 
+    /**
+     * The ask, made of the computer's window: "why don't we cache it per card, so if i need to adjust several settings in a
+     * row, i don't need to wait for the reload every single time?" (docs/ios.md, "The rows a card's menu keeps"). While the
+     * computer answers no menu, Critique's opens again on its levels, and the approval's on its rows, where Merging is picked.
+     */
+    private fun menusOpenOnTheirRows() {
+        openCritiqueMenu()
+        home("swipe-build-hold")
+        openCritiqueMenu(picturing = "swipe-critique-kept")
+        openBuildMenu()
+        CardNodes.awaitSettled()
+        picture("swipe-build-kept")
+        chooseBuildSetting("merging", "merging:own")
+    }
+
+    /**
+     * The goal, "open at once on the rows they last had for that card and picked computer": while the computer still holds
+     * its answers, a computer picked now leaves only Model waiting, which offers no other computer's models. When that
+     * reading fails, Model says so and the other rows stand; the next opening lists the models.
+     */
+    private fun onlyModelWaits(modelKey: String) {
+        val row = By.res("build-menu-row-model")
+        val model = By.res("build-menu-model:$modelKey")
+        val page = By.res("build-menu-back")
+        pickBuildSetting("computer", "computer:mini")
+        openBuildMenu()
+        tap(row)
+        requireVisible(By.res("build-menu-model:reading"), "Model reading the picked computer's models")
+        requireAbsent(model, "Model offers no other computer's models")
+        CardNodes.awaitSettled()
+        picture("swipe-build-models-reading")
+        home("swipe-build-refuse")
+        requireVisible(By.res("build-menu-model:unread"), "Model saying its models could not be read")
+        requireAbsent(model, "A failed reading offers no other computer's models")
+        CardNodes.awaitSettled()
+        picture("swipe-build-models-unread")
+        back()
+        assertTrue("Back closes the menu", waitForGone(page))
+        openBuildMenu()
+        CardNodes.awaitSettled()
+        picture("swipe-build-refused-kept")
+        back()
+        assertTrue("Back closes the menu", waitForGone(row))
+        home("swipe-build-release")
+        openBuildMenu()
+        tap(row)
+        requireVisible(model, "the picked computer's models once read")
+        back()
+        assertTrue("Back closes the menu", waitForGone(page))
+        pickBuildSetting("computer", "computer:usual")
+    }
+
+    /** Opens Critique's model menu, waits for its levels and closes it. */
+    private fun openCritiqueMenu(picturing: String? = null) {
+        val chevron = By.res("review-model-critique")
+        val level = By.res("review-model-level-high")
+        reveal(chevron, "Critique's model menu chevron")
+        tap(chevron)
+        requireVisible(level, "Critique's levels")
+        picturing?.let { CardNodes.awaitSettled(); picture(it) }
+        back()
+        assertTrue("Back closes the menu", waitForGone(level))
+    }
+
     /** Puts a new plan of two builds up on the computer, and shows its card. */
     private fun showBuildPlan(): JSONObject {
         val plan = home("swipe-build-plan")
@@ -132,6 +197,11 @@ class CardsBuildJourney : CardPagesJourney() {
 
     private fun pickBuildSetting(row: String, choice: String, holding: Boolean = false, picturing: String? = null) {
         openBuildMenu(holding)
+        chooseBuildSetting(row, choice, picturing)
+    }
+
+    /** Picks from the open menu. */
+    private fun chooseBuildSetting(row: String, choice: String, picturing: String? = null) {
         tap(By.res("build-menu-row-$row"))
         requireVisible(By.res("build-menu-$choice"), "the choices of $row")
         picturing?.let { picture(it) }

@@ -117,6 +117,15 @@ public enum PhoneReviewModels {
         Row(id: "auto", title: PhoneMessages.recordModelMenuAuto(), detail: PhoneMessages.cardReviewModelAutoDetail(), chosen: pick == nil)
     }
 
+    /// Nil while the first reading is under way.
+    public static func listing(_ view: PhoneMenuView, actionID: String, pick: PhoneReviewPick?) -> Listing? {
+        switch view.read {
+        case nil: nil
+        case .failed(let why): .unread(why)
+        case .answered(let said): listing(said, actionID: actionID, pick: pick)
+        }
+    }
+
     public static func listing(_ answer: PhoneJSON, actionID: String, pick: PhoneReviewPick?) -> Listing {
         guard answer["ok"].flag else {
             return .unread(answer["reason"].text == "no-routing" ? PhoneMessages.cardReviewModelNoRouting() : PhoneMessages.cardReviewModelNoMenu())

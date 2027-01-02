@@ -1132,16 +1132,16 @@ internal fun CardPage(
                 armed = callArmed?.takeIf { it.card == card.id }?.action,
                 review = if (takesReviewModels) ReviewModelChoices(
                     pick = { PhoneReviewModels.pick(reviewModel, it, takesReviewModels) },
-                    read = { session.read(PhoneCardRequest.`reviewModels`.raw, listOf(JsonPrimitive(card.id), JsonPrimitive(it))) },
+                    menu = { id -> drafts.menus.reader(card.id, id) { session.read(PhoneCardRequest.`reviewModels`.raw, listOf(JsonPrimitive(card.id), JsonPrimitive(id))) } },
                     choose = { if (replyTyping) keyboardDown(); drafts.pick(card.id, it) },
                 ) else null,
                 build = if (takesBuildSettings) {
                     val picks = { action: JsonElement -> PhoneBuildMenu.picks(buildSettings, action, takesBuildSettings) }
                     BuildSettingsChoices(
                         picks = picks,
-                        read = { id ->
+                        menu = { id ->
                             val computer = card.actions.firstNotNullOfOrNull(picks)?.computer
-                            session.read(PhoneCardRequest.`buildMenu`.raw, listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive(computer)))
+                            drafts.menus.reader(card.id, id, computer.orEmpty()) { session.read(PhoneCardRequest.`buildMenu`.raw, listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive(computer))) }
                         },
                         choose = { id, change -> if (replyTyping) keyboardDown(); drafts.pick(card.id, id, change) },
                     )
@@ -1503,7 +1503,7 @@ internal fun CardChoices(
                 continue
             }
             if (build != null && !card.isPast && PhoneBuildMenu.offers(action)) {
-                val choices = BuildSettingsChoices(build.picks, build.read) { on, change -> build.choose(on, change); picksHere += 1 }
+                val choices = BuildSettingsChoices(build.picks, build.menu) { on, change -> build.choose(on, change); picksHere += 1 }
                 BuildSettingsButton(
                     id, label, choices, build.picks(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),

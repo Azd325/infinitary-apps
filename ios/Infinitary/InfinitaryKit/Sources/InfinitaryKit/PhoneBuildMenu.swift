@@ -135,6 +135,10 @@ public enum PhoneBuildMenu {
             case picks(PhoneBuildPicks.Change)
             /// Opens the system's time picker at a clock reading.
             case asksTime(String)
+            /// Stands in for the picked computer's models until they are read.
+            case waits
+            /// Says why there is nothing to choose.
+            case nothing
         }
     }
 
@@ -153,21 +157,30 @@ public enum PhoneBuildMenu {
         case unread(String)
     }
 
-    /// A row with nothing to choose, such as Computer on the only one, is left out unless something is picked there.
-    public static func listing(_ answer: PhoneJSON, picks: PhoneBuildPicks?) -> Listing {
-        guard answer["ok"].flag else { return .unread(PhoneMessages.buildMenuNone()) }
+    /// Nil while the first reading is under way. The models are the picked computer's own: while they are not read, every
+    /// other row still stands. A row with nothing to choose, such as Computer on the only one, is left out unless something
+    /// is picked there.
+    public static func listing(_ view: PhoneMenuView, picks: PhoneBuildPicks?) -> Listing? {
+        let why: String? = switch view.read {
+        case nil: nil
+        case .failed(let why): why
+        case .answered(let said): said["ok"].flag ? nil : PhoneMessages.buildMenuNone()
+        }
+        guard let answer = view.latest else { return why.map(Listing.unread) }
         let computers = answer["computers"].list.compactMap { listed -> Choice? in
             guard let id = listed["id"].text else { return nil }
             let name = PhoneBuildMenu.computerWords(id, listed["name"].text)
             return Choice(id: "computer:\(id)", title: name, chosen: picks?.computer == id, does: .picks(.computer(id: id, name: name)))
         }
-        let models = answer["models"].list.compactMap { listed -> Choice? in
+        let models = view.rows.map { $0["models"].list.compactMap { listed -> Choice? in
             guard let key = listed["key"].text else { return nil }
             let name = listed["name"].text ?? key
             return Choice(id: "model:\(key)", title: name, side: listed["level"].text.flatMap(PhoneReviewModels.levelWords),
                           detail: listed["miss"].text.flatMap(PhoneReviewModels.missWords), chosen: picks?.model == key,
                           enabled: listed["miss"] == .null, does: .picks(.model(key: key, name: name)))
-        }
+        } } ?? [why == nil
+            ? Choice(id: "model:reading", title: PhoneMessages.recordModelMenuReading(), chosen: false, enabled: false, does: .waits)
+            : Choice(id: "model:unread", title: PhoneMessages.recordModelMenuUnread(), detail: why, chosen: false, enabled: false, does: .nothing)]
         let time = Choice(id: "start:time", title: PhoneMessages.buildMenuStartTime(), side: picks?.startShown,
                           chosen: picks?.start != nil, does: .asksTime(picks?.start?.time ?? firstTime))
         var rows: [Row] = []

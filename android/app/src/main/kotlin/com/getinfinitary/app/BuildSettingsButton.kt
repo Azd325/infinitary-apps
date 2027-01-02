@@ -36,9 +36,9 @@ import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneBuildMenu
 import com.getinfinitary.kit.PhoneBuildPicks
 import com.getinfinitary.kit.PhoneFormats
+import com.getinfinitary.kit.PhoneMenuReader
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneWords
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonElement
 import java.time.LocalTime
 import java.time.ZoneId
@@ -47,8 +47,8 @@ import java.time.ZoneId
 class BuildSettingsChoices(
     /** The settings the line above the buttons names and a button's press carries. */
     val picks: (JsonElement) -> PhoneBuildPicks?,
-    /** Reads what the menu lists for a button, by the button's id. */
-    val read: suspend (String) -> JsonElement,
+    /** What the computer lists for a button's menu, by the button's id, and how it is read. */
+    val menu: (String) -> PhoneMenuReader,
     val choose: (actionId: String, change: PhoneBuildPicks.Change) -> Unit,
 )
 
@@ -73,11 +73,13 @@ internal fun BuildSettingsButton(
 ) {
     /** The clock reading the time picker opened at, while it is open. */
     var timing by remember(id) { mutableStateOf<String?>(null) }
+    val menu = choices.menu(id)
+    LaunchedEffect(id, menu.about) { menu.follow() }
     MenuSplitButton(
         id, AnnotatedString(label), PhoneMessages.`buildMenuChevron`(label),
         picks?.let { PhoneWords.list(it.words) } ?: PhoneMessages.`buildMenuUsual`(), "build-menu-$id",
         primary = primary, danger = danger, muted = muted, enabled = enabled, armed = armed, follows = follows, onPress = onPress,
-    ) { close -> BuildSettingsMenu(id, label, choices, picks, { timing = it }, close) }
+    ) { close -> BuildSettingsMenu(id, label, menu, choices, picks, { timing = it }, close) }
     timing?.let { at ->
         StartTimeDialog(at) { time ->
             timing = null
@@ -101,30 +103,23 @@ internal fun BuildPicksLine(picks: PhoneBuildPicks) {
 }
 
 /**
- * The menu: Usual settings, then each setting over its value now, whose row opens its choices in the menu's place. The
- * rows are read from the computer each time the menu opens.
+ * The menu: Usual settings, then each setting over its value now, whose row opens its choices in the menu's place. It
+ * opens on the rows it last read and reads them again behind.
  */
 @Composable
 private fun BuildSettingsMenu(
-    id: String, label: String, choices: BuildSettingsChoices, picks: PhoneBuildPicks?, askTime: (String) -> Unit, close: () -> Unit,
+    id: String, label: String, menu: PhoneMenuReader, choices: BuildSettingsChoices, picks: PhoneBuildPicks?,
+    askTime: (String) -> Unit, close: () -> Unit,
 ) {
     val palette = LocalPalette.current
-    var listing by remember { mutableStateOf<PhoneBuildMenu.Listing?>(null) }
+    val listing = PhoneBuildMenu.listing(openMenu(menu), picks)
     var page by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(id) {
-        listing = try {
-            PhoneBuildMenu.listing(choices.read(id), picks)
-        } catch (caught: CancellationException) {
-            throw caught
-        } catch (caught: Exception) {
-            PhoneBuildMenu.Listing.Unread(caught.message ?: caught.toString())
-        }
-    }
     val choose = { choice: PhoneBuildMenu.Choice ->
         close()
         when (val does = choice.does) {
             is PhoneBuildMenu.Does.Picks -> choices.choose(id, does.change)
             is PhoneBuildMenu.Does.AsksTime -> askTime(does.at)
+            PhoneBuildMenu.Does.Waits, PhoneBuildMenu.Does.Nothing -> {}
         }
     }
     val shown = (listing as? PhoneBuildMenu.Listing.Rows)?.rows?.firstOrNull { it.id == page }
@@ -143,11 +138,11 @@ private fun BuildSettingsMenu(
             choices.choose(id, PhoneBuildPicks.Change.Usual)
         }
         HorizontalDivider(color = palette.line)
-        when (val read = listing) {
+        when (listing) {
             null -> MenuChoiceRow("build-menu-reading", PhoneMessages.`buildMenuReading`(), emptyList(), chosen = false, enabled = false) {}
             is PhoneBuildMenu.Listing.Unread ->
-                MenuChoiceRow("build-menu-unread", PhoneMessages.`buildMenuUnread`(), listOf(read.why), chosen = false, enabled = false) {}
-            is PhoneBuildMenu.Listing.Rows -> read.rows.forEach { row ->
+                MenuChoiceRow("build-menu-unread", PhoneMessages.`buildMenuUnread`(), listOf(listing.why), chosen = false, enabled = false) {}
+            is PhoneBuildMenu.Listing.Rows -> listing.rows.forEach { row ->
                 DropdownMenuItem(
                     text = { MenuRowWords(row.title, listOf(row.value), lit = row.picked) }, trailingIcon = { RowChevron() },
                     onClick = { page = row.id }, modifier = Modifier.testTag("build-menu-row-${row.id}"),

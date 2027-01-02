@@ -90,7 +90,10 @@ class PhoneBuildMenuTest {
         "merging" to true,
     ))
 
-    private fun rows(answer: JsonElement, picks: PhoneBuildPicks?) = (PhoneBuildMenu.listing(answer, picks) as PhoneBuildMenu.Listing.Rows).rows
+    /** A menu that read this answer about the picked computer. */
+    private fun view(answer: JsonElement) = PhoneMenuView("", PhoneMenuView.Read.Answered(answer), answer.takeIf { it["ok"].flag })
+
+    private fun rows(answer: JsonElement, picks: PhoneBuildPicks?) = (PhoneBuildMenu.listing(view(answer), picks) as PhoneBuildMenu.Listing.Rows).rows
 
     /** The approved menu: five rows, each with its value now and, first, what an approval with nothing picked does. */
     @Test fun eachRowShowsItsValueNowAndLeadsWithTheUsualOne() {
@@ -126,7 +129,25 @@ class PhoneBuildMenuTest {
         val picks = PhoneBuildPicks.changed(PhoneBuildPicks.changed(null, "approve", Change.MergingTo(Merging.Asks)), "approve", Change.Computer("mini", "Mac mini"))
         assertEquals(listOf("computer", "start", "model", "priority", "merging"), rows(alone, picks).map { it.id })
         assertEquals(PhoneBuildMenu.Listing.Unread("This button offers no settings now"),
-            PhoneBuildMenu.listing(json(mapOf("ok" to false, "reason" to "no-menu")), null))
+            PhoneBuildMenu.listing(view(json(mapOf("ok" to false, "reason" to "no-menu"))), null))
+    }
+
+    /**
+     * The ask, "if i need to adjust several settings in a row, i don't need to wait for the reload every single time": while
+     * a newly picked computer's models are read, or cannot be, every other row stands and Model says so, offering no other
+     * computer's; with nothing read yet the menu lists nothing.
+     */
+    @Test fun onlyTheModelRowWaitsForAPickedComputersModels() {
+        val picks = PhoneBuildPicks.changed(null, "approve", Change.Computer("mini", "Mac mini"))
+        val usual = rows(answer, picks)
+        for ((read, last) in listOf(null to "Reading the models", PhoneMenuView.Read.Failed("The connection went.") to "The models could not be read")) {
+            val rows = (PhoneBuildMenu.listing(PhoneMenuView("mini", read, answer), picks) as PhoneBuildMenu.Listing.Rows).rows
+            assertEquals(usual.filter { it.id != "model" }, rows.filter { it.id != "model" })
+            val model = rows.first { it.id == "model" }
+            assertEquals(listOf("Automatic", last), model.choices.map { it.title })
+            assertEquals(listOf(true, false), model.choices.map { it.enabled })
+        }
+        assertNull(PhoneBuildMenu.listing(PhoneMenuView("mini", null, null), picks))
     }
 
     /**
