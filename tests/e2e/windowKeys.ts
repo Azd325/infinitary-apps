@@ -1,7 +1,9 @@
 import {
+  type CDPSession,
   type ElectronApplication,
   type ElementHandle,
   expect,
+  type Frame,
   type Locator,
   type Page,
 } from "@playwright/test";
@@ -574,12 +576,76 @@ async function focusLanded(target: Locator): Promise<void> {
     .toBe(true);
 }
 
+/** Each frame of the card the stage prepares ahead, unseen: one a Tasks row points at among them. */
+const PREPARED_FRAMES = '[data-stage-entry="warm"] iframe';
+
+/**
+ * Makes `press` while no prepared card's page can take the window's focus
+ * from `target`. Such a page runs in a process of its own and has not been
+ * told where focus is (docs/keyboard.md, "Cards and frames"). Playwright
+ * gives the window focus with every key, and the page hears that as its
+ * first focus: it hands the focus to the window's own page, and the key can
+ * then reach nothing. Under Chromium's focus emulation a page is told and
+ * moves nothing, so the prepared page has it for as long as the press takes;
+ * once told, it hands nothing over at a later key either.
+ *
+ * Waiting out the exchange instead never ends on a Tasks row: the row lets
+ * go of its card as focus leaves it, and the focus coming back prepares
+ * another page that has not been told.
+ *
+ * A frame still loading has no process of its own to ask yet, so it is
+ * waited for. A target in the window's own page loses nothing to this.
+ */
+async function withoutPreparedHandoff(target: Locator, press: () => Promise<void>): Promise<void> {
+  const page = target.page();
+  const inWindowPage = await target.evaluate((node) => node.ownerDocument.defaultView === top);
+  if (inWindowPage) return press();
+  const told = new Map<Frame, CDPSession>();
+  try {
+    await expect
+      .poll(
+        async () => {
+          for (const element of await page.locator(PREPARED_FRAMES).elementHandles()) {
+            const frame = await element.contentFrame().catch(() => null);
+            const drawn = await element
+              .evaluate((node) =>
+                (node as Element).matches("[data-frame-drawn], [data-frame-held]"),
+              )
+              .catch(() => false);
+            await element.dispose();
+            if (!frame || told.has(frame)) continue;
+            const session = await page
+              .context()
+              .newCDPSession(frame)
+              .catch(() => null);
+            // A page drawn in the window's own process knows where its focus is.
+            if (!session && drawn) continue;
+            const held = await session
+              ?.send("Emulation.setFocusEmulationEnabled", { enabled: true })
+              .catch(() => null);
+            // Still loading, or gone again: look again.
+            if (!session || !held) return false;
+            told.set(frame, session);
+          }
+          return true;
+        },
+        { message: "the prepared card's page can be kept from taking the window's focus" },
+      )
+      .toBe(true);
+    await press();
+  } finally {
+    // Closing the session ends the emulation. The press can have taken the page away.
+    await Promise.all([...told.values()].map((session) => session.detach().catch(() => {})));
+  }
+}
+
 /**
  * Presses `key` on `target` once no card is still arriving (`cardArrived`)
  * and `target` holds the window's focus, as `focusOn` does, and one press at
  * a time per page. The card's wait comes before the focus: a card a row
  * brought forward takes the window's focus once it appears (`focusCard`),
- * which would move the key elsewhere.
+ * which would move the key elsewhere. A card prepared behind the press
+ * keeps its page from taking that focus (`withoutPreparedHandoff`).
  *
  * Enter and Space wait until `target` is not marked off (`untilTakesKey`).
  * `whileOff` presses at once, for a journey whose subject is that a
@@ -595,7 +661,7 @@ export async function pressKey(
     await untilTakesKey(target, key, whileOff);
     await target.focus();
     await focusLanded(target);
-    await target.page().keyboard.press(key);
+    await withoutPreparedHandoff(target, () => target.page().keyboard.press(key));
   });
 }
 
@@ -621,7 +687,7 @@ export async function pressKeyTakingFrame(target: Locator, key: string): Promise
     await element.dispose();
     if (!frame?.parentFrame()) throw new Error("the target sits in the window's own page");
     const { keyboard } = target.page();
-    await keyboard.down(key);
+    await withoutPreparedHandoff(target, () => keyboard.down(key));
     try {
       await expect
         .poll(() => frame.isDetached(), { message: "the key's command takes its frame away" })
