@@ -1,3 +1,4 @@
+import { taskOfEnvironment } from "../environments/environmentId";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 
@@ -49,6 +50,37 @@ export class CloudSpendingStore {
     for (const row of this.reaching(connection, month))
       each.set(row.environment, (each.get(row.environment) ?? 0) + share(row, month) / MICROS);
     return each;
+  }
+
+  /**
+   * What one task's machines have cost until now, over every month and account, and the account of
+   * the latest; undefined when it had none. Time set aside for a machine that still runs is not spent.
+   */
+  taskUsd(taskId: string): { connection: string; usd: number } | undefined {
+    const own = this.ofTask(taskId);
+    const last = own.at(-1);
+    if (!last) return undefined;
+    const now = this.now();
+    const micros = own.reduce((total, row) => {
+      const ran = cost(row, Math.min(row.until_at, now) - row.from_at);
+      return total + ran + Math.min(row.after_micros, cost(row, now - row.until_at));
+    }, 0);
+    return { connection: last.connection, usd: micros / MICROS };
+  }
+
+  /** A task's newest machine: its account, when its time began and ends, and whether the provider let it go. */
+  latest(
+    taskId: string,
+  ): { connection: string; from: number; until: number; gone: boolean } | undefined {
+    const last = this.ofTask(taskId).at(-1);
+    return (
+      last && {
+        connection: last.connection,
+        from: last.from_at,
+        until: last.until_at,
+        gone: last.gone === 1,
+      }
+    );
   }
 
   /** The machines that run now, and the latest each stops. */
@@ -155,6 +187,17 @@ export class CloudSpendingStore {
         environment,
       );
     })();
+  }
+
+  /** Every stretch of a task's machines, at whichever account, oldest first. */
+  private ofTask(taskId: string): (Row & { gone: number })[] {
+    const rows = prepared(
+      this.db,
+      // An environment is named for its task (`environmentId.ts`), and "." follows "-".
+      // i18n-exempt: SQL, never shown
+      "SELECT * FROM cloud_spending WHERE environment >= ? AND environment < ? ORDER BY from_at",
+    ).all(`${taskId}-`, `${taskId}.`) as (Row & { gone: number })[];
+    return rows.filter(({ environment }) => taskOfEnvironment(environment) === taskId);
   }
 
   /** None for an account that was removed. */

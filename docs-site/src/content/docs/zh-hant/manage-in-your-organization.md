@@ -201,12 +201,13 @@ Slack、Google 的服務，以及設定中可選的 Notion、Linear 和 Atlassia
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` 涵蓋 Google 的全部五項服務，不涵蓋任何其他 Google 位址。
-不含 Drive 的 Google 登入只連到 Gmail 和 Calendar，只要清單允許其中任一個，它的那一列就仍然可以使用。
+`https://*mcp.googleapis.com/*` 涵蓋 Google 的全部六項服務，不涵蓋任何其他 Google 位址。
+不含 Drive 和 Google Chat 的 Google 登入只連到 Gmail 和 Calendar，只要清單允許其中任一個，它的那一列就仍然可以使用。
 
 ### 這台電腦上的 MCP 伺服器 {#mcp-servers-on-this-computer}
 
@@ -244,6 +245,7 @@ Antigravity 會自行載入專案自己的技能，所以在 `disableRepositoryS
 | `browserRequestHeaders` | 瀏覽器對每條規則列出的網址發出的每個要求都會加上的標頭。 |
 | `disableBrowserDownloads` | `true` 會讓瀏覽器不儲存網站提供的任何檔案。 |
 | `disableBrowserHttpOverride` | `true` 會移除 **透過 http 開啟**，所以瀏覽器絕不會透過一般 http 開啟公開網站。 |
+| `disableOwnChrome` | `true` 會關閉使用者自己的 Chrome：任務開啟的每個頁面都留在 Infinitary 自己的瀏覽器中，不論對方的設定為何。 |
 
 依照 Chrome 的 `URLBlocklist` 原則的寫法寫每個網址，這樣你為 Chrome 維護的清單就能原樣貼上：
 

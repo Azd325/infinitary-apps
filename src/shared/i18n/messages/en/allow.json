@@ -111,6 +111,7 @@
     "other": "This task has not asked for this before. Your yes to {count} other tasks today covered only those tasks."
   },
   "allowWhyOnce": "Your last yes to this task was Only this time.",
+  "allowWhyOnlyAnswers": "It asks only because this task was not originally allowed to change anything.",
   "allowWhyOtherComputer": "Your yes to this task covered another computer.",
   "allowWhyOtherPlace": "Your yes to this task covered another place.",
   "allowWhyOtherRequest": "Your yes to this task did not cover this request.",

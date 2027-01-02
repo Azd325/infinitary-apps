@@ -204,12 +204,13 @@ Slack, Google 서비스, 그리고 설정에서 고르는 Notion, Linear, Atlass
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*`는 Google의 다섯 서비스를 모두 포함하고, 다른 Google 주소는 포함하지 않아요.
-Drive 없이 로그인한 Google 계정은 Gmail과 Calendar에만 닿고, 목록이 둘 중 하나라도 허용하면 그 행은 계속 쓸 수 있어요.
+`https://*mcp.googleapis.com/*`는 Google의 여섯 서비스를 모두 포함하고, 다른 Google 주소는 포함하지 않아요.
+Drive와 Google Chat 없이 로그인한 Google 계정은 Gmail과 Calendar에만 닿고, 목록이 둘 중 하나라도 허용하면 그 행은 계속 쓸 수 있어요.
 
 ### 이 컴퓨터의 MCP 서버 {#mcp-servers-on-this-computer}
 
@@ -247,6 +248,7 @@ Antigravity는 프로젝트 자체의 스킬을 스스로 불러오므로, `disa
 | `browserRequestHeaders` | 각 규칙이 지정한 주소로 가는 모든 요청에 브라우저가 추가하는 헤더. |
 | `disableBrowserDownloads` | `true`는 웹사이트가 제공하는 어떤 파일도 브라우저가 저장하지 못하게 해요. |
 | `disableBrowserHttpOverride` | `true`는 **http로 열기**를 없애서, 브라우저가 공개 웹사이트를 일반 http로 절대 열지 않아요. |
+| `disableOwnChrome` | `true`는 사용자 본인의 Chrome을 꺼요. 본인 설정과 상관없이 작업이 여는 모든 페이지가 Infinitary 자체 브라우저에 머물러요. |
 
 Chrome용으로 관리하는 목록을 그대로 붙여 넣을 수 있도록, 각 주소는 Chrome의 `URLBlocklist` 정책과 같은 방식으로 적어요.
 

@@ -5,6 +5,7 @@ import type { StandIns } from "../standIns";
 import type { TaskService } from "../tasks/taskService";
 import { type CloudSandboxes, cloudSandboxes, cloudTask } from "./cloudSandboxes";
 import { computerEnvironments } from "./computerEnvironments";
+import { shippedIn } from "./environmentFolders";
 import type { TaskEnvironments } from "./taskEnvironments";
 
 type Cloud = Parameters<typeof cloudSandboxes>[0];
@@ -31,14 +32,14 @@ export function homeEnvironments({
   paths: AppPaths;
   standIns: StandIns;
   db: Cloud["db"];
-  tasks: Pick<TaskService, "get">;
+  tasks: Pick<TaskService, "get" | "refreshPresentation">;
   secrets: Cloud["secrets"];
   integrations: () => { useOn: { standing: Cloud["standing"] }; changed: Cloud["changed"] };
   load: Here["load"];
   sample: Here["sample"];
 }): { cloud: CloudSandboxes; environments: TaskEnvironments } {
   const dataDir = paths.userData;
-  const resourcesDir = host.app.packaged ? host.app.resourcesDir : host.app.appDir;
+  const resourcesDir = shippedIn(host.app);
   const log = (line: string) => console.warn(`[environments] ${line}`);
   const cloud = cloudSandboxes({
     db,
@@ -49,6 +50,7 @@ export function homeEnvironments({
     standing: (id, projectId) => integrations().useOn.standing(id, projectId),
     environments: () => environments,
     changed: () => integrations().changed(),
+    moved: (taskIds) => tasks.refreshPresentation(taskIds),
     address: standIns.cloudAddress,
     log,
   });

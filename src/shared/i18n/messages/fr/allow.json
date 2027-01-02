@@ -117,6 +117,7 @@
     "other": "Cette tâche ne l’a pas encore demandé. Vos autorisations d’aujourd’hui pour {count} autres tâches ne couvraient que ces tâches."
   },
   "allowWhyOnce": "Votre dernière autorisation pour cette tâche était « Cette fois seulement ».",
+  "allowWhyOnlyAnswers": "Votre accord est demandé uniquement parce qu’à l’origine, cette tâche n’était pas autorisée à modifier quoi que ce soit.",
   "allowWhyOtherComputer": "Votre autorisation pour cette tâche couvrait un autre ordinateur.",
   "allowWhyOtherPlace": "Votre autorisation pour cette tâche couvrait un autre emplacement.",
   "allowWhyOtherRequest": "Votre autorisation pour cette tâche ne couvrait pas cette requête.",

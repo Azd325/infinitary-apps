@@ -1,3 +1,4 @@
+import { budgetWords } from "@shared/budgetWords";
 import * as m from "@shared/i18n/messages.generated";
 import { levelWord } from "@shared/levelWords";
 import { providerLabel, type Slot, slotSchema } from "@shared/modelSlots";
@@ -158,7 +159,9 @@ export function taskWaitsOf(input: {
     waits.push({
       id: "allowance",
       kind: "allowance",
-      label: m.taskWaitAllowanceProvider({ provider: hold.provider }),
+      label: hold.budget
+        ? m.taskWaitBudget({ provider: hold.provider, budget: budgetWords(hold.budget) })
+        : m.taskWaitAllowanceProvider({ provider: hold.provider }),
       ...(hold.resetsAt !== undefined
         ? { next: { kind: "reset" as const, at: hold.resetsAt } }
         : {}),

@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import { isAuthFailureMessage } from "@shared/authFailure";
+import { sameBudget } from "@shared/budget";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
+import type { TurnFailed } from "@shared/events";
 import { FACT_GAP } from "@shared/factGap";
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import { gatewayWayText } from "@shared/gatewayRefusal";
@@ -11,7 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
 import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
-import { clockTime, type QuotaSnapshotView } from "@shared/quota";
+import type { QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
@@ -39,6 +40,7 @@ import {
 } from "./firstmateModelPick";
 import { FirstmateRefusals, type RefusedSeat } from "./firstmateRefusals";
 import type { FirstmateSeatHost } from "./firstmateSeatHost";
+import { turnFailureReason } from "./firstmateTurn";
 import {
   creditsOfferSentence,
   FIRSTMATE_MOVE_BACK_CARD_ID,
@@ -53,8 +55,8 @@ import {
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { SeatMoveReason, SeatMover, WakeSeat } from "./noticeWakes";
 import {
-  ALLOWANCE_CHECKING_WORDS,
-  allowanceCheckedWords,
+  allowanceCheckLine,
+  budgetSpentBody,
   type FirstmateThinkingLevel,
   firstmateContractStamp,
   type SeatBackend,
@@ -63,6 +65,8 @@ import {
   seatMovedSaid,
   seatPausedLine,
   seatSessionSpec,
+  spendingLimitBody,
+  takesAttempt,
 } from "./seat";
 import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 import { type Opening, SeatOpening } from "./seatOpening";
@@ -1085,6 +1089,7 @@ export class FirstmateSeat {
     const fresh =
       previous?.accountId !== accountId ||
       previous.class !== pause.class ||
+      !sameBudget(previous.budget, pause.budget) ||
       previous.move !== other?.providerId;
     if (fresh) {
       this.attemptOffered = undefined;
@@ -1092,6 +1097,7 @@ export class FirstmateSeat {
         accountId,
         class: pause.class,
         ...(other ? { move: other.providerId } : {}),
+        ...(pause.budget ? { budget: pause.budget } : {}),
       };
     }
     void this.session?.detach();
@@ -1115,7 +1121,7 @@ export class FirstmateSeat {
     });
     flagship.record(other ? "move-offered" : "paused", accountId, [
       `${flagship.labelOf(accountId) ?? accountId}: ${pause.class}`,
-      ...(other ? [`offered ${other.providerName}: it has headroom`] : ["nothing else can serve"]),
+      ...(other ? [`offered ${other.providerName}: it can serve`] : ["nothing else can serve"]),
     ]);
     this.options.supervisor.cards.hostCards.addFirstmatePauseCard(card);
   }
@@ -1139,6 +1145,8 @@ export class FirstmateSeat {
       providerName,
       ...(other ? { move: other } : {}),
       ...(pause.model ? { modelHeld: true } : {}),
+      ...(pause.budget ? { budget: true } : {}),
+      ...(pause.spendingLimit ? { spendingLimit: true } : {}),
       ...(this.rechecking ? { checking: true } : {}),
       ...(this.offersAttempt(accountId, pause) ? { attempt: true } : {}),
       ...(credits ? { credits } : {}),
@@ -1151,7 +1159,7 @@ export class FirstmateSeat {
   /**
    * Where a paused seat could move, asked on its card: for a credits-only
    * model held alone, another model of the same account (a model change,
-   * so it asks); otherwise another provider with headroom (rung 2).
+   * so it asks); otherwise another provider that can serve (rung 2).
    * `providerId` names one model as `provider/model` for the move.
    */
   private moveOption(
@@ -1173,7 +1181,7 @@ export class FirstmateSeat {
           }
         : undefined;
     }
-    return providerId ? flagship.otherProviderOption(providerId) : undefined;
+    return flagship.otherWayOn(providerId, pause.class);
   }
 
   /** What a pause card says: what stopped the seat, what is kept, and what it asks. */
@@ -1186,6 +1194,11 @@ export class FirstmateSeat {
     const flagship = this.options.flagship;
     if (!flagship) return "";
     const providerId = flagship.providerOf(accountId);
+    if (pause.budget) return budgetSpentBody(flagship.pauseSentence(accountId, pause), moveTo);
+    if (pause.spendingLimit) {
+      const sentence = flagship.pauseSentence(accountId, pause);
+      return spendingLimitBody(sentence, providerName, moveTo, this.rechecking);
+    }
     if (pause.class === "no_headroom") {
       const summary = providerId ? flagship.exhaustionSummary(providerId) : undefined;
       // One account (Claude has one login ever) is named, never counted.
@@ -1256,18 +1269,7 @@ export class FirstmateSeat {
   private allowanceCheckWords(accountId: string): string {
     const flagship = this.options.flagship;
     if (!flagship) return "";
-    if (this.rechecking) return ` ${ALLOWANCE_CHECKING_WORDS}`;
-    const check = flagship.allowanceCheck(accountId);
-    if (!check) return "";
-    return ` ${allowanceCheckedWords(
-      check.read
-        ? {
-            read: true,
-            time: clockTime(check.at),
-            ...(check.identity ? { identity: check.identity } : {}),
-          }
-        : { read: false, ...(check.at !== undefined ? { time: clockTime(check.at) } : {}) },
-    )}`;
+    return allowanceCheckLine(flagship.allowanceCheck(accountId), this.rechecking);
   }
 
   /**
@@ -1415,9 +1417,11 @@ export class FirstmateSeat {
     const accountId = attempt ?? arg;
     // On a spent allowance, trying again is reading it again; the attempt
     // the card offers once a reading saw no change goes by the provider's
-    // answer instead (`Flagship.tryPastSpent`).
-    if (flagship.pause(accountId)?.class === "no_headroom") {
-      if (attempt === undefined) {
+    // answer instead (`Flagship.tryPastSpent`). No provider answers for the
+    // person's own budget, so a press kept from before it was spent only reads.
+    const pause = flagship.pause(accountId);
+    if (pause?.class === "no_headroom") {
+      if (attempt === undefined || pause.budget) {
         void this.recheckAllowance({ fromCard: true });
         return;
       }
@@ -1476,7 +1480,7 @@ export class FirstmateSeat {
 
   /** Whether the pause card offers the attempt in place of another recheck. */
   private offersAttempt(accountId: string, pause: SeatPause): boolean {
-    return pause.class === "no_headroom" && !this.rechecking && this.attemptOffered === accountId;
+    return takesAttempt(pause) && !this.rechecking && this.attemptOffered === accountId;
   }
 
   private async runRecheck(): Promise<QuotaSnapshotView | undefined> {
@@ -1595,7 +1599,7 @@ export class FirstmateSeat {
         },
         fromIdentity: this.boundSeat.identity,
         by: "captain",
-        ...(pause ? { reason: pause.class } : {}),
+        ...(pause ? { reason: pause.budget ? ("budget_spent" as const) : pause.class } : {}),
       };
     }
     this.captainChoseWaitingMove();
@@ -1641,22 +1645,27 @@ export class FirstmateSeat {
   }
 
   /** Auth-vs-generic dispatch for every failure channel (create, throw, provider). */
-  raiseSessionFailureCard(message: string): void {
+  raiseSessionFailureCard(
+    message: string,
+    typed: Pick<TurnFailed, "summaryRefused" | "cutOff" | "serverReason"> = {},
+  ): void {
+    const { summaryRefused, cutOff, serverReason } = typed;
     // The lane serves the words again by itself (`releaseAfterProviderFailure`),
     // so the card would ask the captain for nothing; the feed line tells the cut.
     if (commandWaitedOn(message) !== undefined) return;
-    if (isAuthFailureMessage(message) || message.includes("No signed-in model")) {
+    if (turnFailureReason(message, true, summaryRefused, cutOff) === "sign_in") {
       const account = this.seatAccount();
       const access = account ? this.options.flagship?.accessOf(account) : undefined;
+      const move = this.options.flagship?.otherWayOn(this.currentProviderId(), "signed_out");
       this.options.supervisor.cards.hostCards.addAuthDecisionCard(
         FIRSTMATE_SIGN_IN_CARD_ID,
         "firstmate",
         this.signInCardBody(),
-        { ...(account ? { account } : {}), ...(access ? { access } : {}) },
+        { account, access, flagshipMove: move },
       );
       return;
     }
-    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message));
+    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message), serverReason);
   }
 
   /**
@@ -1750,14 +1759,14 @@ export class FirstmateSeat {
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_PICTURES_CARD_ID, reason);
   }
 
-  raiseTurnFailureCard(message: string): void {
+  raiseTurnFailureCard(message: string, serverReason?: string): void {
     // The agent-down set (ruling D6): a host card under a stable id, so
     // repeated failures (a provider outage across several turns) revise
     // one card in place instead of stacking copies.
     const body = this.runawayRefused
       ? `${message}\n\nFirstmate will not try again until you press Retry.`
       : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body);
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, serverReason);
   }
 
   /**

@@ -21,6 +21,8 @@ A test that checks thousands of cases calls it after each case, as `src/core/tas
   so a hook per case kept every case's database until a long test ended,
   and no collection frees what is still held.
 - A case that spies on what it built restores its spies before the call, as `src/core/orchestrator/readyGo.bounded.test.ts` does, since a spy keeps the object it is set on.
+- A spy that outlives a case is cleared between cases, as `tests/helpers/ownBatchesHome.ts` does for each home,
+  since it keeps every call's answer, and a refusal's stack keeps what asked.
 - A test that takes no turn is never stopped by its time limit, so one that starts to take them needs a limit that fits its work on the hosted runner.
 - A case that leaves timers on the fake clock clears them before the call, as `src/core/orchestrator/commandWaits.test.ts` does, since each one keeps what it would run.
 - A file whose cases relay rows of many megabytes makes the limit they cross smaller where every size it checks is counted from that limit,

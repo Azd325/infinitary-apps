@@ -247,7 +247,8 @@ describe.each(VOICES)("%s", (_name, pick, reached, expected) => {
   });
 
   it("is not kept when the provider refuses the sign-in", async () => {
-    standIn().refuseWith = 403;
+    // OpenRouter refuses a sign-in with a 401 alone; its 403 names limits and permissions.
+    standIn().refuseWith = pick.source === "openrouter" ? 401 : 403;
     const { view } = await choose();
     expect(view.check).toEqual({ outcome: "unreachable", reason: "sign-in" });
     expect(settings.getLiveVoice().pick).toBeNull();

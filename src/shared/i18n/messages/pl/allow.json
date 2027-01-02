@@ -123,6 +123,7 @@
     "other": "To zadanie jeszcze o to nie prosiło. Twoje dzisiejsze zgody dla {count} innego zadania obejmowały tylko te zadania."
   },
   "allowWhyOnce": "Twoja ostatnia zgoda dla tego zadania to „Tylko tym razem”.",
+  "allowWhyOnlyAnswers": "Pyta tylko dlatego, że to zadanie pierwotnie nie miało zgody na zmienianie czegokolwiek.",
   "allowWhyOtherComputer": "Twoja zgoda dla tego zadania obejmowała inny komputer.",
   "allowWhyOtherPlace": "Twoja zgoda dla tego zadania obejmowała inne miejsce.",
   "allowWhyOtherRequest": "Twoja zgoda dla tego zadania nie obejmowała tego żądania.",

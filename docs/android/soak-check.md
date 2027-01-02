@@ -18,10 +18,26 @@ The steps it follows are in `docs/android/release-steps.md`.
 | Where the build is | Google Play's tracks and `android-release.yml`'s own runs | Which bars apply, and since when |
 | New crashes and freezes | Google's reporting service, for that version code; one the public build before it already had in the last 60 days is not new | 48 hours |
 | Shares of people with a crash or a freeze | Google's daily rates for that version code | 96 hours |
-| Phones that used it, by Android version, and phones that started after a crash or a freeze | Diagnostics, for that version (`docs/sharing.md`, "A phone's events") | 2 hours |
+| People with any crash or freeze, new or not | Google's daily count of people for that version code | Whether a rate has two people |
+| Phones that used it, by Android version, and phones that started after a crash or a freeze | Diagnostics' counts-only reader, for that version name (`docs/sharing.md`, "A phone's events") | 2 hours |
 | Testers' reports | The crew, who read them and say so | From the end of the testers' time |
 
 A phone used a build when someone joined a computer, answered a card or sent a message on it.
+
+The reader is one `GET` to `https://diagnostics.getinfinitary.com/_counts/android-soak` with a token, and it answers totals only.
+
+- It takes at most seven days, so a build with its audience longer has counts for the last seven days, less an hour so the window is still inside them when the reader gets the question.
+- Any status but 200, or an answer of another shape, is a missing reading and never zero.
+  On 503 the check waits two seconds and asks once more.
+- It counts by version name, so the counts are missing unless Google Play names exactly one version code for that name.
+  A build that Play no longer lists on any track is not seen, so give each upload that reaches people its own version.
+- A phone tells its Android version, and a crash or a freeze, only to a computer on Infinitary 0.8.24, or alpha 303, or later.
+  The others count as used and as nothing else,
+  so they are missing,
+  never phones without a crash:
+  Android 16 and 17 count only among phones that told their version,
+  and the testers' bar of 25 phones counts again among those that told how their last run ended.
+
 Google refreshes its crash list about once a night, and Diagnostics counts a crash at the app's next start.
 A reading that failed, or is older than the table says, is missing, and a build with a missing reading never passes.
 A fault counts however old its reading is.
@@ -32,8 +48,13 @@ A reading missing for three hours wakes the crew.
 The bars are in `docs/android/release-steps.md`, "Pass and stop", and `BARS` in `scripts/android-soak.ts` holds them.
 
 - Diagnostics cannot tell a new crash from one an earlier build had, so one phone there stops a build with testers and two stop a public one.
-- Two people with the same freeze in public stop nothing until Google shows the rate; the crew is woken to look.
+- Once Google shows a rate for crashes, or for freezes, that rate alone stops a public build for them, and only when at least two people are known to be affected.
+  A rate over its limit with no second person known stops nothing, and the crew is woken once to tell the captain.
+- Two people are known when Google shows two with the same fault or two on one day, or Diagnostics counts two phones.
+  Different faults on different days may be one person's, so they are never added up.
+- Two people with a new crash stop nothing by themselves once Google shows a rate for crashes, and two people with the same freeze never do; the crew is woken to look.
 - A fault the captain published or resumed over is known from then on, and only another one stops that build again.
+- A rate the captain resumed over is known only up to that rate, to a tenth of a percent rounded up: a higher one stops the build again.
 - A stop after release asks `android-release.yml` for `halted` in the same look.
   With testers, the crew asks for it.
 - The testers' time ends on the hour, whatever was read: the crew is woken for the Publish card, and nothing makes the time longer.
@@ -50,20 +71,33 @@ A record's task says who it is for:
 | --- | --- |
 | `android-soak-wake` | Something is the crew's to do, told once |
 | `android-soak-look` | The verdict or what is missing changed, and nobody is woken |
-| `android-build-start` | An iPhone version went to App Store review and no Android build was on its way |
-| `android-build-skip` | An iPhone version went to App Store review while a build was on its way |
+| `android-build-owed` | The way is clear; offer a regular Android upload through the named iPhone submission |
+| `android-build-covered` | A regular Android upload passed for the named iPhone submission and any older submissions waiting with it |
 
-The repository is public, so its records and logs say what is short and never how many phones there are.
+The App Store submission journal is the durable list of what is owed.
+The look reads all pages, without a time limit, and uses completed submission events only.
+The first submission of 0.41.0 had its own handoff; the rule takes every later submission, including a resubmission under the same version number.
+Old start and skip records are not receipts.
+When a build is on its way, a submission stays in the journal until the way is clear, whether or not a look ran while it waited.
+A public watch does not occupy the way.
+If an upload is running,
+a look offers nothing;
+otherwise,
+when the way is clear,
+it offers the newest outstanding submission again until it sees a successful `android-release.yml` upload with that `iphone_submission` or a later one.
+The upload's successful run is the receipt, and the look saves it in a separate record so later looks do not need to find the old run.
+A failed look, failed upload or missed notification does not acknowledge the submission.
+A crash fix need not wait, does not take an `iphone_submission` and does not use up the owed regular build.
+
+The repository is public, so its records and logs say what is short, name a rate only when it stops a build, to a tenth of a percent, and never say how many people or phones there are.
 This command writes the numbers for one build to `android-build-20.txt` in the folder it is given, and changes and records nothing:
 
 ```sh
-node scripts/android-soak-check.ts print 20 <folder> <website id>
+node scripts/android-soak-check.ts print 20 <folder>
 ```
 
-It takes `ANDROID_PUBLISHER_CREDENTIALS`,
-`DIAGNOSTICS_USER` and `DIAGNOSTICS_PASSWORD` from Secrets through `infinitary-secrets-axi inject`,
+It takes `ANDROID_PUBLISHER_CREDENTIALS` and `ANDROID_COUNTS_TOKEN` from Secrets through `infinitary-secrets-axi inject`,
 whose runs return no output, so it saves its answer.
-The website id is the repository variable `INFINITARY_UMAMI_WEBSITE_ID`.
 
 ## The one-time setup
 
@@ -71,8 +105,8 @@ The crew does this once, on the captain's sign-ins and yes:
 
 1. In the service account's Google Cloud project, turn on the Google Play Developer Reporting API.
    The account's release access already lets it read crashes there.
-2. In Diagnostics, make a user who may only view the app's website.
-3. Set that user's `DIAGNOSTICS_READER_USER` and `DIAGNOSTICS_READER_PASSWORD` in the `android-release` environment from Secrets.
+2. Turn on the counts-only reader on the Diagnostics server.
+3. Set its token as `ANDROID_COUNTS_TOKEN` in the `android-release` environment from Secrets.
 4. Save the two rules below.
 
 Until steps 1 to 3 are done a reading is missing, so no build passes and the Publish card says which one.
@@ -86,7 +120,7 @@ Each is a watch on GitHub with `tell` `new`, `burst` `every` and the fields `id`
 | Rule | Path |
 | --- | --- |
 | Android soak check | `/repos/infinitary-labs/infinitary-apps/deployments?environment=android-soak&task=android-soak-wake&per_page=30` |
-| Android build with an iPhone release | `/repos/infinitary-labs/infinitary-apps/deployments?environment=android-soak&task=android-build-start&per_page=30` |
+| Android build with an iPhone release | `/repos/infinitary-labs/infinitary-apps/deployments?environment=android-soak&task=android-build-owed&per_page=30` |
 
 `node scripts/intake/rule-text.mjs --rule android-soak` and `--rule android-build` print the prompts to save.
 The quotes below are that script's own text, written by its `--write-page`, and `tests/discord-feedback-rules.test.ts` holds this page to it.
@@ -111,9 +145,10 @@ The quotes below are that script's own text, written by its `--write-page`, and 
 ### Android build with an iPhone release
 
 > Android build with an iPhone release.
-> An iPhone version was sent to App Store review while no Android build was on its way: {{events}}
-> On Infinitary, start one crew task titled "Android build with the iPhone release", unless it or a task titled "Android build" and a number is open. It works by docs/android/release-steps.md.
-> First it lists the release notes added since the newest public Android build, git diff --diff-filter=A --name-only from that version's android-v tag to main under release-notes/changes, and reads whether any is for Android: its words name Android, or they describe a change both phone apps have. When none is, it starts nothing and says so in one line. It also starts nothing while an upload is running or a build is on its way.
-> Otherwise it requests android-release.yml with the next version and move none, which needs no yes from me, and once the upload passes it requests closed with three things to try from those notes. The rule Android soak check takes the build from there.
-> A crash fix never waits for this rule: its own task starts the build as soon as the fix is merged. A desktop release starts no Android build, except one that needs a new phone build first (docs/alpha.md).
-> Rule text 823aacd75d9a
+> The hourly check says an Android build is owed for these iPhone and iPad App Store review submissions: {{events}}
+> On Infinitary, keep at most one open starter titled "Android build with the iPhone release". Give it the newest owed record, or start it when none is open. A numbered Android build task watching a build that is already public holds nothing up.
+> The starter follows docs/android/release-steps.md, What starts a build. Before dispatch, use the newest owed record and recheck that no upload is active, no build is on its way to everyone, and no successful upload already covers that submission. An offer is not a receipt. If the way is busy, finish the starter without dispatching; a later look offers the submission again when the way is clear.
+> Request android-release.yml on main with the next Android version, move none and the record's iphone_submission value; leave source empty. Every submission needs a version even when no Android release note changed. Several submissions waiting together use one build from main as it stands at dispatch. If an upload fails, follow the release steps for a fresh request, not a rerun of the upload.
+> Once the upload passes, request closed with three things for testers to try, using Android release notes when there are any and basic Android checks when there are none. Finish the starter after the closed request passes; the rule Android soak check takes the build from there. Uploading and sending to testers need no yes from me. Publishing to everyone is my own choice on a card every time.
+> A crash fix never waits for this rule: its own task starts the build as soon as the fix is merged. A desktop release starts no Android build under this rule.
+> Rule text 72194fa169da

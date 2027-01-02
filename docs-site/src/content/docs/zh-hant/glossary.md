@@ -41,6 +41,7 @@ description: Infinitary 賦予特定意思的詞語，每一個用一兩句話�
 ### 批次（Batch） {#batch}
 
 對於變更以 **批次 pull request** 提出的專案，指的是一個合併了你核准的變更的 pull request，每個變更各一個提交，並在檢查通過後合併。
+在 GitHub 上，它也會帶上船員審查過並經你核准的開啟中 pull request，它們自己的提交保持不變。
 正在等它的批次的變更，會在「任務」裡顯示「批次」。
 請看 [專案](/zh-hant/projects/#how-changes-reach-your-project)。
 
@@ -73,7 +74,7 @@ description: Infinitary 賦予特定意思的詞語，每一個用一兩句話�
 ### 執行工作的電腦（Computer that runs work） {#computer-that-runs-work}
 
 你加入的另一台電腦，負責你專案的工作，不需要在那裡打開視窗，並使用它自己的訂閱方案。
-設定 → **專案** 裡的 **執行於** 會為每個專案選擇電腦。
+設定 → **專案** 裡的 **執行於** 會為每個專案選擇電腦或雲端沙盒。
 請看 [你的其他電腦](/zh-hant/your-other-computers/#a-computer-that-runs-work)。
 
 ### 大副所在的電腦（Computer where your first mate lives） {#computer-where-your-first-mate-lives}

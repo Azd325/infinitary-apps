@@ -609,6 +609,26 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       },
     },
   },
+  // Its Mac checks, in a run of their own (contributors-mac.yml).
+  {
+    file: "contributors-mac.yml",
+    trigger: "Pull request",
+    scenario: {
+      github: {
+        event_name: "pull_request",
+        repository: "infinitary-labs/infinitary",
+        sha: "a".repeat(40),
+        event: { pull_request: { head: { repo: { full_name: "someone/infinitary" } } } },
+      },
+      needs: {
+        paths: {
+          ...pass,
+          outputs: { base: "b".repeat(40), journeys: "tests/e2e/critical-path.spec.ts" },
+        },
+        "choose-journeys": { ...pass, outputs: { count: "1", "linux-count": "0" } },
+      },
+    },
+  },
   // The contributor agreement check (contributor-agreement.yml, docs/public-ci.md
   // "Outside contributors"): an outside pull request, and a reply on one.
   {
@@ -914,6 +934,13 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       },
     },
   })),
+  // The hand-over of a conflicting version to the crew (outside-conflict.yml, docs/outside-intake.md
+  // "Check starts"): outside-start.yml starts it on main.
+  {
+    file: "outside-conflict.yml",
+    trigger: "Handed over",
+    scenario: { github: { event_name: "workflow_dispatch", ref: "refs/heads/main" } },
+  },
   // The waiting-on-author timer (waiting-on-author.yml, docs/public-ci.md
   // "Intake"): its daily run, and a run started by hand.
   {
@@ -956,28 +983,39 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     },
   })),
   // GitHub's review of outside pull requests (outside-review.yml, docs/outside-intake.md
-  // "Reviewed on GitHub"): its timer and a run started by hand, with one version to read.
-  ...(
-    [
-      ["Every 30 minutes", "schedule"],
-      ["Manual request", "workflow_dispatch"],
-    ] as const
-  ).map(([trigger, event_name]) => ({
+  // "Reviewed on GitHub"): a run started by hand, with one version to read.
+  {
     file: "outside-review.yml",
-    trigger,
+    trigger: "Manual request",
     scenario: {
-      github: { event_name, ref: "refs/heads/main", run_attempt: "1" },
+      github: { event_name: "workflow_dispatch", ref: "refs/heads/main", run_attempt: "1" },
       needs: {
         list: {
           ...pass,
-          outputs: { picks: '[{"index":1,"number":50}]', any: "true", attempt: "1" },
+          outputs: {
+            picks: `[{"index":1,"number":50,"head":"${"b".repeat(40)}"}]`,
+            any: "true",
+            attempt: "1",
+          },
         },
+        checks: pass,
         review: pass,
+        look: pass,
         second: pass,
         decide: { ...pass, outputs: { posts: "true" } },
       },
     },
-  })),
+  },
+  // Main's checks of one outside version, asked for by its reviewer (outside-checks.yml,
+  // docs/outside-intake.md "Main's checks from GitHub").
+  {
+    file: "outside-checks.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: { event_name: "workflow_dispatch", ref: "refs/heads/main" },
+      inputs: { number: "50", commit: "b".repeat(40) },
+    },
+  },
   // The measured test times' refresh (test-times.yml, docs/test-cohorts.md
   // "Balanced groups"): its daily run, and a run started by hand.
   {

@@ -114,7 +114,7 @@ describe("the emulator's boot after the Android CLI gave up its wait", () => {
       false,
     );
     await finishBoot(link, async () => {});
-    expect(asked).toEqual(Array(3).fill("shell getprop sys.boot_completed"));
+    expect(asked).toEqual(new Array(3).fill("shell getprop sys.boot_completed"));
   });
 
   it("fails when the emulator never says it booted within the CLI's own wait", async () => {

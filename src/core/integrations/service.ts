@@ -27,6 +27,7 @@ import {
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
+import type { HandedWrite } from "../orchestrator/keptWriteThrough";
 import type { LegacyCalls } from "../storage/outsideDataScrub";
 import {
   actionSignature,
@@ -90,7 +91,14 @@ import { KEYS_NOT_READY_WORDS } from "./keysReady";
 import { mcpRefusal, mcpToolDenied } from "./mcpLimits";
 import { CONNECTION_REF, unknownName } from "./nameRefusals";
 import { keptOutsideKinds, legacyOutsideCalls } from "./outsideDataInventory";
-import { answerOtherAccount, keepClientFile, otherAccountOf } from "./ownAccounts";
+import {
+  answerOtherAccount,
+  forgetClient,
+  keepClientFile,
+  otherAccountOf,
+  signInAttempt,
+  signInRow,
+} from "./ownAccounts";
 import { PanelGrants } from "./panelGrants";
 import { panelReach } from "./panelReach";
 import { chooseAsks, placeAsks, reasonRefusal } from "./placeAsks";
@@ -104,7 +112,7 @@ import {
 } from "./readerReach";
 import { freshFence, keptLabelOf } from "./rowFence";
 import { grantRule, pressGroup } from "./rulePresses";
-import { type PlacedCall, placedLine, screenCall, stillHeld } from "./screenCall";
+import { type PlacedCall, placedLine, savedYesLine, screenCall, stillHeld } from "./screenCall";
 import {
   type IntegrationListen,
   IntegrationRefusal,
@@ -286,9 +294,10 @@ export class IntegrationsService {
     /**
      * The reviewer's answer on this same write, which github_write already
      * asked before handing it on (`KeptWriteHand.ask`), so it reads each
-     * write once.
+     * write once, and whether it found the write asks only because the task
+     * was told to change nothing.
      */
-    reviewed?: ReviewVerdict,
+    handed?: HandedWrite,
     /**
      * The caller's own waiting ask this call takes the place of on its card.
      * It always waits there, even under a yes that would let it run: running
@@ -307,13 +316,13 @@ export class IntegrationsService {
     const unexplained = reasonRefusal(row, view.name, spec.name, this.callerKind(caller), reason);
     if (unexplained) return audit(unexplained, checked, "none", "refused");
     const instead = await this.consent.insteadOfAsking(caller, row, spec, parsed);
-    if (instead) return audit(instead, checked, "none", "refused");
+    if (instead.answer) return audit(instead.answer, checked, "none", "refused");
     // The yes is read once, before the run, so a rule changed while a slow call runs does not rewrite what let it run.
     const covered = await coverReviewed(
       this.consent.write(row, spec, parsed),
       this.consent.outside(caller),
-      reviewed !== undefined
-        ? async () => reviewed
+      handed?.review !== undefined
+        ? async () => handed.review ?? "failed"
         : () => this.consent.reviewCall(caller, view.name, spec, parsed, reason),
     );
     if ("refused" in covered)
@@ -322,10 +331,17 @@ export class IntegrationsService {
     if (spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
       return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
     const mode = modeKeepOf(covered);
+    const onlyAnswers =
+      ("onlyAnswers" in covered && covered.onlyAnswers) ||
+      instead.onlyAnswers === true ||
+      handed?.onlyAnswers === true;
     const asks = (words?: string) =>
       keepAsk(
         {
-          ...this.consent.withWhy(this.asked(caller, row, view.name, spec, parsed, words), mode),
+          ...this.consent.withWhy(this.asked(caller, row, view.name, spec, parsed, words), {
+            mode,
+            onlyAnswers,
+          }),
           reason:
             caller.kind === "panel"
               ? this.grants.entryOf(caller.panel, row, this.rowsForPanels())?.why
@@ -363,6 +379,9 @@ export class IntegrationsService {
     audit(answer, at, yes ?? "job", callOutcome(answer, unknown));
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
+    const line = yes && savedYesLine(yes, at, parsed, answer, unknown);
+    if (line && caller.kind === "task")
+      this.options.jobs?.note(caller.taskId, line, { news: true });
     if (heldBack && caller.kind === "task")
       this.options.jobs?.note(
         caller.taskId,
@@ -485,7 +504,7 @@ export class IntegrationsService {
         if (!("spec" in checked)) return { refused: checked };
         const { row, view, spec, parsed } = checked;
         const instead = await this.consent.insteadOfAsking(caller, row, spec, parsed);
-        if (instead) return { refused: instead };
+        if (instead.answer) return { refused: instead.answer };
         const covered = this.consent.ahead(caller, row, spec, parsed);
         if ("goes" in covered) return { covered: scopeOf(spec, parsed).words };
         // Under Ask first no yes lets a change or send go, so none is kept ahead.
@@ -494,7 +513,9 @@ export class IntegrationsService {
         const named = await this.consent.scopeWords(caller, row, spec, parsed);
         if ("refused" in named) return { refused: this.redacted(named.refused) };
         const asked = this.asked(caller, row, view.name, spec, parsed, named.words);
-        return { call: this.consent.withWhy(asked) };
+        const onlyAnswers =
+          ("onlyAnswers" in covered && covered.onlyAnswers) || instead.onlyAnswers === true;
+        return { call: this.consent.withWhy(asked, { onlyAnswers }) };
       },
     });
   }
@@ -845,26 +866,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     return refusal ? `Not run: ${refusal}` : undefined;
   }
 
-  /**
-   * What an ask's card offers past Only this time: the scope, always for a
-   * crewmate and for the first mate or a panel where Always allow keeps a
-   * place or none, and what Always allow saves (INF-7339 piece 2).
-   */
-  private offered(
-    caller: IntegrationCaller,
-    spec: IntegrationActionSpec,
-    input: unknown,
-    words?: string,
-  ) {
-    const own = scopeOf(spec, input);
-    const scope = words === undefined ? own : { ...own, words };
-    const always = lastingYes(spec, scope);
-    return {
-      ...(caller.kind === "task" || always ? { scope } : {}),
-      ...(always ? { always } : {}),
-    };
-  }
-
   /** The call a kept ask names (`AskedCall`), as this service resolved it. */
   private asked(
     caller: IntegrationCaller,
@@ -886,7 +887,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       input,
       reader,
       signature: actionSignature(spec),
-      ...(reader ? {} : this.offered(caller, spec, input, words)),
+      ...(reader ? {} : this.consent.offered(caller, spec, input, words)),
       now: this.options.now ?? Date.now,
     };
   }
@@ -1045,13 +1046,22 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.adds.signIn(...to);
   }
 
-  /** Keep one account's own client from its file (`keepClientFile`, `ownAccounts.ts`). */
+  /** Keep one account's client (`ownAccounts.ts`), then end its sign-in waiting with the old. */
   async keepClient(
     kind: IntegrationKind,
     file: string,
     target?: IntegrationSignInTarget,
   ): Promise<IntegrationsView> {
+    const row = signInRow(this.rows(), kind, target)?.connection.id;
     await keepClientFile(this.options.bindings, kind, file, target);
+    this.browserSignIn.cancel(signInAttempt(kind, row));
+    return this.changed();
+  }
+
+  /** End the next account's waiting sign-in, then forget its client (`ownAccounts.ts`). */
+  async forgetClient(kind: IntegrationKind): Promise<IntegrationsView> {
+    this.browserSignIn.cancel(signInAttempt(kind));
+    await forgetClient(this.options.bindings, kind);
     return this.changed();
   }
 

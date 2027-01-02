@@ -105,6 +105,7 @@
     "other": "此任務之前沒有請求過這個。你今天對另外 {count} 個任務的允許僅涵蓋那些任務。"
   },
   "allowWhyOnce": "你上次對此任務的允許是「僅此一次」。",
+  "allowWhyOnlyAnswers": "之所以詢問你，只是因為此任務原本不被允許變更任何內容。",
   "allowWhyOtherComputer": "你對此任務的允許涵蓋的是另一台電腦。",
   "allowWhyOtherPlace": "你對此任務的允許涵蓋的是另一個位置。",
   "allowWhyOtherRequest": "你對此任務的允許不涵蓋此請求。",

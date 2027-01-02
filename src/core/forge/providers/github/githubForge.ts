@@ -5,6 +5,7 @@ import { branchComparePage, forgePlace, GITHUB_COM, isGitHubEnterpriseCloud } fr
 import { notSignedInText } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PullReviewer } from "@shared/pullReview";
+import { pullDiffSchema } from "@shared/upstreamChangeLines";
 import { requestAbort } from "../../../session/requestLimit";
 import {
   type ApiProject,
@@ -15,6 +16,8 @@ import {
   nextPagePath,
   parseApiRequest,
 } from "../../api";
+import { keptAnswers } from "../../callOwners";
+import { DraftRuns } from "../../draftRuns";
 import { FirstReads } from "../../firstReads";
 import {
   type Forge,
@@ -34,6 +37,7 @@ import {
   ForgeWriteError,
   isFullCommitId,
   isSignInForgeFailure,
+  type KeptAnswers,
   type MergeAnswer,
   type ProjectReading,
   SEND_DRAFT_OPERATION,
@@ -65,9 +69,16 @@ import {
 } from "./pulls";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
-import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
+import { REVIEW_QUERY, type ReviewReading, readReview } from "./reviews";
 import { GitHubRunCalls } from "./runCalls";
 import { readTeamQueueLeftovers } from "./teamQueueFiles";
+import {
+  GitHubWaitingAnswers,
+  GitHubWaitingPulls,
+  keepsChange,
+  keepsChecks,
+  keepsPull,
+} from "./waitingPulls";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
 
@@ -147,8 +158,12 @@ export type GitHubForgeOptions = {
   sleep?: (ms: number) => Promise<void>;
   /** What the batched watch reads keep of each run's attempt; absent, this client keeps its own. */
   watchFacts?: GitHubWatchFacts;
+  /** The waiting pull requests' last answers; absent, this client keeps its own. */
+  waitingAnswers?: GitHubWaitingAnswers;
   /** When the app first read each pull request version; absent, this client keeps its own. */
   firstReads?: FirstReads;
+  /** What each pull request version ran as a draft; absent, this client keeps its own. */
+  draftRuns?: DraftRuns;
 };
 
 /**
@@ -172,8 +187,10 @@ export class GitHubForge implements Forge {
   private readonly downloads: GitHubDownloads;
   private readonly uploads: GitHubReleaseUploads;
   private readonly watchFacts: GitHubWatchFacts;
+  private readonly waitingAnswers: GitHubWaitingAnswers;
   private readonly runCalls: GitHubRunCalls;
   private readonly firstReads: FirstReads;
+  private readonly draftRuns: DraftRuns;
   private readonly merges: GitHubMerges;
   private readonly mergeRules: GitHubMergeRules;
 
@@ -198,7 +215,9 @@ export class GitHubForge implements Forge {
     this.base = (options.apiBaseUrl ?? GITHUB_API_URL).replace(/\/+$/, "");
     this.fetcher = options.fetch ?? fetch;
     this.watchFacts = options.watchFacts ?? new GitHubWatchFacts();
+    this.waitingAnswers = options.waitingAnswers ?? new GitHubWaitingAnswers();
     this.firstReads = options.firstReads ?? new FirstReads();
+    this.draftRuns = options.draftRuns ?? new DraftRuns();
     const wire = {
       base: this.base,
       place: this.place,
@@ -419,7 +438,8 @@ export class GitHubForge implements Forge {
     return changeOf(JSON.parse(answer.body) as PullJson, input.branch);
   }
 
-  private checkReads(change: ForgeChange): GitHubChecks {
+  private checkReads(change: Pick<ForgeChange, "headRepo">): GitHubChecks {
+    const project = `${this.host ?? GITHUB_COM}${this.repoPath()}`;
     return new GitHubChecks({
       place: this.place,
       repoPath: this.repoPath(),
@@ -429,13 +449,53 @@ export class GitHubForge implements Forge {
         `${this.owner()}/${this.location.name}`,
       read: (path) => this.request("GET", path),
       pages: (path, itemsOf) => this.pages(path, itemsOf),
-      firstRead: (version, now) =>
-        this.firstReads.of(`${this.host ?? GITHUB_COM}${this.repoPath()}#${version}`, now),
+      firstRead: (version, now) => this.firstReads.of(`${project}#${version}`, now),
+      draftRuns: {
+        of: (version) => this.draftRuns.of(`${project}#${version}`),
+        keep: (version, entry) => this.draftRuns.keep(`${project}#${version}`, entry),
+      },
     });
   }
 
-  checks(change: ForgeChange, movedPast?: string) {
-    return this.checkReads(change).read(change, movedPast);
+  checks(
+    change: ForgeChange,
+    movedPast?: string,
+    readPull?: () => Promise<ForgePull>,
+  ): Promise<ForgeChecks> {
+    const { batch, branch, headRepo, base, headSha } = change;
+    const call = ["checks", batch, branch, headRepo, base, headSha, movedPast];
+    const read = () => this.checkReads(change).read(change, movedPast, readPull);
+    return this.unlessKept(change.number, call, read, keepsChecks);
+  }
+
+  /** The pull requests of `numbers` that need no whole read (`./waitingPulls.ts`). */
+  waitingPulls(numbers: readonly number[]): Promise<Map<number, KeptAnswers>> {
+    return new GitHubWaitingPulls({
+      owner: this.owner(),
+      name: this.location.name as string,
+      answers: this.waitingAnswers,
+      keyOf: (number) => this.waitingKey(number),
+      graphql: (query) => this.graphql(query),
+      asksOf: (base) => this.checkReads({}).asksOf(base),
+    }).ask(numbers);
+  }
+
+  /** The fork is named too: a branch is looked for, and its runs are matched, in the location's own. */
+  private waitingKey(number: number): string {
+    const signIn = (this as Forge).signInStamp?.() ?? "";
+    return [this.base, this.repoPath(), this.sourcePath(), number, signIn].join(" ").toLowerCase();
+  }
+
+  /** One read of a pull request, or what its last whole read said while a quiet pass may say so. */
+  private unlessKept<T>(
+    number: number | undefined,
+    call: readonly unknown[],
+    read: () => Promise<T>,
+    keeps: (value: T) => boolean,
+  ): Promise<T> {
+    const kept = number === undefined ? undefined : keptAnswers();
+    if (number === undefined || kept?.of !== this.waitingKey(number)) return read();
+    return kept.answer(JSON.stringify(call), read, keeps);
   }
 
   private get watchReads(): GitHubWatchReads {
@@ -451,7 +511,8 @@ export class GitHubForge implements Forge {
           "GET",
           `${this.repoPath()}/actions/runs?head_sha=${encodeURIComponent(sha)}&per_page=100`,
         )) as Awaited<ReturnType<ConstructorParameters<typeof GitHubWatchReads>[0]["runsAt"]>>,
-      checks: (change, facts) => this.checkReads(change).read(change, undefined, facts),
+      checks: (change, facts, readPull) =>
+        this.checkReads(change).read(change, undefined, readPull, facts),
     });
   }
 
@@ -582,7 +643,13 @@ export class GitHubForge implements Forge {
       throw changeWriteError(answer.status, "replacing the description", answer.body);
   }
 
-  async changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
+  changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
+    const number = which && "number" in which ? which.number : undefined;
+    const read = () => this.readChangeFor(branch, which);
+    return this.unlessKept(number, ["change", branch], read, keepsChange);
+  }
+
+  private async readChangeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
     const head = encodeURIComponent(
       `${this.location.source?.fullName.split("/")[0] ?? this.owner()}:${branch}`,
     );
@@ -696,28 +763,13 @@ export class GitHubForge implements Forge {
     return queued;
   }
 
-  /**
-   * The pull request's review fact (`./reviews.ts`); a read that fails, but
-   * for a refused sign-in, is unknown, never none.
-   */
-  private async review(number: number): Promise<NonNullable<ForgePull["review"]>> {
-    try {
-      const answer = await this.request(
-        "POST",
-        "",
-        {
-          query: REVIEW_QUERY,
-          variables: { owner: this.owner(), name: this.location.name as string, number },
-        },
-        API_VERSION,
-        undefined,
-        githubGraphqlUrl(this.base),
-      );
-      return reviewOfAnswer(answer, this.place, number);
-    } catch (caught) {
-      if (isSignInForgeFailure(caught)) throw caught;
-      return { state: "unknown" };
-    }
+  /** The pull request's review fact and who approved it (`./reviews.ts`). */
+  private review(number: number): Promise<ReviewReading> {
+    const variables = { owner: this.owner(), name: this.location.name as string, number };
+    const url = githubGraphqlUrl(this.base);
+    const body = { query: REVIEW_QUERY, variables };
+    const ask = () => this.request("POST", "", body, API_VERSION, undefined, url);
+    return readReview(ask, this.place, number);
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -737,6 +789,7 @@ export class GitHubForge implements Forge {
     if (!pull.draft) return changeOf(pull, change.branch);
     if (!pull.node_id)
       throw new ForgeError("refused", "GitHub did not identify the draft pull request.");
+    await this.checkReads(change).beforeReady(change, pull.number, pull);
     let status: number | undefined;
     const answer = (await this.request(
       "POST",
@@ -784,7 +837,12 @@ export class GitHubForge implements Forge {
     return { ...changeOf(pull, change.branch), draft: false };
   }
 
-  async pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
+  pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
+    const call = ["pull", options?.recipients, options?.description];
+    return this.unlessKept(number, call, () => this.readPull(number, options), keepsPull);
+  }
+
+  private async readPull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
     const pull = (await this.request("GET", `${this.repoPath()}/pulls/${number}`)) as PullStateJson;
     const merged = pull.merged === true;
     const headRepo = pull.head.repo?.full_name;
@@ -792,22 +850,31 @@ export class GitHubForge implements Forge {
     const open = pull.state === "open" && !merged;
     // Only a pull request GitHub holds by its rules may be held by a review;
     // one behind keeps it for when it is brought up to date. Other states
-    // (clean, a conflict, a draft, still computing) cost no second read.
+    // (clean, a conflict, still computing) cost a second read only when asked
+    // for the approvals or reviewers, which GitHub lists whatever its rules hold.
     // A draft's review is read too, with who marking it ready would ask
     // (docs/forge.md, "A project whose merges need a review").
-    const read =
+    const answered =
       open &&
       (options?.recipients ||
+        options?.approvals ||
         readiness === "blocked" ||
         readiness === "behind" ||
         readiness === "draft")
         ? await this.review(number)
         : undefined;
+    const read = answered?.review;
     const asks =
       read && readiness === "draft"
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
     const review = read && asks ? { ...read, asks } : read;
+    const diff = pullDiffSchema.safeParse({
+      target: pull.base.sha,
+      added: pull.additions,
+      deleted: pull.deletions,
+      files: pull.changed_files,
+    });
     return {
       number: pull.number,
       ...(options?.recipients ? { requestedReviewers: read?.waitsOn } : {}),
@@ -818,6 +885,8 @@ export class GitHubForge implements Forge {
       ...(pull.updated_at ? { updatedAt: pull.updated_at } : {}),
       headSha: pull.head.sha,
       base: pull.base.ref,
+      ...(pull.base.repo?.id !== undefined ? { baseRepoId: pull.base.repo.id } : {}),
+      ...(diff.success ? { diff: diff.data } : {}),
       ...(pull.head.ref ? { branch: pull.head.ref } : {}),
       ...(pull.title ? { title: pull.title } : {}),
       ...(options?.description ? { description: pull.body ?? "" } : {}),
@@ -826,6 +895,7 @@ export class GitHubForge implements Forge {
       ...withAuthor(pullAuthor(pull.user?.id, pull.user?.login)),
       readiness,
       ...(review ? { review } : {}),
+      ...(options?.approvals && answered?.approvals ? { approvals: answered.approvals } : {}),
       mergeable: pull.mergeable ?? null,
       ...(pull.mergeable_state ? { mergeableState: pull.mergeable_state } : {}),
       ...(pull.maintainer_can_modify === true ? { maintainerCanModify: true } : {}),

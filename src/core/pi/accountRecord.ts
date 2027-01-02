@@ -5,7 +5,7 @@ import {
   CUT_OFF_CLASSES,
   type CutOffClass,
 } from "@shared/authFailure";
-import type { AccountBudget } from "@shared/budget";
+import { type AccountBudget, accountBudgetSchema } from "@shared/budget";
 import { type GatewayRefusal, gatewayRefusalSchema } from "@shared/claudeAccess";
 import type { CredentialStamp } from "../accounts/credentialHealth";
 import type { ModelHold } from "./modelHolds";
@@ -102,6 +102,18 @@ export type AccountRecord = {
   budget?: AccountBudget;
 };
 
+/** The vault's saved rows, as each owner of a part of one reads and writes them; the vault alone holds the registry. */
+export type AccountRows = {
+  /** The row itself, never a copy, so a change to it is what `save` writes; a provider this build does not run included. */
+  row(accountId: string): AccountRecord | undefined;
+  /** `row`, throwing on an unknown account. */
+  requireRow(accountId: string): AccountRecord;
+  /** A copy of a row this build runs (`AccountVault.get`). */
+  get(accountId: string): AccountRecord | undefined;
+  save(): void;
+  now(): number;
+};
+
 /** A saved allowance wait (`AccountRecord.quotaWait`). */
 export type QuotaWait = { until: number; login?: string };
 
@@ -141,6 +153,10 @@ export type AccountCutOff = {
   creditsState?: CreditsRefusedState;
   /** The address the refusal came back from (`signed_out` only, `CutOff.gateway`). */
   gateway?: GatewayRefusal;
+  /** The spending budget whose spend set the hold (`no_headroom` only, `CutOff.budget`). */
+  budget?: AccountBudget;
+  /** The limit is one set at the provider on the key itself (`no_headroom` only, `CutOff.spendingLimit`). */
+  spendingLimit?: true;
   /**
    * The lowest percent left the sensor read since a spent allowance was
    * observed (`noteCutOff`, then `noteReading`): a later reading that shows
@@ -181,7 +197,9 @@ export function withReadableCutOff(account: AccountRecord): AccountRecord {
     (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
     (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
     (cutOff.credits === undefined || cutOff.credits === true) &&
+    (cutOff.spendingLimit === undefined || cutOff.spendingLimit === true) &&
     (cutOff.creditsState === undefined || CREDITS_REFUSED_STATES.includes(cutOff.creditsState)) &&
+    (cutOff.budget === undefined || accountBudgetSchema.safeParse(cutOff.budget).success) &&
     cutOff.stamp !== null &&
     typeof cutOff.stamp === "object";
   if (!known) return rest;

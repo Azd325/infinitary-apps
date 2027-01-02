@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { seatCommandsNote } from "../../src/core/axi/seatCommands.ts";
 import { appCommandsNote } from "../../src/core/axi/servedAppCommands.ts";
 import { renderAppToolMentions } from "../../src/core/axi/appToolWords.ts";
@@ -205,15 +206,21 @@ export async function approvalHost(
             : { get: () => undefined, list: () => [] },
         })
       : undefined;
-  for (const direction of test.directions ?? [])
-    knowledge!.directions.change({ ...direction, op: "add", reason: "Fictional audit fixture" });
+  for (const { confirmed, ...direction } of test.directions ?? [])
+    knowledge!.directions.change(
+      { ...direction, op: "add", reason: "Fictional audit fixture" },
+      confirmed ? { confirm: confirmed } : {},
+    );
   const ids = Object.fromEntries(Object.keys(test.tasks).map((alias) => [alias, randomUUID()]));
   const aliases = Object.fromEntries(Object.entries(ids).map(([alias, id]) => [id, alias]));
   // Work a fixture calls committed is a real commit on its task's branch, in a registered
   // disposable project the production branch and working-copy paths read (R5 of INF-1644).
   const committed = Object.values(test.tasks).some((task) => task.committed);
   const workspace = committed
-    ? new WorkspaceService(paths, { pool: false })
+    ? // No install, as in the isolated one: a first turn starts at once, with no real git to wait for.
+      Object.assign(new WorkspaceService(paths, { pool: false }), {
+        installDependencies: async () => ({ outcome: "skipped" as const }),
+      })
     : isolatedWorkspace(paths);
   // A builder's change is filed on a project, without which the app serves it the full text.
   const project =
@@ -251,7 +258,7 @@ export async function approvalHost(
   }[] = [];
   const savedCards: typeof pendingChoices = [];
   for (const [alias, task] of Object.entries(test.tasks)) {
-    const closeThroughHost = test.taskIndexOnly && task.status === "done" && task.resolution;
+    const closeThroughHost = test.taskIndexOnly && task.status === "done" && !task.closedEarlier && task.resolution;
     const copy =
       project && task.committed
         ? await workspace.createTaskWorktree(ids[alias]!, project.path)
@@ -278,7 +285,7 @@ export async function approvalHost(
       startPolicy: task.start_policy ?? "on-request",
       shape: {
         kind: task.kind ?? (alias === "PLAN" ? "plan" : "implement"),
-        ...(closeThroughHost || task.saved ? { deliverable: "answer" as const } : {}),
+        ...(closeThroughHost || task.closedEarlier || task.saved ? { deliverable: "answer" as const } : {}),
         autonomy_ask: false,
         ...(task.delivery ? { delivery_ask: task.delivery } : {}),
         ...(task.rigorAsk ? { rigor_ask: task.rigorAsk } : {}),
@@ -590,6 +597,7 @@ export async function approvalHost(
       cardStore: cards,
       inbox,
       paths,
+      ...(knowledge ? { knowledge } : {}),
       mergePullRequest: async () => ({ ok: false, text: "Evaluation never merges" }),
       // A filed program's script is the model's own code: it is kept and read, never run.
       ...(test.programs ? { programProcess: unplayedProgram } : {}),
@@ -940,8 +948,10 @@ export async function approvalHost(
       ]),
     );
   // A start the first mate's tool answered before it ran (INF-3060) ends
-  // before the call returns, so an effect reads the record it left.
+  // before the call returns, so an effect reads the record it left. So does an ask the tool
+  // saved and carries out behind its answer.
   const settled = async (): Promise<void> => {
+    while (settings.getFirstmateSavedAsks().length > 0) await delay(5);
     for (const task of tasks.list()) await host.supervisor.starts.startingBehind(task.id);
   };
   // Without a source seat the disposable turn has already ended, so drop only its read

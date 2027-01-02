@@ -41,6 +41,7 @@ See [Tasks and crewmates](/tasks-and-crewmates/#where-a-task-stands).
 ### Batch
 
 For a project whose changes go as **batched pull requests**, one pull request that combines your approved changes, one commit for each, and merges once its checks pass.
+On GitHub, it also carries the open pull requests your crew reviewed and you approved, their own commits unchanged.
 A change waiting for its batch shows "batch" in Tasks.
 See [Projects](/projects/#how-changes-reach-your-project).
 
@@ -73,7 +74,7 @@ See [Keyboard](/keyboard/#command-search).
 ### Computer that runs work
 
 Another computer you added that does your projects' work, with no window open there and with its own subscriptions.
-**Runs on**, in Settings → **Projects**, picks the computer for each project.
+**Runs on**, in Settings → **Projects**, picks the computer, or a cloud sandbox, for each project.
 See [Your other computers](/your-other-computers/#a-computer-that-runs-work).
 
 ### Computer where your first mate lives

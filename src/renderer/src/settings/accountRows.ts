@@ -10,7 +10,7 @@ import {
 import { awayWord } from "@shared/devices";
 import { formatDurationShort } from "@shared/durationWords";
 import { FACT_GAP } from "@shared/factGap";
-import { gatewayMayNeedSignIn, gatewayRefusalText, gatewayWayText } from "@shared/gatewayRefusal";
+import { gatewayRefusalText, gatewayWayText } from "@shared/gatewayRefusal";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -26,7 +26,8 @@ import {
   isSensedProvider,
   type QuotaProviderView,
 } from "@shared/quota";
-import { providerScopes, windowSignals } from "@shared/quotaSignals";
+import { cycleEnded, providerScopes, windowSignals } from "@shared/quotaSignals";
+import { holdNeedsSignIn, signInRefused } from "@shared/signInState";
 import type { DeviceSignIns } from "@shared/signIns";
 import type { StatusDotTone } from "../design/core/StatusDot";
 import {
@@ -92,6 +93,12 @@ export function measuredAgeText(measuredAt: number, now: number): string {
   return m.settingsSubscriptionsAsOfDays({ days: String(Math.floor(hours / 24)) });
 }
 
+function readingAge(row: QuotaProviderView, now: number): string {
+  return row.measuredAt !== undefined
+    ? measuredAgeText(row.measuredAt, now)
+    : m.settingsSubscriptionsStale();
+}
+
 export type RowKind =
   | "ok"
   | "stale"
@@ -122,6 +129,8 @@ export type RowView = {
     pace: "ahead" | "on_pace" | "behind" | "unknown";
     resetText?: string;
     clock?: number;
+    /** A last-known reading, drawn dimmed: the whole row's, or a limit whose cycle has ended. */
+    stale: boolean;
   }[];
   verdict?: Verdict;
   /** Paying past the allowance, in one line, beside a reading's meters (`creditsLine`). */
@@ -160,12 +169,7 @@ export type RowView = {
  */
 function rowKind(account: AccountView, row: QuotaProviderView | undefined): RowKind {
   if (!account.enabled) return "paused";
-  if (
-    row?.status === "auth_required" ||
-    account.needsReauth ||
-    (account.providerId === BEDROCK_PROVIDER_ID && account.cutOff?.class === "signed_out")
-  )
-    return "auth";
+  if (signInRefused(account, row)) return "auth";
   if (!account.connected) return "disconnected";
   // A sensed provider with no snapshot row yet is waiting on its first
   // read - not a provider Infinitary never reads. OpenRouter and other
@@ -175,7 +179,7 @@ function rowKind(account: AccountView, row: QuotaProviderView | undefined): RowK
     return isSensedProvider(account.providerId) || account.allowanceReader ? "pending" : "no_row";
   if (row.stale) return "stale";
   if (row.status === "ok") return row.windows.length > 0 ? "ok" : "no_data";
-  return row.status;
+  return row.status === "auth_required" ? "auth" : row.status;
 }
 
 function runwayVerdict(
@@ -213,10 +217,7 @@ function verdictFor(kind: RowKind, row: QuotaProviderView | undefined, now: numb
     return { text: m.settingsSubscriptionsPaused(), tone: "neutral" } as Verdict;
   if (kind === "stale" && row) {
     return {
-      text:
-        row.measuredAt !== undefined
-          ? measuredAgeText(row.measuredAt, now)
-          : m.settingsSubscriptionsStale(),
+      text: readingAge(row, now),
       tone: "warn",
     } as Verdict;
   }
@@ -395,13 +396,17 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   }
   view.meters = (row?.windows ?? []).map((window) => {
     const signals = windowSignals(window, now);
+    const ended = row !== undefined && cycleEnded(row.provider, window, now);
+    // Its reset is behind it, so the reading's age stands where the reset stood.
+    const when = ended ? readingAge(row, now) : window.resetText;
     return {
       id: window.id,
       label: window.label,
       ...(window.percentRemaining !== undefined ? { percent: window.percentRemaining } : {}),
       pace: window.pace ?? "unknown",
-      ...(window.resetText ? { resetText: window.resetText } : {}),
+      ...(when ? { resetText: when } : {}),
       ...(signals.kind === "measured" ? { clock: signals.timeRemainingPercent } : {}),
+      stale: kind === "stale" || ended,
     };
   });
   const verdict = verdictFor(kind, row, now);
@@ -448,7 +453,7 @@ function withHold(view: RowView, account: AccountView, now: number): RowView {
         way: gatewayWayText(hold.gateway),
       });
       view.tryAgain = true;
-      view.signIn = gatewayMayNeedSignIn(hold.gateway);
+      view.signIn = holdNeedsSignIn(hold);
     } else if (account.access) {
       view.stateText = CLAUDE_ACCESS_REFUSED_TEXT[account.access];
       view.signInLabel = CLAUDE_ACCESS_TRY_AGAIN_LABEL;

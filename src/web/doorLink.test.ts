@@ -100,6 +100,7 @@ async function connected(
     facts: {
       scripts: ["/assets/index.js"],
       styles: [],
+      files: [],
       origin: "http://localhost:47113",
       protocolVersion: PROTOCOL_VERSION,
       appVersion: "0.8.21",
@@ -373,5 +374,38 @@ describe("a change asked by a paired browser's page", () => {
     await lost;
     next.welcome(7, "replay");
     expect(requests(next)).toEqual([]);
+  });
+});
+
+/**
+ * From the approved plan for the web page's opening screen: Try again tries at
+ * once, and the page goes on trying by itself where the network answers nothing.
+ */
+describe("a computer that does not answer", () => {
+  it("is dialed at once by Try again, and again by itself when a try hangs", async () => {
+    vi.useFakeTimers();
+    try {
+      const { link, socket } = await connected();
+      let dials = 0;
+      vi.stubGlobal("fetch", (_url: string, asked: { signal: AbortSignal }) => {
+        dials++;
+        return new Promise((_done, fail) =>
+          asked.signal.addEventListener("abort", () => fail(new Error("aborted"))),
+        );
+      });
+      socket.onclose?.({ code: 1006 });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dials).toBe(1);
+      // A try is given up after 20 s, and the next waits 1 s.
+      await vi.advanceTimersByTimeAsync(20_500);
+      expect(dials).toBe(1);
+      link.tryNow();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dials).toBe(2);
+      await vi.advanceTimersByTimeAsync(20_100);
+      expect(dials).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

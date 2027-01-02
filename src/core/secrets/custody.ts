@@ -17,23 +17,27 @@ import { hostPlatform } from "../platform";
  * `task-uses-head` does for the saved task allowances what `authority-head`
  * does for the rules (`savedYeses.ts`), and `project-uses-head` does it for the
  * saved project yeses; each is absent until the first one.
+ * `standby-locks-head` marks the locks confirmed for the computers that keep a
+ * copy, for the time an older version drops their list (`confirmedLocks.ts`).
  */
 export type CustodySlot =
   | "root"
   | "authority-head"
   | "task-uses-head"
   | "project-uses-head"
+  | "standby-locks-head"
   | "post-quantum"
   | "forge-sign-ins";
 
 export type CustodyRead =
   | { kind: "value"; bytes: Buffer }
   | { kind: "absent" }
-  /** The store exists but is locked; reading it would need the person. */
-  | { kind: "locked" }
+  /** The store exists but is locked; reading it would need the person. `status` is a Mac's OSStatus. */
+  | { kind: "locked"; status?: number }
   /** A store that cannot be reached or a seal that cannot be opened is not an absent slot. */
   | {
       kind: "unavailable";
+      status?: number;
       cause?: "seal";
       sealDigest?: string;
       /** Standby only: a new lock request or sign-in can supersede this exact failed seal. */
@@ -70,6 +74,8 @@ export type KeyringPasswordAnswer = "unlocked" | "still-locked" | "changed" | "u
 export type KeyringPassword = {
   /** Whether the Secret Service answering now is GNOME Keyring, read from the bus without a prompt. */
   offered(): Promise<boolean>;
+  /** Whether the store's default keyring is there and locked, read without a prompt. */
+  locked?(): Promise<boolean>;
   /**
    * `create` makes the login keyring as the default one where the store has
    * none; otherwise it unlocks the keyrings custody needs. The caller zeroes

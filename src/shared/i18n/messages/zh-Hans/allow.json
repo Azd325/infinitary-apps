@@ -105,6 +105,7 @@
     "other": "此任务之前没有请求过这个。你今天对另外 {count} 个任务的允许仅涵盖那些任务。"
   },
   "allowWhyOnce": "你上次对此任务的允许是“仅此一次”。",
+  "allowWhyOnlyAnswers": "之所以询问你，只是因为此任务原本不被允许更改任何内容。",
   "allowWhyOtherComputer": "你对此任务的允许涵盖的是另一台电脑。",
   "allowWhyOtherPlace": "你对此任务的允许涵盖的是另一个位置。",
   "allowWhyOtherRequest": "你对此任务的允许不涵盖此请求。",

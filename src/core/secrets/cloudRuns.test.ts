@@ -54,7 +54,7 @@ async function world(provider: string | null) {
 const run = (f: ReturnType<typeof fixture>, w: ScriptFolder, id: string) =>
   ask(f, w, TASK, id, ["/bin/sh", w.script, "report"]);
 
-const useCard = (f: ReturnType<typeof fixture>, request: string) =>
+const cardFor = (f: ReturnType<typeof fixture>, request: string) =>
   f
     .up()
     .find(
@@ -101,7 +101,7 @@ describe.skipIf(process.platform === "win32")("a protected run on a provider's m
       const asked = await run(cloud.f, cloud.w, "cloud");
       expect(asked.state).toBe("waiting");
       expect(await cloud.w.ran()).toEqual([]);
-      const card = useCard(cloud.f, asked.request);
+      const card = cardFor(cloud.f, asked.request);
       expect(card?.body).toContain(PROVIDER);
       await cloud.f.click(SECRETS_WORDS.once, card);
       await cloud.f.ended(asked.request);
@@ -126,7 +126,7 @@ describe.skipIf(process.platform === "win32")("a protected run on a provider's m
       const w = await scriptFolder();
       await YESES["Always allowed"](f);
       const { request } = await run(f, w, "cloud");
-      expect(useCard(f, request)?.body).toContain(
+      expect(cardFor(f, request)?.body).toContain(
         "<dt>Why it asks</dt><dd>This task has not asked for this before.</dd>",
       );
     },
@@ -139,7 +139,7 @@ describe.skipIf(process.platform === "win32")("a protected run on a provider's m
       const labels = async (provider: string | null) => {
         const { f, w } = await world(provider);
         const { request } = await run(f, w, "first");
-        return useCard(f, request)?.actions.map(({ label }) => label);
+        return cardFor(f, request)?.actions.map(({ label }) => label);
       };
       const lasting = [SECRETS_WORDS.task, SECRETS_WORDS.always];
       expect(await labels(null)).toEqual(expect.arrayContaining(lasting));

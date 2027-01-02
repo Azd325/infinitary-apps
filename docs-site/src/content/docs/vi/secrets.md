@@ -21,8 +21,9 @@ Khi thuyền phó của bạn sống trên một máy Mac, dòng bên dưới da
 Trên máy tính điều khiển thuyền phó, dòng này nêu tên máy Mac đó, chẳng hạn “Lưu trên Mac mini, nơi thuyền phó của bạn ở. Thủy thủ đoàn dùng chúng nhưng không bao giờ thấy nội dung.”
 Trên Linux và Windows, dòng này cho biết thủy thủ đoàn của bạn chỉ dùng chúng khi bạn duyệt, nhưng bất kỳ chương trình nào bạn chạy cũng có thể truy cập chúng khi kho bí mật của hệ thống đang mở khóa.
 
-Trên máy Linux không có màn hình hoặc sau khi khởi động với chuỗi khóa bị khóa, Infinitary dùng TPM của máy nếu có thể ngay khi bạn mở chuỗi khóa.
-Máy tính dùng TPM mà không có kho bí mật sẽ không giữ bản sao trong chuỗi khóa.
+Trên máy Linux không có màn hình hoặc sau khi khởi động với chuỗi khóa bị khóa, Infinitary dùng TPM của máy nếu có thể.
+Nếu chuỗi khóa đang bị khóa, hãy mở khóa một lần trước.
+Máy tính dùng TPM mà không có kho bí mật hoặc không có chuỗi khóa sẽ không giữ bản sao trong chuỗi khóa.
 TPM mở Bí mật khi khởi động.
 Từ lúc đó, các chương trình chạy bằng tài khoản của bạn có thể đọc chúng.
 Hãy mã hóa ổ đĩa để bảo vệ chúng nếu máy tính bị lấy cắp.
@@ -318,6 +319,7 @@ Sau đó **Hoạt động** ghi tên máy tính đã xác nhận.
 Nếu Bí mật vẫn bị khóa khi thuyền phó khởi động trên Linux, một thẻ sẽ xuất hiện trong mỗi cửa sổ.
 Cho đến khi bạn mở khóa, thủy thủ đoàn không thể dùng các bí mật đã lưu, các tài khoản đã đăng nhập trong Tích hợp hay khóa Google và MCP.
 Với GNOME Keyring, hãy nhập mật khẩu chuỗi khóa trên thẻ, kể cả từ máy tính khác.
+Trên điện thoại hoặc máy tính bảng, nhấn **Mở khóa** ở thông báo bên dưới ô tin nhắn và nhập mật khẩu tại đó.
 Với KWallet hoặc KeePassXC, hãy mở khóa kho ngay trên máy tính Linux.
 Thẻ biến mất khỏi mọi cửa sổ ngay khi Bí mật mở được.
 
@@ -341,8 +343,11 @@ Một thẻ yêu cầu bạn thêm bí mật sẽ hiển thị cùng bước nà
 
 Nếu thuyền phó của bạn ở trên một máy tính Linux không có màn hình, lời nhắc của chính kho bí mật không có chỗ nào để hiện.
 Nếu kho đó là GNOME Keyring, hãy mở **Cài đặt**, rồi **Bí mật** trên máy tính bạn dùng để điều khiển thuyền phó: **Thiết lập chuỗi khóa** hỏi mật khẩu chuỗi khóa mới hai lần, và **Mở khóa** hỏi mật khẩu chuỗi khóa.
+Trên điện thoại hoặc máy tính bảng, hãy mở **Cài đặt**, rồi **Quyền duyệt Bí mật**: trang này hỏi cùng mật khẩu đó, hoặc hiện dòng lệnh cần chạy trên máy tính kia khi máy không có kho bí mật.
+Trước khi mật khẩu rời điện thoại hoặc máy tính bảng, thiết bị xác nhận đó là bạn.
 Mật khẩu được gửi đến máy tính không có màn hình một lần và không được lưu ở đâu cả.
 Với một kho bí mật khác, Bí mật cho biết chỉ màn hình của chính máy tính đó mới mở được nó.
+Nếu máy tính đó có TPM hoạt động và chưa có chuỗi khóa, Infinitary dùng TPM và không có chuỗi khóa nào cần thiết lập.
 
 Nếu Infinitary không còn đọc được những gì nó đã giữ, Bí mật hiển thị **Cần khôi phục** và không cho phép lần dùng nào.
 **Tùy chọn khôi phục** mở **Sao lưu và khôi phục**, để khôi phục từ một bản sao lưu.

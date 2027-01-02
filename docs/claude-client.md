@@ -23,6 +23,7 @@ The session then ends the prompt with `ClientStartShortage`.
 No model read it, so a crewmate's turn takes the honest retry with its task open (`docs/inbox.md`).
 Its Activity line says the computer had no room to start the crewmate's program.
 A missing or refused program (`ENOENT`, `EACCES`) keeps its own handling.
+Node words a missing working folder as a missing program too, so a crewmate's failed turn reads whether its folder is there (`docs/task-record.md`, "A folder that is away").
 The SDK's custom-process contract delivers plain process exit, unlike its default local adapter's bounded stderr-close delay and built-in stderr tail in exit errors, so a client's exit error carries its code but no stderr tail; diagnostics remain in the host log.
 Task attribution and its limitations are owned by `docs/helper.md`, "Running tasks’ resource use".
 
@@ -36,6 +37,12 @@ When the app cannot be told within the program's wait, the command still runs.
 The command's shell runs the person's start-up files first, which may set another search path (nix-darwin's `/etc/zshenv` does), and the client's command sets its own again from the client's shell snapshot.
 The client stops writing that snapshot after 10 s, before its search path line, when start-up files run slowly, as when many sessions start at once after the app restarts.
 So on a Mac or Linux the session also hands its client its search path in `INFINITARY_CREW_SHELL_PATH`, which start-up files leave alone, and the program sets it ahead of the command, after which a whole snapshot sets its own.
+When that shell is zsh, the program also sets `nonomatch` ahead of the command,
+so a file name pattern that matches nothing reaches the command as typed, as in bash,
+where zsh would stop the whole command.
+So a delete naming two patterns, one of which matches nothing, deletes what the other matches.
+The person's own `null_glob` and `csh_null_glob` still win,
+and bash, Git Bash, a container's shell and the person's own terminal are not touched.
 The program also takes the person's token command and a gateway's own key (`ANTHROPIC_AUTH_TOKEN`,
 `ANTHROPIC_API_KEY`) out of the command's environment,
 since only the client needs them ("Access a company set up");
@@ -68,10 +75,14 @@ and `claudeCrewShell.integration.test.ts` a command started the client's way wit
 in a zsh or bash whose start-up file sets the system's folders,
 running on the client's search path,
 one running without the person's token command or a gateway's own key,
+one whose file name pattern matches nothing running with the pattern as typed,
+the person's own zsh settings kept,
 and the input each kind of start gets,
 a hook's,
 a tool server's and `--exec`'s kept,
-on Windows too in the Windows check's tests job.
+on Windows too in the Windows check's tests job;
+its zsh cases run in the full check's Mac lane,
+since the Linux machines have no zsh.
 
 The client keeps its own scratch,
 a folder per session with its background commands' output and its scratchpad,
@@ -135,7 +146,8 @@ What differs from the client's own tools:
 
 `claudeInsideTools.integration.test.ts` runs the same calls on the real client with its own tools and with these, and compares every answer and file;
 `claudeInsideCalls.bounded.test.ts` checks that each redirected call is judged as the client's own in every mode;
-and `tests/containers/claude-inside-container.spec.ts` is the journey in a real container.
+and `tests/containers/claude-inside-container.spec.ts` is the journey in a real container,
+as `tests/containers/claude-cloud-task.spec.ts` is on a cloud provider's machine at the providers' stand-in.
 
 ## Notes
 
@@ -195,6 +207,15 @@ privacy and company settings are read from `~/.claude/settings.json`,
 whichever folder holds the login.
 
 Each account must be the person's own subscription: Anthropic's terms let a person use their own Claude plan through Claude Code, not share one (`docs/architecture.md` §16.1).
+
+### A Mac nobody is logged in to
+
+macOS keeps the login Keychain, where the client keeps its login, locked while nobody is logged in to that Mac, so a sign-in there would run its whole course and keep nothing.
+Before it starts a sign-in the backend asks launchd whether the user's `gui` domain exists (`hasLoginSession`,
+`src/core/claude/loginSession.ts`),
+which touches no Keychain,
+and refuses with the reason when it does not (`NoLoginSessionError`).
+Another system, or a Mac that cannot be asked, counts as logged in, and the sign-in itself says how it went.
 
 ### Accounts connected before the update
 
@@ -262,6 +283,26 @@ and its timeline and the feed say so;
 a task mid-turn moves once its turn ends,
 and a task whose work is crossing to another computer (`docs/helper.md`,
 "The work crossing") is tried again at the next sync once the work has crossed.
+That move ends the client,
+and with it every command the client runs in the background,
+so it waits while the task's client runs one or a job of the task runs in the app's runner or waits in the heavy-run line,
+by the rule a waiting client is let go by (`keepsClient`,
+"A waiting client lets go" below;
+`CrewSessions.moveWaits`).
+So a task can stay on a spent account for as long as its command runs.
+It waits only while the task's lane holds nothing a turn would serve:
+a message needs an account that serves,
+so with one there the move goes ahead (`CrewFacts.workWaits`),
+and a command that never ends holds no work.
+A row set aside and a lane held after crashes are not such work.
+On a computer that runs work that computer answers whether its client still runs something,
+at most every 15 seconds,
+and a conversation still open there that this home has not opened since it started waits for its next work (`CrewSessions.moveWaitsThere`).
+No other move waits: not the captain's switch, a card's Move, a disconnected account's or a carry-on move.
+Whichever move ends a command names it on the task's timeline (`crewmateMoveEndedCommand`),
+and the conversation it opens hears first that the move ended it and where its output is:
+the move reopens the task only once the released client has said how each of its commands ended (`CrewSessions.releaseForMove`).
+A heavy run of the task still waiting keeps its place for 30 minutes (`docs/heavy-runs.md`, "A whole group's lifetime").
 What waited for the spent account's reset goes to the other account at once; a word the cut-off turn already put in the conversation it carries goes as the short retry line, never a second copy (`docs/inbox.md`, "The honest retry").
 When no account its project allows has room, the task waits, and the first mate's card ("Move waiting Claude work to …?") offers only an account with room that the waiting tasks' projects allow and lists the work it moves in two counted groups, the tasks whose lane holds a turn waiting to run (`CrewFacts.servesTurn`), stopped until the reset, then the idle tasks that move along with the click; the captain's click moves each listed task still idle on the spent account to that account on the same model, and a card raised by an earlier version, whose Move carries no task list, moves nothing and says the offer is outdated.
 `ClaudeAccountCards` (`syncSwitch` on a spent active account, and `syncNoActiveProviderSwitch` whenever no account is active) and `claudeSwitchCard` also serve one-active providers (`accountMode: "one_active"`, such as Antigravity): on a run-out (`no_headroom`) with work waiting and another account with room, or whenever no account is active (paused, removed, or resumed without an active pin) with work waiting and an account with room, the card asks "Make B the active Antigravity account?" with `Make B active` and `Keep waiting` (while none is active, one card per provider lists all its waiting work, bound and unbound, and withdraws with "Nothing waits on it now" once an account becomes active).
@@ -552,6 +593,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A crewmate's coding session is the seat's rolling session with the coding built-ins (`src/core/claude/claudeRollingSession.ts`; there is no second Claude coding path): the client's own `claude_code` preset with the crewmate's instructions appended, the client's own tools beside the app's tool server, and the effort `claudeCodingReasoning` opens at.
   A recognized Opus, Sonnet, Fable or Haiku 5.5 model is served a coding rung (`effort` on the query); legacy Haiku and an unknown model omit `effort` and keep the client's own, and a coding session does not serve `thinking`.
   Its Agent tool offers the client's own agents and any an administrator put in the machine's managed Claude folder, never the person's own: `settingSources: []` reads no definition from `~/.claude/agents`, the working copy's `.claude/agents` or a folder above it (`claudeCrewAgents.integration.test.ts`).
+  Each helper that tool starts is given the rules its crewmate works by ("What a crewmate's helper is given" below).
   It carries its working copy's own instructions and skills, the same ones a Pi crewmate is served (`src/core/session/projectResources.ts`, FI3-789), without turning the client's project settings source on: that source also applies the project's `.claude/settings.json` (its hooks, permission rules - a switch there can turn the session's permission bypass off, and no app-supplied layer turns it back on ("A policy that turns bypass off", below) - environment, credential helpers and output style) and every instruction file in the folders above the working copy, the person's own `~/.claude/CLAUDE.md` and `~/.claude/skills` among them when the working copy sits under their home.
   So each fresh conversation reads the working copy's AGENTS.md (or its CLAUDE.md where it has none) into the appended prompt, framed as Pi frames its own, and stages its `.claude/skills` and `.agents/skills` folders as a local plugin named `project` in the session's own staging folder beside its record (`claudeProjectResources.ts`): a manifest and one link per skill folder, which the client lists as `project:<skill>` and loads with its Skill tool.
   An instruction file or skill that a link leads outside the working copy is left out, and the appended prompt names it (`docs/delivery-rigor.md`, "Why instruction first").
@@ -737,6 +779,67 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The same file runs `pnpm score:kinds --provider anthropic-claude` on that boxed client.
   The session contract's shared suite (`tests/helpers/sessionContract.ts`) runs the question's cases on Claude twice, scripted (`claudeSession.contract.test.ts`) and on the same boxed client (`claudeSession.contract.integration.test.ts`), and on real Pi against the same stub API (`pi/piSession.contract.test.ts`), with identical assertions.
 
+## What a crewmate's helper is given
+
+The client writes a helper's own system prompt and puts nothing of the crewmate's appended instructions into it,
+so the app gives each helper its rules itself,
+through the client's `SubagentStart` hook (`claudeHelperRules.ts`;
+outside request #4018).
+Every type of helper reads, beside the prompt its crewmate wrote and in this order:
+
+1. the app's consent rules, in the same protected sentences the crewmate's own instructions hold, and that only the crewmate speaks to the captain (`src/core/prompts/helperRules.ts`);
+2. the standing directions that reach its crewmate, read as the helper starts;
+3. the working copy's AGENTS.md or CLAUDE.md, and the name of one that was left out;
+4. the person's own instructions while Settings has them on, under the line that ranks them: the crew's rules on how work is delivered, the person's file on style and judgment.
+
+The client's project settings source stays off, so none of the project's hooks, permission rules or environment runs for a helper either.
+
+- **Long files.**
+  The client keeps a hook's answer of more than 10,000 characters in a file and shows the helper its first 2,000,
+  so a longer text goes in numbered parts of at most 9,000 characters,
+  one answer each,
+  and the client joins them in order.
+  The number of parts is fixed as the client attaches, with room for up to 216,000 characters of directions; past that the first part says some did not fit.
+- **The `web-fetch` type.**
+  Where Anthropic has turned it on for an account, the client offers this type in place of its WebFetch tool, and starts it without asking `SubagentStart` (measured on 2.1.234 and 2.1.358).
+  The app puts the same text after the prompt of its Agent call instead, through `PreToolUse`;
+  one written to again keeps the directions it started with.
+- **The `fork` type.**
+  It starts as a copy of its crewmate's conversation, which holds all of this, so it is given nothing.
+- **A helper the crewmate writes to again.**
+  Its conversation holds what it was given, so it is given only directions that changed since.
+  2.1.358 asks the hook for such a helper and drops the answer, so there it keeps the directions it started with; the SDK's own 2.1.234 passes the change on.
+  What each helper was given is kept in memory, so one written to after its client was attached again is given the whole set once more on 2.1.234.
+- **A helper whose conversation is summarized.**
+  The client summarizes a helper's long conversation as it does any other, and what the helper was given goes with the messages.
+  Before that summary the app asks it,
+  through the `PreCompact` hook the first mate's seat uses and in the same parts, since 2.1.358 cuts a longer answer here too,
+  to repeat the consent rules and the directions as they stand word for word,
+  with the line that ranks the person's file,
+  and to have the helper read both instruction files again.
+  Directions over 60,000 bytes are not repeated whole: the summary keeps those that bear on the work left, and tells the helper to stop before any outside step none of them covers.
+  A model writes the summary, so nothing guarantees every word survives.
+  2.1.358 says which helper's conversation it is, so from it on the crewmate's own summary is told nothing.
+  2.1.234 does not,
+  so on any older client, once a crewmate has started a helper,
+  the crewmate's own summary is handed the same words,
+  which open by saying they are only for a helper's.
+- **Directions that cannot be read.**
+  A read that fails or takes more than 10 seconds leaves the last ones read, or with none tells the helper to stop before any step outside the working copy and say so.
+- **A computer that runs work.**
+  The home sends the consent rules with the crewmate, the computer reads the two files where it runs, and it asks the home for the directions as each helper starts (`inf:work:helper-directions`).
+  A computer that does not list `helper-rules` gives its helpers none of this until it updates.
+- **Skills.**
+  The SDK's `skills` list filters only the crewmate's own,
+  so each coding session also turns the client's other bundled skills off by name (`CLAUDE_HIDDEN_BUNDLED_SKILLS`);
+  a helper is offered its crewmate's skills and no other.
+  A bundled skill a newer client adds reaches helpers until it is named there.
+
+An unsafe data reader has no Agent tool and is given none of this.
+`claudeCrewHelpers.integration.test.ts` holds all of it on the real client,
+`claudeHelperRules.bounded.test.ts` checks every combination of texts,
+and `tests/e2e/claude-crew-helpers.spec.ts` starts a helper in the running app.
+
 ## The prompt cache's lifetime
 
 The client marks a conversation's prompt cache for one hour on a subscription within its plan's usage, and for five minutes otherwise, such as with `FORCE_PROMPT_CACHING_5M` or past the plan's usage; each read or write starts that lifetime again from when its request began.
@@ -779,7 +882,7 @@ promises and waiting steps,
 work in flight and the captain's rulings,
 in up to 6,000 tokens,
 and leave task state to the context after the fold and the task record.
-Crewmates keep the client's default summary, and Pi writes its own.
+Crewmates keep the client's default summary, their helpers' also keep the rules they were given ("What a crewmate's helper is given" above), and Pi writes its own.
 `claudeFirstmateSummary.integration.test.ts` drives the real boxed client through the seat to an automatic fold and finds the instructions at its prompt's end; the words were tuned on the fold summary evaluation (`docs/account-evaluation.md`, "Fold summary evaluation").
 
 ### A late turn's cut copy
@@ -902,8 +1005,9 @@ Of the person's own settings the token command,
 the address, its fixed key and a gateway's custom headers (below) reach a session (`accessSettings` on the session deps),
 read again each time a client starts,
 and `settingSources` stays empty.
-All of them go in the client's environment (`carriedAccess`), never in its arguments:
-the address, key and headers under Claude Code's own names,
+All of them go in the client's environment (`carriedAccess`), never in its arguments, where the client library puts flag settings:
+other accounts on a shared Mac or Linux computer can list a program's arguments, and a key, a header, a token command or an address can hold a secret.
+The address, key and headers go under Claude Code's own names,
 and the command as `INFINITARY_CLAUDE_TOKEN_COMMAND`,
 with one flag setting,
 `apiKeyHelper: eval "$INFINITARY_CLAUDE_TOKEN_COMMAND"`,
@@ -911,6 +1015,8 @@ that runs it from there.
 The client runs a token command through `sh -c` in its own environment,
 so the person's command keeps its quotes, variables and pipes (`claudeAccess.integration.test.ts`),
 and the app's crew shell runs a crewmate's own commands without the variable ("A crewmate's shell").
+A program that command starts still shows its own arguments to those other accounts while it runs,
+so a key given to it there stays readable, and one it reads from a file only the person can open does not.
 On Windows that flag setting is the command itself,
 since `cmd.exe` expands variables once,
 so those a command names would stay as written if it came out of another.
@@ -930,7 +1036,7 @@ or cannot be read,
 their address, key and headers are flag settings as well (`accessForClient`),
 and requests keep going where the person's settings send them, with their headers.
 That client takes its flag settings from a file named by its path (`handedSettings`, `src/core/claude/claudeSettingsFile.ts`):
-mode 0600 in a folder of its own in the temporary folder,
+mode 0600 in a folder of its own in the temporary folder, so another account that lists the path cannot open it,
 written just before the client starts and removed once it has ended;
 one that an app left when it stopped first is removed at the next such start.
 The client reads the file once, at its start:
@@ -1043,7 +1149,8 @@ Seven keys are read, from the person's tier alone: `HTTPS_PROXY`, `HTTP_PROXY` a
 They are read again each time a client starts, and a file that cannot be read sets none.
 Each computer reads its own person's file, so a proxy set on the home does not reach a computer that runs work.
 
-- **They ride the client's environment.**
+- **They ride the client's environment, never the flag settings.**
+  Flag settings go on the client's command line, which other accounts on a shared Mac or Linux computer can list, and a proxy address can hold a password.
 - **They are laid over the environment as Claude Code lays its settings file**:
   an empty value turns off one the app was started with,
   and on Windows,

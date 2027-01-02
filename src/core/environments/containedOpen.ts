@@ -4,10 +4,13 @@ import { CLOUD } from "@shared/runsIn";
 import { SaidError } from "../../shared/i18n/saidError";
 import { containedCrewSpec } from "../axi/crewCommandTool";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
+import { hostPlatform } from "../platform";
 import type { SessionSpec } from "../session/session";
 import type { BoundTool, ToolOutput } from "../session/tools";
 import { type BranchApart, syncTaskClone } from "../workspace/taskClone";
+import { taskCloneAt } from "../workspace/taskCloneFile";
 import { PROJECT_BRANCH_REF } from "../workspace/workspaceRefs";
+import { PathsInText } from "./insidePaths";
 import { notEntered } from "./runtimeFacts";
 import type { InsideTaskFiles, TaskEnvironments } from "./taskEnvironments";
 
@@ -29,7 +32,9 @@ export async function containedOpen(
   const { runsIn: runtime } = spec;
   if (!runtime) return spec;
   if (!environments) throw new Error(NOT_HERE);
-  if (!backendEnters(spec.binding.backend, runtime)) throw new SaidError(notEntered(runtime));
+  const { backend } = spec.binding;
+  if (!backendEnters(backend, runtime, hostPlatform()))
+    throw new SaidError(notEntered(runtime, backend));
   // A runtime makes a missing shared folder itself, as root on some computers.
   for (const folder of folders) await mkdir(folder, { recursive: true, mode: 0o700 });
   const { name, enter, inside } = await environments
@@ -50,9 +55,13 @@ export async function containedOpen(
     ...(runtime === CLOUD ? { runtime, name } : { runtime }),
     ...(inside ? { inside: { start: inside.start, give: () => inside.files.give() } } : {}),
   });
-  const withFiles = (tool: BoundTool) => (inside ? aroundFiles(tool, inside.files) : tool);
+  const paths = new PathsInText([spec.cwd, ...folders]);
+  const withFiles = (tool: BoundTool) =>
+    inside ? aroundFiles(withPathsHere(tool, paths), inside.files) : tool;
+  const { instructions } = contained;
   return {
     ...contained,
+    instructions: { ...instructions, base: paths.inside(instructions.base) },
     tools: contained.tools.map((tool) => afterSync(withFiles(tool), spec.cwd)),
   };
 }
@@ -70,13 +79,53 @@ function afterSync(tool: BoundTool, cwd: string): BoundTool {
   return {
     ...tool,
     run: async (params, signal) => {
-      const apart = await syncTaskClone(cwd).catch((caught: unknown) => {
-        console.warn(`[environments] the commits of ${cwd} did not come home:`, caught);
-        return undefined;
-      });
+      const apart = await cloneApart(cwd);
       const output = await tool.run(params, signal);
       return apart ? withApartWords(output, apart) : output;
     },
+  };
+}
+
+/** A crewmate names its files as they are inside, and the app's tools read them here, which on Windows is another path. */
+function withPathsHere(tool: BoundTool, paths: PathsInText): BoundTool {
+  return {
+    ...tool,
+    run: async (params, signal) => {
+      const output = await tool.run(paths.hereIn(params), signal);
+      return { ...output, text: paths.inside(output.text) };
+    },
+  };
+}
+
+const cloneApart = (cwd: string) =>
+  syncTaskClone(cwd).catch((caught: unknown) => {
+    console.warn(`[environments] the commits of ${cwd} did not come home:`, caught);
+    return undefined;
+  });
+
+/**
+ * The same for a task whose clone is its working copy on the computer, as one
+ * that left its cloud sandbox: its app commands run from its own shell, or its
+ * command tool, and each brings the clone's commits to the project first. Any
+ * other working copy shares the project's repository and is left as it is.
+ */
+export function withCloneCommits(spec: SessionSpec): SessionSpec {
+  if (!taskCloneAt(spec.cwd)) return spec;
+  return {
+    ...spec,
+    tools: spec.tools.map((tool) => afterSync(tool, spec.cwd)),
+    ...(spec.appCommands
+      ? {
+          appCommands: spec.appCommands.map((tool) => ({
+            ...tool,
+            run: async (params: unknown, signal?: AbortSignal) => {
+              const apart = await cloneApart(spec.cwd);
+              const output = await tool.run(params, signal);
+              return apart ? withApartWords(output, apart) : output;
+            },
+          })),
+        }
+      : {}),
   };
 }
 

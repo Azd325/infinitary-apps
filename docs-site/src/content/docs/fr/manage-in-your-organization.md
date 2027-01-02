@@ -201,12 +201,13 @@ Slack, les services de Google et les choix Notion, Linear et Atlassian des Régl
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` couvre les cinq services de Google et aucune autre adresse de Google.
-Une connexion Google sans Drive ne joint que Gmail et Calendar, et sa ligne reste utilisable tant que la liste autorise l’un des deux.
+`https://*mcp.googleapis.com/*` couvre les six services de Google et aucune autre adresse de Google.
+Une connexion Google sans Drive ni Google Chat ne joint que Gmail et Calendar, et sa ligne reste utilisable tant que la liste autorise l’un des deux.
 
 ### Serveurs MCP sur cet ordinateur {#mcp-servers-on-this-computer}
 
@@ -244,6 +245,7 @@ Une tâche sur un autre ordinateur de la personne suit aussi pour ces clés la p
 | `browserRequestHeaders` | Des en-têtes que le navigateur ajoute à chaque requête vers les adresses que nomme chaque règle. |
 | `disableBrowserDownloads` | `true` empêche le navigateur d’enregistrer tout fichier qu’un site web propose. |
 | `disableBrowserHttpOverride` | `true` retire **Ouvrir en http**, si bien que le navigateur n’ouvre jamais un site web public en http simple. |
+| `disableOwnChrome` | `true` désactive le Chrome personnel : chaque page qu’ouvre une tâche reste dans le navigateur d’Infinitary, quel que soit le réglage de la personne. |
 
 Écrivez chaque adresse comme le fait la stratégie `URLBlocklist` de Chrome, pour qu’une liste que vous tenez pour Chrome puisse être collée telle quelle :
 

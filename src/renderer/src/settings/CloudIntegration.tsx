@@ -9,6 +9,7 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { INTEGRATIONS_MCP_WORDS, type IntegrationsView } from "@shared/integrations";
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { sendForAnswer } from "../app/predictedCards";
 import { Button, Input, SecretField } from "../design";
 import { typedBudgetUsd } from "./BudgetSheet";
 import { type CloudProjectAsk, type CloudRow, projectsToAllow } from "./cloudConnections";
@@ -52,12 +53,14 @@ export function CloudSetup({
     setConnecting(true);
     setProblem("");
     try {
-      const { id, view } = await window.infinitary.integrations.cloud({
-        ask: "add",
-        provider,
-        key,
-        ...(named ? { name } : {}),
-      });
+      const { id, view } = await sendForAnswer(() =>
+        window.infinitary.integrations.cloud({
+          ask: "add",
+          provider,
+          key,
+          ...(named ? { name } : {}),
+        }),
+      );
       if (id) onAdded(id, view);
     } catch (caught) {
       setProblem(said(caught));
@@ -175,7 +178,7 @@ export function CloudNewKey({
     setProblem("");
     try {
       const request = { ask: "key" as const, id: row.id, key };
-      onView((await window.infinitary.integrations.cloud(request)).view);
+      onView((await sendForAnswer(() => window.infinitary.integrations.cloud(request))).view);
     } catch (caught) {
       setProblem(said(caught));
     } finally {
@@ -368,13 +371,13 @@ export function CloudAllowStep({
     void Promise.all([window.infinitary.projects.list(), window.infinitary.repos.list()]).then(
       ([projects, repos]) => {
         if (!live) return;
-        const runsIn = new Map(repos.map((repo) => [repo.id, repo.runsIn]));
+        const runsOn = new Map(repos.map((repo) => [repo.id, repo.runsOn]));
         const waiting = projectsToAllow(
           row,
           projects.map((project) => ({
             ...project,
             repos: (project.repos ?? (project.repo ? [project.repo] : [])).flatMap(({ id }) =>
-              id === undefined ? [] : [{ id, runsIn: runsIn.get(id) }],
+              id === undefined ? [] : [{ id, runsOn: runsOn.get(id) }],
             ),
           })),
         );

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
@@ -49,6 +49,8 @@ async function ownAppWorld(
     clientAuth?: "client_secret_basic" | "client_secret_post";
     token?: string;
     tokenElsewhere?: boolean;
+    /** Secrets gave the app's secret to this server's address before any sign-in there. */
+    given?: boolean;
   } = {},
 ) {
   const port = await claimedPort();
@@ -68,6 +70,25 @@ async function ownAppWorld(
   const pages: string[] = [];
   const waits: IntegrationsView["signingIn"][] = [];
   let browsed: Promise<string> | undefined;
+  if (app.given) {
+    const clientKey = await secrets.keys.keepHidden({
+      label: "Notes sign-in app",
+      value: Buffer.from(app.secret ?? "", "utf8"),
+    });
+    const apps = [
+      {
+        address: new URL(standIn.url).href,
+        issuer: standIn.issuer,
+        resource: new URL(standIn.url).href,
+        token: standIn.tokenAddress,
+        clientId: APP_ID,
+        clientAuth: app.clientAuth ?? "none",
+        clientKey,
+        givenAt: Date.now(),
+      },
+    ];
+    writeFileSync(join(root, "mcp-given-apps.json"), JSON.stringify({ apps }));
+  }
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db, strict: true });
   seedTask(tasks, { id: task.taskId, title: "Keep the week's notes", status: "idle" });
@@ -119,7 +140,7 @@ async function ownAppWorld(
     pages,
     waits,
     browsed: () => browsed,
-    add: async (typed: { clientId: string; clientSecret?: string }) => {
+    add: async (typed?: { clientId: string; clientSecret?: string }) => {
       const added = await integrations.add(
         "mcp",
         { name: "Notes", runs: standIn.url },
@@ -255,6 +276,7 @@ describe("an MCP server that signs in only with the person's own app", () => {
 
       const entries = await world.secrets.entries();
       expect(entries.map((entry) => entry.label).sort()).toEqual(left);
+      expect(world.standIn.lasting.size).toBe(left.length ? 1 : 0);
       const saved = JSON.parse(readFileSync(join(world.root, "mcp-sign-ins.json"), "utf8"));
       expect(saved.signIns.map((one: McpSavedSignIn) => one.id)).toEqual(
         left.length ? ["mcp-notes"] : [],
@@ -270,6 +292,29 @@ describe("an MCP server that signs in only with the person's own app", () => {
       await running;
     },
   );
+
+  // INF-23444: a sign-in being tried is saved before its server, and one that
+  // is not kept takes nothing of the person's with it.
+  it("keeps an app given before its first sign-in while that sign-in is not kept", async () => {
+    const world = await ownAppWorld({
+      secret: APP_SECRET,
+      clientAuth: "client_secret_post",
+      given: true,
+    });
+    const labels = async () => (await world.secrets.entries()).map((entry) => entry.label).sort();
+    const meets = vi.fn((method?: string) => (method === "tools/list" ? 503 : undefined));
+    world.standIn.meets = meets;
+    await expect(world.add()).rejects.toThrow();
+    expect(meets).toHaveReturnedWith(503);
+    expect(world.row()).toBeUndefined();
+    expect(await labels()).toEqual(["Notes sign-in app"]);
+    expect(world.standIn.lasting.size).toBe(0);
+
+    world.standIn.meets = undefined;
+    await world.add();
+    expect(world.row()?.health).toBe("ok");
+    expect(await labels()).toEqual(["Notes sign-in", "Notes sign-in app"]);
+  });
 
   // The captain's answer to question 1 of the X integration plan: "Any pair;
   // the waiting form names the token host" (docs/integrations.md, "An app of

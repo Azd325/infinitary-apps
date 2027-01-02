@@ -201,12 +201,13 @@ Slack, các dịch vụ của Google và các lựa chọn Notion, Linear và At
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` bao gồm cả năm dịch vụ của Google và không địa chỉ Google nào khác.
-Một tài khoản đăng nhập Google không có Drive chỉ kết nối tới Gmail và Calendar, và hàng của nó vẫn dùng được khi danh sách cho phép một trong hai.
+`https://*mcp.googleapis.com/*` bao gồm cả sáu dịch vụ của Google và không địa chỉ Google nào khác.
+Một tài khoản đăng nhập Google không có Drive và Google Chat chỉ kết nối tới Gmail và Calendar, và hàng của nó vẫn dùng được khi danh sách cho phép một trong hai.
 
 ### Máy chủ MCP trên máy tính này {#mcp-servers-on-this-computer}
 
@@ -244,6 +245,7 @@ Một tác vụ trên một máy tính khác của cùng người đó cũng tu�
 | `browserRequestHeaders` | Các tiêu đề (header) mà trình duyệt thêm vào mọi yêu cầu tới các địa chỉ mà mỗi quy tắc nêu. |
 | `disableBrowserDownloads` | `true` ngăn trình duyệt lưu bất kỳ tệp nào mà một trang web đưa ra. |
 | `disableBrowserHttpOverride` | `true` bỏ **Mở qua http**, nên trình duyệt không bao giờ mở một trang web công khai qua http thường. |
+| `disableOwnChrome` | `true` tắt Chrome của riêng mỗi người: mọi trang tác vụ mở đều ở trong trình duyệt của Infinitary, dù cài đặt của họ thế nào. |
 
 Viết mỗi địa chỉ theo cách chính sách `URLBlocklist` của Chrome viết, để một danh sách bạn giữ cho Chrome có thể dán vào nguyên như vậy:
 

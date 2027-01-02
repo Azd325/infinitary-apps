@@ -142,6 +142,21 @@ describe("an account that begins to hold its crew work", () => {
     ]);
   });
 
+  // Outside issue #3155: the line must say it is the person's own budget, and which.
+  it("names a spent budget and its amount, and offers no credits for it", () => {
+    const h = home();
+    h.say({
+      account: "acct-work",
+      provider: "OpenRouter",
+      hold: { ...spent, budget: { usd: 4, period: "day" } },
+      unrefused: true,
+    });
+    expect(h.raised).toEqual([]);
+    expect(h.lines).toEqual([
+      "Crew work on OpenRouter · Work is waiting: its budget of $4 a day is spent. It goes on when the budget resets or once you raise it in Settings.",
+    ]);
+  });
+
   it("says no line for a refusal, whose failed turn already said so, and still offers the way on", () => {
     const h = home();
     h.say({ account: "acct-work", provider: "Codex", hold: spent, unrefused: false });

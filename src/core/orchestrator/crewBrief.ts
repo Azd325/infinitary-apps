@@ -2,7 +2,6 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
 import { isBuilder } from "@shared/builder";
-import { alreadyAllowedWords } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
 import type { TurnImage } from "@shared/cards";
 import { hasChangeRequests } from "@shared/forge";
@@ -23,7 +22,7 @@ import { CONTRIBUTION_DELIVERY_WORDS } from "../forge";
 import { findKeptFiles, keptTextsGone } from "../keptFile";
 import { renderBriefKnowledge, renderReferenceImport, savedKnowledge } from "../knowledge/context";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
-import type { MessageFile } from "../overflow";
+import { type MessageFile, rebindTextPointers, type TextHandover } from "../overflow";
 import { crewmateSourceCardsDir } from "../paths";
 import { startDirectionCrewWords } from "../prompts/startDirection";
 import { type CrewServing, crewServing } from "../runbooks/runbooks";
@@ -31,6 +30,7 @@ import { LOCAL_MACHINE_ID } from "../session/session";
 import { currentReceipt } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
+import { servedAllowedWords, servedOverride } from "../tasks/servedCaptainWords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
@@ -38,6 +38,7 @@ import { sameProject } from "../workspace/repoFolders";
 import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
+import { UPDATED_USER_WORDS_PRECEDENCE, USER_WORDS_PRECEDENCE } from "./briefLines";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
@@ -84,6 +85,7 @@ import {
   handOverRead,
   handoverHost,
 } from "./pictureHandover";
+import { withReaderDataReminder } from "./readerData";
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
@@ -110,6 +112,8 @@ const ANSWER_AUDIENCE = "\u0000answer-audience\u0000";
 const CHANGE_AUDIENCE = "\u0000change-audience\u0000";
 const OPERATION_AUDIENCE = "\u0000operation-audience\u0000";
 
+type BriefAttachments = { section: string; textHandovers: readonly TextHandover[] };
+
 /**
  * The tasks whose messages' pictures and files a fresh crewmate's brief
  * carries, in order: the task itself, then the work its brief carries
@@ -125,6 +129,25 @@ function briefSources(tasks: TaskService, taskId: string, basis: string | undefi
     ...tasks.graph.discoveredOrigins(taskId).map((origin) => origin.id),
     ...tasks.graph.replacedPredecessors(taskId).map((predecessor) => predecessor.id),
   ];
+}
+
+function earlierRestartTextFiles(tasks: TaskService, taskId: string, sources: readonly string[]) {
+  const seen = new Set([taskId]);
+  const covered = new Set(sources);
+  const files: MessageFile[] = [];
+  let current = tasks.get(taskId);
+  while (current) {
+    const predecessor = tasks.graph.startedAgainFrom(current);
+    if (!predecessor || seen.has(predecessor.id)) break;
+    seen.add(predecessor.id);
+    if (!covered.has(predecessor.id)) {
+      files.push(
+        ...tasks.capture.messageFiles(predecessor.id).filter((file) => file.kind === "text"),
+      );
+    }
+    current = predecessor;
+  }
+  return files;
 }
 
 function briefPictureRefs(
@@ -217,12 +240,16 @@ export class CrewBrief {
     taskId: string,
     extra: readonly AttachmentRef[],
     extraFiles: readonly MessageFile[],
-  ): Promise<{ section: string; riding: AttachmentRef[]; images?: TurnImage[] }> {
+  ): Promise<BriefAttachments & { riding: AttachmentRef[]; images?: TurnImage[] }> {
     const tasks = this.options.tasks;
     const basis = tasks.get(taskId)?.shape?.basis;
     const sources = briefSources(tasks, taskId, basis);
     const refs = briefPictureRefs(tasks, sources, extra);
-    const files = [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles];
+    const files = [
+      ...earlierRestartTextFiles(tasks, taskId, sources),
+      ...sources.flatMap((id) => tasks.capture.messageFiles(id)),
+      ...extraFiles,
+    ];
     const found = await findKeptFiles(files);
     const dedupedFiles = found.map(({ file }) => file);
     const binaryFiles = dedupedFiles.filter((file) => file.kind === "file");
@@ -267,22 +294,32 @@ export class CrewBrief {
     }
     const binaryHanded =
       binaryFiles.length > 0 ? await handOverFiles(host, binaryFiles) : undefined;
-    const textLines = await Promise.all(
-      texts.map(
-        async ({ file, path }) =>
-          `Attached file ${file.name}: ${await deliver(path, file.name, file.sha256)} (the full copy in your hand-over folder).`,
-      ),
+    const copiedText = await Promise.all(
+      texts.map(async ({ file, path }) => ({
+        name: file.name,
+        sha256: file.sha256,
+        deliveredPath: await deliver(path, file.name, file.sha256),
+      })),
     );
+    const textByDigest = new Map(copiedText.map((file) => [file.sha256, file.deliveredPath]));
+    const textHandovers = files.flatMap((file): TextHandover[] => {
+      const deliveredPath = file.kind === "text" ? textByDigest.get(file.sha256) : undefined;
+      return deliveredPath ? [{ name: file.name, savedPath: file.path, deliveredPath }] : [];
+    });
     const refLines = referencedFilesLines(referencedFiles, taskMachine);
     return {
       section: [
         renderPicturesSection(facts),
         binaryHanded ? handedFilesLines(binaryHanded.handed, binaryHanded.missing) : "",
         refLines,
-        ...textLines,
+        ...copiedText.map(
+          (file) =>
+            `Attached file ${file.name}: ${file.deliveredPath} (the full copy in your hand-over folder).`,
+        ),
       ]
         .filter(Boolean)
         .join("\n"),
+      textHandovers,
       riding,
       ...(images.length > 0 ? { images } : {}),
     };
@@ -305,7 +342,7 @@ export class CrewBrief {
     taskId: string,
     brief: string,
     repoId: string | null,
-    pictures = "",
+    attachments: BriefAttachments,
     // Whether this start's working copy begins at its branch_from source,
     // the base the start chose: an approved base or a review's version wins.
     fromSource = false,
@@ -313,7 +350,7 @@ export class CrewBrief {
   ): Promise<BriefPart[]> {
     const sections: BriefPart[][] = [];
     // The captain's pictures sit right under the captain's words.
-    if (pictures) sections.push([pictures]);
+    if (attachments.section) sections.push([attachments.section]);
     const rigor = this.deriveRigor(taskId);
     if (rigor) sections.push([renderRigorSection(rigor)]);
     this.stampAutonomy(taskId, repoId);
@@ -338,11 +375,7 @@ export class CrewBrief {
     // builder's list in its own brief.
     const allowed =
       record && record.shape?.kind !== "review"
-        ? alreadyAllowedWords(
-            alreadyAllowed(this.options.tasks, record),
-            "crewmate",
-            appTool("github_write"),
-          )
+        ? servedAllowedWords(alreadyAllowed(this.options.tasks, record), "crewmate")
         : "";
     if (allowed) sections.push([allowed]);
     // An override on a task this one is part of shows as a labeled fact,
@@ -351,7 +384,10 @@ export class CrewBrief {
       record && record.shape?.kind !== "review"
         ? inheritedOverride(this.options.tasks, record)
         : undefined;
-    if (inherited) sections.push([inheritedOverrideWords(inherited.override, inherited.from)]);
+    if (inherited) {
+      const override = servedOverride(inherited.override, taskId, this.options.tasks, "line");
+      sections.push([withReaderDataReminder(inheritedOverrideWords(override, inherited.from))]);
+    }
     const deliverable = deliverableOf(record);
     let base = await this.carryPreviousWork(taskId, record, renderSavedAppToolMentions(brief));
     // Whatever the brief was rendered from: a crewmate's follow-up has no
@@ -513,6 +549,7 @@ export class CrewBrief {
       // A filing's discovered-from links are truthful provenance, not an
       // inferred accepted basis or a routing discount. Preserve same-session
       // direct builds/prototypes that legitimately have no external source.
+      const retried = this.options.tasks.resolve(record?.shape?.escalation?.from ?? "")?.id;
       for (const origin of this.options.tasks.graph.discoveredOrigins(taskId)) {
         if (origin.id === taskId) continue;
         if (origin.id === this.options.tasks.resolve(record?.shape?.basis ?? "")?.id) {
@@ -524,7 +561,7 @@ export class CrewBrief {
           sourceFacts(this.options, this.host.cards, origin),
           "context",
         );
-        sections.push(basisSectionParts(facts, "origin"));
+        sections.push(basisSectionParts(facts, origin.id === retried ? "retried" : "origin"));
         // Its findings are in the brief now, so its filing's line telling
         // it to go and read them goes: the origin reaches it once.
         base = withoutOriginReadLine(base, origin.key);
@@ -536,13 +573,23 @@ export class CrewBrief {
           renderAnswerBasisSection(await this.withCardFile(taskId, basis, "context")),
         ]);
     }
+    const startedAgain = this.options.tasks.graph.startAgainLine(taskId)[1];
     // Dropped work can have saved edits without ever reporting. Its replacement
     // carries that work independently of basisHolds and of the deliverable.
-    for (const predecessor of this.options.tasks.graph.replacedPredecessors(taskId)) {
+    const predecessors = this.options.tasks.graph.replacedPredecessors(taskId);
+    if (predecessors.length) {
+      const rebound = rebindTextPointers(base, attachments.textHandovers);
+      if (rebound !== base) {
+        base = rebound.startsWith(USER_WORDS_PRECEDENCE)
+          ? `${UPDATED_USER_WORDS_PRECEDENCE}${rebound.slice(USER_WORDS_PRECEDENCE.length)}`
+          : rebound;
+      }
+    }
+    for (const predecessor of predecessors) {
       if (predecessor.id === taskId) continue;
       const facts = await this.withCardFile(
         taskId,
-        sourceFacts(this.options, this.host.cards, predecessor),
+        sourceFacts(this.options, this.host.cards, predecessor, attachments.textHandovers),
       );
       if (restart?.id === predecessor.id) {
         const source = { key: facts.key, title: facts.title, ref: restart.ref };
@@ -555,7 +602,19 @@ export class CrewBrief {
         delete facts.keptRef;
         delete facts.startingRef;
       }
-      sections.push(basisSectionParts(facts, "replacement"));
+      if (facts.userWords) {
+        const rebound = rebindTextPointers(facts.userWords, attachments.textHandovers);
+        if (rebound !== facts.userWords) {
+          facts.userWords = rebound;
+          facts.updatedAttachmentLocations = true;
+        }
+      }
+      sections.push(
+        basisSectionParts(
+          facts,
+          startedAgain?.id === predecessor.id ? "started-again" : "replacement",
+        ),
+      );
     }
     const left = await this.leftQuestions(taskId, record);
     if (left) sections.push([left]);
@@ -966,7 +1025,7 @@ export class CrewBrief {
     const left: LeftQuestionFacts[] = [];
     for (const { cardId, title, choices } of questions) {
       const card = cards.stored(cardId);
-      const words = card && cards.threads.servedCardWords(card, card.body);
+      const words = card && cards.threads.servedCardBody(card);
       const body = words ? cardPictureFiles(words, this.options.paths.crewmatesDir) : undefined;
       const saved = body
         ? await this.withCardFile(

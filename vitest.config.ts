@@ -71,6 +71,8 @@ const isolatedUnit = [
   "src/core/userBin.keptLookup.test.ts",
   "src/core/forge/signInStore.test.ts",
   "src/core/standby/wal.test.ts",
+  // Its watch and full-disk mocks must reach StandbyStream, which other files load unmocked.
+  "src/core/standby/letGo.bounded.test.ts",
   // Names the files a read opens on and off the main thread by autospying node:fs
   // and node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/tasks/crewTranscript.readAhead.test.ts",
@@ -148,6 +150,9 @@ const isolatedUnit = [
   "src/main/view/adminSteps.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
+  // Stands in for Windows refusing to move an open file by mocking node:fs, which
+  // a shared worker may already hold through record.ts's other importers.
+  "src/core/homeMove/leaveRecord.bounded.test.ts",
   // Holds a probe's time limit by mocking node:timers, which a shared worker may
   // already hold unmocked through diskVolumes.ts's other importers.
   "src/core/placed/diskVolumes.test.ts",
@@ -181,6 +186,9 @@ const isolatedUnit = [
   "tests/classifier-clock.test.ts",
   "src/core/secrets/journalDeletion.test.ts",
   "src/core/axi/cli.test.ts",
+  // Reads as each system in turn by mocking ../platform, which a shared worker
+  // may already hold through another file's import.
+  "src/core/axi/loadCommands.test.ts",
   "src/core/axi/browserCommands.test.ts",
   "src/core/accounts/claudeAccounts.test.ts",
   // Each reads settings through the Claude SDK's own reader, and importing
@@ -232,7 +240,10 @@ const isolatedUnit = [
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
   "src/core/helper/sessionHostPolicy.test.ts",
+  "src/core/helper/sessionHostMissingFolder.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
+  // It loads the Claude SDK too, through its scripted client.
+  "src/core/helper/sessionHostHelperRules.test.ts",
   "src/core/helper/sessionHostSkippedFiles.test.ts",
   "src/core/helper/sessionHostUnexpectedEnd.test.ts",
   "src/core/helper/sessionHostUpdateSave.test.ts",
@@ -257,8 +268,9 @@ const isolatedUnit = [
   // Both mock the allowance HTTP client (`src/core/quota/http`).
   "src/core/orchestrator/firstmateSpentAttempt.test.ts",
   "src/core/quota/homeQuota.test.ts",
-  // It imports customApiAccountsFixture.ts (see the customApi files below).
+  // Both import customApiAccountsFixture.ts (see the customApi files below).
   "src/core/quota/homeQuota.budget.integration.test.ts",
+  "src/core/quota/budgetHold.bounded.test.ts",
   // It counts card bodies read through a module mock of the card words reader (INF-3909).
   "src/core/tasks/taskTimeline.test.ts",
   "src/core/pi/accountVault.test.ts",
@@ -293,6 +305,7 @@ const isolatedUnit = [
   "src/core/pi/customApiUsageFacts.test.ts",
   "src/core/pi/customApiCompactedThinking.test.ts",
   "src/core/pi/customApiPolicy.test.ts",
+  "src/core/pi/openRouterRefusal.test.ts",
   "src/core/pi/customApiProtocol.test.ts",
   "src/core/pi/customApiTransport.pin.test.ts",
   "src/core/pi/customApiTransport.test.ts",
@@ -322,6 +335,8 @@ const isolatedUnit = [
   // worker may already hold unmocked through app code that imports it.
   "src/main/installedCopy.test.ts",
   "src/main/voice/voiceHelper.test.ts",
+  // Runs the voice helper's entry, which reads its process's arguments and port and replaces fetch.
+  "src/main/voice/voiceHelperEntry.test.ts",
   "src/main/voice/voiceProtocol.test.ts",
   // Its electron mock must reach windows.ts, which a shared worker may already
   // hold unmocked, with no BrowserWindow, through another file's import, such
@@ -424,6 +439,21 @@ const isolatedUnit = [
   "src/core/orchestrator/firstmateRefusedModel.test.ts",
 ];
 
+// Integration files that hold more than a worker's place, about 3,400 MiB, on
+// GitHub's hosted 16 GB Ubuntu runner, so each runs with no other file beside
+// it. The runner was lost three times with both of these beside two other large
+// files. Each figure is the file's most there, run on its own, with the programs
+// it starts (docs/test-cohorts/integration-files-alone.md, with how to measure).
+const integrationAlone = [
+  // Runs the quick check, whose steps start side by side: 8,700 MiB.
+  "tests/checks-mode.test.ts",
+  // Bundles the main process's modules inside its worker: 4,600 MiB.
+  "tests/window-loads-no-core.test.ts",
+];
+for (const file of integrationAlone) {
+  if (!integration.includes(file)) throw new Error(`${file} is not on the integration list`);
+}
+
 // The in-memory cohorts share one group, so one count: a worker per core but
 // one, and no more than the computer's memory holds (scripts/job-cores.ts).
 const inMemory = inMemoryWorkers({ cores: jobCores(), memoryBytes: jobMemory() });
@@ -435,6 +465,17 @@ const withPrograms = integrationWorkers({
   cores: jobCores(process.env, 8),
   memoryBytes: jobMemory(),
 });
+
+// The setup every project of the integration cohort runs with.
+const integrationSetup = [
+  "./tests/helpers/everyLanguage.ts",
+  "./tests/helpers/comingSoonRuns.ts",
+  "./tests/helpers/antigravityMultiAccountRuns.ts",
+  "./tests/helpers/statementCheck.ts",
+  "./tests/helpers/scratchDirCleanup.ts",
+  "./tests/helpers/waitWindow.ts",
+  "./tests/helpers/axiProcessRunSetup.ts",
+];
 
 // What every project runs with. Each project below is merged with it here
 // rather than naming `extends: true`, for which Vitest runs this whole file
@@ -523,6 +564,7 @@ export default defineConfig({
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
+            "./tests/helpers/backgroundOfThisFile.ts",
             "./tests/helpers/waitWindow.ts",
             "./tests/helpers/readRecorder.ts",
           ],
@@ -552,22 +594,29 @@ export default defineConfig({
           // The fence also exempts shared process fixtures; they are helpers,
           // not suites. Keep actual tests in the same single-owned cohort list.
           include: integration.filter(
-            (path) => /\.test\.tsx?$/.test(path) && !PROBE_FILES.includes(path),
+            (path) =>
+              /\.test\.tsx?$/.test(path) &&
+              !PROBE_FILES.includes(path) &&
+              !integrationAlone.includes(path),
           ),
           isolate: true,
-          setupFiles: [
-            "./tests/helpers/everyLanguage.ts",
-            "./tests/helpers/comingSoonRuns.ts",
-            "./tests/helpers/antigravityMultiAccountRuns.ts",
-            "./tests/helpers/statementCheck.ts",
-            "./tests/helpers/scratchDirCleanup.ts",
-            "./tests/helpers/waitWindow.ts",
-            "./tests/helpers/axiProcessRunSetup.ts",
-          ],
+          setupFiles: integrationSetup,
           // After the in-memory cohorts finish, so the suite is not its own
           // load generator. Each file states its own budget; the default stays 5 s.
           maxWorkers: withPrograms,
           sequence: { groupOrder: 1 },
+        },
+      },
+      {
+        test: {
+          name: "integration-alone",
+          include: integrationAlone,
+          isolate: true,
+          setupFiles: integrationSetup,
+          // One worker in a group no other project shares: Vitest finishes one
+          // group before it starts the next, so nothing runs beside a file here.
+          maxWorkers: 1,
+          sequence: { groupOrder: 2 },
         },
       },
       {
@@ -585,7 +634,7 @@ export default defineConfig({
           include: ["tests/browser/**/*.test.{ts,tsx}"],
           // One Chromium page per file, in a group of its own after the
           // probes, so a whole run never loads the host with both at once.
-          sequence: { groupOrder: 3 },
+          sequence: { groupOrder: 4 },
           // The fresh home's answers, read once per run from a real core,
           // and the command process's load clock, on which Playwright counts
           // a user event's limit (tests/helpers/browserCommandClock.ts).
@@ -633,20 +682,12 @@ export default defineConfig({
           name: "probe",
           include: [...PROBE_FILES],
           isolate: true,
-          setupFiles: [
-            "./tests/helpers/everyLanguage.ts",
-            "./tests/helpers/comingSoonRuns.ts",
-            "./tests/helpers/antigravityMultiAccountRuns.ts",
-            "./tests/helpers/statementCheck.ts",
-            "./tests/helpers/scratchDirCleanup.ts",
-            "./tests/helpers/waitWindow.ts",
-            "./tests/helpers/axiProcessRunSetup.ts",
-          ],
+          setupFiles: integrationSetup,
           // Linux probes spawn CPU-heavy programs of their own. A memory-based
           // worker cap still lets these programs compete with the archive CLI
           // and its Vite transforms, even on runners with more than two CPUs.
           maxWorkers: process.platform === "linux" ? 1 : withPrograms,
-          sequence: { groupOrder: 2 },
+          sequence: { groupOrder: 3 },
         },
       },
     ]),

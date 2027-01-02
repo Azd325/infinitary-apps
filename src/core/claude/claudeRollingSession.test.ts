@@ -209,7 +209,7 @@ it("hands a waiting client no prompt once its session closes, and lets the clien
 
 // The same intent wherever the close lands: at each of the first event-loop turns of a start, and
 // as the client itself starts.
-it.each([...Array(13).keys(), "as its client starts"])(
+it.each([...new Array(13).keys(), "as its client starts"])(
   "starts nothing and sends nothing after a close (%s)",
   async (when) => {
     let close: () => void = () => {};

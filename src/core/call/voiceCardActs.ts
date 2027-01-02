@@ -10,7 +10,7 @@ import type { CardDraft, CardDraftChange, CardDraftChanged } from "@shared/cardD
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import { type QuestionForm, questionForms, untouchedAnswers } from "@shared/cardQuestions";
 import { opensSettings, takesTaskBrowser } from "@shared/cardShellClicks";
-import type { Card, CardAction, ShellEffect } from "@shared/cards";
+import { type Card, type CardAction, passesHold, type ShellEffect } from "@shared/cards";
 import { cardVersionOf } from "@shared/cardVersion";
 import type { FrameAnswer } from "@shared/plugins/bridge";
 import { asksSecondRead } from "@shared/reviewAdvice";
@@ -85,7 +85,7 @@ export function heldForClick(action: CardAction): boolean {
   return Boolean(
     action.effect ||
       action.care ||
-      action.passes ||
+      passesHold(action) ||
       asksSecondRead(action) ||
       action.until ||
       action.sendDraft,

@@ -1577,7 +1577,9 @@ describe("a computer that sets up an approver on a home that cannot confirm", ()
     let orders = 0;
     for (let length = 1; length <= 10; length += 1) {
       for (let bits = 0; bits < 2 ** length; bits += 1) {
-        const steps = [...Array(length).keys()].map((i) => ((bits >> i) & 1 ? "push" : "answer"));
+        const steps = [...new Array(length).keys()].map((i) =>
+          (bits >> i) & 1 ? "push" : "answer",
+        );
         const where = steps.join(",");
         orders += 1;
         let version = 0;

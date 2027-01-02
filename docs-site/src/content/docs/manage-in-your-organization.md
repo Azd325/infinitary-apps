@@ -201,12 +201,13 @@ Slack, Google's services and the Notion, Linear and Atlassian picks in Settings 
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` covers all five of Google's services and no other Google address.
-A Google sign-in without Drive reaches only Gmail and Calendar, and its row stays usable while the list allows either of them.
+`https://*mcp.googleapis.com/*` covers all six of Google's services and no other Google address.
+A Google sign-in without Drive and Google Chat reaches only Gmail and Calendar, and its row stays usable while the list allows either of them.
 
 ### MCP servers on this computer
 
@@ -244,6 +245,7 @@ A task on another of the person's computers follows the strictest of that comput
 | `browserRequestHeaders` | Headers the browser adds to every request to the addresses each rule names. |
 | `disableBrowserDownloads` | `true` keeps the browser from saving any file a website offers. |
 | `disableBrowserHttpOverride` | `true` removes **Open over http**, so the browser never opens a public website over plain http. |
+| `disableOwnChrome` | `true` turns off a person’s own Chrome: every page a task opens stays in Infinitary’s own browser, whatever their setting says. |
 
 Write each address as Chrome's `URLBlocklist` policy does, so a list you keep for Chrome can be pasted as it is:
 

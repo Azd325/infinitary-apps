@@ -12,6 +12,18 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 afterEach(() => vi.unstubAllEnvs());
 
+const started = vi.hoisted(() => ({ gits: 0 }));
+vi.mock("./gitProcess", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./gitProcess")>();
+  return {
+    ...real,
+    runGitProcess: (...asked: Parameters<typeof real.runGitProcess>) => {
+      started.gits += 1;
+      return real.runGitProcess(...asked);
+    },
+  };
+});
+
 it("counts only the net edits above the batch version the offered change rebuilt on (INF-8062 finding 3)", async () => {
   const workspace = new WorkspaceService(appPathsFor(scratchDir("infinitary-change-lines-")));
   const repo = await workspace.ensureDefaultRepo();
@@ -122,3 +134,35 @@ it("counts from the same commit at a later time, on a version that carried the c
   expect(first).toMatchObject({ added: 3, deleted: 0 });
   expect(await counted("2026-12-02T09:00:00Z")).toEqual(first);
 });
+
+// INF-24244's approved plan: the count reached the merge card after the person had opened it,
+// since it asked git about each recorded batch version by itself and a project records hundreds.
+it("starts about as many gits for a count among 40 recorded batch versions as for one", async () => {
+  const workspace = new WorkspaceService(appPathsFor(scratchDir("infinitary-change-lines-")));
+  const repo = await workspace.ensureDefaultRepo();
+  const main = await git(repo, ["rev-parse", "HEAD"]);
+  const versions: string[] = [];
+  for (let version = 1; version <= 40; version++)
+    versions.push(
+      await git(repo, ["commit-tree", `${main}^{tree}`, "-p", main, "-m", `batch ${version}`]),
+    );
+  const under = versions[7] as string;
+  await git(repo, ["switch", "-c", "inf/dates-export", under]);
+  writeFileSync(join(repo, "dates.csv"), "month,total\nNovember,47\n");
+  await git(repo, ["add", "--all"]);
+  await git(repo, ["commit", "-m", "feat(export): add month totals"]);
+  const offered = await git(repo, ["rev-parse", "HEAD"]);
+  const count = async (bases: string[]) => {
+    started.gits = 0;
+    const lines = await workspace.changeLines(repo, offered, undefined, undefined, bases);
+    return { lines, gits: started.gits };
+  };
+
+  const one = await count([under]);
+  // Another computer built this one, so its commit is not in this clone.
+  const missing = "9d41c7e2b80f5a6634de1f0b7c25a98e3f6012bd";
+  const many = await count([missing, ...versions]);
+  expect(one.lines).toEqual({ base: under, added: 2, deleted: 0 });
+  expect(many.lines).toEqual(one.lines);
+  expect(many.gits).toBeLessThanOrEqual(one.gits + 2);
+}, 15_000);

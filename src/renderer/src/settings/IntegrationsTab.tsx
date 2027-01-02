@@ -36,12 +36,14 @@ import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shar
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ChipLead } from "../accounts/BrandMark";
 import { choicesForUseOn, UseOnPanel, useUseOnProjects } from "../accounts/UseOnPanel";
+import { sendForAnswer } from "../app/predictedCards";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
 import { useFirstMateName } from "../devices/useFirstMatePlace";
 import { googleUpdateThereWords, isView } from "../devices/viewWords";
 import { AccountRemoval, projectsUsing } from "./AccountRemoval";
+import { messageOf } from "./automationParts";
 import {
   CloudAllowStep,
   CloudNewKey,
@@ -92,6 +94,7 @@ import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from 
 import { McpCommandEditor } from "./McpCommandEditor";
 import { type McpLeftover, mcpLeftover, mcpLeftoverWords } from "./mcpLeftover";
 import { OutsideDataRow } from "./OutsideDataRow";
+import { OwnChromeSection } from "./OwnChromeSection";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -387,12 +390,12 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     setNotice(null);
     signInInBrowser(kind, NOTICE_ACCEPTED);
   };
-  const cancelNotice = () => {
-    setNotice(null);
-    // Keeping a client replaces the control that opened its setup: the Set up
-    // Google chip by the sign-in chip, a row's Set up again by its next step.
+  const focusOpener = (kind: IntegrationKind) => {
+    // Keeping or removing a client replaces the control that opened its setup:
+    // the Set up Google chip and the sign-in chip by each other, a row's Set up
+    // again by its next step.
     const row = view.integrations.find((integration) =>
-      notice === "google" ? integration.id === aimedGoogle().place : integration.kind === notice,
+      kind === "google" ? integration.id === aimedGoogle().place : integration.kind === kind,
     );
     const back = noticeFrom.current?.isConnected
       ? noticeFrom.current
@@ -401,16 +404,25 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
             `[data-integration-row="${CSS.escape(row.id)}"] .fm-forges-action button`,
           ) ??
           document.querySelector<HTMLElement>(`[data-integration-toggle="${CSS.escape(row.id)}"]`))
-        : document.querySelector<HTMLElement>(`[data-forge-chip="${notice}"]`);
+        : document.querySelector<HTMLElement>(`[data-forge-chip="${kind}"]`);
     back?.focus();
   };
-  const openSetup = useCallback(() => {
-    setError(null);
+  const cancelNotice = (kind: IntegrationKind) => {
     setNotice(null);
-    noticeFrom.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setSetup(true);
-  }, [setError]);
+    focusOpener(kind);
+  };
+  // `fromNotice` keeps the control that opened the notice as the one Cancel returns to.
+  const openSetup = useCallback(
+    (fromNotice = false) => {
+      setError(null);
+      setNotice(null);
+      if (!fromNotice)
+        noticeFrom.current =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setSetup(true);
+    },
+    [setError],
+  );
   const beginSignIn = useCallback(
     (kind: IntegrationKind, at?: GoogleAt) => {
       if (kind === "google" && at) aimGoogle(at);
@@ -426,7 +438,17 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   );
   const cancelSetup = () => {
     setSetup(false);
-    noticeFrom.current?.focus();
+    focusOpener("google");
+  };
+  const removeClient = () => {
+    setError(null);
+    return window.infinitary.integrations
+      .forgetClient("google")
+      .then((next) => {
+        take(next);
+        openSetup(true);
+      })
+      .catch((caught: unknown) => setError(messageOf(caught)));
   };
   const setupKept = (next: IntegrationsView) => {
     take(next);
@@ -707,7 +729,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       return;
     }
     void ask(rowAt(row, "other"), async () => {
-      const { id, view: next } = await answer();
+      const { id, view: next } = await sendForAnswer(answer);
       if (id) setOpen(id);
       take(next);
     });
@@ -730,7 +752,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   // The tasks' work comes home before the row goes, which can take long and can be refused.
   const removeCloud = (id: string) => {
     setCloudRemoving(null);
-    void ask(rowAt(id, "remove"), () => window.infinitary.integrations.remove(id).then(take));
+    void ask(rowAt(id, "remove"), () =>
+      sendForAnswer(() => window.infinitary.integrations.remove(id)).then(take),
+    );
   };
 
   const github = forges.signIns.find((row) => row.host === INTEGRATIONS_SIGN_IN_HOST);
@@ -771,6 +795,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       </div>
     </div>
   );
+  const noticeRow = view.integrations.find((row) => row.id === googleAt.place);
+  const clientChangeable =
+    googleClient?.kept === true && (!noticeRow || noticeRow.health === "needs_reauth");
   const noticeWords = notice && INTEGRATION_NOTICES[notice];
   const noticeAside = notice && noticeWords && (
     <IntegrationNoticeAside
@@ -780,7 +807,15 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         ? { there: googleUpdateThereWords(thisMac) }
         : {})}
       onAccept={() => acceptNotice(notice)}
-      onCancel={cancelNotice}
+      onCancel={() => cancelNotice(notice)}
+      {...(notice === "google" && clientChangeable
+        ? {
+            onReplaceClient: () => openSetup(true),
+            ...(googleAt.place === null && (!isView(thisMac) || thisMac.forgetClient === true)
+              ? { onRemoveClient: removeClient }
+              : {}),
+          }
+        : {})}
     />
   );
 
@@ -1019,7 +1054,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
               onAllow={(repoIds) =>
                 void ask(rowAt(integration.id, "allow"), async () => {
                   const request = { ask: "allow" as const, ids: [integration.id], repoIds };
-                  take((await window.infinitary.integrations.cloud(request)).view);
+                  take(
+                    (await sendForAnswer(() => window.infinitary.integrations.cloud(request))).view,
+                  );
                   setCloudAllowing(null);
                 })
               }
@@ -1132,10 +1169,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                 focusWithRing(editing.trigger);
               }}
               onSave={async (runs, expected) => {
-                const next = await window.infinitary.integrations.configure(integration.id, {
-                  runs,
-                  expected,
-                });
+                const next = await sendForAnswer(() =>
+                  window.infinitary.integrations.configure(integration.id, { runs, expected }),
+                );
                 if (!next.refreshPending) take(next);
                 setError(next.refreshPending ? m.integrationsMcpEditRefreshPending() : null);
               }}
@@ -1650,6 +1686,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       />
       {/* What task browsers may reach beyond public websites (docs/task-browser.md). */}
       <PrivateSitesSection />
+      <OwnChromeSection />
       {(kept.length > 0 || inbox) && (
         // A section is 32 above, and the tab's column already spaces each child by 12.
         <div data-integrations-data="" style={{ marginTop: `calc(${SECTION_GAP} - ${ROW_GAP})` }}>
@@ -1663,7 +1700,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
           )}
           {inbox && (
             <InboxDeleteRow
-              onDelete={() => window.infinitary.integrations.remove(inbox.id).then(take)}
+              onDelete={() =>
+                sendForAnswer(() => window.infinitary.integrations.remove(inbox.id)).then(take)
+              }
             />
           )}
         </div>

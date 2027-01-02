@@ -21,8 +21,9 @@ Cuando tu primer oficial vive en una Mac, la línea debajo de la lista dice all�
 En una computadora que lo controla, la línea nombra esa Mac en su lugar, como «Se guardan en Mac mini, donde vive tu primer oficial. Tu tripulación los usa pero nunca los ve».
 En Linux y Windows, dice que tu tripulación solo los usa con tu aprobación, pero que cualquier programa que ejecutes puede alcanzarlos mientras el almacén de secretos de tu sistema esté desbloqueado.
 
-En Linux sin pantalla o después de arrancar con el llavero bloqueado, Infinitary usa el TPM del ordenador si está disponible una vez que desbloqueas el llavero.
-Si el ordenador usa el TPM sin un almacén de secretos, no guarda una copia en el llavero.
+En Linux sin pantalla o después de arrancar con el llavero bloqueado, Infinitary usa el TPM del ordenador si está disponible.
+Si el llavero está bloqueado, desbloquéalo antes una vez.
+Si el ordenador usa el TPM sin un almacén de secretos o sin un llavero, no guarda una copia en el llavero.
 El TPM abre Secretos al arrancar.
 Desde entonces, los programas que se ejecutan con tu cuenta pueden leerlos.
 Cifra el disco para protegerlos si alguien se lleva el ordenador.
@@ -318,6 +319,7 @@ Para el primer dispositivo, usa cualquier computadora que controle a tu primer o
 Si Secretos sigue bloqueado cuando tu primer oficial se inicia en Linux, aparece una tarjeta en cada ventana.
 Hasta que lo desbloquees, la tripulación no puede usar los secretos guardados, los inicios de sesión de Integraciones ni las claves de Google y MCP.
 Con GNOME Keyring, escribe la contraseña del llavero en la tarjeta, incluso desde otra computadora.
+En un teléfono o una tableta, pulsa **Desbloquear** en el aviso debajo del cuadro de mensaje y escribe ahí la contraseña.
 Con KWallet o KeePassXC, desbloquea el almacén en la propia computadora con Linux.
 La tarjeta desaparece de todas las ventanas en cuanto se abre Secretos.
 
@@ -341,8 +343,11 @@ Una tarjeta que te pide añadir un secreto muestra el mismo paso en lugar de **G
 
 Si tu primer oficial vive en una computadora Linux sin pantalla, el aviso del propio almacén de secretos no tiene dónde mostrarse.
 Si ese almacén es GNOME Keyring, abre **Configuración** y luego **Secretos** en la computadora desde la que controlas a tu primer oficial: **Configurar llavero** pide dos veces una contraseña de llavero nueva, y **Desbloquear** pide la contraseña del llavero.
+En un teléfono o una tableta, abre **Configuración** y luego **Aprobaciones de Secretos**: pide la misma contraseña, o muestra la línea que debes ejecutar en esa computadora si no tiene un almacén de secretos.
+Antes de que la contraseña salga de tu teléfono o tableta, el dispositivo confirma que eres tú.
 La contraseña va una sola vez a la computadora sin pantalla y no se guarda en ningún sitio.
 Con otro almacén de secretos, Secretos dice que solo la propia pantalla de esa computadora lo abre.
+Si esa computadora tiene un TPM que funciona y aún no tiene llavero, Infinitary usa el TPM y no hay ningún llavero que configurar.
 
 Si Infinitary ya no puede leer lo que guardó, Secretos muestra **Se necesita recuperación** y no permite ningún uso.
 **Opciones de recuperación** abre **Copia de seguridad y restauración**, para restaurar desde una copia de seguridad.

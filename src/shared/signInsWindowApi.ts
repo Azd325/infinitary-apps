@@ -294,6 +294,8 @@ export type SignInsApi = {
       file: string,
       target?: IntegrationSignInTarget,
     ) => Promise<IntegrationsView>;
+    /** Forget the client kept for the next account, which has not signed in yet. */
+    forgetClient: (kind: IntegrationKind) => Promise<IntegrationsView>;
     onChange: (listener: (view: IntegrationsView) => void) => () => void;
   };
 };

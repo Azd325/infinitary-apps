@@ -105,6 +105,7 @@
     "other": "Tác vụ này chưa từng hỏi điều này. Hôm nay bạn đã cho phép {count} tác vụ khác, nhưng chỉ riêng các tác vụ đó."
   },
   "allowWhyOnce": "Lần cho phép gần nhất của bạn cho tác vụ này là “Chỉ lần này”.",
+  "allowWhyOnlyAnswers": "Tác vụ này hỏi bạn chỉ vì ban đầu nó không được phép thay đổi bất cứ điều gì.",
   "allowWhyOtherComputer": "Lần cho phép của bạn cho tác vụ này áp dụng cho máy tính khác.",
   "allowWhyOtherPlace": "Lần cho phép của bạn cho tác vụ này áp dụng cho nơi khác.",
   "allowWhyOtherRequest": "Lần cho phép của bạn cho tác vụ này không áp dụng cho yêu cầu này.",

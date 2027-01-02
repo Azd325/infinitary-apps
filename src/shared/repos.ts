@@ -689,14 +689,12 @@ export const cloudRunsOnlyHere = (): string => m.settingsRunsOnCloudHere(cloudRu
 
 /**
  * Why a project's tasks can run only on this Mac, or null when its Runs on
- * may name another computer: the personal workspace builds in place here,
- * and a cloud sandbox is reached from here alone, where its account's key is kept.
+ * may name another place: the personal workspace builds in place here.
  * A project with no origin runs elsewhere too, its history sent there from
  * this Mac (docs/helper.md, "Its working copies").
  */
-export function runsHereOnly(repo: Pick<RepoView, "kind" | "runsIn">): string | null {
+export function runsHereOnly(repo: Pick<RepoView, "kind">): string | null {
   if (repo.kind === "personal") return `The personal workspace stays on ${HERE.this}.`;
-  if (repo.runsIn === CLOUD) return cloudRunsOnlyHere();
   return null;
 }
 
@@ -710,7 +708,7 @@ export const RUNS_ON_THIS_MAC = "this-mac";
  * The feed line when a project's Runs on changes (design skill
  * `components/devices/RunsOn`). `where` places the computer after a verb,
  * as `signInPlace` does ("on Mac mini", "as Builder"), as words or as the
- * fact `SignInPlace.said` holds; null is this Mac. `fromHere` says the
+ * fact `SignInPlace.said` holds, `CLOUD` is a cloud sandbox, and null is this Mac. `fromHere` says the
  * project ran on this Mac before.
  */
 export function runsOnLine(
@@ -734,6 +732,7 @@ export function runsOnSaid(
   automatic = false,
 ): Said {
   if (automatic) return said("feedRunsOnAutomatic", { name });
+  if (where === CLOUD) return said("feedRunsOnCloud", { name });
   if (where === null)
     return said("feedRunsOnHere", { name, computer: PLACE_SAID.this, here: PLACE_SAID.here });
   return fromHere

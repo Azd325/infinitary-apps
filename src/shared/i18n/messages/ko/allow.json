@@ -105,6 +105,7 @@
     "other": "이 작업이 이것을 요청한 적이 없어요. 오늘 다른 작업 {count}개에 한 허용은 각각 그 작업에만 적용됐어요."
   },
   "allowWhyOnce": "이 작업에 대한 마지막 허용은 “이번만”이었어요.",
+  "allowWhyOnlyAnswers": "물어보는 이유는 이 작업에 원래 변경이 허용되지 않았기 때문이에요. 다른 이유는 없어요.",
   "allowWhyOtherComputer": "이 작업에 대한 허용은 다른 컴퓨터에 적용됐어요.",
   "allowWhyOtherPlace": "이 작업에 대한 허용은 다른 위치에 적용됐어요.",
   "allowWhyOtherRequest": "이 작업에 대한 허용은 이 요청에 적용되지 않았어요.",

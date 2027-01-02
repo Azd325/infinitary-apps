@@ -305,6 +305,9 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   };
 }
 
+/** The least time between two reads of one key's limit that nobody asked for. */
+const SPENDING_LIMIT_ASK_MS = 60_000;
+
 /**
  * The allowance side of `createOwnAccounts`, over a store already built;
  * a test that keeps its own vault builds it with this alone.
@@ -328,6 +331,32 @@ export function ownAllowance(
   let readerStarted = 0;
   // What a reading with more left than a held refusal ends (`SensorOptions.refusalEnded`).
   let refusalEnded: ((accountId: string) => void) | undefined;
+  const limitsAsked = new Map<string, number>();
+  /**
+   * Asks each key held on a limit set at OpenRouter whether money is left,
+   * which ends a hold whose limit was raised there. OpenRouter limits how
+   * often one address may ask, so only the person's own ask skips the wait.
+   */
+  const spendingLimits = async (asked: boolean): Promise<void> => {
+    await Promise.all(
+      vault.list().map(async ({ id, enabled }) => {
+        if (!enabled || !vault.cutOff(id)?.spendingLimit) return;
+        const last = limitsAsked.get(id);
+        if (!asked && last !== undefined && now() - last < SPENDING_LIMIT_ASK_MS) return;
+        limitsAsked.set(id, now());
+        const answer = await vault.spendingLimits.key(id).catch(() => undefined);
+        // A refused key shows no limit at all: its next turn meets the 401, which asks for the sign-in.
+        if (answer === undefined || answer === "unread") return;
+        if (answer === "rejected" || !answer.spent) vault.spendingLimits.end(id);
+        else
+          vault.noteCutOff(id, {
+            class: "no_headroom",
+            spendingLimit: true,
+            ...(answer.resetsAt !== undefined ? { resetsAt: answer.resetsAt } : {}),
+          });
+      }),
+    );
+  };
   const sensed = (
     accountId: string,
     windows: QuotaWindowView[],
@@ -627,6 +656,7 @@ export function ownAllowance(
     },
     reading: (refresh) => async (reason) => {
       try {
+        await spendingLimits(reason === "demand" || reason === "account-changed");
         return await refresh(reason);
       } finally {
         void served.retryDeferred();

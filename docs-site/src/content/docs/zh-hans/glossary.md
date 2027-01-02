@@ -41,6 +41,7 @@ description: Infinitary 中带有特定含义的词，每个词用一两句话�
 ### 这批改动（Batch） {#batch}
 
 对于改动以 **批量拉取请求** 方式提交的项目，指把你已批准的改动合在一起的一个拉取请求，每个改动一个提交，并在检查通过后合并。
+在 GitHub 上，它还会带上船员审查过并经你批准的开放拉取请求，它们自己的提交保持不变。
 等待所属这批改动的改动会在“任务”中显示“批量”。
 请参阅[项目](/zh-hans/projects/#how-changes-reach-your-project)。
 
@@ -73,7 +74,7 @@ description: Infinitary 中带有特定含义的词，每个词用一两句话�
 ### 运行工作的电脑（Computer that runs work） {#computer-that-runs-work}
 
 你添加的另一台电脑，它负责做你的项目的工作，那里不需要打开任何窗口，并使用它自己的订阅。
-设置 → **项目** 中的“**运行于**”为每个项目选择电脑。
+设置 → **项目** 中的“**运行于**”为每个项目选择电脑或云沙盒。
 请参阅[你的其他电脑](/zh-hans/your-other-computers/#a-computer-that-runs-work)。
 
 ### 大副所在的电脑（Computer where your first mate lives） {#computer-where-your-first-mate-lives}

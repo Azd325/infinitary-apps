@@ -4,7 +4,7 @@ import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PresentationDestination } from "@shared/presentationDestination";
-import type { PullReviewer } from "@shared/pullReview";
+import { type PullReviewer, reviewHolds } from "@shared/pullReview";
 import type { ForgeApi } from "../../api";
 import type { ForgeComment, ForgePullComment } from "../../forge";
 import {
@@ -52,6 +52,7 @@ import { BitbucketProjects } from "./projects";
 import {
   bitbucketDraftAsks,
   type CloudParticipantJson,
+  cloudApprovals,
   cloudReview,
   cloudReviewers,
 } from "./reviews";
@@ -209,6 +210,7 @@ export class BitbucketForge implements Forge {
       call: (method, path, body) => this.client.call(method, path, body),
       releaseUpload: (raw) => bitbucketReleaseUpload(raw, project),
       upload: (route, file) => this.client.upload(route.path, file),
+      repositoryById: (id) => this.repositoryById(id),
     };
   }
 
@@ -267,6 +269,19 @@ export class BitbucketForge implements Forge {
     if (typeof name !== "string" || !name)
       throw new ForgeError("not-found", `${this.place} named no main branch`);
     return name;
+  }
+
+  /** `id` is a path's own two parts for the repository, still encoded (`parseBitbucketApiRequest`). */
+  private async repositoryById(id: string) {
+    const repository = await this.read<{
+      full_name?: string;
+      mainbranch?: { name?: string } | null;
+    } | null>(`/repositories/${id}?fields=full_name,mainbranch.name`);
+    const [owner, name] = repository?.full_name?.split("/") ?? [];
+    const defaultBranch = repository?.mainbranch?.name;
+    if (!owner || !name || !defaultBranch)
+      throw new ForgeError("not-found", `${this.place} named no repository or no main branch`);
+    return { owner, name, defaultBranch };
   }
 
   async openChange(input: {
@@ -818,19 +833,26 @@ export class BitbucketForge implements Forge {
       ? await this.fullCommit(request.merge_commit?.hash).catch(() => undefined)
       : undefined;
     const headRepo = request.source?.repository?.full_name;
-    const held = open ? await this.readiness(request) : undefined;
+    const held = open ? await this.readiness(request, options?.approvals) : undefined;
     const readiness = held?.readiness ?? "computing";
     // Only a pull request its merge checks block may be held by a review.
+    const asks =
+      readiness === "draft"
+        ? await bitbucketDraftAsks(
+            cloudReviewers(request.participants),
+            request.author?.nickname ?? request.author?.username,
+            () => this.defaultReviewers(),
+          )
+        : undefined;
+    const holds = cloudReview(request.participants, held?.blocking ?? []);
     const review =
       readiness === "blocked"
-        ? cloudReview(request.participants, held?.blocking ?? [])
-        : readiness === "draft"
-          ? await bitbucketDraftAsks(
-              cloudReviewers(request.participants),
-              request.author?.nickname ?? request.author?.username,
-              () => this.defaultReviewers(),
-            )
-          : undefined;
+        ? holds
+        : // Only the approvals reading knows what will hold a draft once it is ready.
+          asks && options?.approvals && reviewHolds(holds)
+          ? { ...holds, ...asks, state: holds.state }
+          : asks;
+    const approvals = open && options?.approvals ? cloudApprovals(request.participants) : undefined;
     return {
       number: request.id,
       ...(request.links?.html?.href ? { url: request.links.html.href } : {}),
@@ -852,6 +874,7 @@ export class BitbucketForge implements Forge {
       ),
       readiness,
       ...(review ? { review } : {}),
+      ...(approvals ? { approvals } : {}),
       mergeable: null,
       mergeableState: readiness,
       mergeNamesNoVersion: true,
@@ -977,19 +1000,29 @@ export class BitbucketForge implements Forge {
    */
   private async readiness(
     request: PullRequestJson,
+    /** Read a draft's blocking checks too, which say whether an approval will hold it once ready. */
+    draftHolds = false,
   ): Promise<{ readiness: ForgeReadiness; blocking?: string[] }> {
-    if (request.draft === true) return { readiness: "draft" };
+    const draft = request.draft === true;
+    if (draft && !draftHolds) return { readiness: "draft" };
     let checks: MergeabilityJson[];
     try {
       const read = await this.read<{ values?: MergeabilityJson[] } | null>(
         `${this.pullRequestPath(request.id)}/mergeability/checks`,
       );
-      if (!Array.isArray(read?.values)) return { readiness: "computing" };
+      if (!Array.isArray(read?.values)) return { readiness: draft ? "draft" : "computing" };
       checks = read.values;
     } catch (caught) {
       if (caught instanceof ForgeError && caught.failure === "sign-in") throw caught;
-      return { readiness: "computing" };
+      return { readiness: draft ? "draft" : "computing" };
     }
+    const kinds = (held: MergeabilityJson[]) =>
+      held.flatMap((check) => (check.check?.kind ? [check.check.kind] : []));
+    if (draft)
+      return {
+        readiness: "draft",
+        blocking: kinds(checks.filter((check) => check.blocking === true)),
+      };
     const git = checks.find((check) => check.type === "git_mergeability_check");
     if (git?.reason === "conflicts") return { readiness: "conflict" };
     const blocking = checks.filter((check) => check.blocking === true);
@@ -1003,7 +1036,7 @@ export class BitbucketForge implements Forge {
     if (blocking.length > 0)
       return {
         readiness: "blocked",
-        blocking: blocking.flatMap((check) => (check.check?.kind ? [check.check.kind] : [])),
+        blocking: kinds(blocking),
       };
     if (git?.status !== "PASSED") return { readiness: "computing" };
     if (checks.some((check) => check.status === "PENDING" || check.status === "UNKNOWN"))

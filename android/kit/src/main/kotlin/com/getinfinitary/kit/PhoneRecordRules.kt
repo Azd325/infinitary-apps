@@ -355,6 +355,8 @@ object PhoneRecord {
             danger = true
         } else if (parent != null) {
             title = parent.first; guidance = parent.second
+        } else if (live && task.savedAsk != null) {
+            title = task.savedAsk.line
         } else if (task.queueWait != null && task.startNotice == null) {
             // A failed start's wait line repeats the bar's Could not start notice, which says it once.
             title = task.queueWait.line
@@ -487,6 +489,12 @@ object PhoneRecord {
             }
         }
     }
+
+    /**
+     * The task the record's Builds on row names (`recordBuildsOn` in src/shared/recordBuildsOn.ts), or null when its
+     * basis is also its parent, is no longer found, or comes from a computer on an older app.
+     */
+    fun buildsOn(task: PhoneTask): PhoneTask.Basis.Named? = task.basis?.task?.takeIf { it.id != task.parentId }
 
     /**
      * The line under why a filing was filed, waiting or started (`filingVerdictOf` in src/renderer/src/cards/RecordHead.tsx):

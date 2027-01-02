@@ -9,6 +9,16 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A command in a crewmate's shell answers within its minute (docs/computer-use.md).
+  "src/shared/computerUse.ts": {
+    COMPUTER_WAIT_MAX_SECONDS: physical("a longer wait is refused in words naming 30 seconds; the crewmate waits again"),
+  },
+  // A quit or a switch to another first mate waits for each window to send the choice it still holds for Undo.
+  "src/main/leavingWindows.ts": {
+    LEAVING_LIMIT_MS: physical(
+      "a window that no longer answers would hold the quit or the switch; past two seconds the app goes on with it, and the card is still open on its first mate",
+    ),
+  },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
   "src/shared/listings.ts": {
     LISTED_WORDS_MAX: physical(
@@ -23,6 +33,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     BATCH_BRANCH_NAME_MAX: outside(
       "the field takes no more, since GitHub refuses a longer ref; the person or the first mate gives a shorter name",
     ),
+  },
+  // The captain's approved plan for new versions asks for one or two sentences for people.
+  "src/shared/versionNotes.ts": {
+    VERSION_NOTE_MAX: {
+      rests: "consent",
+      way: "a longer note is refused and the crewmate says it in one or two sentences; one an author wrote by hand is cut, and their repository holds the whole",
+    },
   },
   // A shared panel's pictures, drawn from made-up answers (docs/listing-share.md, "A panel's pictures").
   "src/shared/panelPreview.ts": {
@@ -248,6 +265,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     ALLOWANCE_READER_COMMAND_MAX: physical(
       "Settings' field takes no more and the order refuses it; a longer command goes in a script the command names",
+    ),
+  },
+  "src/shared/ownChrome/setting.ts": {
+    PROFILE_NAME_MAX: physical("bounds one row of the box; its field takes no more characters than that"),
+    ASKS_FIRST_MAX: physical(
+      "bounds one computer's saved record and its request; Settings refuses one more in words naming the number",
     ),
   },
   "src/shared/plugins/panelOffers.ts": {
@@ -605,6 +628,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/placement.ts": {
     RESOLVED_TOOL_LIMIT: record("none needed: no resolved set can exceed it"),
+    SANDBOX_LACKS_MAX: record(
+      "the refusal says so, and the crewmate names what is missing in fewer words and puts the rest in its report",
+    ),
     FLOOR_REJECTIONS: record("the start is held until that level's reset, then placed again"),
   },
   "src/shared/protocolVersion.ts": {
@@ -748,6 +774,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/usageReadArgs.ts": {
     USAGE_TASKS_MAX: physical("none yet: Show more stops at 5,000; older tasks are not listed"),
+  },
+  "src/shared/secrets.ts": {
+    // The same bound as a window's password field (`src/shared/remoteLogin.ts`).
+    KEYRING_PASSWORD_MAX: physical(
+      "none needed: no one types a longer one; the request's schema refuses it, as it does a window's",
+    ),
   },
   "src/shared/sessionOrders.ts": {
     // The count of pictures a computer that runs work takes in one prompt or steer, by its schema.

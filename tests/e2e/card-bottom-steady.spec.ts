@@ -8,7 +8,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn } from "./frames";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { MOCK_RISK } from "./mockProvider";
+import { MOCK_RISK } from "./mockCardFields";
 import { showCard } from "./stack";
 
 /**

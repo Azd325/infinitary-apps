@@ -4,7 +4,7 @@
  * halts a public build that must stop, and leaves a record the crew's rule hears.
  *
  *   node scripts/android-soak-check.ts look     one look, as android-soak.yml runs it
- *   node scripts/android-soak-check.ts print <build> <folder> <Diagnostics website id>
+ *   node scripts/android-soak-check.ts print <build> <folder>
  *                                               writes the numbers behind a build's verdict to <folder>, since a run that
  *                                               holds secrets returns no output; changes and records nothing
  *
@@ -13,21 +13,29 @@
  */
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { ANDROID_PACKAGE, playCaller, playToken } from "./android-release.ts";
-import { APPROVED, githubRecords, listedStates, onTheWay, type PlayView, publishedOn, REJECTED, readPlay, stageOn } from "./android-release-steps.ts";
-import { advance, type Fault, HOUR, judge, type Look, type PlayStage, type Readings, readsNow, type Wake, WAKES, type Watch } from "./android-soak.ts";
+import { ANDROID_PACKAGE, type PlayCall, playCaller, playToken } from "./android-release.ts";
+import { ANDROID_UPLOAD_TITLE, APPROVED, githubRecords, listedStates, onTheWay, type PlayView, publishedOn, REJECTED, readPlay, stageOn } from "./android-release-steps.ts";
+import { advance, affected, type Fault, HOUR, judge, type Look, type PlayStage, type Readings, readsNow, type Wake, WAKES, type Watch } from "./android-soak.ts";
+import { phoneRuns } from "./phone-order.ts";
 
 type Environment = Record<string, string | undefined>;
 type World = { request?: typeof fetch; now?: number; log?: (line: string) => void };
 
 const REPORTING = `https://playdeveloperreporting.googleapis.com/v1beta1/apps/${ANDROID_PACKAGE}`;
-const DIAGNOSTICS = "https://diagnostics.getinfinitary.com/api";
+/** Diagnostics' counts-only reader: totals for one version name, and no sign-in. */
+const COUNTS = "https://diagnostics.getinfinitary.com/_counts/android-soak";
+/**
+ * The window the reader is asked about. It refuses one that started more than seven days before its own clock reads the
+ * question, so the hour to spare covers the time since this look began and the difference between the two clocks.
+ */
+const COUNTED = (7 * 24 - 1) * HOUR;
 
 /** Where the records live: GitHub deployments of an environment that deploys nothing. */
 const RECORDS = "android-soak";
 /** The records' names. The crew's two rules each listen to one (docs/android/soak-check.md, "The rules"). */
-export const TASKS = { wake: "android-soak-wake", quiet: "android-soak-look", start: "android-build-start", skip: "android-build-skip" } as const;
+export const TASKS = { wake: "android-soak-wake", quiet: "android-soak-look", owed: "android-build-owed", covered: "android-build-covered" } as const;
 
 async function answer<T>(request: typeof fetch, what: string, url: string, init: RequestInit): Promise<T> {
   const response = await request(url, { ...init, signal: AbortSignal.timeout(30_000) });
@@ -61,12 +69,14 @@ type Asked = { build: string; since: number; now: number };
 /** How far back a crash of the public build counts as one it already had. */
 const HISTORY_HOURS = 60 * 24;
 
-/** Crashes and freezes Google lists for one build that the public build it goes out over did not have. */
+/** Google's names for what this check calls a crash or a freeze. */
+const KINDS: Record<string, Fault["kind"]> = { CRASH: "crash", APPLICATION_NOT_RESPONDING: "freeze", ANR: "freeze" };
+
+/** Crashes and freezes Google lists for one build, each with whether the public build it goes out over had it before. */
 export async function readFaults(token: string, { build, since, now, over }: Asked & { over: string | null }, request: typeof fetch = fetch): Promise<Readings["play"]> {
   const read = <T>(path: string) => answer<T>(request, "Google's reporting service", `${REPORTING}${path}`, json(token));
   const end = freshest(await read<Freshness>("/errorCountMetricSet"));
   if (!end) throw new Error("Google does not say how recent its crash list is.");
-  const kinds: Record<string, Fault["kind"]> = { CRASH: "crash", APPLICATION_NOT_RESPONDING: "freeze", ANR: "freeze" };
   const faultsOf = async (code: string, from: number): Promise<Fault[]> => {
     const query = new URLSearchParams({ filter: `versionCode = ${code}`, pageSize: "100" });
     // Google takes whole hours only.
@@ -81,7 +91,7 @@ export async function readFaults(token: string, { build, since, now, over }: Ask
     do {
       const listed = await read<{ errorIssues?: { name?: string; type?: string; distinctUsers?: string }[]; nextPageToken?: string } | null>(`/errorIssues:search?${query}${page && `&pageToken=${encodeURIComponent(page)}`}`);
       for (const { name = "", type = "", distinctUsers } of listed?.errorIssues ?? []) {
-        const kind = kinds[type];
+        const kind = KINDS[type];
         // Google's estimate can say 0 for an issue it lists.
         if (kind) faults.push({ id: name.split("/").at(-1)!, kind, people: Math.max(1, Number(distinctUsers ?? 1)) });
       }
@@ -93,87 +103,104 @@ export async function readFaults(token: string, { build, since, now, over }: Ask
   // that build. What the public build already had takes a search of its own.
   const [mine, before] = await Promise.all([faultsOf(build, since), over === null ? [] : faultsOf(over, now - HISTORY_HOURS * HOUR)]);
   const had = new Set(before.map(({ id }) => id));
-  return { at: Math.min(now, moment(end)), value: mine.filter(({ id }) => !had.has(id)) };
+  return { at: Math.min(now, moment(end)), value: mine.map((fault) => (had.has(fault.id) ? { ...fault, before: true } : fault)) };
+}
+
+type Row = { startTime?: GoogleTime; dimensions?: { dimension?: string; stringValue?: string; int64Value?: string }[]; metrics?: { decimalValue?: { value?: string } }[] };
+
+/** One of Google's daily numbers for the build, a row for each day it closed since `since` and how far those days reach. */
+async function readDays(token: string, [set, metric, ...dimensions]: [string, string, ...string[]], { build, since }: Asked, request: typeof fetch): Promise<{ at: number; rows: Row[] }> {
+  const what = "Google's reporting service";
+  const end = freshest(await answer<Freshness>(request, what, `${REPORTING}/${set}`, json(token)), "DAILY");
+  if (!end) throw new Error("Google does not say how recent its daily numbers are.");
+  const at = moment(end);
+  if (at <= since) return { at, rows: [] };
+  const zone = { timeZone: { id: "America/Los_Angeles" } };
+  const day = ({ year, month, day }: GoogleTime) => ({ year, month, day, ...zone });
+  const first = new Date(since - 8 * HOUR);
+  const { rows = [] } = await answer<{ rows?: Row[] }>(request, what, `${REPORTING}/${set}:query`, json(token, {
+    timelineSpec: { aggregationPeriod: "DAILY", startTime: day({ year: first.getUTCFullYear(), month: first.getUTCMonth() + 1, day: first.getUTCDate() }), endTime: day(end) },
+    dimensions: ["versionCode", ...dimensions],
+    metrics: [metric],
+    filter: `versionCode = ${build}`,
+    pageSize: 100,
+  }));
+  return { at, rows: rows.filter(({ dimensions }) => dimensions?.some(({ stringValue, int64Value }) => (stringValue ?? int64Value) === build)) };
 }
 
 /** The newest daily share of the build's people with a crash and with a freeze, null while Google shows none. */
-export async function readRates(token: string, { build, since, now }: Asked, request: typeof fetch = fetch): Promise<Readings["rates"]> {
-  type Row = { startTime?: GoogleTime; dimensions?: { dimension?: string; stringValue?: string; int64Value?: string }[]; metrics?: { decimalValue?: { value?: string } }[] };
+export async function readRates(token: string, asked: Asked, request: typeof fetch = fetch): Promise<Readings["rates"]> {
   const one = async (set: string, metric: string) => {
-    const what = "Google's reporting service";
-    const end = freshest(await answer<Freshness>(request, what, `${REPORTING}/${set}`, json(token)), "DAILY");
-    if (!end) throw new Error("Google does not say how recent its rates are.");
-    const at = moment(end);
-    if (at <= since) return { at, value: null };
-    const zone = { timeZone: { id: "America/Los_Angeles" } };
-    const day = ({ year, month, day }: GoogleTime) => ({ year, month, day, ...zone });
-    const first = new Date(since - 8 * HOUR);
-    const { rows = [] } = await answer<{ rows?: Row[] }>(request, what, `${REPORTING}/${set}:query`, json(token, {
-      timelineSpec: { aggregationPeriod: "DAILY", startTime: day({ year: first.getUTCFullYear(), month: first.getUTCMonth() + 1, day: first.getUTCDate() }), endTime: day(end) },
-      dimensions: ["versionCode"],
-      metrics: [metric],
-      filter: `versionCode = ${build}`,
-      pageSize: 100,
-    }));
-    const newest = rows
-      .filter(({ dimensions }) => dimensions?.some(({ stringValue, int64Value }) => (stringValue ?? int64Value) === build))
-      .sort((a, b) => moment(b.startTime ?? {}) - moment(a.startTime ?? {}))[0];
+    const { at, rows } = await readDays(token, [set, metric], asked, request);
+    const newest = rows.sort((a, b) => moment(b.startTime ?? {}) - moment(a.startTime ?? {}))[0];
     const value = newest?.metrics?.[0]?.decimalValue?.value;
     return { at, value: value === undefined ? null : Number(value) };
   };
   const [crash, freeze] = await Promise.all([one("crashRateMetricSet", "userPerceivedCrashRate"), one("anrRateMetricSet", "userPerceivedAnrRate")]);
-  return { at: Math.min(now, crash.at, freeze.at), value: { crash: crash.value, freeze: freeze.value } };
+  return { at: Math.min(asked.now, crash.at, freeze.at), value: { crash: crash.value, freeze: freeze.value } };
+}
+
+/** The most people Google counted on one day with a crash of the build, and with a freeze. Its days cannot be added up: a person can be in two. */
+export async function readPeople(token: string, asked: Asked, request: typeof fetch = fetch): Promise<Readings["people"]> {
+  const { at, rows } = await readDays(token, ["errorCountMetricSet", "distinctUsers", "reportType"], asked, request);
+  const value = { crash: 0, freeze: 0 };
+  for (const { dimensions, metrics } of rows) {
+    const kind = KINDS[dimensions?.find(({ dimension }) => dimension === "reportType")?.stringValue ?? ""];
+    if (kind) value[kind] = Math.max(value[kind], Number(metrics?.[0]?.decimalValue?.value ?? 0));
+  }
+  return { at: Math.min(asked.now, at), value };
 }
 
 // ---- Diagnostics ----
 
-/** An event a phone sends only once someone has joined a computer, sent a message or answered a card. */
-const USED = ["ios_ftue_joined", "ios_ftue_first_message", "ios_message_sent", "ios_card_answered"];
+/** The tracks a build of this app can be on. */
+const TRACKS = ["internal", "alpha", "production"];
 
-/** How many phones used the version, by API level, and how many started after a crash or a freeze of it. */
-export async function readPhones({ user, password, website }: { user: string; password: string; website: string }, { version, since, now }: { version: string; since: number; now: number }, request: typeof fetch = fetch): Promise<Readings["phones"]> {
-  const what = "Diagnostics";
-  const { token } = await answer<{ token: string }>(request, what, `${DIAGNOSTICS}/auth/login`, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ username: user, password }),
-  });
-  type Match = { property: string; operator: "eq" | "c"; value: string };
-  // A funnel is Diagnostics' one report that counts people by several facts of one event. It needs two steps, so the
-  // second is one nobody takes, and the first step's people are the answer.
-  const phones = async (events: readonly string[], ...matches: Match[]) => {
-    const steps = await answer<{ visitors?: number }[]>(request, what, `${DIAGNOSTICS}/reports/funnel`, json(token, {
-      websiteId: website,
-      type: "funnel",
-      filters: { hostname: "ios", event: events.join(",") },
-      parameters: {
-        startDate: new Date(since).toISOString(),
-        endDate: new Date(now).toISOString(),
-        window: 60,
-        steps: [
-          { type: "event", value: "ios_*", filters: [{ property: "version", operator: "eq", value: version }, { property: "device", operator: "c", value: "android_" }, ...matches] },
-          { type: "path", value: "/no-such-page" },
-        ],
-      },
-    }));
-    const count = steps?.[0]?.visitors;
-    if (typeof count !== "number") throw new Error("Diagnostics gave no count.");
-    return count;
+/**
+ * Diagnostics knows a phone's version name and not its build, so a version's counts are a build's only while Google Play
+ * names that build alone for it. Reading a track's releases opens no edit, so a `print` drops none a release job has open.
+ */
+export async function soleBuild(call: PlayCall, version: string, build: string): Promise<void> {
+  const codes = new Set<string>();
+  for (const track of TRACKS) {
+    // Play answers a track with no release without a body.
+    const listed = (await call("GET", `/tracks/${track}/releases`)) as { releases?: { releaseName?: string; activeArtifacts?: { versionCode?: number }[] }[] } | null;
+    for (const { releaseName, activeArtifacts = [] } of listed?.releases ?? []) {
+      const released = activeArtifacts.map(({ versionCode }) => String(versionCode));
+      if (released.some((code) => versionNamed(releaseName, code) === version)) for (const code of released) codes.add(code);
+    }
+  }
+  if (codes.size !== 1 || !codes.has(build)) throw new Error(`Google Play does not name build ${build} alone for version ${version}.`);
+}
+
+const isCount = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
+
+/** How many phones used the version and how many of them told their Android version and last run, with what they told. */
+export async function readPhones(token: string, { version, since, now }: { version: string; since: number; now: number }, request: typeof fetch = fetch): Promise<Readings["phones"]> {
+  const query = new URLSearchParams({ version, start: String(Math.max(since, now - COUNTED)), end: String(now) });
+  const ask = async () => {
+    try {
+      return await request(`${COUNTS}?${query}`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30_000) });
+    } catch {
+      // The request's own error can quote its headers, and these logs are public.
+      throw new Error("Diagnostics did not answer.");
+    }
   };
-  const on = (api: string): Match => ({ property: "android_api", operator: "eq", value: api });
-  const ended = (value: string): Match => ({ property: "last_run", operator: "c", value });
-  const [used, sixteen, seventeen, crashed, frozen] = await Promise.all([
-    phones(USED),
-    phones(USED, on("36")),
-    phones(USED, on("37")),
-    phones(["ios_launch"], ended("crash")),
-    phones(["ios_launch"], ended("not_responding")),
-  ]);
-  return { at: now, value: { used, byApi: { "36": sixteen, "37": seventeen }, crashed, frozen } };
+  let response = await ask();
+  // The reader counts one question at a time and can run out of time on a cold one; both answer 503.
+  if (response.status === 503) {
+    await pause(2_000);
+    response = await ask();
+  }
+  if (response.status !== 200) throw new Error(`Diagnostics answered HTTP ${response.status}.`);
+  const answered = (await response.json().catch(() => null)) as Partial<NonNullable<Readings["phones"]>["value"]> | null;
+  const { used, toldApi, byApi, toldLastRun, crashed, frozen } = answered ?? {};
+  if (![used, toldApi, byApi?.["36"], byApi?.["37"], toldLastRun, crashed, frozen].every(isCount)) throw new Error("Diagnostics answered no counts.");
+  return { at: now, value: { used, toldApi, byApi, toldLastRun, crashed, frozen } as NonNullable<Readings["phones"]>["value"] };
 }
 
 /** Every reading but the crew's own. One that fails is missing and says why; the others still count. */
-async function readAll(env: Environment, asked: Asked & { version: string; over: string | null; everyone: boolean }, request: typeof fetch, log: (line: string) => void): Promise<Omit<Readings, "reports">> {
+async function readAll(env: Environment, asked: Asked & { version: string; over: string | null; everyone: boolean }, call: () => Promise<PlayCall>, request: typeof fetch, log: (line: string) => void): Promise<Omit<Readings, "reports">> {
   const tried = async <T>(what: string, read: () => Promise<T | null>): Promise<T | null> => {
     try {
       return await read();
@@ -183,21 +210,22 @@ async function readAll(env: Environment, asked: Asked & { version: string; over:
     }
   };
   const token = await tried("Google's reporting service", () => playToken(env.ANDROID_PUBLISHER_CREDENTIALS ?? "", request, Date.now, "playdeveloperreporting"));
-  const [play, rates, phones] = await Promise.all([
+  const [play, rates, people, phones] = await Promise.all([
     token ? tried("Google's crash list", () => readFaults(token, asked, request)) : null,
     token && asked.everyone ? tried("Google's rates", () => readRates(token, asked, request)) : null,
-    tried("Diagnostics", () => {
-      const { DIAGNOSTICS_USER: user, DIAGNOSTICS_PASSWORD: password, DIAGNOSTICS_WEBSITE: website } = env;
-      if (!user || !password || !website) throw new Error("DIAGNOSTICS_USER, DIAGNOSTICS_PASSWORD or DIAGNOSTICS_WEBSITE is not set.");
-      return readPhones({ user, password, website }, asked, request);
+    token && asked.everyone ? tried("Google's count of people with a crash or a freeze", () => readPeople(token, asked, request)) : null,
+    tried("Diagnostics", async () => {
+      if (!env.ANDROID_COUNTS_TOKEN) throw new Error("ANDROID_COUNTS_TOKEN is not set.");
+      await soleBuild(await call(), asked.version, asked.build);
+      return readPhones(env.ANDROID_COUNTS_TOKEN, asked, request);
     }),
   ]);
-  return { play, rates, phones };
+  return { play, rates, people, phones };
 }
 
 // ---- The records on GitHub ----
 
-type Deployment = { task: string; payload: unknown; creator?: { login?: string } | null };
+type Deployment = { id: number; task: string; payload: unknown; creator?: { login?: string } | null };
 type Submission = { submission: number };
 
 function github(env: Environment, request: typeof fetch) {
@@ -211,13 +239,23 @@ function github(env: Environment, request: typeof fetch) {
     read,
     send,
     /** Newest first. Only this workflow's own token writes one that counts, so nobody else can talk a build past its bars. */
-    async records(): Promise<{ watches: Watch[]; submission: number | null }> {
-      const listed = (await read<Deployment[]>(`/deployments?environment=${RECORDS}&per_page=100`)).filter(({ creator }) => creator?.login === "github-actions[bot]");
-      const payloads = listed.map(({ task, payload }) => ({ task, payload: (typeof payload === "string" ? JSON.parse(payload) : payload) as Watch & Submission }));
-      const ofTask = (...tasks: string[]) => payloads.filter(({ task }) => tasks.includes(task)).map(({ payload }) => payload);
+    async records(): Promise<{ watches: Watch[] }> {
+      const listed = (await Promise.all([TASKS.wake, TASKS.quiet].map((task) =>
+        read<Deployment[]>(`/deployments?environment=${RECORDS}&task=${task}&per_page=100`),
+      ))).flat().sort((a, b) => b.id - a.id);
       const watches = new Map<string, Watch>();
-      for (const watch of ofTask(TASKS.wake, TASKS.quiet)) if (!watches.has(watch.build)) watches.set(watch.build, watch);
-      return { watches: [...watches.values()], submission: ofTask(TASKS.start, TASKS.skip)[0]?.submission ?? null };
+      for (const { task, payload, creator } of listed) {
+        if (!isBot(creator) || (task !== TASKS.wake && task !== TASKS.quiet)) continue;
+        const watch = unpack(payload) as Watch;
+        if (!watches.has(watch.build)) watches.set(watch.build, watch);
+      }
+      return { watches: [...watches.values()] };
+    },
+    async covered(): Promise<number> {
+      for await (const { creator, payload } of pages<Deployment>(read, `/deployments?environment=${RECORDS}&task=${TASKS.covered}`)) {
+        if (isBot(creator)) return (unpack(payload) as Submission).submission;
+      }
+      return 0;
     },
     record: (task: string, description: string, payload: Watch | Submission) =>
       send("/deployments", {
@@ -234,21 +272,57 @@ function github(env: Environment, request: typeof fetch) {
   };
 }
 
-/** The newest iPhone version sent to App Store review, from the journal app-store.yml keeps in its own issues. */
-export async function newestSubmission(read: <T>(path: string) => Promise<T>, now: number): Promise<number> {
-  const since = new Date(now - 3 * 24 * HOUR).toISOString();
-  const mine = (author?: { login?: string } | null) => author?.login === "github-actions[bot]";
+type Read = <T>(path: string) => Promise<T>;
+const isBot = (user?: { login?: string } | null) => user?.login === "github-actions[bot]";
+const unpack = (payload: unknown): unknown => typeof payload === "string" ? JSON.parse(payload) : payload;
+
+async function* pages<T>(read: Read, path: string): AsyncGenerator<T> {
+  for (let page = 1; ; page++) {
+    const batch = await read<T[]>(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`);
+    yield* batch;
+    if (batch.length < 100) return;
+  }
+}
+
+/** The journal, not a look or a notification, is what keeps unserved submissions. */
+async function newestSubmission(read: Read, covered: number): Promise<{ newest: number; handoff: number }> {
   let newest = 0;
-  const issues = await read<{ number: number; body?: string | null; user?: { login?: string } }[]>(`/issues?state=all&creator=${encodeURIComponent("github-actions[bot]")}&since=${since}&per_page=100`);
-  for (const { number, body, user } of issues) {
-    if (!mine(user) || !/^<!-- infinitary-app-store-submission:v1:[0-9a-f]{64}:record -->$/m.test(body ?? "")) continue;
-    const comments = await read<{ id: number; body?: string; user?: { login?: string } }[]>(`/issues/${number}/comments?since=${since}&per_page=100`);
-    for (const comment of comments) {
-      const event = /^<!-- infinitary-app-store-submission:v1:[0-9a-f]{64}:event -->\s+```json\n([\s\S]*?)\n```/.exec(comment.body ?? "")?.[1];
-      if (mine(comment.user) && event && (JSON.parse(event) as { kind?: string }).kind === "submission_completed") newest = Math.max(newest, comment.id);
+  let handoff = Infinity;
+  type Entry = { id: number; body?: string | null; user?: { login?: string } | null };
+  for await (const issue of pages<Entry & { number: number }>(read, `/issues?state=all&creator=${encodeURIComponent("github-actions[bot]")}`)) {
+    const hash = /^<!-- infinitary-app-store-submission:v1:([0-9a-f]{64}):record -->$/m.exec(issue.body ?? "")?.[1];
+    if (!hash || !isBot(issue.user)) continue;
+    const header = `<!-- infinitary-app-store-submission:v1:${hash}:event -->\n\n\`\`\`json\n`;
+    for await (const { id, body, user } of pages<Entry>(read, `/issues/${issue.number}/comments`)) {
+      if (!isBot(user) || !body?.startsWith(header)) continue;
+      const text = body.trimEnd();
+      if (!text.endsWith("\n```")) throw new Error(`Invalid App Store journal event in issue #${issue.number}.`);
+      const { kind, version } = JSON.parse(text.slice(header.length, -4)) as { kind?: string; version?: string };
+      if (kind !== "submission_completed") continue;
+      if (!Number.isSafeInteger(id) || !version || !/^\d+(?:\.\d+){1,2}$/.test(version)) throw new Error(`Invalid App Store submission in issue #${issue.number}.`);
+      newest = Math.max(newest, id);
+      // 0.41.0 had its own hand-started build; the new rule takes later submissions only.
+      if (version === "0.41.0") handoff = Math.min(handoff, id);
     }
   }
-  return newest;
+  if (!Number.isFinite(handoff) && covered === 0) throw new Error("The App Store journal does not show the 0.41.0 handoff to Android.");
+  return { newest, handoff: Number.isFinite(handoff) ? handoff : 0 };
+}
+
+async function offerBuild(hub: ReturnType<typeof github>, way: readonly string[]): Promise<void> {
+  const covered = await hub.covered();
+  const { newest, handoff } = await newestSubmission(hub.read, covered);
+  const served = Math.max(handoff, covered);
+  if (newest <= served) return;
+  const runs = await phoneRuns((page) => hub.read(`/actions/workflows/android-release.yml/runs?branch=main&event=workflow_dispatch&per_page=100&page=${page}`));
+  const uploads = runs.flatMap((run) => {
+    const title = ANDROID_UPLOAD_TITLE.exec(run.display_title);
+    return title ? [{ run, submission: Number(title[2] ?? 0) }] : [];
+  });
+  const confirmed = Math.max(served, ...uploads.filter(({ run, submission }) => run.conclusion === "success" && submission <= newest).map(({ submission }) => submission));
+  if (confirmed > served) await hub.record(TASKS.covered, `Android uploaded for iPhone submissions through ${confirmed}`, { submission: confirmed });
+  if (newest <= confirmed || way.length > 0 || uploads.some(({ run }) => run.conclusion === null)) return;
+  await hub.record(TASKS.owed, `Android build owed for iPhone submissions through ${newest}; request with iphone_submission=${newest}`, { submission: newest });
 }
 
 // ---- One look ----
@@ -260,12 +334,19 @@ function stageOf(view: PlayView["closed"], build: string): PlayStage {
   return states.includes(APPROVED) ? "approved" : states.includes(REJECTED) ? "rejected" : "pending";
 }
 
+/** The version a release's name gives one of its builds: our workflow writes `0.3.0` and Play Console `25 (0.3.0)`. */
+const versionNamed = (name: string | undefined, build: string) => {
+  const version = name?.startsWith(`${build} (`) && name.endsWith(")") ? name.slice(build.length + 2, -1) : name;
+  return version !== undefined && /^\d+\.\d+\.\d+$/.test(version) ? version : undefined;
+};
+
+/** The version Play shows for a build: its release's name. */
 const versionOf = (play: PlayView, build: string) => {
   const names = [play.closed, play.production].flatMap(({ listed, releases }) => [
     ...listed.filter(({ activeArtifacts }) => activeArtifacts?.some(({ versionCode }) => String(versionCode) === build)).map(({ releaseName }) => releaseName),
     ...releases.filter(({ versionCodes }) => versionCodes?.includes(build)).map(({ name }) => name),
   ]);
-  const version = names.find((name) => /^\d+\.\d+\.\d+$/.test(name ?? ""));
+  const version = names.map((name) => versionNamed(name, build)).find((named) => named !== undefined);
   if (!version) throw new Error(`Play names no version for build ${build}.`);
   return version;
 };
@@ -277,7 +358,7 @@ const wordsFor = (watch: Watch, wakes: readonly Wake[]) =>
 export async function look(env: Environment, { request = fetch, now = Date.now(), log = console.log }: World = {}): Promise<void> {
   if (env.REPORTS && !["none", "blocking"].includes(env.REPORTS)) throw new Error("REPORTS is none or blocking.");
   const hub = github(env, request);
-  const { watches, submission } = await hub.records();
+  const { watches } = await hub.records();
   const call = playCaller(await playToken(env.ANDROID_PUBLISHER_CREDENTIALS ?? "", request), request);
   const { id } = (await call("POST", "/edits", {})) as { id: string };
   const play = await readPlay(call, id).finally(() => call("DELETE", `/edits/${id}`).catch(() => undefined));
@@ -311,7 +392,7 @@ export async function look(env: Environment, { request = fetch, now = Date.now()
         now, build, version, first, testers, everyone, stopped, confirmedAt, replaces, over,
         fixAlone: replaces !== null && (await records.fixAlone(build, replaces)).alone,
         // Google counts whole hours, and people had a public build before the look that first saw it.
-        readings: reads && phase !== "google" ? await readAll(env, { build, version, since: since - HOUR, now, over, everyone: live }, request, log) : null,
+        readings: reads && phase !== "google" ? await readAll(env, { build, version, since: since - HOUR, now, over, everyone: live }, async () => call, request, log) : null,
         reports: build === env.BUILD ? ((env.REPORTS || null) as Look["reports"]) : null,
       };
       const { watch, wakes, halt } = advance(mine, seen);
@@ -342,12 +423,7 @@ export async function look(env: Environment, { request = fetch, now = Date.now()
   }
 
   try {
-    const newest = await newestSubmission(hub.read, now);
-    if (submission === null) await hub.record(TASKS.skip, "Listens for the next iPhone version sent to App Store review", { submission: newest });
-    else if (newest > submission) {
-      if (way[0]) await hub.record(TASKS.skip, `An iPhone version went to App Store review; build ${way[0]} is still on its way`, { submission: newest });
-      else await hub.record(TASKS.start, "An iPhone version went to App Store review and no Android build is on its way", { submission: newest });
-    }
+    await offerBuild(hub, way);
   } catch (error) {
     problems.push(error);
   }
@@ -361,19 +437,33 @@ export async function print(env: Environment, { request = fetch, now = Date.now(
   if (!watch) throw new Error(`The check has no record of build ${env.BUILD || "(name one)"}.`);
   const everyone = watch.publicSince !== null;
   const since = watch.publicSince ?? watch.testersSince;
-  const readings = { ...(await readAll(env, { build: watch.build, version: watch.version, since: (since ?? now) - HOUR, now, over: watch.over, everyone }, request, log)), reports: watch.reports };
-  const { verdict, missing, causes } = judge({ audience: everyone ? "everyone" : "testers", since, hours: watch.hours, readings, known: watch.known, now });
+  const call = async () => playCaller(await playToken(env.ANDROID_PUBLISHER_CREDENTIALS ?? "", request), request);
+  const readings = { ...(await readAll(env, { build: watch.build, version: watch.version, since: (since ?? now) - HOUR, now, over: watch.over, everyone }, call, request, log)), reports: watch.reports };
+  const { verdict, missing, causes, look: toldOf } = judge({ audience: everyone ? "everyone" : "testers", since, hours: watch.hours, readings, known: watch.known, now });
   const phones = readings.phones?.value;
-  const people = (kind: Fault["kind"]) => readings.play?.value.filter((fault) => fault.kind === kind).map(({ id, people: count }) => `${id} (${count})`).join(", ") || "none";
+  // A zero from phones none of which could tell says nothing.
+  const known = (count: number) => (count === 0 && phones?.toldLastRun === 0 ? "not known" : String(count));
+  const people = (kind: Fault["kind"]) => readings.play?.value.filter((fault) => fault.kind === kind && !fault.before).map(({ id, people: count }) => `${id} (${count})`).join(", ") || "none";
   return [
     `Android ${watch.version}, build ${watch.build}: ${verdict}`,
     `Hours with ${everyone ? "everyone" : "testers"}: ${since === null ? "not started" : ((now - since) / HOUR).toFixed(1)}`,
-    phones ? `Phones that used it: ${phones.used}; Android 16: ${phones.byApi["36"]}; Android 17: ${phones.byApi["37"]}` : "Phones that used it: not read",
-    phones ? `Phones that started after a crash: ${phones.crashed}; after a freeze: ${phones.frozen}` : "Phones that crashed: not read",
+    ...(phones
+      ? [
+          `Phones that used it: ${phones.used}; ${phones.toldApi} of them told their Android version (Android 16: ${phones.byApi["36"]}; Android 17: ${phones.byApi["37"]}), the other ${phones.used - phones.toldApi} are not known`,
+          `Phones that used it and told how their last run ended: ${phones.toldLastRun}; the other ${phones.used - phones.toldLastRun} are not known`,
+          `Phones that started after a crash: ${known(phones.crashed)}; after a freeze: ${known(phones.frozen)}`,
+        ]
+      : ["Phones: not read"]),
     readings.play ? `New crashes on Google Play (people): ${people("crash")}; new freezes: ${people("freeze")}; as of ${new Date(readings.play.at).toISOString()}` : "New crashes on Google Play: not read",
-    ...(everyone ? [`Google's rates: ${JSON.stringify(readings.rates?.value ?? "not read")}`] : []),
+    ...(everyone
+      ? [
+          `Google's rates: ${JSON.stringify(readings.rates?.value ?? "not read")}`,
+          `People known to be affected, new or not: ${affected("crash", readings)} by a crash; ${affected("freeze", readings)} by a freeze`,
+        ]
+      : []),
     `Testers' reports: ${watch.reports?.value ?? "not read"}`,
     ...(causes.length > 0 ? [`Stops for: ${causes.join(", ")}`] : []),
+    ...(toldOf.length > 0 ? [`Tells and does not stop for: ${toldOf.join(", ")}`] : []),
     ...(missing.length > 0 ? [`Missing: ${missing.join("; ")}`] : []),
   ].join("\n");
 }
@@ -383,11 +473,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log(line);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
   };
-  const [command, build = "", folder = "", website = ""] = process.argv.slice(2);
+  const [command, build = "", folder = ""] = process.argv.slice(2);
   const printed = async () => {
-    if (!build || !folder || !website) throw new Error("Use print <build> <folder> <Diagnostics website id>.");
+    if (!build || !folder) throw new Error("Use print <build> <folder>.");
     const why: string[] = [];
-    const said = await print({ ...process.env, BUILD: build, DIAGNOSTICS_WEBSITE: website }, { log: (line) => why.push(line) });
+    const said = await print({ ...process.env, BUILD: build }, { log: (line) => why.push(line) });
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, `android-build-${build}.txt`), `${[said, ...why].join("\n")}\n`);
   };

@@ -71,7 +71,7 @@ export function startHomeChangeDelivery({
   forgeFor: ConstructorParameters<typeof WorkflowEvidenceService>[0]["forgeFor"];
   accountForge: ConstructorParameters<typeof GithubGatewayService>[0]["accountForge"];
   accountOfSignIn?: ConstructorParameters<typeof GithubGatewayService>[0]["accountOfSignIn"];
-  /** The standing directions, whose heard captain-origin rows a kept write may name as its yes. */
+  /** The standing directions, whose confirmed rows a kept write may name as its yes. */
   directions: Pick<StandingDirections, "standing">;
   placed: Pick<
     PlacedSessions,
@@ -94,7 +94,7 @@ export function startHomeChangeDelivery({
   later: {
     supervisor: () => Pick<
       CrewSupervisor,
-      "settling" | "reportIntake" | "mergeDirections" | "steer" | "facts" | "watch"
+      "settling" | "reportIntake" | "mergeDirections" | "steer" | "facts" | "watch" | "settleFacts"
     >;
     firstmate: () => FirstmateAgent | undefined;
     projectContributions: () => Pick<ProjectContributions, "prepareTask">;
@@ -174,6 +174,7 @@ export function startHomeChangeDelivery({
     workspace,
     presentations,
     prepareContribution,
+    checksRecorded: (taskId) => later.supervisor().settleFacts.countAhead(taskId),
     forgeAccounts,
     theirStories,
     // The forge seam (git integration PR 1.1): GitHub is the REST forge with

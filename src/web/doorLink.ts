@@ -86,6 +86,12 @@ const LIVE_SHOWN = new Set([
 
 const BACKOFF = [0, 1_000, 2_000, 5_000, 10_000, 30_000] as const;
 
+/**
+ * How long one try waits for its welcome: a network that drops packets
+ * answers nothing, and without a limit the link would wait on it for minutes.
+ */
+const DIAL_LIMIT_MS = 20_000;
+
 type Waiting = { resolve: (value: unknown) => void; reject: (error: Error) => void };
 
 /** One frame's parts joined back, as `FramePartsReader` does on a computer (src/core/connection/frameParts.ts). */
@@ -147,11 +153,23 @@ export class DoorLink {
   private tries = 0;
   private ended = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Ends the dial under way; a new dial, a welcome and a drop each let it go. */
+  private dialing: AbortController | null = null;
 
   constructor(private readonly options: DoorLinkOptions) {}
 
   start(): void {
     void this.dial();
+  }
+
+  /** Dials at once rather than at the next wait, letting go a connection or a dial that no longer answers. */
+  tryNow(): void {
+    if (this.ended) return;
+    this.tries = 0;
+    clearTimeout(this.timer);
+    this.dialing?.abort();
+    if (this.socket) this.abandon(this.socket);
+    else void this.dial();
   }
 
   /**
@@ -199,8 +217,15 @@ export class DoorLink {
 
   private async dial(): Promise<void> {
     if (this.ended) return;
+    const dialing = new AbortController();
+    this.dialing = dialing;
     this.options.onContact("reaching", null);
     const { facts, key } = this.options;
+    this.timer = setTimeout(() => {
+      dialing.abort();
+      if (this.socket) this.abandon(this.socket);
+      else this.again();
+    }, DIAL_LIMIT_MS);
     let nonce: string;
     try {
       const named = new URLSearchParams({ [BROWSER_UPGRADE_QUERY.browser]: key.browserId });
@@ -208,7 +233,9 @@ export class DoorLink {
         method: "POST",
         cache: "no-store",
         credentials: "omit",
+        signal: dialing.signal,
       });
+      if (dialing.signal.aborted) return;
       if (answer.status === 404) {
         // Chromium leaves a request open until its answer's body is read, a cancelled body's too.
         void answer.text().catch(() => undefined);
@@ -216,9 +243,11 @@ export class DoorLink {
       }
       nonce = browserChallengeSchema.parse(await answer.json()).nonce;
     } catch {
-      return this.again();
+      // Whatever ended this dial already set the next one.
+      return dialing.signal.aborted ? undefined : this.again();
     }
     const proof = await signed(key.keys, browserProofText(facts.origin, nonce));
+    if (dialing.signal.aborted) return;
     const query = new URLSearchParams({
       [BROWSER_UPGRADE_QUERY.browser]: key.browserId,
       [BROWSER_UPGRADE_QUERY.nonce]: nonce,
@@ -342,6 +371,7 @@ export class DoorLink {
     }
     switch (frame.t) {
       case "welcome": {
+        clearTimeout(this.timer);
         this.welcomed = true;
         this.everWelcomed = true;
         const epoch = String(frame.epoch);

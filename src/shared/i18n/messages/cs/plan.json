@@ -13,6 +13,7 @@
   "planNeedTaskMergedFor": "úkol {key} „{title}“ bude sloučen (důvod: {why})",
   "planPartAnswers": "Najde odpověď a nic nemění",
   "planPartCareful": "Vytvořit část {part} s pečlivým posouzením",
+  "planPartCarefulFollows": "Zaškrtnuto: tuto část před sloučením zkontroluje nezávislý člen posádky. Nezaškrtnuto: platí obvyklá pečlivost projektu.",
   "planPartInto": "Jde do větve {branch}",
   "planPartIntoNew": "Jde do {branch}, nové větve vytvořené z {from} při spuštění plánu",
   "planPartOnlyIf": "Jen pokud zvolíte „{choice}“",

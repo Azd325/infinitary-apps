@@ -2,6 +2,9 @@
  * INF-2394: fixture ownership follows the product reader.
  * @journey-area src/core/claude/
  * @journey-area src/core/pi/accountVault.ts
+ * @journey-area src/core/pi/accountVaultCutOffs.ts
+ * @journey-area src/core/pi/accountVaultModelPool.ts
+ * @journey-area src/core/pi/accountVaultSettings.ts
  */
 
 import { existsSync, writeFileSync } from "node:fs";
@@ -191,6 +194,7 @@ export async function launchClaudeCrew(
     | "scenarios"
     | "prepareHome"
     | "claudeTurns"
+    | "entry"
     | "env"
   > & {
     /**
@@ -218,6 +222,7 @@ export async function launchClaudeCrew(
     claudeTurns: options.claudeTurns ?? true,
     userDataDir,
     ...(options.homeDir ? { homeDir: options.homeDir } : {}),
+    ...(options.entry ? { entry: options.entry } : {}),
     prepareHome: (homeDir) => {
       options.prepareHome?.(homeDir);
     },

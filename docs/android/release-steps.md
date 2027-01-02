@@ -7,11 +7,23 @@ It reads Google Play's own tracks, so a step done in Play Console counts.
 
 ## What starts a build
 
-- An iPhone version submitted for App Store review starts an Android build by itself, within the hour (`docs/android/soak-check.md`, "The rules").
-- A crash fix starts at once.
-- A view-breaking desktop release asks for an Android build first (`docs/alpha.md`, "The phone goes first").
+- Each iPhone and iPad version sent to App Store review owes a new Android build, even when no Android release note changed.
+  The first successful hourly look with no upload running and no build on its way to everyone offers the work to the crew.
+  A public build's five-day watch never holds up the next one.
+- A crash fix starts at once, without waiting for the owed build or the hourly look.
+- A desktop release does not trigger this rule.
+  A view-breaking desktop release has its own phone-first step (`docs/alpha.md`, "The phone goes first").
 
-Nothing starts while the last build is on its way to everyone, or when nothing changed for Android since that build.
+For an owed build, use the newest `android-build-owed` record and the next Android version.
+Before dispatch, read the current tracks and Android release runs again; an old offer is not permission to jump ahead of a build on its way or an upload already running.
+If an upload run already succeeded for that `iphone_submission` or a later one, do not dispatch it again.
+Otherwise dispatch `android-release.yml` on `main` with `move` `none`, `source` empty and `iphone_submission` from the record.
+Several submissions waiting together use one build from `main` as it stands then.
+If the run fails, check Play's internal track.
+If Play holds the build, fix the failed confirmation or tag without uploading again.
+Otherwise make a fresh request under a new version code; never rerun an upload with the same version code.
+After the upload passes, request `closed` and give testers three things to try (use basic Android checks when there are no relevant notes).
+Uploads and sending to testers need no yes; publishing to everyone always waits for the captain's own choice.
 
 ## The steps
 
@@ -39,6 +51,7 @@ Name the stopped build in `replaces` on `closed` and on `publishable`; any other
 ## Pass and stop
 
 A build passes with one full day with testers, 25 phones that used it, at least one each on Android 16 and 17, and no new crash, freeze or blocking report.
+A phone that never told its Android version or how its last run ended proves neither, so those 25 are phones that told how their last run ended (`docs/android/soak-check.md`, "What it reads").
 The card in step 5 comes when the day ends either way, and names what is missing.
 `publishable` with `captain_choice` `publish` checks the time, the review and the order; it reads no phones or crashes, so the card names those from the check's `print`.
 `publish-before-testers-time` records that the captain accepted a shorter time with testers.
@@ -46,7 +59,11 @@ The card in step 5 comes when the day ends either way, and names what is missing
 A build stops when:
 
 - with testers, one phone has a new crash or freeze, or someone cannot open the app, join, answer or send;
-- in public, two people have a new crash, until Google shows rates; after that, 1.09% of people have a crash or 0.47% a freeze.
+- in public, two people have a new crash, until Google shows a rate for crashes;
+- in public, once Google shows a rate, 1.09% of people have a crash or 0.47% a freeze, and at least two people are affected.
+
+When Google's rate reaches its limit and no second person is known, nothing halts: the check tells the crew, who tell the captain.
+Nothing halts either when two people have a new crash and Google's rate is under its limit, and the check tells the crew.
 
 ## When a build must stop
 
@@ -65,6 +82,7 @@ A build stops when:
 
 If the testers' day ends before a fix is ready, the captain chooses to wait or to publish with the fault named.
 Request `resumed` only when the captain asks for it.
+A build put back over Google's rate stops again when that rate goes higher (`docs/android/soak-check.md`, "Pass, wait or stop").
 A build resumed in Play Console after a `halted` request needs a `resumed` request too, which records it.
 
 ## Build the fix on the build people have

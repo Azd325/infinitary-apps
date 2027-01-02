@@ -98,6 +98,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:browsers:invite": HOME_ASKS,
   "inf:browsers:stop": HOME_ASKS,
   "inf:browsers:tailscale-certificate": HOME_ASKS,
+  "inf:browsers:any-device": HOME_ASKS,
   "inf:browsers:push": HOME_ASKS,
   "inf:browsers:push-key": HOME_ASKS,
   "inf:browsers:frame-mount": APP_ITSELF,
@@ -158,6 +159,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:browser:sign-ins:remove-all": working(
     "It signs out of websites the list does not hold too, so only its answer says it is done",
   ),
+  "inf:browser:own-chrome:change": SAVED_VIEW,
   "inf:browser:private-sites:add": SAVED_VIEW,
   "inf:browser:private-sites:remove": SAVED_VIEW,
 
@@ -173,6 +175,9 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:integrations:check": HOME_ASKS,
   "inf:integrations:secret": CHECKED_FIRST,
   "inf:integrations:client": CHECKED_FIRST,
+  "inf:integrations:forget-client": working(
+    "Only the first mate's computer can remove the file and its secret, and it refuses while Secrets is locked",
+  ),
   "inf:integrations:add": CHECKED_FIRST,
   "inf:integrations:inbox-link": HOME_ASKS,
   "inf:integrations:sign-in": SIGN_IN,
@@ -271,6 +276,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:secrets:action": NEEDS_CONFIRMING,
   "inf:secrets:entry": NEEDS_CONFIRMING,
   "inf:secrets:keep": NEEDS_CONFIRMING,
+  "inf:secrets:keyring": NEEDS_CONFIRMING,
   "inf:secrets:bring": NEEDS_CONFIRMING,
   "inf:secrets:enroll": APP_ITSELF,
   "inf:secrets:enroll-confirm": APP_ITSELF,

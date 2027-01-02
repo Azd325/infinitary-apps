@@ -1,6 +1,15 @@
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "@shared/cardHeadings";
 import { FACT_GAP } from "@shared/factGap";
-import { type Said, type SaidPart, said, saidMark, saidPart } from "@shared/i18n/said";
+import {
+  type Said,
+  type SaidPart,
+  type SaidSentence,
+  said,
+  saidMark,
+  saidPart,
+  saidSentence,
+  saidTitle,
+} from "@shared/i18n/said";
 import { isAnswerPart, type PlanNeed, type PlanPart, type PlanTagWait } from "@shared/planParts";
 import type { RequiredAction } from "@shared/requiredActions";
 import { parseDocument } from "htmlparser2";
@@ -733,7 +742,13 @@ function carefulTick(part: PlanPart, number: string): string {
   const why = part.review
     ? `<p class="inf-plan-careful-why">${escapeCardText(part.review)}</p>`
     : "";
-  return `<label class="inf-plan-careful"><input type="checkbox" name="${CAREFUL_TICKS_NAME}" value="${escapeCardText(part.id)}"${recommended}> ${saidMark(said("planPartCareful", { part: number }))}</label>${why}`;
+  const follows: SaidSentence = [said("planPartCarefulFollows")];
+  const restId = `inf-plan-careful-rest-${number}`;
+  // The title is the pointer's; the keyboard's focus shows the same words on a line under the
+  // tick, which describes it to a screen reader while hidden too.
+  // i18n-exempt: element attributes; the words come from the catalog
+  const rest = saidSentence(follows, "span", `class="inf-plan-careful-rest" id="${restId}" hidden`);
+  return `<label class="inf-plan-careful"${saidTitle(follows)}><input type="checkbox" name="${CAREFUL_TICKS_NAME}" value="${escapeCardText(part.id)}"${recommended} aria-describedby="${restId}"> ${saidMark(said("planPartCareful", { part: number }))}</label>${rest}${why}`;
 }
 
 /**

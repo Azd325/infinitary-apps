@@ -80,6 +80,7 @@ export class CardFactsRefresh {
         mergeLabel: (shown) => this.host.mergeLabel?.(shown),
         sendOnlyRound: (shown) => this.host.sendOnlyRound?.(shown),
         mergeAnyway: (shown) => this.host.mergeAnyway?.(shown),
+        mergeWithoutApproval: (shown) => this.host.mergeWithoutApproval?.(shown),
         ...(this.host.mergeBehind
           ? {
               behind: (shown: Card) => {
@@ -90,6 +91,7 @@ export class CardFactsRefresh {
             }
           : {}),
         followups: () => this.host.followupNotice(taskId),
+        mergesAlone: (shown) => this.host.mergesAlone?.(shown) === true,
         reviewQuestions: () =>
           openReviewQuestions(this.cards.values(), taskId, this.host.tasks).map(
             (question) => question.title,

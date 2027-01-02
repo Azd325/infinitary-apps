@@ -11,6 +11,8 @@ import {
   isWorkInvokeChannel,
   PERSON_HERE_CHANNELS,
 } from "@shared/ipc";
+import type { RepoView } from "@shared/repos";
+import { CLOUD } from "@shared/runsIn";
 import type { BrowserViewer } from "../browser/browserViews";
 import type { CoreActor, CoreDispatch } from "../dispatcher";
 import { asMade } from "../dispatcher/onceOnDisk";
@@ -40,9 +42,10 @@ import { liveVoiceSampleFor } from "./liveVoiceSampleCompatibility";
 import { liveVoiceSourcesFor } from "./liveVoiceSourcesCompatibility";
 import { liveVoiceStyleFor } from "./liveVoiceStyleCompatibility";
 import { liveVoiceTriedFor } from "./liveVoiceTriedCompatibility";
+import { mineItemsFor } from "./mineItemsCompatibility";
 import type { FrameAbout } from "./outbox";
 import { phoneNamed } from "./phoneNamed";
-import { reposFor } from "./projectFileCompatibility";
+import { mayLeaveCloud, reposFor } from "./projectFileCompatibility";
 import type { RequestOutcomes } from "./requestOutcomes";
 import { draftsFor } from "./reviewModelDraftCompatibility";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
@@ -256,6 +259,13 @@ export async function answerRequest(
     // the words it types are his own words (the captain's pick, FI3-709).
     // A computer that runs work asks as itself, by the pairing it proved.
     let unconfirmed = false;
+    const leaving =
+      client.role === "view" ? mayLeaveCloud(channel, frame.args, client.changes) : undefined;
+    if (leaving !== undefined) {
+      const repos = (await dispatch("inf:repos:list", [], actor)) as readonly RepoView[];
+      if (repos.find((repo) => repo.id === leaving)?.runsOn === CLOUD)
+        await dispatch("inf:devices:runs-on", [leaving, null], actor);
+    }
     const answer = dispatch(
       channel,
       frame.args,
@@ -297,7 +307,11 @@ export async function answerRequest(
                                 channel,
                                 secretConsumersFor(
                                   channel,
-                                  keptFilesSavedFor(channel, answered, client.changes),
+                                  keptFilesSavedFor(
+                                    channel,
+                                    mineItemsFor(channel, answered, client),
+                                    client.changes,
+                                  ),
                                   client.changes,
                                 ),
                                 client.changes,

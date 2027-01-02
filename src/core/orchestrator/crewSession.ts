@@ -26,12 +26,15 @@ import {
   type CrewmateComputers,
   type CrewmateLanguage,
   type CrewmateProcedureFacts,
+  crewApprovalNote,
   crewmateProcedureFor,
+  noPushToWords,
   toolFingerprints,
   toolsFingerprint,
 } from "../pi/piResources";
 import { builderCommandsNote } from "../prompts/builderText";
 import { captainCompletionHeadings, captainLanguageFact } from "../prompts/captainLanguage";
+import { crewHelperRules } from "../prompts/helperRules";
 import type { SelfSourceFacts } from "../selfSource/resolve";
 import { sourceContext, sourceIdentity } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
@@ -191,6 +194,8 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * "When the scheduler is off").
    */
   schedulerOff?: boolean;
+  /** Its computer runs Windows, where a heavy run's declared memory is committed memory. */
+  loadOnWindows?: boolean;
   /** Its shell has `infinitary-stops-axi`, here or on the computer it runs on (docs/leftover-programs.md). */
   stops?: boolean;
   /** A local protected owner granted the closed Secrets command; not secret authority. */
@@ -309,8 +314,12 @@ export function crewmateBuild(...builds: (SourceIdentity | undefined)[]): string
 export type CrewmateRestart =
   | SessionRenewal
   | { from: string; changed: "unopenable" }
-  /** The earlier one reached its model's context limit and could not go on (`CrewRenewals.recoverContext`). */
-  | { from: string; changed: "context" }
+  /**
+   * The earlier one reached its model's context limit, or its provider
+   * refused to summarize it (`summaryRefused`), and could not go on
+   * (`CrewRenewals.recoverContext`).
+   */
+  | { from: string; changed: "context"; summaryRefused?: true }
   /** Refused until another try could not help, by its provider or by the app's own custom reply rules, and the first mate restarted it (`CrewRenewals.unstick`). */
   | { from: string; changed: "refused" }
   /**
@@ -456,7 +465,10 @@ export function crewmateRestartText(input: {
     restart.changed === "unopenable"
       ? "your earlier conversation could not be reopened, so you continue in a new one."
       : restart.changed === "context"
-        ? "your earlier conversation reached the model's context limit, so you continue in a new one."
+        ? restart.summaryRefused
+          ? // i18n-exempt: served to the crewmate, never shown to a person
+            "the provider refused to summarize your earlier conversation, so you continue in a new one."
+          : "your earlier conversation reached the model's context limit, so you continue in a new one."
         : restart.changed === "refused"
           ? "another try in your earlier conversation would likely have been refused again, so the first mate restarted you in a new one."
           : restart.changed === "repair"
@@ -627,7 +639,7 @@ export function crewmateSessionSpec(
       // Its integrations' command rides the same channel, here or there.
       spec.integrations !== undefined &&
         (spec.shell !== undefined || spec.machineId !== LOCAL_MACHINE_ID),
-      spec.load ? (spec.schedulerOff ? "off" : true) : undefined,
+      spec.load ? (spec.schedulerOff ? "off" : spec.loadOnWindows ? "windows" : true) : undefined,
       spec.runbookText,
       // Secrets uses run here, or there when the home decides them for that
       // computer (docs/secrets.md, "On a computer that runs work"); a computer
@@ -697,6 +709,19 @@ export function crewmateSessionSpec(
       ...(spec.quick ? { quick: true } : {}),
     },
     instructions: { base: instructions },
+    ...(binding.backend === "claude" && !spec.fenced
+      ? {
+          helpers: {
+            rules: crewHelperRules({
+              noPushTo: noPushToWords(spec.workBranch, spec.ownBranch),
+              ...(spec.approvalMode && spec.approvalMode !== "full"
+                ? { approval: crewApprovalNote(spec.approvalMode) }
+                : {}),
+            }),
+            ...(spec.helperDirections ? { directions: spec.helperDirections } : {}),
+          },
+        }
+      : {}),
     builtins: "coding",
     ...(spec.fenced ? { fenced: true as const } : {}),
     ...(spec.providerSearch !== undefined ? { providerSearch: spec.providerSearch } : {}),

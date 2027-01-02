@@ -147,18 +147,6 @@ export class RecoverySealing {
   }
 
   /**
-   * The locks the captain confirmed for the computers that keep a copy, as
-   * this owner's protected record holds them (`Authority.standbyLocks`):
-   * `unset` for a record from before the list moved there, undefined while
-   * Secrets are not open here.
-   */
-  standbyLocks(): StandbyLockEntry[] | "unset" | undefined {
-    const ready = this.ready;
-    if (!ready || this.host.stopped()) return undefined;
-    return ready.authority.authority.standbyLocks ?? "unset";
-  }
-
-  /**
    * The values sealed for the computers that keep a copy (docs/devices.md,
    * "Secrets on a computer that keeps a copy"): a recovery archive under a
    * fresh key, handed with this home's id and the locks this owner's record
@@ -182,7 +170,7 @@ export class RecoverySealing {
       const ready = this.ready;
       if (!ready || !(await this.host.current())) return "unavailable";
       const locks = ready.authority.authority.standbyLocks ?? (unsetAsNone ? [] : undefined);
-      // Unset until the one trust of the record's file has saved them here.
+      // Unset until the locks of the record's file that count are saved here (`ConfirmedLocks`).
       if (!locks) return "unavailable";
       const contents = await this.recoveryContents(ready);
       if (!contents) return "unavailable";

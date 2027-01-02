@@ -4,6 +4,7 @@ import { parseOfferingKey } from "@shared/modelSlots";
 import { isAnswerPart, type PlanChange, type PlanEvent, type PlanPart } from "@shared/planParts";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { RequiredAction } from "@shared/requiredActions";
+import { CLOUD } from "@shared/runsIn";
 import { appTool } from "../axi/appToolWords";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { CardRefusedError } from "../session/tools";
@@ -401,7 +402,9 @@ function pressedWords(host: PlanStartHost, settings: PressedBuildSettings): stri
     ...(settings.computer
       ? [
           // i18n-exempt: served to the first mate's tool, never shown to a person
-          `runs on ${settings.computer === RUNS_ON_THIS_MAC ? "the computer you live on" : (machines?.nameOf(settings.computer) ?? settings.computer)}`,
+          settings.computer === CLOUD
+            ? "runs in a cloud sandbox"
+            : `runs on ${settings.computer === RUNS_ON_THIS_MAC ? "the computer you live on" : (machines?.nameOf(settings.computer) ?? settings.computer)}`,
         ]
       : []),
     ...(settings.startAt === undefined

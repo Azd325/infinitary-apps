@@ -348,6 +348,43 @@ it("words each allowance wait in the language the core speaks", () => {
   }
 });
 
+// Outside issue #3155: a wait on the person's own spending budget names that budget, not the
+// provider's allowance.
+it("names the spending budget a task waits on, with its amount and reset", () => {
+  const db = openInMemoryDatabase();
+  try {
+    const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+    seedTask(tasks, { id: "rig", title: "Rig the mast", status: "running" });
+    const waits = (language: string) =>
+      inLanguage(language, () =>
+        taskWaitsOf({
+          record: mustTask(tasks, "rig"),
+          holding: [],
+          since: {},
+          decision: false,
+          facts: {
+            job: false,
+            timerOwned: false,
+            hold: {
+              class: "no_headroom",
+              provider: "OpenRouter",
+              resetsAt: 1_600_000,
+              budget: { usd: 10, period: "week" },
+            },
+          },
+        }).find((wait) => wait.kind === "allowance"),
+      );
+    expect(waits("en")).toMatchObject({
+      label: "OpenRouter budget of $10 a week",
+      next: { kind: "reset", at: 1_600_000 },
+    });
+    expect(waits("de")?.label).toContain("OpenRouter");
+    expect(waits("de")?.label).not.toContain("Kontingent");
+  } finally {
+    db.close();
+  }
+});
+
 // INF-2186 is the approved shared-read seam: adding waits must not introduce per-row reads.
 it("publishes fresh dependency waits from the cached graph and retains untouched row identities", () => {
   const db = openInMemoryDatabase();

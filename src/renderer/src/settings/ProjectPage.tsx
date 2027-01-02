@@ -27,6 +27,7 @@ import {
   reviewGateOn,
 } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
+import { CLOUD } from "@shared/runsIn";
 import type { DeviceSignIns } from "@shared/signIns";
 import {
   AUTONOMY_SWITCH_NAME,
@@ -48,7 +49,7 @@ import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { MoveRepository } from "./MoveRepository";
 import { PolicyRow } from "./PolicyRow";
 import { ProjectAccounts } from "./ProjectAccounts";
-import { RunsInRows } from "./ProjectCloud";
+import { RunsOnRows } from "./ProjectCloud";
 import { ProjectCostLimit } from "./ProjectCostLimit";
 import { ProjectFileFaults } from "./ProjectFileFaults";
 import {
@@ -69,6 +70,7 @@ import {
   PROJECT_ROW_WORDS,
 } from "./projectsWords";
 import { RemoveProject } from "./RemoveProject";
+import { ProjectRunsIn } from "./RunsIn";
 import { RunsOnControl, runsOnDescription } from "./RunsOn";
 import { ROW_GAP, SETTINGS_TOP_PAD_PX, SettingError } from "./settingRows";
 import { useDraft } from "./useDraft";
@@ -888,31 +890,43 @@ function RepositorySettings({
   );
   const costLimit = !personal && repo.costLimit !== undefined;
   // A home from before containers sends no value, and would refuse one.
-  const runsIn = !personal && repo.runsIn !== undefined;
+  const runsIn = !personal && repo.runsIn !== undefined && repo.runsOn !== CLOUD;
   const tasks = (
     <>
-      {computers && (
-        <PolicyRow
-          title={m.settingsRunsOnLabel()}
-          note={here(runsOnDescription(repo))}
-          control={
-            <RunsOnControl
-              repo={repo}
-              computers={computers}
-              onChoose={(deviceId) => actions.onRunsOn(repo.id, deviceId)}
-            />
-          }
-        />
-      )}
-      <SettingError error={runsOnRefusal} surface="runs-on" />
-      {runsIn && (
-        <RunsInRows
+      {personal ? (
+        computers && (
+          <PolicyRow
+            title={m.settingsRunsOnLabel()}
+            note={here(runsOnDescription(repo))}
+            error={runsOnRefusal}
+            control={
+              <RunsOnControl repo={repo} computers={computers} cloud={false} onChoose={() => {}} />
+            }
+          />
+        )
+      ) : (
+        <RunsOnRows
           key={repo.id}
           repo={repo}
           projectId={projectId}
           computers={computers}
+          here={here}
+          error={runsOnRefusal}
+          onChoose={(place) => actions.onRunsOn(repo.id, place)}
+        />
+      )}
+      {runsIn && (
+        <PolicyRow
+          title={m.settingsProjectsRunsIn()}
+          note={m.settingsProjectsRunsInDescription()}
           error={refusal("runsIn")}
-          onChoose={(runsIn) => onPatch({ runsIn })}
+          control={
+            <ProjectRunsIn
+              repo={repo}
+              computers={computers}
+              onChoose={(runsIn) => onPatch({ runsIn })}
+            />
+          }
         />
       )}
       {costLimit && repo.costLimit !== undefined && (

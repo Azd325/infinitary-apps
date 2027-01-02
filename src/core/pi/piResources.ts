@@ -358,7 +358,7 @@ function storyExample({ rigor, sectionAsks = [] }: Partial<CrewmateProcedureFact
     '"before": ["How it was, in one sentence, with what you measured"]',
     '"after": ["How it is now, in one sentence, with what you measured"]',
     '"noPicture": "Why no picture would show it"',
-    '"checked": [{"check": "What you ran or tried", "result": "What it showed"}]',
+    '"checked": [{"check": "What you ran or tried, 1-6 facts", "result": "What it showed"}]',
     ...(rigor === "reviewed"
       ? [
           '"validationRows": [{"id": "a-recorded-scenario", "scenario": "What it tries", "evidence": "What it showed"}]',
@@ -522,6 +522,19 @@ function crewmateOpening(backend: CrewmateBackend | undefined): string {
     : "You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.";
 }
 
+function whoseBranch(ownBranch?: boolean): string {
+  // i18n-exempt: served to a model
+  return ownBranch ? "the branch this task goes into" : "this project's working branch";
+}
+
+/** "Never merge or push", naming the branch work goes into when it is not the default one. */
+export function noPushToWords(workBranch?: string, ownBranch?: boolean): string {
+  // i18n-exempt: served to a model
+  return workBranch
+    ? `Never merge a pull request or push to \`${workBranch}\`, ${whoseBranch(ownBranch)}, or to a default branch from your shell`
+    : "Never merge a pull request or push to a default branch from your shell";
+}
+
 /**
  * Two passages of the core are a ceiling (docs/principles.md, "Build the
  * agent's reach, never its verdicts"), kept until no model the crew is
@@ -544,11 +557,12 @@ export function buildCrewmateSystemPrompt(
   integrations?: boolean,
   /**
    * Its shell has the load command: `true` reads how to declare a heavy run,
+   * `"windows"` also reads that its memory there is committed memory,
    * and `"off"`, where its computer's System resource scheduler is off, keeps
    * the command only for cancel and serves none of the line's words
    * (docs/heavy-runs.md, "When the scheduler is off").
    */
-  load?: boolean | "off",
+  load?: boolean | "windows" | "off",
   runbookText?: string,
   /**
    * The Secrets command it was granted: requests and asks, here or on a
@@ -583,16 +597,12 @@ export function buildCrewmateSystemPrompt(
   guides = false,
 ): string {
   const projectSkills = projectSkillsLine(noRepositorySkills);
-  // i18n-exempt: served to a model
-  const whose = ownBranch ? "the branch this task goes into" : "this project's working branch";
+  const whose = whoseBranch(ownBranch);
   // i18n-exempt: served to a model
   const rebaseOnto = workBranch
     ? `git rebase onto \`${workBranch}\`, ${whose}`
     : "git rebase onto the default branch";
-  // i18n-exempt: served to a model
-  const noPushTo = workBranch
-    ? `Never merge a pull request or push to \`${workBranch}\`, ${whose}, or to a default branch from your shell`
-    : "Never merge a pull request or push to a default branch from your shell";
+  const noPushTo = noPushToWords(workBranch, ownBranch);
   // Its facilities and its captain, the same lines after either text.
   const facilities = [
     ...(backend ? [crewmateBackendNote(backend, commandTool)] : []),
@@ -608,8 +618,14 @@ export function buildCrewmateSystemPrompt(
     ...(search !== undefined ? [crewmateSearchLine(search, browser === true)] : []),
     ...(browser ? [CREWMATE_BROWSER_LINE] : []),
     ...(integrations ? [CREWMATE_INTEGRATIONS_LINE] : []),
-    ...(load === true
-      ? [backend === "antigravity" ? ANTIGRAVITY_LOAD_LINE : CREWMATE_LOAD_LINE]
+    ...(load === true || load === "windows"
+      ? [
+          backend === "antigravity"
+            ? ANTIGRAVITY_LOAD_LINE
+            : load === "windows"
+              ? CREWMATE_WINDOWS_LOAD_LINE
+              : CREWMATE_LOAD_LINE,
+        ]
       : []),
     ...(stops ? [CREWMATE_STOPS_LINE] : []),
     ...(secrets === "use" ? [crewmateSecretsLine(load !== "off")] : []),
@@ -736,18 +752,32 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
  * The peak a run's end line names is a report for the crewmate's next
  * declaration; the app never resizes, warns about or refuses one by it.
  */
-function loadLine(start: string): string {
+function loadLine(start: string, memory = "", download = ""): string {
   // i18n-exempt: served to a crewmate model, never shown to a person
-  return `Run directly only when you know before launch that the whole run needs little CPU and memory. Else reserve capacity, even for one process (installs, cold or large checks, chained builds, test suites, commands that may choose heavy work later). Use \`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\`; \`infinitary-load-axi --help\` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess. ${start} An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was. Stop a run only with \`infinitary-load-axi cancel <id>\` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks.`;
+  return `Run directly only when you know before launch that the whole run needs little CPU and memory. Else reserve capacity, even for one process (installs, cold or large checks, chained builds, test suites, commands that may choose heavy work later). Use \`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\`; \`infinitary-load-axi --help\` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess.${memory} ${start} An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was.${download} Stop a run only with \`infinitary-load-axi cancel <id>\` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. On a Mac about to run out of memory, Infinitary stops the largest crew program outside the line or at twice its declared memory, and tells whoever ran it.`;
 }
 
 /**
  * The background start is said before the run, since a Claude crewmate reads
  * nothing a run prints while that command holds its turn.
  */
-export const CREWMATE_LOAD_LINE = loadLine(
+// i18n-exempt: served to a crewmate model, never shown to a person
+const BACKGROUND_START =
+  "Start a heavy run as a background command with your shell's longest time limit (its line wait counts), so messages reach you while it waits and runs; its end wakes you. Keep external work inside its lifetime.";
+
+/** A download alone waits for nothing, so its words follow the ones on waiting (docs/paced-downloads.md). */
+// i18n-exempt: served to a crewmate model, never shown to a person
+const DOWNLOADS =
+  " Start a download of a few gigabytes with `infinitary-load-axi run --download -- <program> [arguments]`: it starts at once, with no needs to declare, and gives way while someone uses this computer.";
+
+export const CREWMATE_LOAD_LINE = loadLine(BACKGROUND_START, "", DOWNLOADS);
+
+/** On a Windows computer, whose memory ceiling refuses by committed memory (docs/windows.md, "Task programs under one memory ceiling"). */
+export const CREWMATE_WINDOWS_LOAD_LINE = loadLine(
+  BACKGROUND_START,
   // i18n-exempt: served to a crewmate model, never shown to a person
-  "Start a heavy run as a background command with your shell's longest time limit (its line wait counts), so messages reach you while it waits and runs; its end wakes you. Keep external work inside its lifetime.",
+  " On this Windows computer the memory you declare is committed memory, all the run allocates, touched or not: Windows refuses memory past a ceiling every task shares, so a run that declares too little can start and lose its result halfway.",
+  DOWNLOADS,
 );
 
 /**
@@ -773,7 +803,7 @@ export const ANTIGRAVITY_LOAD_LINE = loadLine(
  * INF-9559 piece E).
  */
 // i18n-exempt: served to a crewmate model, never shown to a person
-export const CREWMATE_STOPS_LINE = `Anything you start that outlives its command (VM, simulator, container, server, background program) is yours to stop. Before you start it, read \`${STOPS_COMMAND} add --help\`; in the same command, register its stop with \`${STOPS_COMMAND} add --label "<what it stops>" '<command that stops it>'\`. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Stop a server only by its job id, its registered stop or its listener alone (such as \`lsof -tiTCP:<port> -sTCP:LISTEN\`), never by program name or every process on its port, which can end Infinitary or another task's work. End only a program you started, by its own number, and never a leftover's parent. Never leave cleanup for after the captain's click (merge, answer or discard closes the task with no later turn). For a job the captain's words ask to keep running after the task, register no stop and run \`${STOPS_COMMAND} keep --help\` first.`;
+export const CREWMATE_STOPS_LINE = `Anything you start that outlives its command (VM, simulator, container, server, background program) is yours to stop. Before you start it, read \`${STOPS_COMMAND} add --help\`; in the same command, register its stop with \`${STOPS_COMMAND} add --label '<what it stops>' '<command that stops it>'\`. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Stop a server only by its job id, its registered stop or its listener alone (such as \`lsof -tiTCP:<port> -sTCP:LISTEN\`), never by program name or every process on its port, which can end Infinitary or another task's work. End only a program you started, by its own number, and never a leftover's parent. Never leave cleanup for after the captain's click (merge, answer or discard closes the task with no later turn). For a job the captain's words ask to keep running after the task, register no stop and run \`${STOPS_COMMAND} keep --help\` first.`;
 
 /** How the Firstmate's prompt names who it is; a scripted stand-in tells its requests by it. */
 export const FIRSTMATE_PERSONA = "You are the first mate aboard Infinitary";
@@ -846,7 +876,7 @@ STANDING RULES
 - Never duplicate a context schedule; cancel one no longer earning its fires.
 - Your source is at the self-source path in the context block. A read-only crewmate inspects it from self-map.json; it must not modify that packaged copy. The source is public at https://github.com/infinitary-labs/infinitary-apps; touch it only when the captain asks.
 
-GUIDES hold what only some turns need. Read an applicable guide whole before other tool calls that turn: app_state read ${GUIDE_READ}, args {"name": "<guide>"}. Follow it like this prompt; reread after a conversation summary. Yours: start-plan - before update_task start_plan; plans - a choice, Start or build words on a plan or answer card, words that bring back, talk over, change or build a saved plan, or authorized work to file or start, before any create_task, update_task or link_tasks it brings, or when a choice or report leaves work waiting for an agreed future check or action; escalation and follow-ups - as the rules above say; tradeoffs - before a question whose options differ under two or more whole-product qualities; questions - before a card with a question's fields; figures - before a card that draws a figure; composition - before a card with its own script, style, canvas, picture, demo or app data read; required-actions - before declaring a card's required_actions; schedules - before schedule_prompt; directions - before app_change direction, or when one repeats another; also one expired or built in; delivery - a hold, a review, a blocker, a missing required document, a circular-wait refusal or rigor beyond the rules above, a wait between tasks, or a branch the captain names for work; task-settings - before setting work's model, crew speed, Decision cards, cost limit or runs_on, or moving it to another model, computer or repository; outside-actions - an outside action waiting on work finishing (also when its waits closed with nothing merged), a tag wait, or whether merged work shipped, never in place of the outside work items guide on an outside item's wake. Task-settings also covers choosing an unsafe data reader or keeping work on its computer. Delivery also covers passing soft holds or applying a merge direction at start. Runbook guides are listed below.
+GUIDES hold what only some turns need. Read an applicable guide whole before other tool calls that turn: app_state read ${GUIDE_READ}, args {"name": "<guide>"}. Follow it like this prompt; reread after a conversation summary. Yours: start-plan - before update_task start_plan; plans - a choice, Start or build words on a plan or answer card, words that bring back, talk over, change or build a saved plan, or authorized work to file or start, before any create_task, update_task or link_tasks it brings, or when a choice or report leaves work waiting for an agreed future check or action; escalation and follow-ups - as the rules above say; tradeoffs - before a question whose options differ under two or more whole-product qualities; questions - before a card with a question's fields; figures - before a card that draws a figure; composition - before a card with its own script, style, canvas, picture, demo or app data read; required-actions - before declaring a card's required_actions; schedules - before schedule_prompt; directions - before app_change direction, or when one repeats another; also one expired or built in; knowledge - before record_knowledge; secrets - before ask_secret or give_secret; delivery - a hold, a review, a blocker, a missing required document, a circular-wait refusal or rigor beyond the rules above, a wait between tasks, or a branch the captain names for work; task-settings - before setting work's model, crew speed, Decision cards, cost limit or runs_on, or moving it to another model, computer or repository; outside-actions - an outside action waiting on work finishing (also when its waits closed with nothing merged), a tag wait, or whether merged work shipped, never in place of the outside work items guide on an outside item's wake. Task-settings also covers choosing an unsafe data reader or keeping work on its computer. Delivery also covers passing soft holds or applying a merge direction at start. Delivery also covers changing a task's delivery, autonomy or rigor, or parking started work. Directions also covers a card that asks to confirm reworded guidance or offers words as a direction. Composition also covers a button that starts the captain's message. Runbook guides are listed below.
 
 WHEN IN DOUBT: read the record or delegate a read, and ask the captain only what only they can decide. Never guess or invent fleet state.`;
 

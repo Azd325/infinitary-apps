@@ -201,12 +201,13 @@ description: للمسؤولين. أوقف متصفح الطاقم والوصول
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-يغطي `https://*mcp.googleapis.com/*` خدمات Google الخمس كلها ولا يغطي أي عنوان آخر لـ Google.
-تسجيل الدخول إلى Google من دون Drive لا يصل إلا إلى Gmail وCalendar، ويبقى صفه صالحًا للاستخدام ما دامت القائمة تسمح بأي منهما.
+يغطي `https://*mcp.googleapis.com/*` خدمات Google الست كلها ولا يغطي أي عنوان آخر لـ Google.
+تسجيل الدخول إلى Google من دون Drive وGoogle Chat لا يصل إلا إلى Gmail وCalendar، ويبقى صفه صالحًا للاستخدام ما دامت القائمة تسمح بأي منهما.
 
 ### خوادم MCP على هذا الحاسوب {#mcp-servers-on-this-computer}
 
@@ -244,6 +245,7 @@ description: للمسؤولين. أوقف متصفح الطاقم والوصول
 | `browserRequestHeaders` | ترويسات يضيفها المتصفح إلى كل طلب إلى العناوين التي تذكرها كل قاعدة. |
 | `disableBrowserDownloads` | `true` يمنع المتصفح من حفظ أي ملف يعرضه موقع ويب. |
 | `disableBrowserHttpOverride` | `true` يزيل **افتح عبر http**، فلا يفتح المتصفح أبدًا موقع ويب عامًا عبر http العادي. |
+| `disableOwnChrome` | `true` يوقف متصفح Chrome الخاص بالشخص: تبقى كل صفحة تفتحها مهمة في متصفح Infinitary نفسه، أيًا كان إعداد الشخص. |
 
 اكتب كل عنوان كما تكتبه سياسة `URLBlocklist` في Chrome، حتى يمكن لصق قائمة تحتفظ بها لـ Chrome كما هي:
 

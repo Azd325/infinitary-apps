@@ -24,6 +24,7 @@ import {
   RUNS_ON_THIS_MAC,
   reviewGateOn,
 } from "@shared/repos";
+import { CLOUD } from "@shared/runsIn";
 import { runsInLabel } from "@shared/runsInWords";
 import { devicePlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
@@ -419,12 +420,11 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     offer.action === "project-settings"
       ? { ...(offer.value.changes as Record<string, unknown>) }
       : { runsOn: offer.value.deviceId };
-  if (offer.action === "project-settings" && changes.origin === null && previous.runsOn)
-    changes.runsOn = null;
   if (
     offer.action === "project-settings" &&
     typeof changes.origin === "string" &&
     !previous.origin &&
+    !previous.runsOn &&
     previous.kind === "project"
   )
     changes.runsOn = AUTOMATIC_COMPUTER;
@@ -506,9 +506,11 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "runsOn")
       return value === AUTOMATIC_COMPUTER
         ? AUTOMATIC_WORD
-        : value === null
-          ? "This computer"
-          : devicePlace(devices, String(value)).where;
+        : value === CLOUD
+          ? m.recordRunsOnCloud()
+          : value === null
+            ? "This computer"
+            : devicePlace(devices, String(value)).where;
     if (key === "placementRequirements") {
       const requirements = value as PlacementRequirements | null | undefined;
       const profiles = {

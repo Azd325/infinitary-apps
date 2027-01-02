@@ -23,9 +23,9 @@ import {
 import { browserCommand } from "./commandWords";
 import type { PageRequest } from "./destinations";
 import {
-  atOrUnder,
   cookiesOfSite,
   coversSite,
+  nameAtOrUnder,
   namesPage,
   type SignedInSite,
   sameSignInSite,
@@ -131,7 +131,8 @@ export class SavedSignInGrants {
    * and the captain signs in - or the captain's own click opened it.
    */
   offerOf(browser: Browser): { offer?: OfferedSignIn } {
-    if (browser.captains) return {};
+    // In the person's own Chrome the page already has their sign-in, kept nowhere else.
+    if (browser.captains || browser.own) return {};
     const address = addressOf(browser, browser.current);
     if (!isWebAddress(address)) return {};
     const record = this.find(browser, siteOf(address));
@@ -376,6 +377,7 @@ export class SavedSignInGrants {
     if (
       !isWebAddress(url) ||
       browser.captains ||
+      browser.own ||
       !this.core.options.signIns ||
       insideOnly(browser, url)
     ) {
@@ -611,9 +613,9 @@ export class SavedSignInGrants {
       ]),
     );
     // A name that covers the removed site too claims nothing, or names under this one would stay.
-    const claiming = [...others].filter((other) => !atOrUnder(key, other));
+    const claiming = [...others].filter((other) => !nameAtOrUnder(key, other));
     const anothers = (one: string): boolean =>
-      others.has(one) || claiming.some((other) => atOrUnder(one, other));
+      others.has(one) || claiming.some((other) => nameAtOrUnder(one, other));
     const sites = [
       key,
       ...[...(removed?.via ?? []), ...(removed?.opened ?? [])].filter((one) => !anothers(one)),
@@ -622,7 +624,7 @@ export class SavedSignInGrants {
     const names = [...(shown?.sites ?? [])];
     const under = names
       .map(([one]) => one)
-      .filter((one) => sites.some((site) => atOrUnder(one, site)) && !anothers(one));
+      .filter((one) => sites.some((site) => nameAtOrUnder(one, site)) && !anothers(one));
     const pages = names.filter(([, as]) => as === "page").map(([one]) => one);
     let failed = shown?.unread ?? false;
     try {
@@ -724,7 +726,13 @@ export class SavedSignInGrants {
     url: string,
     replaced?: () => void,
   ): Promise<HostLoadOutcome | undefined> {
-    const outcome = await this.core.moveProfile(taskId, browser, kept, url, replaced);
+    const outcome = await this.core.moveProfile(
+      taskId,
+      browser,
+      kept ? "kept" : "fresh",
+      url,
+      replaced,
+    );
     if (!outcome || this.core.browsers.get(taskId) !== browser) return undefined;
     const site = siteOf(url);
     browser.notices.keep(

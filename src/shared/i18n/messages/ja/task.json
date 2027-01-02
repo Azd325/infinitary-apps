@@ -11,6 +11,7 @@
   "taskBrowserDriverNobody": "誰も操作していません",
   "taskBrowserDriverTaking": "操作を引き継いでいます",
   "taskBrowserDriverWaiting": "あなたの手助け待ちで一時停止中",
+  "taskBrowserExtension": "このコンピューターの Infinitary のタスクが、この Chrome で自分が開いたタブを、専用のタブグループで使えるようにします。",
   "taskBrowserStaleAttachment": "このカードのブラウザは停止しました",
   "taskBrowserStoppedCaptain": "あなたが停止しました",
   "taskBrowserStoppedCrewmate": "乗組員が閉じました",
@@ -48,6 +49,10 @@
   },
   "taskChecksIncomplete": "取得が不完全",
   "taskChecksMergedOutside": "アプリの外でマージ済み",
+  "taskChecksNamedStartOnReady": {
+    "plural": "count",
+    "other": "{names}は準備完了にすると開始"
+  },
   "taskChecksNeedsDecision": "判断が必要",
   "taskChecksNeedsDecisionCount": {
     "plural": "count",
@@ -87,6 +92,11 @@
     "plural": "count",
     "other": "スキップ {count}件"
   },
+  "taskChecksStartOnReady": "準備完了にすると開始",
+  "taskChecksStartOnReadyCount": {
+    "plural": "count",
+    "other": "準備完了にすると開始 {count}件"
+  },
   "taskChecksTimedOut": "タイムアウト",
   "taskChecksTimedOutCount": {
     "plural": "count",
@@ -108,6 +118,7 @@
   "taskFilesNone": "このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。",
   "taskFilesOpenPicture": "画像を開く: {alt}",
   "taskFilesPlayRecording": "録画を再生: {caption}",
+  "taskFolderGone": "{task} は続けられません。一等航海士がいるコンピューターに、このタスクのフォルダがありません。何も送信も開始もしていません。作業をやり直すには、このタスクを取りやめてから「もう一度開始」を押してください。",
   "taskGroupBacklog": "バックログ",
   "taskGroupLanded": "完了、7日",
   "taskGroupPutOffByYou": "あなたが後回し",
@@ -166,6 +177,7 @@
   "taskNoteStepPutOff": "「今はしない」でこのステップを後回しにしました。{back}。",
   "taskNoteStepPutOffNothing": "「今はしない」でこのステップを後回しにしました。カードを戻す設定はありません。このタスクの「カードを表示」で再表示できます。",
   "taskOverrideDirectionGone": "あなたの方針 d:{direction} は有効でなくなったため、このタスクで{holds}の保留を越えられなくなりました。",
+  "taskOverrideDirectionPaused": "あなたの方針 d:{direction} は一時停止中か、あなたのクリックで確認されていないため、このタスクで{holds}の保留を越えられなくなりました。",
   "taskOverrideDirectionRevised": "あなたの方針 d:{direction} が改訂されたため、このタスクで{holds}の保留を越えられなくなりました。",
   "taskOverrideDirectionTask": "あなたの方針 d:{direction} により、このタスクは残りの期間、{holds}の保留を越えて進めます。改訂または廃止されるまで有効です：「{words}」",
   "taskOverrideDirectionVersion": "あなたの方針 d:{direction} により、このバージョンは{holds}の保留を越えて進めます。改訂または廃止されるまで有効です：「{words}」",
@@ -248,10 +260,25 @@
   "taskReopenPlanFirst": "この計画は保存されています。続けるには計画を再び開いてください。",
   "taskReopenedPlanFirstmate": "一等航海士がこの計画を再び開きました。カードが戻り、そこで選ぶまで何も作られません。",
   "taskReopenedPlanYou": "あなたがこの計画を再び開きました。カードが戻り、そこで選ぶまで何も作られません。",
+  "taskSavedAskClosing": "終了処理中",
+  "taskSavedAskDiscarding": "破棄中",
+  "taskSavedAskMerging": "マージ中",
+  "taskSavedAskMoveCancelling": "移動をキャンセル中",
+  "taskSavedAskMoveStarting": "移動を開始中",
+  "taskSavedAskNotClosed": "閉じられませんでした。{why}",
+  "taskSavedAskNotDiscarded": "破棄されませんでした。{why}",
+  "taskSavedAskNotMerged": "マージされませんでした。{why}",
+  "taskSavedAskNotMoveCancelled": "移動はキャンセルされませんでした。{why}",
+  "taskSavedAskNotMoveStarted": "移動は始まりませんでした。{why}",
+  "taskSavedAskNotReplaced": "別の試行は始まりませんでした。{why}",
+  "taskSavedAskNotReviewed": "レビューは始まりませんでした。{why}",
+  "taskSavedAskReplacing": "別の試みを開始中",
+  "taskSavedAskReviewing": "レビューを開始中",
   "taskStartAnywayCritical": "{computer} のメモリが危険なほど不足しています。このタスクを開始すると、動作が遅くなることがあります。",
   "taskStartAnywayMemory": "{computer} の空きメモリはわずかです。このタスクを開始すると、動作が遅くなることがあります。",
   "taskStartAnywayProcessor": "{computer} はほかの作業で混み合っています。このタスクを開始すると、動作が遅くなることがあります。",
   "taskStartAnywayWarning": "{computer} のメモリが不足しています。このタスクを開始すると、動作が遅くなることがあります。",
+  "taskStartWaitsBudget": "{task} は {name} の {provider} の予算（{budget}）を待っています。予算は {time} にリセットされます。リセットされると自動で開始し、代わりに {here} で実行されることはありません。",
   "taskStartWaitsTag": "{task} はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。",
   "taskStartWithFirstmate": "{task} はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。",
   "taskStatusAnswerReady": "回答の準備完了",
@@ -342,6 +369,7 @@
   "taskWaitBackgroundRunningSince": "バックグラウンド処理、{time} から実行中",
   "taskWaitBackgroundWork": "バックグラウンド処理",
   "taskWaitBacklog": "開始待ち",
+  "taskWaitBudget": "{provider} の予算（{budget}）",
   "taskWaitChainUntil": "{on} 待ち。{end} は {time} まで待機",
   "taskWaitChainUpdate": "{on} 待ち。{end} はアプリのアップデート待ち",
   "taskWaitChainVia": "{on} 待ち、その先は {end} 待ち",
@@ -367,5 +395,6 @@
   "taskWaitOnUntil": "{on} 待ち。{time} まで待機",
   "taskWaitOnUpdate": "{on} 待ち。アプリのアップデート待ち",
   "taskWaitScheduledContinuation": "継続予定",
-  "taskWaitScheduledStart": "開始予定"
+  "taskWaitScheduledStart": "開始予定",
+  "taskWaitsBudgetThere": "{task} は {name} の {provider} の予算（{budget}）を待っています。予算は {time} にリセットされます。"
 }

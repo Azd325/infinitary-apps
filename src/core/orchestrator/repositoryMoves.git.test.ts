@@ -7,9 +7,10 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { holdCopy } from "../../../tests/helpers/copyInUse";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -110,6 +111,27 @@ describe("a started task moves to another repository of its project", () => {
     );
   });
 
+  // Outside report #3591: a cleanup leaves a folder that is not the task's own copy and says so.
+  it("leaves a person's worktree in its copy's place, and says so in place of the removal", async () => {
+    const { supervisor, tasks, taskId, first, app } = await startedInAppRepository();
+    renameSync(first.worktreeDir, `${first.worktreeDir}-moved`);
+    git(app.dir, "worktree", "prune");
+    git(app.dir, "worktree", "add", "--quiet", "-b", "theirs", first.worktreeDir);
+    writeFileSync(join(app.dir, ".git", "info", "exclude"), ".env\n");
+    writeFileSync(join(first.worktreeDir, ".env"), "SECRET=1\n");
+
+    const outcome = await supervisor.repositoryMoves.move(taskId, "harbor-relay", "firstmate");
+
+    expect(outcome).toEqual({
+      ok: true,
+      text: `Moved ${first.key} to the harbor-relay repository: its crewmate stopped, its working copy was not in its place, so the folder there was left as it is, and it starts again there with its key, brief and the captain's consents.`,
+    });
+    expect(readFileSync(join(first.worktreeDir, ".env"), "utf8")).toBe("SECRET=1\n");
+    expect(tasks.timeline(taskId).map((event) => event.text)).toContain(
+      "working copy not in its place - the folder there is not marked as this task's, so it was left as it is",
+    );
+  });
+
   it("refuses a task with a commit of its own and changes nothing", async () => {
     const { supervisor, tasks, taskId, first, appRepo } = await startedInAppRepository();
     writeFileSync(join(first.worktreeDir, "relay.ts"), "export const relay = 1;\n");
@@ -148,6 +170,27 @@ describe("a started task moves to another repository of its project", () => {
     });
     expect(existsSync(late)).toBe(true);
     expect(tasks.get(taskId)).toMatchObject({ repoId: appRepo.id, worktreeDir: first.worktreeDir });
+  });
+
+  // #3565: a copy in use stays whole, and the answer names the program rather than a save that failed.
+  it("says a program is using its working copy when that keeps it, and moves once it is free", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { supervisor, tasks, taskId, first, appRepo } = await startedInAppRepository();
+    const free = await holdCopy(first.worktreeDir);
+
+    const outcome = await supervisor.repositoryMoves.move(taskId, "harbor-relay", "firstmate");
+
+    expect(outcome.ok).toBe(false);
+    expect(outcome.text).toContain(
+      "a program is using its working copy, so nothing in it was deleted",
+    );
+    expect(tasks.get(taskId)).toMatchObject({ repoId: appRepo.id, worktreeDir: first.worktreeDir });
+    expect(existsSync(join(first.worktreeDir, ".git"))).toBe(true);
+
+    await free();
+    expect(
+      await supervisor.repositoryMoves.move(taskId, "harbor-relay", "firstmate"),
+    ).toMatchObject({ ok: true });
   });
 
   it("answers a repository its project does not hold as a refusal and leaves the task where it is", async () => {

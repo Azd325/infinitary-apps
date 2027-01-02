@@ -1,3 +1,4 @@
+import { budgetSheetItem } from "@shared/budget";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, type CardAction, FIRSTMATE_CARD_META } from "@shared/cards";
 import {
@@ -83,6 +84,13 @@ export type FirstmatePauseCard = {
   move?: { providerId: string; providerName: string };
   /** A spent allowance held on the seat's model alone: its account serves other models. */
   modelHeld?: boolean;
+  /**
+   * The person's own spending budget is what is spent (`SeatPause.budget`):
+   * the card offers to raise it or wait, never to try again.
+   */
+  budget?: boolean;
+  /** The spent allowance is a limit set at the provider (`CutOff.spendingLimit`). */
+  spendingLimit?: boolean;
   /** A spent allowance is being read again: no second recheck is offered. */
   checking?: boolean;
   /**
@@ -290,9 +298,13 @@ export function firstmatePauseCard(id: string, input: FirstmatePauseCard): HostC
         ? m.cardGatewayTitle()
         : input.pause === "signed_out" && input.access
           ? CLAUDE_ACCESS_PAUSE_TITLE
-          : input.modelHeld
-            ? m.cardModelCreditsTitle()
-            : firstmatePauseTitle(input.pause, input.providerName),
+          : input.budget
+            ? m.cardBudgetSpentTitle()
+            : input.modelHeld
+              ? m.cardModelCreditsTitle()
+              : input.spendingLimit
+                ? m.cardSpendingLimitTitle({ provider: input.providerName })
+                : firstmatePauseTitle(input.pause, input.providerName),
     meta: FIRSTMATE_CARD_META,
     body: input.body,
     actions: firstmatePauseActions(input),
@@ -316,7 +328,32 @@ function gatewaySignIn(gateway: GatewayRefusal, accountId: string): CardAction[]
     : [];
 }
 
+/** A spent budget's ways on: raise it on the account's budget sheet, move, or wait. */
+function budgetSpentActions(accountId: string, move: FirstmatePauseCard["move"]): CardAction[] {
+  return [
+    {
+      id: "raise-budget",
+      label: m.cardBudgetRaise(),
+      variant: "primary",
+      default: true,
+      effect: { kind: "open", target: "subscriptions", item: budgetSheetItem(accountId) },
+    },
+    ...(move
+      ? [
+          {
+            id: "move-flagship",
+            label: moveLabel(move.providerName),
+            variant: "secondary" as const,
+            effect: { kind: "host" as const, op: "move-flagship" as const, arg: move.providerId },
+          },
+        ]
+      : []),
+    { id: "wait", label: m.cardBudgetWait(), variant: "secondary" },
+  ];
+}
+
 function firstmatePauseActions(input: FirstmatePauseCard): CardAction[] {
+  if (input.budget && input.accountId) return budgetSpentActions(input.accountId, input.move);
   // A spent allowance is read again on the captain's word - after a switch
   // to another login elsewhere, say - and that is the card's default; a
   // move or Settings stays beside it.
@@ -633,6 +670,8 @@ export function authDecisionCard(
     account?: string;
     taskId?: string;
     move?: { arg: string; modelName: string };
+    /** Another connected subscription the first mate can run on while its own waits for the sign-in. */
+    flagshipMove?: { providerId: string; providerName: string };
     /** Claude access set up for Claude Code was refused: renewed there, not signed in here. */
     access?: ClaudeAccessSource;
     /**
@@ -647,6 +686,7 @@ export function authDecisionCard(
   // A lapsed account's own card names that account and offers no move.
   const move = restoreAccountId ? undefined : options?.move;
   const gateway = restoreAccountId ? undefined : options?.gateway;
+  const flagshipMove = restoreAccountId ? undefined : options?.flagshipMove;
   const signInOrSettings: CardAction = target
     ? {
         id: "sign-in",
@@ -701,6 +741,20 @@ export function authDecisionCard(
             ...gatewaySignIn(gateway.refusal, target),
           ]
         : [signInOrSettings]),
+      ...(flagshipMove
+        ? [
+            {
+              id: "move-flagship",
+              label: moveLabel(flagshipMove.providerName),
+              variant: "secondary" as const,
+              effect: {
+                kind: "host" as const,
+                op: "move-flagship" as const,
+                arg: flagshipMove.providerId,
+              },
+            },
+          ]
+        : []),
     ],
   });
 }
@@ -899,13 +953,19 @@ export function firstmateQuietCard(body: string, turnId?: string): HostCard {
   );
 }
 
+/** A failure's words in a card's body, closed by the service's own reason as a task's line is (`feedServerReason`). */
+function withServerReason(line: string, reason: string | undefined): string {
+  return reason ? saidMark(said("feedServerReason", { line, reason })) : escapeHtml(line);
+}
+
 /**
  * The Firstmate failure card (the agent-down set, ruling D6): the turn
  * failed, so the host offers the one way out - Retry, a host effect. A
  * reply under it waits as a message on the first mate's inbox and is
  * answered in the thread once a turn runs.
  */
-export function firstmateFailureCard(body: string): HostCard {
+export function firstmateFailureCard(words: string, serverReason?: string): HostCard {
+  const body = serverReason ? `<p>${withServerReason(words, serverReason)}</p>` : words;
   return hostCard({
     id: FIRSTMATE_FAILURE_CARD_ID,
     title: FIRSTMATE_FAILURE_TITLE,
@@ -937,11 +997,13 @@ export function firstmateRefusedCard(input: {
   provider: string;
   /** The provider's own words, as the failure card shows them. */
   error: string;
+  /** The service's own reason beside `error` (`turn_failed`'s `serverReason`). */
+  serverReason?: string;
   /** The app itself refused what the model sent, so the card names the rule in place of the provider's words. */
   replyRefused?: ReplyRefused;
   other?: { provider: string; id: string; name: string };
 }): HostCard {
-  const { model, provider, error, replyRefused, other } = input;
+  const { model, provider, error, serverReason, replyRefused, other } = input;
   const problem = replyRefused && replyRuleSaid(replyRefused);
   const stopped = problem
     ? said("cardFirstmateReplyRefusedStopped", { model, problem })
@@ -961,7 +1023,7 @@ export function firstmateRefusedCard(input: {
     body: [
       `<p>${saidMark(stopped)}</p>`,
       `<p>${saidMark(way)}</p>`,
-      ...(problem ? [] : [`<p class="inf-muted">${escapeHtml(error)}</p>`]),
+      ...(problem ? [] : [`<p class="inf-muted">${withServerReason(error, serverReason)}</p>`]),
       cardWordsMark([move ?? settings, retry]),
     ].join(""),
     actions: [

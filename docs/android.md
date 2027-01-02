@@ -210,7 +210,13 @@ A decision whose body asks questions starts its choices' first line with the cou
 The count keeps its whole line beside the choices, which go on to the next line when it leaves them no room, as the iPhone's choice row places them.
 From one question a person can reach, the count is a stepper as on the iPhone (`docs/keyboard.md`, "Moving between a card's questions"): a tap on it goes to the next question with no answer, from two questions an arrow before it goes to the previous question and one after it to the next, each going round past either end, and the card's scroller brings the question to the middle of its view, or to its top when the question is taller, as it does for the body's own Enter or Shift+Enter.
 A preview's staged settings, which a person cannot step to, show only the words.
-A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
+A choice,
+a note's button,
+a reply and Put aside are shown at the tap,
+as on the iPhone:
+the card leaves the row before the computer answers,
+and a refusal brings it back with the computer's words in the change notice,
+or puts what the press carried in the message box when its question is gone (`docs/android/refusals-inside-an-answer.md`).
 One tapped while the computer is out of reach comes back with the session's changes-off words,
 which say nothing will be sent later,
 as on the iPhone (`PhoneSessionTapChanges.shown`),
@@ -320,7 +326,7 @@ The app counts its windows' starts and stops (`PhoneOnScreen`), since Android ca
 With **Swipe to decide** on under Settings, Appearance (off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck, as the iPhone does (`docs/ios.md`, "Cards on the phone"): up to two card edges peek 8 dp apart under the shown card's foot at 97% scale, and the chevrons, the count's menu and Ctrl+Shift+] and [ change cards (`CardDeck.kt`).
 The kit holds the iPhone's typed parts in Kotlin (`PhoneSwipeToDecide.kt`):
 `PhoneSwipeDecision` resolves each side from the buttons the card offers,
-`PhoneSwipeHold` keeps a thrown choice for 4 seconds,
+`PhoneSwipeHold` keeps a choice for 4 seconds,
 `PhoneCardDeckOrder` picks the card that comes up after a throw,
 the card drawn under it,
 a new card first,
@@ -335,14 +341,14 @@ Toward the main choice presses the card's default or a note's one button; the ot
 A throw alone never presses a danger choice, one that must happen on the computer, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, its reason shows in a pill at the deck's top and the card returns, stepping to the unanswered question; on the other side the menu opens.
 Before the card's body draws, a throw toward its choices or a note's one button resists with still loading in the pill, as their taps wait ("Home").
 The card that comes up is the one drawn underneath when the throw began, and a card arriving while the menu is open waits behind it.
-A thrown choice or a menu row waits 4 seconds with an Undo capsule in the count's place (the undo mark,
+A thrown, picked or tapped choice (`docs/android/press-undo.md`) waits 4 seconds with an Undo capsule in the count's place (the undo mark,
 the choice and a draining ring;
 beside the message box the pill leaves the choice's name to TalkBack,
 `docs/android/reading-nearly-full-screen.md`),
 which Undo or Ctrl+Z takes back;
 leaving the app,
-the next throw,
-a button's tap or turning the switch off sends it at once,
+the next choice,
+a press that goes at once or turning the switch off sends it at once,
 and a changed or closed card or losing reach drops it unsent,
 the card coming back with a line saying why.
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
@@ -386,7 +392,7 @@ a search runs or a closed task's key is pressed.
 A list resting at its top stays there when rows arrive above what it shows, as the iPhone's list does, so new work lands in view; a list scrolled away from its top keeps the rows it showed (`TasksListTopTest`).
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
-Start and Continue show at the tap and go back if the computer refuses them; every other move follows the board, and a refusal says why.
+Every move shows at the tap or says it is working, and goes back if the computer refuses it (`docs/android/how-a-press-settles.md`).
 The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Timeline, Cards, Files, Activity and Crewmate.
 The open record reads itself again each second while the computer is in reach, and at once each time contact comes back (`PhoneSession.follow`), as the iPhone's record does: the words stay In reach through a quick reconnect, so a line saying the computer is out of reach goes as soon as it is back rather than at the next second.
 Its top row is the Mac's status pill, then the pill's reason, the priority mark of an urgent, high or low open or active task named by its word, and the key.
@@ -510,7 +516,7 @@ Only the cross on the photo's corner removes it there, a control of its own name
 The viewer's Remove from message takes the shown photo out of that box and shows the next one, or the one before at the end, and closes when none is left.
 It stays open on its photo when Android makes the window again for a turn, since the message box's photos stay too (`MessageDraft`).
 There is no larger look on the way, since touch has no hover; from a hardware keyboard the photo and its cross are each a Tab stop, the focused photo is ringed, Enter or Space opens it, and Escape closes the viewer with the focus back on the photo that opened it, or on the one shown when that one was removed.
-A message is shown at the tap and comes back into the box when the computer refuses it.
+A message is shown at the tap as the last turn, marked Sending… until the computer has it (`PhoneIntentFold.lastTurn`), and comes back into the box when the computer refuses it.
 The newest message may be taken back for its first minute by the Mac's rules, as on the iPhone (`docs/ios.md`, "Talk and tasks"; `docs/task-capture.md`, "Taking back a message"), once the computer lists `take-back-message` and while changes are on (`PhoneSession.canTakeBack`, `PhoneTakeBack` in the kit).
 While it may,
 a revert icon with no words of its own stands just left of its bubble in a 44 by 32 dp touch area,
@@ -689,9 +695,9 @@ The script speaks the app's language (`catalog_language`), set before the first 
 Settings reads all five as it opens, and a page the computer refuses stays off the list; out of reach each keeps its last reading.
 The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects or runbooks settle (`PhoneSession.settingsRevision`), and Usage on new work too; Intelligence also reads every ten seconds and Automation every thirty.
 On a phone the computer lets only read, and out of reach, every page shows with its switches and buttons off.
-Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
+A subscription is connected and changed from Intelligence (`docs/android/subscriptions.md`); making, changing or deleting anything else stays on the computer, and each page's last line says where.
 Intelligence picks one computer at a time where other computers run work, with its pills, the warn dot after a computer's name while it needs a look and TalkBack reading why, as on the iPhone.
-Intelligence and Usage only show;
+Intelligence's rows open what the phone may do with an account and Usage only shows;
 Automation's rows,
 each its name ending in the row's arrow over its schedule and next run,
 with its one button at those lines' end as on the iPhone,
@@ -713,7 +719,18 @@ Every row, button, switch and choice is a keyboard stop: the arrows and Tab move
 
 #### Google in Settings
 
-Settings → Integrations has the computer's Google row, the iPhone's (`docs/ios.md`, "Google in Settings"): who is signed in there, the person's own client set up from its file, Google's notice before anything is asked, Sign in, the client's states with Google Cloud's steps, and Sign out (`PhoneGoogle`, `GoogleSection.kt`).
+Settings → Integrations has the computer's Google row,
+the iPhone's (`docs/ios.md`,
+"Google in Settings"):
+who is signed in there,
+the person's own client set up from its file,
+Google's notice before anything is asked,
+with Replace client file while a kept file's account is not connected and Remove client file for one not added yet,
+over the line that says what the client file is,
+Sign in,
+the client's states with Google Cloud's steps,
+and Sign out (`PhoneGoogle`,
+`GoogleSection.kt`).
 The sign-in runs on the computer and its keys stay there.
 On `inf:app:sign-in-page` the phone listens on the same port of its own loopback address (`PhoneSignInReturnListener`) and opens the page in a Custom Tab, the phone's own browser over the app, since Google refuses its sign-in in an app's own web view; a phone with no browser that offers Custom Tabs opens it in the browser it has.
 The listener passes only GET, as its path, to `inf:integrations:sign-in-return` and answers the browser with the page the computer said; when it cannot listen, or the return could not reach the computer, the row asks for the address the browser ended on.
@@ -725,7 +742,13 @@ Each of the computer's Google accounts is its own row, with the iPhone's Add ano
 #### Updating the computer
 
 The computer's page in Settings shows Infinitary on the computer, with where its update stands, Update as the main button, Check for updates beside it where the computer answers one, and Update later; the line under the message box shows the same words while the versions differ, an update moves or the last one failed, as on the iPhone (`docs/ios.md`, "Updating the computer"; `PhoneHomeUpdate`, `HomeUpdateControls.kt`).
-Update checks first where the computer answers a check, then asks in a dialog whose open lines carry only counts, the computers that follow and that it cannot be undone, with the names closed under What stops in a box at most 200dp tall; a phone that only reads still sends Update, Update later and Check for updates.
+Update checks first where the computer answers a check,
+then asks in a dialog whose open lines carry only counts,
+the computers that follow,
+the open terminals it ends and that it cannot be undone,
+with the names closed under What stops in a box at most 200dp tall;
+a phone that only reads still sends Update,
+Update later and Check for updates.
 While the update waits for words typed or dictated at the computer,
 the line says so;
 while the computer saves work,
@@ -890,7 +913,7 @@ The `move-reach` part (`MoveReachJourney`) has the test home's computers a move 
 | Ctrl+Alt+C | Call the first mate while the message box shows; during a call, end it from anywhere |
 | Ctrl+Alt+U | Mute or unmute yourself during a call |
 | Ctrl+backslash | Turn the shown card over to its thread, or back to its face |
-| Ctrl+Z on Home | Undo a choice Swipe to decide holds |
+| Ctrl+Z on Home | Undo the choice that waits |
 | Ctrl+C | Stop in the Crewmate tab, and Interrupt in the message box with nothing selected (`docs/android/interrupt.md`) |
 | Context-menu key on a row | Open record, Pin and the row's moves |
 | Arrow keys on the theme tiles | Pick a theme |
@@ -973,7 +996,7 @@ The levels a phone is meant to hold are in "The emulator tiers"; the thresholds 
 Settings → Appearance holds Group crew animation, this phone's own choice of By computer, By project or No grouping (`docs/crew-orbits.md`, "Grouping the crew"; INF-14053's plan), kept in the app's preferences beside its Theme (`PhoneCrewGrouping`, owned by `PhoneAppearance`) and never sent to the computer, as on the iPhone (`docs/ios.md`, "Grouping the crew").
 Three pills sit under its name with the line "Set on this {device} only.
 Your computer and your other devices keep their own choice.", one Tab stop whose left and right arrows move the choice.
-The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
+The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, crew work in a cloud sandbox, or the choice is other than By computer.
 A phone with no saved choice takes the computer's current choice once: it reads it at each reach and from the preferences push, and saves the first it hears as its own (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is.
 The crew stage seats each crewmate as the desktop's rule does (`PhoneCrewGroups`, replayed in `PhoneCrewGroupsTest`): with No grouping, every crewmate in reach on the first mate's unnamed ring and an away computer's crew in that computer's group.
 

@@ -111,6 +111,7 @@
     "other": "Diese Aufgabe hat bisher nicht danach gefragt. Deine heutigen Erlaubnisse für {count} andere Aufgaben galten nur für diese Aufgaben."
   },
   "allowWhyOnce": "Deine letzte Erlaubnis für diese Aufgabe war „Nur dieses Mal“.",
+  "allowWhyOnlyAnswers": "Du wirst nur gefragt, weil diese Aufgabe ursprünglich nichts ändern durfte.",
   "allowWhyOtherComputer": "Deine Erlaubnis für diese Aufgabe galt für einen anderen Computer.",
   "allowWhyOtherPlace": "Deine Erlaubnis für diese Aufgabe galt für einen anderen Ort.",
   "allowWhyOtherRequest": "Deine Erlaubnis für diese Aufgabe galt nicht für diese Anfrage.",

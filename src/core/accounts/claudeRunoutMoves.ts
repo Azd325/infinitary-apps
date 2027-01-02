@@ -14,8 +14,9 @@ import type { Said } from "@shared/i18n/said";
  * whatever its spend priority, keeps its work, and nothing moves back after
  * a reset.
  *
- * A task mid-turn, or mid-move, is tried again at the next sync, so it
- * moves once its turn ends. A task with no allowed account to go to waits,
+ * A task mid-turn, mid-move, or whose client runs commands with nothing
+ * waiting for it (`CrewSessions.moveWaits`), is tried again at the next
+ * sync, so it moves once its turn or its commands end. A task with no allowed account to go to waits,
  * and the switch card (`ClaudeAccountCards`) offers only an account its
  * project allows.
  */

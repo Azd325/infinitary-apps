@@ -117,6 +117,7 @@
     "other": "Esta tarea no había pedido esto antes. Tus permisos de hoy para {count} tareas más cubrían solo esas tareas."
   },
   "allowWhyOnce": "Tu último permiso para esta tarea fue «Solo esta vez».",
+  "allowWhyOnlyAnswers": "Te pregunta solo porque, en principio, esta tarea no tenía permiso para cambiar nada.",
   "allowWhyOtherComputer": "Tu permiso para esta tarea cubría otra computadora.",
   "allowWhyOtherPlace": "Tu permiso para esta tarea cubría otro lugar.",
   "allowWhyOtherRequest": "Tu permiso para esta tarea no cubría esta solicitud.",

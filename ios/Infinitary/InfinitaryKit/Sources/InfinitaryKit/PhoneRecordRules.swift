@@ -318,6 +318,8 @@ public enum PhoneRecord {
             danger = true
         } else if let parent = partsAttention(task) {
             (title, guidance) = parent
+        } else if live, let ask = task.savedAsk {
+            title = ask.line
         } else if let wait = task.queueWait, task.startNotice == nil {
             // A failed start's wait line repeats the bar's Could not start notice, which says it once.
             title = wait.line
@@ -447,6 +449,13 @@ public enum PhoneRecord {
                     ?? PhoneMessages.recordClosedLineAt(age: age, status: word)
             }
         }
+    }
+
+    /// The task the record's Builds on row names (`recordBuildsOn` in src/shared/recordBuildsOn.ts), or nil when its
+    /// basis is also its parent, is no longer found, or comes from a computer on an older app.
+    public static func buildsOn(_ task: PhoneTask) -> PhoneTask.Basis.Named? {
+        guard let basis = task.basis?.task, basis.id != task.parentId else { return nil }
+        return basis
     }
 
     /// The line under why a filing was filed, waiting or started (`filingVerdictOf` in src/renderer/src/cards/RecordHead.tsx):

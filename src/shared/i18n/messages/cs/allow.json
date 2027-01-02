@@ -123,6 +123,7 @@
     "other": "Tento úkol o to zatím nežádal. Vaše dnešní povolení pro {count} dalších úkolů platila jen pro ně."
   },
   "allowWhyOnce": "Vaše poslední povolení pro tento úkol bylo „Jen tentokrát“.",
+  "allowWhyOnlyAnswers": "Aplikace se ptá jen proto, že tento úkol původně neměl povoleno nic měnit.",
   "allowWhyOtherComputer": "Vaše povolení pro tento úkol platilo pro jiný počítač.",
   "allowWhyOtherPlace": "Vaše povolení pro tento úkol platilo pro jiné místo.",
   "allowWhyOtherRequest": "Vaše povolení pro tento úkol se na tento požadavek nevztahovalo.",

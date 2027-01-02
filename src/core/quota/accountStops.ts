@@ -1,3 +1,5 @@
+import type { AccountView } from "@shared/accounts";
+import type { AccountBudget } from "@shared/budget";
 import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
 import { effectiveFromProvider, limitingResetOf, modelLimitOf } from "./catalog";
@@ -17,6 +19,8 @@ export type AccountStop =
       model?: string;
       /** The model group that limit is for, as the provider's window names it. */
       limit?: string;
+      /** The person's own spending budget is what is spent, never their provider's allowance. */
+      budget?: AccountBudget;
     };
 
 export type AccountStopFacts = {
@@ -24,7 +28,8 @@ export type AccountStopFacts = {
   /**
    * The person tried their first mate on the account past its reading, so only a refusal stops
    * the seat (`AccountVault.tryPastSpent`). Crew work never goes by it: that press is about the
-   * first mate, and a provider serving on paid credits refuses nothing.
+   * first mate, and a provider serving on paid credits refuses nothing. It never passes a
+   * spending budget, which no provider answers for.
    */
   goesByAnswers?: boolean;
   row: QuotaProviderView | undefined;
@@ -37,12 +42,17 @@ export function accountStop(
   model?: string,
 ): AccountStop | undefined {
   if (!facts.enabled) return { class: "paused" };
-  if (facts.goesByAnswers || !facts.row) return undefined;
+  if (!facts.row || (facts.goesByAnswers && !facts.row.budget)) return undefined;
   const { row } = facts;
+  const budget = row.budget && { usd: row.budget.usd, period: row.budget.period };
   const spent = (modelId?: string): AccountStop | undefined => {
     if (!allowanceSpent(effectiveFromProvider(row, now, modelId))) return undefined;
     const resetsAt = limitingResetOf(row, now, modelId);
-    return { class: "no_headroom", ...(resetsAt !== undefined ? { resetsAt } : {}) };
+    return {
+      class: "no_headroom",
+      ...(resetsAt !== undefined ? { resetsAt } : {}),
+      ...(budget ? { budget } : {}),
+    };
   };
   const whole = spent();
   if (whole || model === undefined) return whole;
@@ -57,11 +67,15 @@ export type CrewAccount = {
   id: string;
   enabled: boolean;
   keepGoingOnCredits?: boolean;
+  /** What stands on the account; only a hold its spending budget set stops it here. */
+  cutOff?: Pick<NonNullable<AccountView["cutOff"]>, "class" | "resetsAt" | "budget">;
 };
 
 /**
  * `accountStop` for crew work, which the Keep going on credits switch
- * releases: with it on, only the provider's own refusal stops the account.
+ * releases: with it on, only the provider's own refusal or a spent spending
+ * budget stops the account. A budget's hold is recorded with the reply that
+ * spent it, so it stops the account before the next reading lands.
  */
 export function crewAccountStop(
   account: CrewAccount | undefined,
@@ -70,6 +84,9 @@ export function crewAccountStop(
   model?: string,
 ): AccountStop | undefined {
   if (!account) return undefined;
+  const { cutOff } = account;
+  if (account.enabled && cutOff?.budget && cutOff.resetsAt !== undefined && cutOff.resetsAt > now)
+    return { class: "no_headroom", resetsAt: cutOff.resetsAt, budget: cutOff.budget };
   if (account.enabled && account.keepGoingOnCredits) return undefined;
   const row = allowance?.providers.find((provider) => provider.accountId === account.id);
   return accountStop(

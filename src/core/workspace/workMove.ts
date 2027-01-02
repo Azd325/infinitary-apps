@@ -587,7 +587,10 @@ async function checkedOutInClone(cwd: string): Promise<string[]> {
  * commit the tree names, and throws unless every one is there: a move
  * never retires a submodule's checkout its destination does not hold.
  */
-async function checkOutSubmodules(cwd: string, manifest: MoveManifest): Promise<void> {
+export async function checkOutSubmodules(
+  cwd: string,
+  manifest: Pick<MoveManifest, "submodules">,
+): Promise<void> {
   if (!manifest.submodules?.length) return;
   const wanted = manifest.submodules;
   const top = (await gitlinks(cwd)).filter((path) => wanted.includes(path));

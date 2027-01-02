@@ -41,6 +41,7 @@ Xem [Tác vụ và thủy thủ](/vi/tasks-and-crewmates/#where-a-task-stands).
 ### Lô {#batch}
 
 Với một dự án có thay đổi đi theo **Pull request theo lô**, đó là một pull request gộp chung các thay đổi bạn đã duyệt, mỗi thay đổi một commit, và được gộp khi các kiểm tra của nó đạt.
+Trên GitHub, nó cũng mang theo các pull request đang mở mà thủy thủ đoàn của bạn đã rà soát và bạn đã duyệt, giữ nguyên các commit của chúng.
 Một thay đổi đang chờ lô của nó hiển thị “lô” trong Tác vụ.
 Xem [Dự án](/vi/projects/#how-changes-reach-your-project).
 
@@ -73,7 +74,7 @@ Xem [Bàn phím](/vi/keyboard/#command-search).
 ### Máy tính chạy công việc {#computer-that-runs-work}
 
 Một máy tính khác bạn đã thêm để làm công việc cho các dự án của bạn, không cần mở cửa sổ nào ở đó và có gói đăng ký riêng.
-**Chạy trên**, trong Cài đặt → **Dự án**, chọn máy tính cho từng dự án.
+**Chạy trên**, trong Cài đặt → **Dự án**, chọn máy tính, hoặc một sandbox đám mây, cho từng dự án.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/#a-computer-that-runs-work).
 
 ### Máy tính nơi thuyền phó hoạt động {#computer-where-your-first-mate-lives}

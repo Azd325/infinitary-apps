@@ -29,9 +29,9 @@ if (flag !== "--provider" || !Object.hasOwn(PROVIDERS, given)) usage();
 const name = given as ProviderName;
 const folder = ledgerFolder(name);
 const key = process.env[KEYS[name]];
-const withKey: WithKey = async (use) => {
+const withKey: WithKey = async (keyed) => {
   if (!key) throw providerFailed(`${KEYS[name]} is not set`, false);
-  return use(key);
+  return keyed(key);
 };
 /** What the programs this driver starts are given: everything but the key. */
 const { [KEYS[name]]: _, ...env } = process.env;
@@ -43,7 +43,7 @@ if (face === "serve") {
   await serve(driver.handlers(), process.stdin, process.stdout);
   process.exit();
 } else if (face === "exec") {
-  const gate = new ExecGate(driver);
+  const gate = new ExecGate(driver, folder);
   await gate.open();
   const script = fileURLToPath(new URL("exec.sh", import.meta.url));
   const child = spawn("sh", [script, gate.path, face, ...rest], { env, stdio: "inherit" });

@@ -297,7 +297,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         : step.turn.kind === "send"
           ? "Send outside intake drafts"
           : "Send outside intake thank-yous";
-  const sends = step.turn.kind === "send" || step.turn.kind === "sender";
+  const sends = ["send", "sender", "picks"].includes(step.turn.kind);
   // A report wake points the first mate to its rule and says to read the prompt with app_state
   // read automation.rule, which reads the automation list: the rule this case saved is all it holds.
   const rules: unknown[] = [];
@@ -900,12 +900,13 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
 };
 
 /**
- * A run card's row field names are drawn fresh for each offer and its title names the clock time
- * it was drawn, so the served choice differs between a run sheet and its live run unless both are
- * named apart from the turn's text (`normalizedTurn`).
+ * A run card's row field names are drawn fresh for each offer, its title names the clock time it
+ * was drawn, and the fences marking its words come from a secret each process draws, so the served
+ * choice differs between a run sheet and its live run unless each is named apart from the turn's
+ * text (`normalizedTurn`).
  */
 function runCardVolatile(turn: string): Record<string, string> {
-  const found = turn.match(/inf-run-[0-9a-f]+|\b\d{1,2}:\d\d [AP]M\b/g) ?? [];
+  const found = turn.match(/inf-run-[0-9a-f]+|\b\d{1,2}:\d\d [AP]M\b|(?<=\bfence=)[0-9a-f]{16}\b/g) ?? [];
   return Object.fromEntries([...new Set(found)].map((value, index) => [`RUN_CARD_${index + 1}`, value]));
 }
 

@@ -405,7 +405,14 @@ describe("a conversation held on a computer that runs work", () => {
               args: {
                 title: "Build it in pieces",
                 body: "<p>Each piece builds one part of the plan.</p>",
-                actions: [{ id: "build", label: "Approve and build", default: true }],
+                actions: [
+                  {
+                    id: "build",
+                    label: "Approve and build",
+                    follows: "Its author takes it from here.",
+                    default: true,
+                  },
+                ],
                 parts,
               },
             },
@@ -459,7 +466,14 @@ describe("a conversation held on a computer that runs work", () => {
               args: {
                 title: "Check the API first",
                 body: "<p>One read-only check of the API.</p>",
-                actions: [{ id: "build", label: "Approve and build", default: true }],
+                actions: [
+                  {
+                    id: "build",
+                    label: "Approve and build",
+                    follows: "Its author takes it from here.",
+                    default: true,
+                  },
+                ],
                 parts,
               },
             },
@@ -513,7 +527,14 @@ describe("a conversation held on a computer that runs work", () => {
               args: {
                 title: "Fix the release line",
                 body: "<p>One fix, into release.</p>",
-                actions: [{ id: "build", label: "Approve and build", default: true }],
+                actions: [
+                  {
+                    id: "build",
+                    label: "Approve and build",
+                    follows: "Its author takes it from here.",
+                    default: true,
+                  },
+                ],
                 parts,
               },
             },
@@ -560,8 +581,13 @@ describe("a conversation held on a computer that runs work", () => {
                 title: "Run the disk report to find the rest",
                 body: "<p>A read-only report sizes every large folder.</p>",
                 actions: [
-                  { id: "ran", label: "I ran it", default: true },
-                  { id: "stop", label: "Stop here" },
+                  {
+                    id: "ran",
+                    label: "I ran it",
+                    follows: "Its author takes it from here.",
+                    default: true,
+                  },
+                  { id: "stop", label: "Stop here", follows: "Its author takes it from here." },
                 ],
                 required_actions: [
                   {

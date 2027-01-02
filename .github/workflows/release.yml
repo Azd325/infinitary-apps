@@ -1017,7 +1017,7 @@ jobs:
   # The Windows installer of every alpha and stable (docs/windows.md; the
   # captain's picks on INF-4243, "on every alpha", and INF-6684, Windows on
   # stable marked experimental): built at the release's version from its one
-  # source commit and checked on a fresh Windows 11 virtual machine before
+  # source commit and checked on fresh hosted Windows machines before
   # anything publishes, so a failed check holds the whole release. It
   # publishes nothing itself: the upload job publishes the installer this
   # check tested and the zip of the same app folder, unsigned until Windows
@@ -1033,10 +1033,6 @@ jobs:
       trigger: ${{ needs.resolve.outputs.trigger }}
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
-      # A publishing release's fresh Windows 11 jobs start ahead of every
-      # other waiting Windows 11 job; a rehearsal waits in the ordinary
-      # queue, as its Mac jobs do.
-      queue: ${{ needs.resolve.outputs.dry_run == 'false' && 'release' || '' }}
       # An alpha's Windows-only tests confirm a failed file as the desktop
       # checks do (docs/alpha.md, "Failed alpha checks").
       confirm_tests: ${{ needs.resolve.outputs.channel == 'alpha' }}
@@ -2602,7 +2598,7 @@ jobs:
         with: *upload-packages-arm64
 
       # The release's Windows installer and the zip of the same app, the ones
-      # the windows job built and its fresh Windows 11 check installed and ran
+      # the windows job built and its fresh Windows check installed and ran
       # (docs/windows.md): checked against the build's own SHA256SUMS, carried
       # as a job output so it never trusts a list from the same download,
       # before anything publishes either file.

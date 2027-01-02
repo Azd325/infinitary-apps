@@ -3,6 +3,7 @@ import type { DeviceView } from "@shared/devices";
 import { said, saidMark } from "@shared/i18n/said";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import type { RepoPolicyPatch, RepoView } from "@shared/repos";
+import { CLOUD } from "@shared/runsIn";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { BatchNames } from "../batches/batchNames";
@@ -132,6 +133,24 @@ describe("the app's exact-change card", () => {
     expect(await row({ ...WEBSITE, noChecks: { at: 1, task: "INF-7" } }, true)).toEqual([
       "Off",
       "On",
+    ]);
+  });
+
+  // The card says what the click does (docs/helper.md, "Runs on"): a project that loses its origin
+  // keeps where it runs, and its first origin moves only one no place was chosen for.
+  it("shows Runs on beside a new or removed origin only where the click changes it", async () => {
+    const row = (project: RepoView, origin: string | null) =>
+      changeRow(project, { origin }, "Runs on");
+    for (const runsOn of [CLOUD, "mini-1", AUTOMATIC_COMPUTER]) {
+      expect(await row({ ...WEBSITE, runsOn }, null), runsOn).toBeUndefined();
+      expect(
+        await row({ ...WEBSITE, origin: null, runsOn }, WEBSITE.origin),
+        runsOn,
+      ).toBeUndefined();
+    }
+    expect(await row({ ...WEBSITE, origin: null }, WEBSITE.origin)).toEqual([
+      "This computer",
+      "Automatic",
     ]);
   });
 

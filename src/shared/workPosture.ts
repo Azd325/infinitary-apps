@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CUT_OFF_CLASSES } from "./authFailure";
+import { accountBudgetSchema } from "./budget";
 import { gatewayRefusalSchema } from "./claudeAccess";
 
 /**
@@ -16,8 +17,12 @@ export const accountHoldSchema = z.object({
   paused: z.literal(true).optional(),
   provider: z.string(),
   resetsAt: z.number().optional(),
+  /** The person's own spending budget is what is spent; an older side reads a used-up allowance. */
+  budget: accountBudgetSchema.optional(),
   /** The model held for usage credits while the plan has room (`docs/quota.md`, "A hold on one model"). */
   model: z.string().min(1).optional(),
+  /** The spent allowance is a limit set at the provider (`docs/quota.md`, "A limit set at OpenRouter"). */
+  spendingLimit: z.literal(true).optional(),
   /**
    * Where the account is, for a task on a computer that runs work, which
    * runs on that computer's own sign-in ("on Mac mini", "as Builder");

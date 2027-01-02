@@ -22,6 +22,8 @@ export function whyActionAsks(facts: {
   /** The place the call reaches, where its kind names one. */
   place?: PlaceFacts;
   mode?: ModeKeep;
+  /** The same call from a task meant to change things would have gone. */
+  onlyAnswers?: boolean;
   /** The task's allowances of this action, each with how it ended, if it did. */
   allowances: readonly { allowance: IntegrationAllowance; ended?: EndedYes }[];
   /** The asks the person answered, of this task and of the others in its project. */
@@ -30,6 +32,7 @@ export function whyActionAsks(facts: {
 }): AllowWhy {
   const { mode, allowances, past } = facts;
   if (mode) return { reason: "once" in mode ? "ask-first" : "reviewed" };
+  if (facts.onlyAnswers) return { reason: "only-answers" };
   const live = allowances.filter(({ ended }) => !ended);
   if (live.length)
     return {

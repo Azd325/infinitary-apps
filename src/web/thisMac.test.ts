@@ -61,6 +61,7 @@ describe("the first mate's computer in a paired browser", () => {
       reviewModelMenu: true,
       xIntegration: true,
       homeUsageTaskSort: true,
+      cloudRunsOn: true,
     });
     expect(said(null)).not.toHaveProperty("cardAnnotations");
     expect(thisMacSchema.safeParse(said(WELCOME)).success).toBe(true);

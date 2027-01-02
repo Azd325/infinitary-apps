@@ -5,6 +5,7 @@ import * as m from "./i18n/messages.generated.ts";
 import { englishOf, type Said, type SaidPart, said, saidPart, wordedLine } from "./i18n/said.ts";
 import type { RoomStart } from "./placement";
 import type { RecordBarNext } from "./recordBarRule.ts";
+import { ITS_SANDBOX } from "./runsIn";
 import type { ComputerMoveView } from "./tasks";
 
 /** The next slot's words, in the process's language. */
@@ -163,7 +164,9 @@ export function computerMoveLine(move: ComputerMoveView): string {
   const to = computer(move.to);
   const line =
     move.state === "retiring"
-      ? m.recordMoveRetiring({ to, from: computer(move.from) })
+      ? move.from === ITS_SANDBOX
+        ? m.recordMoveRetiringSandbox({ to })
+        : m.recordMoveRetiring({ to, from: computer(move.from) })
       : move.state === "moving"
         ? m.recordMoveCrossing({ to })
         : move.waitingFor.length
