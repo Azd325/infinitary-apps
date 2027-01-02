@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-practice-owner-split",
+      "reason": "Internal: when the waiting changes are tried, and what those tries answer, move to their own files without changing batch behavior or wording."
+    }
+  ]
+}

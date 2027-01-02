@@ -508,6 +508,14 @@ export function trialStands(record: BatchRecord): boolean {
   );
 }
 
+/**
+ * The early run a stale held batch stands on (`trialStands`): the commit practice counts the
+ * waiting line against until `promoted` makes it the batch's version.
+ */
+export function earlyRunOf(record: BatchRecord) {
+  return record.open?.stale && trialStands(record) ? repairTrialOf(record) : undefined;
+}
+
 /** The record with no early run on its held batch's repair set. */
 export function withoutTrial(record: BatchRecord): BatchRecord {
   const rs = record.repairSet;
