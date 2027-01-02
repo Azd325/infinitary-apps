@@ -767,6 +767,7 @@
         "!src/core/folderMove/copy.test.ts",
         "!src/core/folderMove/move.test.ts",
         "!src/core/folderMove/takeOver.integration.test.ts",
+        "!src/core/homeMove/arrivedProjectPaths.test.ts",
         "!src/core/homeMove/arrivedRefs.test.ts",
         "!src/core/homeMove/arriveOutcome.test.ts",
         "!src/core/homeMove/arriveSteps.test.ts",

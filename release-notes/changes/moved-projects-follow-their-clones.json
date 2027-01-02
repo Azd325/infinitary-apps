@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "moved-projects-follow-their-clones",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Moved projects and tasks open the newly copied repository",
+      "body": "If the computer you're moving your first mate to already has a folder with the same name, the new copy lands beside it. Projects and their tasks now point to the new copy, where the incoming branches are, without changing the folder that was already there.",
+      "noPicture": "The move keeps the same screens and controls; only the saved project locations change.",
+      "noDocsSite": "The move guide's steps and controls are unchanged; it does not describe project folder collisions.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
