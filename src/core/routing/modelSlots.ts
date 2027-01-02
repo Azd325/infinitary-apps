@@ -314,7 +314,9 @@ export class ModelSlots {
   /** The rungs that stand in for levels nobody set: the starter map, the listed models, then every signed-in one. */
   private fallback(available: PiModelRef[]): RoutableLevels {
     const approved = new Set(allStarterKeys());
-    const starters = this.starterOf(mistralServedKeys(this.options.accounts()));
+    const starters = this.starterOf(
+      mistralServedKeys(this.options.accounts().filter((row) => !row.place)),
+    );
     const defaults = available.flatMap((model) => {
       const key = offeringKey(model);
       if (!approved.has(key)) return [];
@@ -350,20 +352,22 @@ export class ModelSlots {
   /**
    * `available` narrowed to what is listed (docs/model-lists.md). A model
    * from a provider the listing does not track - the user's own models.json
-   * providers - is always listed, and so is a Mistral model no Mistral
-   * account serves: it can only be the person's own route.
+   * providers - is always listed. A Mistral model is listed by the lean rule
+   * over this computer's own Mistral accounts, and whole while it has none:
+   * then the base runtime serves it, a route the person wrote. Once this
+   * computer has a Mistral account, that account's runtime serves the
+   * provider and cannot open a route outside its catalog, so none is offered.
    */
   listedOf<T extends PiModelRef>(available: readonly T[]): T[] {
     const accounts = this.options.accounts();
-    const served = mistralServedKeys(accounts);
-    const listed = this.listedKeysOf(accounts, this.read(), served);
+    const state = this.read();
+    const listed = this.listedKeysOf(accounts, state, undefined, false);
+    const mine = accounts.filter((row) => !row.place && row.providerId === MISTRAL_PROVIDER_ID);
+    const mineListed = mine.length > 0 ? this.listedKeysOf(mine, state, undefined, false) : undefined;
     return available.filter((model) => {
       const key = offeringKey(model);
-      return (
-        listed.has(key) ||
-        !isTrackedProvider(model.provider) ||
-        (model.provider === MISTRAL_PROVIDER_ID && !served.has(key))
-      );
+      if (model.provider === MISTRAL_PROVIDER_ID) return mineListed ? mineListed.has(key) : true;
+      return listed.has(key) || !isTrackedProvider(model.provider);
     });
   }
 
@@ -780,17 +784,20 @@ export class ModelSlots {
   private listedKeysOf(
     accounts: readonly AccountModels[],
     state: ModelSlotsState = this.read(),
-    served: ReadonlySet<string> = mistralServedKeys(accounts),
+    served?: ReadonlySet<string>,
+    legacy = true,
   ): Set<string> {
     const kept = this.keptKeys(state);
     const listed = new Set<string>();
     for (const account of accounts) {
       for (const key of listedKeysIn(account.models, kept)) listed.add(key);
     }
+    if (!legacy) return listed;
+    const servedKeys = served ?? mistralServedKeys(accounts);
     for (const account of accounts) {
       for (const model of account.models) {
         const key = offeringKey(model);
-        if (model.provider === MISTRAL_PROVIDER_ID && !served.has(key)) listed.add(key);
+        if (model.provider === MISTRAL_PROVIDER_ID && !servedKeys.has(key)) listed.add(key);
       }
     }
     return listed;

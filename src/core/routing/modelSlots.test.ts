@@ -1293,69 +1293,55 @@ describe("Mistral's starting levels", () => {
 });
 
 describe("Mistral's listing for a route written in models.json (issue #692)", () => {
-  // A hand-written route: an id outside the managed catalog, one inside it.
-  const route: AccountModels["models"] = [
-    { provider: "mistral", id: "my-own-mistral-model" },
-    { provider: "mistral", id: "mistral-large-2512" },
-  ];
-  const viaCodex: AccountModels = { ...codex, models: [...codex.models, ...route] };
-  const managed: AccountModels = {
-    accountId: "acct-mistral",
+  // A hand-written route: an id outside the managed catalog, and one the managed catalog lists.
+  const own = { provider: "mistral", id: "my-own-mistral-model" };
+  const large = { provider: "mistral", id: "mistral-large-4" };
+  const small = { provider: "mistral", id: "mistral-small-2603" };
+  const managedOf = (models: AccountModels["models"], place?: string): AccountModels => ({
+    accountId: place ? "acct-mistral-there" : "acct-mistral",
     accountLabel: "key",
     providerId: "mistral",
-    models: [{ provider: "mistral", id: "mistral-large-4" }],
-  };
-  const ids = (slots: ModelSlots) => slots.listedOf(route).map((model) => model.id);
+    models,
+    ...(place ? { place } : {}),
+  });
+  const offered = [own, large, small];
+  const ids = (accounts: AccountModels[]) =>
+    build(accounts)
+      .slots.listedOf(offered)
+      .map((model) => model.id);
 
-  it("lists every model of the route that no Mistral account serves", () => {
-    for (const accounts of [[viaCodex], [viaCodex, managed]]) {
-      const { slots } = build(accounts);
-      expect(ids(slots)).toEqual(["my-own-mistral-model", "mistral-large-2512"]);
-      const view = slots.view();
-      expect(view.models.filter((row) => row.provider === "mistral").map((row) => row.id)).toEqual(
-        expect.arrayContaining(["my-own-mistral-model", "mistral-large-2512"]),
-      );
-      expect(view.byName.filter((row) => row.provider === "mistral")).toEqual([]);
-    }
+  it("offers every model of the route while this computer has no Mistral account, whoever else serves one", () => {
+    const viaCodex: AccountModels = { ...codex, models: [...codex.models, ...offered] };
+    const all = ["my-own-mistral-model", "mistral-large-4", "mistral-small-2603"];
+    expect(ids([])).toEqual(all);
+    expect(ids([viaCodex])).toEqual(all);
+    expect(ids([viaCodex, managedOf([own, large], "work")])).toEqual(all);
   });
 
-  it("applies the lean rule only to what a Mistral account serves", () => {
-    const serving: AccountModels = {
-      ...managed,
-      models: [...managed.models, { provider: "mistral", id: "mistral-large-2512" }],
-    };
-    const { slots } = build([viaCodex, serving]);
-    expect(ids(slots)).toEqual(["my-own-mistral-model"]);
-    const view = slots.view();
-    expect(view.byName.map((row) => row.id)).toContain("mistral-large-2512");
+  it("offers a home Mistral account's own list and no route it cannot open", () => {
+    expect(ids([managedOf([large, small])])).toEqual(["mistral-large-4", "mistral-small-2603"]);
+    expect(ids([managedOf([large]), managedOf([own], "work")])).toEqual(["mistral-large-4"]);
   });
 
-  it("gives an install with only the route, with no account rows, a first mate model", () => {
+  it("gives an install with only the route the exact model as first mate", () => {
     const { slots, settings } = build([]);
-    const available = route;
     const picked = resolveModel(
       {
-        availableModels: () => available,
-        listedModels: () => slots.listedOf(available),
+        availableModels: () => [own],
+        listedModels: () => slots.listedOf([own]),
         slotsOf: (model: { provider: string; id: string }) => slots.slotsOf(model),
         quotaModels: () => undefined,
         settings,
       } as unknown as Parameters<typeof resolveModel>[0],
       undefined,
     );
-    expect(picked?.provider).toBe("mistral");
+    expect(picked).toEqual(own);
   });
 
-  it("places no level on a route a remote Mistral account does not serve", () => {
-    const small = { provider: "mistral", id: "mistral-small-2603" };
-    const { slots } = build([{ ...viaCodex, models: [...viaCodex.models, small] }, managed]);
-    slots.reconcile();
-    expect(slots.slotsOf(small)).toEqual([]);
-    slots.reset();
-    expect(slots.slotsOf(small)).toEqual([]);
-    expect(slots.slotsOf({ provider: "mistral", id: "mistral-large-4" })).toEqual([
-      "high",
-      "medium",
-    ]);
+  it("gives a route no starting default from a work computer's account", () => {
+    const there = build([managedOf([own, small], "work")]).slots.routable([small]);
+    expect(there.rung).not.toBe("starter");
+    const here = build([managedOf([own, small])]).slots.routable([small]);
+    expect(here.rung).toBe("starter");
   });
 });
