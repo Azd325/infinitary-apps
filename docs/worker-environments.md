@@ -591,6 +591,32 @@ The second keeps to one macOS guest at a time, since macOS allows two and other 
 
 The kit makes its environments under an owner of its own, and destroys them when it ends.
 
+### The checks' images
+
+The kit starts from two Docker Hub images pinned by digest (`worker-environments/kit/images.ts`),
+and the WSL driver makes each Linux from a third (`OUTER` in `worker-environments/drivers/windows/wsl.ts`).
+On CI all are on the runner before its first check,
+so Docker Hub refusing one request fails no check,
+and a check that fails is the driver's own.
+`.github/actions/environment-images` restores them from the Actions cache,
+where `check-images.yml` keeps them for every branch and refills them once a day when the entry is missing:
+about 70 MB, one entry for Linux and Windows (`docs/testing.md`, "One cache path on every runner").
+Without an entry for these pins the action downloads them itself:
+from Docker Hub,
+else from Amazon's copy of Docker's official images or Google's cache of Docker Hub,
+asking each again for ten minutes before it fails the job (`scripts/environment-images.ts`).
+Each file is checked against its digest, whichever registry served it.
+
+Docker and Podman keep an image's digest only when they pull it.
+So the action serves the files on the runner as Docker Hub's mirror for the length of two pulls,
+then gives the engine its own settings back.
+The Windows drivers read the same files from their own images folder.
+
+The jobs that start from `docker.io/library/node:24-bookworm`, a tag no cache holds, get it through the same script:
+Docker and Podman take Amazon's copy when Docker Hub refuses.
+On Windows the driver's own client asks Docker Hub alone, for the same ten minutes,
+so a fault in how it reads a registry still fails the job.
+
 For the cloud driver, the workflow runs the kit against `tests/worker-environments/cloudStandIn.ts`, which answers as each provider does and runs its machines on Docker.
 That proves the driver's own work and nothing of a provider.
 Against a provider itself, the kit takes the person's key in a variable and costs what its machines cost:

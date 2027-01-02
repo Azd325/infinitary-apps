@@ -20,6 +20,7 @@ import {
   specDigest,
 } from "../lib/protocol.ts";
 import { type Bench, expect, failureOfCall, lineReader, until } from "./bench.ts";
+import { OWN_USER_IMAGE } from "./images.ts";
 
 export type Level = "core" | "inside" | "services";
 type Phase = <T>(name: string, run: () => Promise<T>) => Promise<T>;
@@ -88,9 +89,6 @@ async function endsWithItsExec(bench: Bench, id: string): Promise<void> {
   expect(before === after, "what the command started is still running");
 }
 
-/** Small, with a user of its own that is not root (memcached). Pinned, as the kit's own image is. */
-const OWN_USER_IMAGE =
-  "docker.io/library/memcached@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32";
 const WORKER_HOME = "/tmp/workenv-home";
 const JOURNAL = "/tmp/workenv-journal";
 /** On a busy computer the answer to a create and a first command inside take seconds of a lease. */

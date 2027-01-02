@@ -56,6 +56,8 @@ for (const file of PROBE_FILES) {
 
 // Module mocks, process-state writers and cold-cache fixture guards retain isolation.
 const isolatedUnit = [
+  // Names made-up images by mocking the kit's list of them, and answers for registries through a stubbed fetch.
+  "tests/environment-images.test.ts",
   // Stands in for Chrome by mocking node:child_process, which a shared worker
   // may already hold through chromeEngine.ts's other importers.
   "src/main/host/chrome/chromeEngine.dock.test.ts",

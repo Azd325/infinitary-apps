@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "environment-kit-images",
+      "reason": "Only where the project's own checks get the images they start from changes: the worker environment kit's pinned images come from a copy CI keeps or another registry when Docker Hub refuses, and no driver, check or anything the app does changes."
+    }
+  ]
+}

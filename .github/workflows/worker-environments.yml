@@ -47,6 +47,8 @@ on:
       - "tests/containers/**"
       - "tests/worker-environments/cloudStandIn.ts"
       - "playwright.containers.config.ts"
+      - "scripts/environment-images.ts"
+      - ".github/actions/environment-images/**"
       - ".github/workflows/worker-environments.yml"
 
 permissions:
@@ -130,6 +132,9 @@ jobs:
           "$RUNTIME" info
         env:
           RUNTIME: ${{ matrix.runtime }}
+      - uses: ./.github/actions/environment-images
+        with:
+          into: ${{ matrix.runtime }}
       - name: Run the kit
         run: node worker-environments/kit/run.ts --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/container/main.ts" --runtime "$RUNTIME"
         env:
@@ -177,7 +182,7 @@ jobs:
         with:
           node-version: 24
       - name: Download the machines' image
-        run: docker pull docker.io/library/node:24-bookworm
+        run: node scripts/environment-images.ts pull docker docker.io/library/node:24-bookworm
       - name: Run the kit
         env:
           PROVIDER: ${{ matrix.provider }}
@@ -241,7 +246,7 @@ jobs:
       - uses: ./.github/actions/demo-encoder
       # The journey's time is the crewmate's, not the image's download.
       - name: Download the container's image
-        run: '"$RUNTIME" pull docker.io/library/node:24-bookworm'
+        run: node scripts/environment-images.ts pull "$RUNTIME" docker.io/library/node:24-bookworm
         env:
           RUNTIME: ${{ matrix.runtime }}
       - run: pnpm build
@@ -329,6 +334,9 @@ jobs:
           "WORKENV_HYPERV_SWITCH=workenv" >> $env:GITHUB_ENV
       # The kit leaves there what every Linux starts from, which the task's test takes up.
       - run: '"WORKENV_DRIVER_STATE=$env:RUNNER_TEMP\state" >> $env:GITHUB_ENV'
+      - uses: ./.github/actions/environment-images
+        with:
+          into: ${{ runner.temp }}\state\${{ matrix.runtime }}\images
       - name: Run the kit
         run: node worker-environments/kit/run.ts --report "$env:RUNNER_TEMP/report.json" -- node "$pwd/worker-environments/drivers/windows/main.ts" --runtime $env:RUNTIME
         env:
@@ -344,10 +352,7 @@ jobs:
       # A test run is closed to the network.
       - if: ${{ !cancelled() }}
         name: Download the task's image
-        run: >-
-          node --input-type=module -e "import { Images } from './worker-environments/drivers/windows/registry.ts';
-          await new Images(process.argv[1]).get('docker.io/library/node:24-bookworm', 'amd64')"
-          "$env:WORKENV_DRIVER_STATE\$env:RUNTIME\images"
+        run: node scripts/environment-images.ts pull "$env:WORKENV_DRIVER_STATE\$env:RUNTIME\images" docker.io/library/node:24-bookworm
         env:
           RUNTIME: ${{ matrix.runtime }}
       - if: ${{ !cancelled() }}
