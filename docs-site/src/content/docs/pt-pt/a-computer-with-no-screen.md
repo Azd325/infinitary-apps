@@ -145,6 +145,7 @@ A partir de um PC com Windows, esse computador tem de aceitar a sua chave SSH, p
 A janela mostra então “Ligue uma para o seu imediato em” e o nome desse computador, e “O início de sessão é feito a partir daqui.”
 Escolha o seu fornecedor e inicie sessão da forma que ele pedir, no computador em que está.
 Quando uma subscrição pode responder, a caixa de mensagem abre e o seu imediato está pronto.
+Também a pode ligar a partir de um iPhone, iPad ou telemóvel Android que controle este imediato; veja [Definições no telemóvel](/pt-pt/iphone-and-ipad/#settings-on-the-phone).
 Veja [Primeira abertura](/pt-pt/first-launch/#connect-a-subscription).
 
 ## Configurar só com um telemóvel {#set-it-up-with-only-a-phone}

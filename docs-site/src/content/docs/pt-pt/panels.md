@@ -214,3 +214,8 @@ Pare o ponteiro sobre o ponto, ou chegue a ele com Tab, para ver uma linha sobre
 Prima o ponto, ou prima Enter, para abrir os detalhes, e use o botão que lá estiver: **Tentar novamente**, **Atualizar painel**, **Permitir**, **Perguntar outra vez** ou **Perguntar ao imediato**.
 Prima Esc para fechar os detalhes.
 A app Infinitary no seu iPhone ou iPad mostra o mesmo ponto; toque nele para ler os detalhes.
+
+Se algo exterior a um dos seus próprios painéis terminar o trabalho em segundo plano dele, como a falta de memória no seu computador, o painel volta a iniciar-se sozinho em cerca de um minuto.
+Faz isso até três vezes em 24 horas.
+Depois disso, fica parado até premir **Tentar novamente** ou abrir o Infinitary outra vez.
+Um painel cujo próprio código termina o seu trabalho, ou que deixa de responder, nunca volta a iniciar-se sozinho.

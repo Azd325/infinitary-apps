@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fetch-past-removed-refs",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A fetch no longer fails because another task just closed",
+      "body": "When one task's branch or saved commits were removed at the moment Infinitary was fetching into the same project, Git could stop the fetch with \"bad object\", although nothing was missing. Bringing home the work of a task in a container, in a cloud sandbox or on another computer could fail this way, and so could reading a project's newest version. Infinitary now tries again when what stopped it is gone, and still stops when a branch's commit is really missing.",
+      "noPicture": "Nothing on screen looks different; a step that could fail now succeeds.",
+      "noDocsSite": "No page describes how Infinitary fetches into a project.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

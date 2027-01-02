@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "next-batch-european-portuguese-words",
+      "reason": "Writes in Português (Portugal) the words and help page parts that changes merging beside that language add, so the app and the help site stay complete in it. The language's own release note already tells people it is there."
+    }
+  ]
+}

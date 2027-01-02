@@ -57,6 +57,7 @@
   "accountsClaudeLoginUnfinished": "O Claude não conseguiu iniciar sessão. Verifique se {here} tem ligação à internet e tente novamente.",
   "accountsClaudeLoginUnreadable": "O Infinitary não conseguiu ler o início de sessão do Claude que {here} guarda, por isso não iniciou outro por cima dele. Tente novamente; se continuar a acontecer, saia do Infinitary e abra-o a partir da Dock.",
   "accountsClaudeLoginUnreadableReopen": "O Infinitary não conseguiu ler o início de sessão do Claude que {here} guarda, por isso não iniciou outro por cima dele. Tente novamente; se continuar a acontecer, saia do Infinitary e abra-o outra vez.",
+  "accountsClaudeNobodyLoggedIn": "O Claude ainda não consegue iniciar sessão em {here}. Ninguém tem sessão iniciada nesse Mac, por isso o macOS mantém o porta-chaves bloqueado. Inicie sessão nesse Mac ou ligue outra subscrição aqui.",
   "accountsClaudeNotThisAccount": "Essa não é a conta do Claude que esta subscrição tinha. Inicie sessão na mesma conta, ou desligue esta subscrição e adicione a outra conta.",
   "accountsClientReady": "O cliente está pronto.",
   "accountsCodeStepCopyAndOpen": "Copiar código e abrir {site}",

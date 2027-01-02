@@ -453,12 +453,17 @@ Quando adia um passo até que algo aconteça, como a publicação de uma versão
 **Recusar** diz que não o vai fazer: o cartão fecha, o passo é abandonado e o seu imediato fica a saber do seu não, com o que tiver escrito.
 
 Um passo que precisa de um administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.
+Indica em que pasta o comando é executado, ou que funciona da mesma forma em qualquer pasta.
+Se a sua tripulação corrigir um comando errado, o cartão di-lo, com quem o alterou e porquê, e mantém o anterior recolhido em **O comando anterior**.
 Na janela do Infinitary num computador que o passo indica, **Executar no Terminal** abre o comando no seu próprio terminal nesse computador.
 O terminal volta a mostrar o comando e só o executa quando prime Return; fechar a janela não executa nada.
+Se nenhum terminal abrir em 30 segundos, o cartão volta e di-lo, e uma janela que abra depois disso não executa nada.
 **Executar aqui** abre antes um terminal no próprio cartão, em qualquer janela do Infinitary num computador que controla o seu imediato.
 Mostra o mesmo comando e só o executa, no computador que o passo indica, quando prime Return.
 Responda aí mesmo ao que o comando perguntar, como uma palavra-passe; fechar a janela não termina nada.
 O resultado volta à conversa do cartão com o final do que o comando escreveu, e um passo que fica feito quando o comando é bem-sucedido conclui-se automaticamente.
+Enquanto o passo não estiver feito, o cartão mostra como correu a última execução: onde e quando foi, o código de saída ou porque nada foi executado, e as últimas linhas que escreveu.
+Quando um passo continua depois do comando, o cartão pede o resto assim que o comando for bem-sucedido, e **Executar novamente** fica ao lado.
 Quando o passo indica o computador Mac ou Linux do seu imediato, também pode escolher **Executar por SSH** numa janela noutro computador.
 Confirme o computador, a conta e o comando, escreva a palavra-passe de administrador se for precisa e escolha **Executar comando**.
 Só o início de sessão desse computador e o sudo recebem essa palavra-passe; não a recebem nem o comando nem o seu imediato.

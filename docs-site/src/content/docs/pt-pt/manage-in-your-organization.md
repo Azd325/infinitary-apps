@@ -19,11 +19,13 @@ Cada definição é um interruptor: `true` desativa a parte correspondente, e `f
 | `disableCardSharing` | A partilha de cartões como links. Nenhum cartão oferece **Partilhar**, e os links abertos continuam na lista das Definições, para os copiar ou terminar. |
 | `disableUsageConnection` | Os relatórios de utilização próprios da pessoa. Não é possível adicionar nem editar nenhuma ligação de relatórios nas Definições, e uma que já esteja guardada não envia nada, embora **Remover** continue disponível. Uma configuração de relatórios da empresa nas definições geridas do Claude Code não é esta ligação e continua a enviar relatórios. |
 | `disableSecretsWithoutAsking` | **Sempre permitido** e **Permitir neste projeto** para os segredos guardados. Definições → **Segredos** mostra a opção desativada, o cartão de um segredo não oferece nenhuma das duas, e cada segredo que estava em “Sempre permitido” ou permitido num projeto volta a perguntar antes de cada uso. Ambas continuam guardadas e voltam a aplicar-se quando a política for retirada. |
+| `disableTerminal` | Os terminais da própria pessoa. Nenhum se abre nesse computador, e os que estão abertos terminam. |
 
 Cada computador lê a sua própria política.
 Quando uma tarefa é executada noutro dos computadores da pessoa, segue a mais restritiva das políticas dos dois computadores. Assim, uma política no computador onde está o imediato também se aplica ao trabalho que ele envia para outro lado.
 O Diagnóstico, a ligação de relatórios de utilização e os cartões partilhados só enviam dados do computador onde está o imediato, por isso é aí que se aplicam `disableDiagnostics`, `disableUsageConnection` e `disableCardSharing`.
 É também nesse computador que os Segredos decidem cada uso, por isso `disableSecretsWithoutAsking` aplica-se aí.
+No computador onde está o imediato, `disableTerminal` abrange todos os computadores alcançados através dele; em qualquer outro, só esse computador.
 
 Uma versão do Infinitary que não conheça uma chave mostra-a nas Definições e não desativa nada por causa dela.
 
@@ -58,7 +60,7 @@ No Windows, pôr essa política em **Desativado**, ou ativá-la sem nenhuma linh
 Há mais um interruptor, `requireLocalApproval`, que mantém o acesso remoto ativado, mas pergunta primeiro.
 Num computador cuja própria política o defina como `true`, nenhum outro dispositivo controla o Infinitary enquanto a pessoa que está junto desse computador não autorizar:
 
-- o imediato de outro computador, quando quer abrir aí uma conversa da tripulação, enviar-lhe mensagens, copiar um ficheiro dela ou atualizar aí o Infinitary;
+- o imediato de outro computador, quando quer abrir aí uma conversa da tripulação, enviar-lhe mensagens, copiar um ficheiro dela, abrir ou usar aí um terminal ou atualizar aí o Infinitary;
 - uma janela noutro computador, ou um telemóvel ou tablet, que controle o imediato que aí está.
 
 A pessoa responde na janela do Infinitary nesse computador ou numa notificação do sistema com **Permitir** e **Agora não**. Num computador sem ecrã, responde com `work allow` e `work end` num terminal.
@@ -245,6 +247,7 @@ Também para estas chaves, como para todas as outras, uma tarefa noutro dos comp
 | `browserRequestHeaders` | Cabeçalhos que o navegador acrescenta a todos os pedidos para os endereços que cada regra indica. |
 | `disableBrowserDownloads` | `true` impede o navegador de guardar qualquer ficheiro que um site ofereça. |
 | `disableBrowserHttpOverride` | `true` retira **Abrir por http**, por isso o navegador nunca abre um site público por http sem encriptação. |
+| `disableOwnChrome` | `true` desativa o Chrome da própria pessoa: todas as páginas que uma tarefa abre ficam no navegador do próprio Infinitary, seja qual for a definição da pessoa. |
 
 Escreva cada endereço como na política `URLBlocklist` do Chrome, para poder colar tal como está uma lista que já mantenha para o Chrome:
 

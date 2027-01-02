@@ -290,6 +290,7 @@ Se o desativar enquanto há execuções à espera, a app pergunta primeiro e diz
 As execuções já em curso continuam em qualquer dos casos.
 Depois da atualização que o trouxe, um computador cuja tripulação tinha execuções pesadas à espera ou em curso manteve-o ativado; os outros começam com ele desativado.
 Com ele ativado, a sua tripulação também inicia uma descarga de alguns gigabytes de forma a dar prioridade ao resto. Enquanto usa esse computador, ou no computador do seu imediato enquanto está em qualquer janela ou telemóvel, tudo o resto na ligação dele continua rápido; quando não há ninguém, a descarga usa a velocidade máxima. Os envios e algumas ferramentas, como as transferências de imagens do Docker, não dão prioridade.
+Quando, mesmo assim, a descarga de uma tarefa ocupa toda a ligação desse computador durante um minuto inteiro enquanto o usa, a linha **Uso** do registo da tarefa di-lo, com a velocidade, e o tripulante dela é avisado uma vez, para poder reiniciar a descarga de forma a dar prioridade ao resto ou esperar até não haver ninguém. Isto também funciona com o agendador desativado; num computador com Windows, só é possível indicar uma descarga iniciada para dar prioridade ao resto.
 
 Quando outro computador pode aceitar esse trabalho agora, o trabalho não fica horas à espera.
 Depois de uma execução esperar 30 minutos, a app passa a tarefa para um computador que aceite trabalho, tenha mais de 30 minutos até ao fim do seu horário, não tenha nenhuma execução pesada à espera e tenha espaço para ela. Não o faz se escolheu ou manteve o computador da tarefa, ou se as suas diretrizes disserem outra coisa.
@@ -330,6 +331,25 @@ Um tripulante pode copiar um ficheiro de outro dos seus computadores para a tare
 Só lê: nada é escrito noutro computador.
 Um tripulante que é executado como outro utilizador no computador onde está o seu imediato só copia ficheiros desse computador, e pede ao seu imediato os que estão em qualquer outro.
 Cada cópia acrescenta uma linha à Atividade da tarefa, com o nome do ficheiro e o computador de onde veio.
+
+## Abrir um terminal {#open-a-terminal}
+
+Pode abrir uma shell sua na janela do Infinitary, neste computador ou noutro dos seus que execute trabalho ou onde esteja o seu imediato.
+Prima <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> no Linux e no Windows) ou escolha **Abrir terminal** na pesquisa de comandos.
+Da primeira vez, aparece a lista desses computadores, cada um com a sua pasta pessoal e os seus projetos: escolha um com as setas e prima Return.
+Prima a tecla outra vez para arrumar os terminais, e mais uma vez para os trazer de volta.
+
+- Cada terminal é um separador.
+  **Novo terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> no Linux e no Windows), acrescenta outro, até 8 em cada computador.
+- É executado como o seu utilizador, na sua shell habitual, ou no PowerShell no Windows.
+- Continua em execução quando o arruma ou fecha a janela, e todos os seus computadores o mostram.
+  Um terminal aberto num computador que só controla termina quando sair do Infinitary nesse computador.
+- Atualizar o Infinitary num computador termina os terminais que lá estão, e a atualização indica-os primeiro.
+- Para mostrar algo ao seu imediato, selecione as linhas e escolha **Enviar a seleção ao imediato**.
+  Juntam-se à sua mensagem, sem o que pareça ser uma palavra-passe ou uma chave.
+  O seu imediato e a sua tripulação não veem mais nada num terminal, nem podem escrever nele.
+
+Para impedir que os seus outros dispositivos usem o terminal de um computador, desative **Terminal a partir dos seus outros dispositivos** na linha dele em Definições → **Dispositivos**.
 
 ## Mudar o seu imediato {#move-your-first-mate}
 
@@ -373,6 +393,7 @@ Se o computador onde está o seu imediato se perder, ou ficar fora de alcance du
 
 Faz uma cópia completa e depois recebe cada alteração que o seu imediato guarda.
 Por baixo desse interruptor, a linha dele diz em que ponto está a cópia, como **Cópia sincronizada** ou **Cópia a atualizar-se 3 alterações** e, enquanto estiver fora de alcance, **Última cópia:** e uma hora.
+Quando não foi possível ler um ficheiro do seu imediato, diz **Cópia incompleta** e indica o ficheiro: a cópia mantém a última versão que tinha, se a houver, e o seu imediato continua a tentar.
 Pode manter uma cópia em mais de um computador.
 
 A cópia guarda as tarefas, os cartões, a conversa, o conhecimento e as automações do seu imediato.
@@ -381,6 +402,7 @@ Por si só, a cópia não guarda nenhum dos seus projetos, inícios de sessão o
 
 - Quando assume, cada projeto é clonado outra vez a partir de onde está.
   Um projeto guardado apenas no computador que se perdeu começa lá vazio.
+  Um projeto que não foi possível clonar também começa lá vazio, e é descarregado quando iniciar uma tarefa nele depois de o sítio onde está voltar a responder.
 - **Pronto para assumir**, por baixo do interruptor, lista o que ainda faltaria a esse computador, como iniciar a sua própria sessão em cada subscrição que o seu imediato usa e onde os seus projetos estão.
   Um botão para cada um, como **Iniciar lá sessão em GitHub**, começa esse início de sessão a partir desta janela.
 - **Manter lá os Segredos**, na mesma lista, mantém os seus Segredos com a cópia assim que o confirmar nesse próprio computador.
@@ -410,6 +432,7 @@ Se houver uma cópia mais recente ao alcance, o computador que está a usar vai 
 O seu imediato começa então no computador que está a usar, que passa a executá-lo.
 Os seus outros computadores e o seu telemóvel encontram-no lá automaticamente, sem um link novo.
 Um cartão pede lá cada início de sessão que lhe falta, e tem de adicionar os seus Segredos outra vez, a menos que ele os tenha mantido.
+Se um ficheiro ou um projeto não chegou, a app indica-o assim que a passagem terminar.
 
 O seu telemóvel também pode pedir a um computador que assuma.
 Enquanto o computador onde está o seu imediato estiver fora de alcance, toque na linha por baixo da barra superior do telemóvel que o diz, ou abra as Definições do telemóvel e toque no nome desse computador.

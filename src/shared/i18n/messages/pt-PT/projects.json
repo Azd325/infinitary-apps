@@ -22,6 +22,9 @@
     "many": "{count} tarefas em {project} passam a ser feitas localmente, sem pull request.",
     "other": "{count} tarefas em {project} passam a ser feitas localmente, sem pull request."
   },
+  "projectsCopyNeedsRoom": "A cópia de trabalho da tarefa precisa de cerca de {need} livres no disco onde fica, e há {free} livres, por isso nada foi copiado. Liberte espaço lá e depois inicie novamente a tarefa.",
+  "projectsCopyStopped": "Parada enquanto o projeto dela estava a ser copiado. Esta tarefa espera no backlog até a iniciar.",
+  "projectsEmptyHostAway": "Este projeto ainda está vazio neste computador, e não foi possível ir buscá-lo ao sítio onde está, por isso ainda não há por onde começar. Tente novamente quando esse sítio responder: {detail}",
   "projectsFirstCommitNotSigned": "{name} foi adicionado, mas o seu git assina os commits e não conseguiu assinar o primeiro commit do projeto, por isso a app criou-o sem assinatura, com o nome Infinitary. Desbloqueie ou corrija a sua chave de assinatura antes do próximo commit.",
   "projectsFirstCommitSigningUnanswered": "{name} foi adicionado, mas o seu git assina os commits e o seu programa de assinatura não respondeu em {seconds} segundos, por isso a app criou o primeiro commit do projeto sem assinatura, com o nome Infinitary. Desbloqueie o programa antes do próximo commit.",
   "projectsFolderCopyStranded": "A cópia de trabalho em {copy} pertence a uma pasta de projeto que já não está em {folder}, por isso ficou como está. Se a pasta mudou de lugar, indique a nova localização em Definições → Projetos.",

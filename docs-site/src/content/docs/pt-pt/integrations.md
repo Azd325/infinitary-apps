@@ -380,6 +380,12 @@ O menu no fim da linha tem:
 - **Remover**: o trabalho das tarefas volta para casa e depois o Infinitary elimina as sandboxes delas e esquece a chave.
 
 Se mais tarde o fornecedor recusar a chave, a linha di-lo e aceita uma nova no lugar dela.
+
+Se o fornecedor não criar nenhuma sandbox para a sua conta, por exemplo antes de subscrever lá um plano, a linha di-lo pelas palavras do próprio fornecedor.
+As tarefas novas usam então a sua conta seguinte.
+Resolva isso com o fornecedor e depois prima **Tentar novamente** na linha.
+Isso cria uma sandbox e volta a eliminá-la, o que o fornecedor pode cobrar.
+
 O seu imediato e a sua tripulação podem listar as sandboxes ativas e ler o custo deste mês.
 Não podem criar nem eliminar uma sandbox desta forma, e nunca veem a chave.
 
@@ -524,6 +530,13 @@ A lista aplica-se em todos os seus computadores.
 Prima **Site** para adicionar um, ou **Remover** para retirar um.
 O seu imediato nunca adiciona um site por iniciativa própria: pergunta-lhe num cartão, e só o seu **Permitir** o adiciona.
 Veja [O navegador da tripulação](/pt-pt/the-crews-browser/#private-sites).
+
+## O seu próprio Chrome {#your-own-chrome}
+
+A caixa **O seu próprio Chrome** permite que as tarefas num computador abram sites no Google Chrome que já usa, com as suas sessões iniciadas.
+Cada computador tem o seu interruptor, desativado até o ativar.
+Pode escolher que projetos o usam, que sites lhe perguntam primeiro e que perfil do Chrome as tarefas usam.
+Veja [O navegador da tripulação](/pt-pt/the-crews-browser/#your-own-chrome).
 
 ## A seguir {#next}
 

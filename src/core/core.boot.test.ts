@@ -466,15 +466,16 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
       ).rejects.toThrow("No computer that runs work has that id");
       // A crewmate's conversation on a computer that runs work: every work
       // request is read, here refused only for its malformed request. The Web
-      // search, Image generation and Video generation lists' asks, and a helper's directions, carry nothing beyond the
-      // task and its call, so they read whole and are refused for the task
-      // that is not on that computer.
+      // search, Image generation and Video generation lists' asks, a helper's directions and the word that
+      // a copy began carry nothing beyond the task and its call, so they read
+      // whole and are refused for the task that is not on that computer.
       const device = { kind: "device" as const, deviceId: "mini" };
       const nothingToRead = new Set<string>([
         "inf:work:web-search-choice",
         "inf:work:image-choice",
         "inf:work:video-choice",
         "inf:work:helper-directions",
+        "inf:work:copying",
       ]);
       for (const channel of WORK_INVOKE_CHANNELS)
         await expect(

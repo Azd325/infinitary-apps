@@ -1,0 +1,13 @@
+reviewed pt-pt/a-computer-with-no-screen.md #6-connect-a-subscription read=2f778acd7689c261 lines=707cff39
+reviewed pt-pt/cards-and-decisions.md #things-only-you-can-do read=0c938650d123bb9f lines=be98287c,ffcfc8a0,9b646e55
+reviewed pt-pt/integrations.md #cloud-sandboxes read=bdf7024b785a21cb lines=96f282e0,ce130f93,7755052d,5f1dafab
+reviewed pt-pt/integrations.md #your-own-chrome read=dbcb40c91f84fe55 lines=a6d70a55,2a3056d9,6527a66d,b1db6be8,89341fd3
+reviewed pt-pt/iphone-and-ipad.md #settings-on-the-phone read=a969d64a6508f637 lines=b448d723,eee34a87,4a897330,7d0a26c6
+reviewed pt-pt/manage-in-your-organization.md #limit-what-the-crews-browser-opens read=8c25673d3ca06c24 lines=d1bb8fa8
+reviewed pt-pt/projects.md #cloud-sandboxes read=afc163c9105a87e9 lines=430b7820,3c2f9746,aff53bd6,650796b1
+reviewed pt-pt/tasks-and-crewmates.md #the-task-board read=2f8c4e757a0df73e lines=21f5184a
+reviewed pt-pt/the-crews-browser.md #a-tasks-own-browser read=c47acfb4d9b15900 lines=fffa889a,b6c36bb6,bb0f5544
+reviewed pt-pt/the-crews-browser.md #your-own-chrome read=e4c0bc583070558c lines=a6d70a55,022ed8ce,3e20f5fd,77ebaa17,4cb111d3,2d607600,a2784e78,152372e3,5ccddff9,5f4ce2b1,abf58be9,ae6e2e21,fadadb99,08c87b78,577a431f,44b99d51,d9d0676c,ffaa37d1,ab9c0343,3cb018aa,237ed150,8621eeba,167eeb8a,cb3cc080,f60e0028,9f7600b8,b752e884
+reviewed pt-pt/your-other-computers.md #let-heavy-runs-wait-their-turn read=5506b01a54103cba lines=b8a6e05c
+reviewed pt-pt/your-other-computers.md #keep-a-copy-on-another-computer read=1f9a226ae16be7e3 lines=5823eaa2,5a45bf29
+reviewed pt-pt/your-other-computers.md #take-over read=0d626a49896cc6af lines=0d0c9565

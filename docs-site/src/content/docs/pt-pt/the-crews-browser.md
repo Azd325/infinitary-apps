@@ -18,7 +18,8 @@ Se o computador de trabalho estiver desligado do computador principal quando est
 ## O navegador próprio de uma tarefa {#a-tasks-own-browser}
 
 O navegador é executado no computador onde a tarefa é executada e pertence só a essa tarefa.
-Começa vazio e sem sessão iniciada em nada, separado do seu próprio navegador, por isso nunca usa os inícios de sessão, o histórico ou as palavras-passe guardadas deste.
+Começa vazio e sem sessão iniciada em nada, separado do seu próprio navegador, por isso não usa os inícios de sessão, o histórico nem as palavras-passe guardadas deste.
+Só quando ativa [O seu próprio Chrome](#your-own-chrome) é que as tarefas nesse computador abrem sites no Chrome que usa, com as suas sessões iniciadas.
 Quando o Google Chrome ou o Microsoft Edge está instalado nesse computador, o navegador da tarefa usa-o, separado da mesma forma; caso contrário, usa o do próprio Infinitary.
 A Google recusa inícios de sessão num navegador integrado numa app, por isso iniciar sessão com o Google no navegador de uma tarefa exige o Google Chrome nesse computador; sem ele, a linha por baixo do campo de endereço di-lo.
 Num computador que a sua organização gere, o administrador pode exigir o Chrome ou o Edge. Nesse caso, cada navegador começa com um perfil novo, sob a política de navegador da organização. Se nenhum dos dois puder ser usado, o navegador não abre, e o tripulante e o separador Navegador dizem porquê.
@@ -180,6 +181,42 @@ A lista está em **Sites privados**, em Definições → **Integrações**, e ap
 Um site da lista abre por https ou http, a partir de qualquer página, como num navegador normal.
 Nunca chega a um programa que só esteja à escuta dentro do próprio computador.
 Um link para um site da lista, num cartão ou na conversa dele, também abre no seu navegador predefinido, por https ou http ([Links num cartão](/pt-pt/cards-and-decisions/#links-in-a-card)).
+
+## O seu próprio Chrome {#your-own-chrome}
+
+As tarefas podem abrir sites no Google Chrome que já usa, com as suas sessões iniciadas, em vez de num navegador só delas.
+Cada computador tem o seu interruptor, desativado até o ativar, em **O seu próprio Chrome**, em Definições → **Integrações**.
+O interruptor fica disponível assim que a extensão do Infinitary estiver na Chrome Web Store; até lá, a caixa diz que ainda não está disponível.
+
+1. Ative **Usar o meu próprio Chrome para tarefas** e leia o que isso alcança e o que o Infinitary não garante.
+2. Prima **Adicionar ao Chrome** e adicione a extensão na página que abre no seu Chrome.
+
+As tarefas nesse computador passam então a abrir os sites públicos no seu Chrome, sem um cartão para cada site.
+Uma tarefa pode usar todos os sites em que tem sessão iniciada ali, mas só em separadores que ela própria abre: nunca os seus outros separadores nem as suas palavras-passe guardadas.
+É a regra do próprio Infinitary que a limita a esses separadores; o Chrome não o faz.
+No Windows e no Linux, outros programas que execute lá, incluindo os comandos da tripulação, podem ler a chave com que o Infinitary chega ao seu Chrome, e também poderiam chegar a ele; num Mac, o Porta-chaves pergunta-lhe primeiro.
+Enquanto uma tarefa trabalha lá, todas as janelas do Chrome mostram uma barra a dizer que o Infinitary começou a depurar o navegador, e as páginas ficam no seu histórico do Chrome.
+As páginas servidas por um projeto, os seus sites privados e os sites sem https ficam no navegador do próprio Infinitary.
+Quando o Chrome está fechado, as tarefas também usam o navegador do próprio Infinitary.
+O Infinitary nunca inicia o seu Chrome por iniciativa própria; um cartão que lhe peça para iniciar sessão oferece **Abrir o Chrome**.
+
+A mesma caixa reúne as suas escolhas:
+
+- **Usar em** escolhe os projetos cujas tarefas usam o seu Chrome.
+- **Onde abrem os separadores da tarefa** coloca-os num grupo de separadores na sua janela ou numa janela própria.
+- **Sites que perguntam primeiro** lista os sites que uma tarefa só abre no seu Chrome depois de o permitir no cartão dessa tarefa.
+- **Perfis do Chrome** serve para quem tem mais de um perfil do Chrome: adicione a extensão em cada um e ative o que as tarefas usam.
+
+Cada uma destas ações termina de imediato a utilização do seu Chrome por uma tarefa:
+
+- premir Cancelar na barra do Chrome;
+- fechar o separador da tarefa ou o grupo de separadores dela;
+- premir **Parar o navegador** no separador **Navegador** da tarefa;
+- desativar o interruptor;
+- remover a extensão do Chrome.
+
+Os separadores ainda abertos continuam a ser seus, e a tarefa continua no navegador do próprio Infinitary até voltar a permitir o seu Chrome no cartão dela.
+**Assumir o controlo** larga o separador, por isso o Infinitary não vê nem regista o que faz lá até premir **Devolver o controlo**.
 
 ## As compras e as reservas cabem-lhe a si {#purchases-and-bookings-are-yours}
 

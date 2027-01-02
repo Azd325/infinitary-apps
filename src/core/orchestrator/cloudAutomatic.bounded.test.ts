@@ -117,12 +117,12 @@ it("sends a task to a cloud sandbox only by a direction or its own Runs on and w
       const before = { directed: w.directions.length > 0, named: w.named };
       still = (await STEPS[step]?.(w)) === false;
       await tick();
-      // A start that began reads and writes real files, which the fake clock does not wait for.
+      // A start that began reads and writes real files, which the fake clock does not wait for. It is
+      // over once its conversation is saved or its task is open again, however slow the disk is: a
+      // step taken before then meets a task that is nowhere yet.
       for (const id of TASKS)
-        for (let n = 0; w.tasks.get(id)?.status !== "open" && !w.tasks.get(id)?.sessionFile; n++) {
-          if (n > 2000 || w.sessionSpecs.length >= places.size + 1) break;
+        while (w.tasks.get(id)?.status !== "open" && !w.tasks.get(id)?.sessionFile)
           await new Promise(setImmediate);
-        }
       for (const id of TASKS) {
         const task = w.tasks.get(id);
         const named = id === "typos" && w.named;

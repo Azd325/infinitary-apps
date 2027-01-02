@@ -113,6 +113,7 @@ O quadro nunca faz merge de nada: um merge só acontece no cartão de merge da t
 Um tripulante pode parar a sua própria tarefa quando as instruções do projeto, uma verificação ou as suas palavras dizem para fazer uma pausa antes de a revisão continuar.
 A tarefa volta ao backlog, e o estado dela diz quem a parou e porquê.
 Nada volta à revisão até premir **Iniciar**, ou até o seu imediato a iniciar com base nas suas palavras ou quando estiver resolvido aquilo de que estava à espera.
+A paragem também termina qualquer aprovação de merge dada antes dela, por isso nenhum merge é feito até voltar a clicar no botão de merge; um merge já enviado para o alojamento do seu projeto ainda pode ser concluído.
 A **Atividade** diz quem a voltou a iniciar e com base em quê.
 
 ## O cartão da tarefa {#a-tasks-card}

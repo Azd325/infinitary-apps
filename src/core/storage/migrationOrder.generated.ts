@@ -22,6 +22,7 @@ import { migration as cloudSandboxesStep } from "./migration-steps/cloud-sandbox
 import { migration as sharedCopiesStep } from "./migration-steps/shared-copies";
 import { migration as projectBatchNamesStep } from "./migration-steps/project-batch-names";
 import { migration as panelStopEndsStep } from "./migration-steps/panel-stop-ends";
+import { migration as cloudAccountUnableStep } from "./migration-steps/cloud-account-unable";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -46,4 +47,5 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   sharedCopiesStep,
   projectBatchNamesStep,
   panelStopEndsStep,
+  cloudAccountUnableStep,
 ];

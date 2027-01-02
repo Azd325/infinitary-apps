@@ -202,6 +202,10 @@ Nenhuma ação responde a um cartão nem altera o seu trabalho.
 As Definições do telemóvel têm dois lados, que se escolhem no topo.
 **Imediato** reúne as definições do seu computador: a linha dele e depois **Projetos**, **Inteligência**, **Manuais**, **Utilização**, **Automação**, **Integrações** e **Comunidade**, com as mesmas palavras do seu computador.
 A página do seu computador também diz o que este telemóvel pode fazer lá, mostra o Infinitary nesse computador e tem **Tailscale nesta app**.
+Em **Inteligência**, prima uma conta para voltar a iniciar sessão nela, mudar-lhe o nome, pausá-la ou desligá-la, ou prima **Ligar outra subscrição**.
+O seu computador conclui cada início de sessão e guarda-o; o seu telemóvel não guarda nada.
+O seu telemóvel pede o Face ID, a sua impressão digital ou o seu código antes de ligar, renovar ou desligar uma subscrição, por isso defina primeiro um código nele.
+Quando o seu imediato ainda não tem nenhuma subscrição, o ecrã inicial do telemóvel começa com **Ligue uma subscrição para começar**.
 **Comunidade** tem três lados: **Procurar** pesquisa os manuais e painéis que as pessoas partilham, **Adicionados** atualiza ou remove os que adicionou, e **Meus** partilha o que criou ou retira-o.
 Em **Meus**, um item partilhado diz que cópia mudou desde a última vez que o partilhou: a sua, a que está no GitHub ou ambas.
 **O que mudou** conta-o por palavras, e **Trazer** ou **Juntar** põe um tripulante a trabalhar, que lhe pergunta num cartão antes de a sua cópia mudar.

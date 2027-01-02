@@ -627,11 +627,13 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
       const ways = [
         (app: TaskEnvironments) => app.close(TASK),
         (app: TaskEnvironments) =>
-          app.leave("e2b", [TASK], false).catch((error: TasksStay) => {
-            expect(error).toBeInstanceOf(TasksStay);
-            expect([...error.repositories]).toEqual([[TASK, ["kit"]]]);
-            throw new Error("cannot come home with the work: kit.");
-          }),
+          app
+            .leave("e2b", [TASK], () => false)
+            .catch((error: TasksStay) => {
+              expect(error).toBeInstanceOf(TasksStay);
+              expect([...error.repositories]).toEqual([[TASK, ["kit"]]]);
+              throw new Error("cannot come home with the work: kit.");
+            }),
       ];
       for (const way of ways)
         await expect(way(environments())).rejects.toThrow("cannot come home with the work: kit.");
@@ -658,7 +660,7 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     await run(enter, `git init -q kit; ln -s shot.png '${evidence}/latest.png'`, cwd);
     await leaseEnds();
     barred = "the account is paused";
-    await environments().leave("e2b", [TASK], false);
+    await environments().leave("e2b", [TASK], () => false);
     expect(machineStarts()).toEqual([]);
     expect(standIn.machines.size).toBe(0);
   });

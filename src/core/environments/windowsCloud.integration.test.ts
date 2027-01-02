@@ -177,6 +177,7 @@ describe.skipIf(!HERE)("a cloud sandbox from a Windows PC", () => {
         forgets: () => "E2B",
         refusal: () => undefined,
         choose: () => "e2b",
+        unable: () => false,
         hosts: (connection, hooks) =>
           cloudHosts({
             provider: "e2b",

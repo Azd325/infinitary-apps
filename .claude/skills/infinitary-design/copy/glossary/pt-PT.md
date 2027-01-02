@@ -72,6 +72,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | character (of text) | carácter, caracteres |  |
 | Chat (card button) | Chat | The established word in software; pages name it as the button shows. |
 | check-back | nova verificação |  |
+| Chrome profile (one of several a person keeps in Chrome) | perfil do Chrome | As Chrome itself names it. |
 | CI's queue (where a check run waits) | fila do seu CI | As the app says it: “a aguardar na fila do seu CI”; CI is masculine. |
 | claim (a recorded relationship) | afirmação | "Afirmação registada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
@@ -315,6 +316,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | shortcut | atalho |  |
 | sign (a commit), signing key | assinar, chave de assinatura | "commits assinados"; "subscrição" is a plan. |
 | sign-in / sign in | início de sessão, iniciar sessão | "o seu início de sessão do GitHub", "inicie sessão outra vez"; the state is "sessão iniciada". Signing out is "terminar sessão". |
+| Sites that ask first | Sites que perguntam primeiro |  |
 | skill | skill | Kept in English, feminine: "as skills do projeto". |
 | spending limit (one the person set at the provider itself, such as OpenRouter) | limite de gastos | Never the word for a spending budget, which Infinitary keeps. |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |
@@ -384,5 +386,6 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
 | yes (a person's yes at a computer before another device drives it) | autorização | Pairs with the Permitir button; "Terminar todas as autorizações" for End every yes. |
 | Your asks (the task board view of your messages that started work) | Os seus pedidos |  |
+| Your own Chrome (the Chrome a person browses with) | O seu próprio Chrome | Mid-sentence, “o seu próprio Chrome”, lowercase. |
 | your plan's allowance | o plafond do seu plano | "plafond" is the everyday word in Portugal for what a plan includes; masculine; avoids "quota" and "limite de utilização". |
 | your project | o seu projeto |  |

@@ -209,8 +209,8 @@ Quando um tripulante diz que falta na sandbox algo de que o trabalho precisa, co
 Uma tarefa que uma diretriz permanente tenha enviado para lá muda-se automaticamente.
 
 A chave de API fica em [Segredos](/pt-pt/secrets/), no computador onde o seu imediato está, por isso é esse computador que executa estas tarefas.
-Por agora, tem de ser um Mac ou um computador Linux.
-Os modelos do Antigravity não podem trabalhar lá.
+Pode ser um Mac, um computador Linux ou um computador com Windows.
+Os modelos do Antigravity não podem trabalhar lá e, a partir de um computador com Windows, os do Claude também ainda não.
 
 ## Focar um projeto {#focus-on-one-project}
 
