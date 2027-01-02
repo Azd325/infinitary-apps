@@ -1058,6 +1058,7 @@ export class TaskProtocol {
         startAttempt:
           this.options.startAttempt?.(record.id) ??
           this.options.tasks.starts.startAttemptOf(record.id),
+        copying: this.options.tasks.starts.copying(record.id),
       }),
       [record],
     );

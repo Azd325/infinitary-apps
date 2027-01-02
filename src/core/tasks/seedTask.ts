@@ -1,5 +1,6 @@
 import type { Reasoning } from "@shared/reasoning";
 import type { WorkShape } from "@shared/routingPolicy";
+import type { RunsIn } from "@shared/runsIn";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import { mapLegacyStatus } from "../storage/taskRecordMigrations";
 import type { TaskGate, TaskKind, TaskRecord } from "../storage/taskRecords";
@@ -45,6 +46,8 @@ export type TaskSeed = {
   accountId?: string | null;
   /** The computer that runs work holding its crewmate's conversation; this Mac when absent. */
   deviceId?: string;
+  /** Where its start settled that its commands run; on the computer itself when absent. */
+  runsIn?: RunsIn;
   difficulty?: TaskRecord["difficulty"];
   shape?: WorkShape;
   intent?: SpawnIntent;
@@ -86,6 +89,7 @@ export function seedTask(tasks: TaskService, seed: TaskSeed): TaskRecord {
     ...(seed.createdAt !== undefined ? { createdAt: seed.createdAt } : {}),
   });
   if (seed.deviceId) tasks.placement.setDevice(seed.id, seed.deviceId);
+  if (seed.runsIn) tasks.placement.settleRunsIn(seed.id, { runsIn: seed.runsIn });
   if (seed.status === "queued") return tasks.get(seed.id) as TaskRecord;
   tasks.starts.dispatch(seed.id, {
     workspace: {

@@ -7,6 +7,7 @@ import {
   scriptInside,
 } from "../../../worker-environments/lib/files.ts";
 import { FINDERS_NOTE } from "../files/holdsNoFiles";
+import { APART } from "./borrowedClone";
 import { cloneSettingsDir, ownGitDir } from "./cloneSettings";
 import { git, gitConfigValue } from "./git";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
@@ -111,7 +112,7 @@ rm -f .git/infinitary-in
 git for-each-ref '--format=delete %(refname)' refs/infinitary/in | git update-ref --stdin
 `;
 
-/** The tree a command staged inside, none while a conflict is in it; and whether a merge or the like is under way. */
+/** What a command staged inside, none while a conflict is in it; and whether a merge or the like is under way. */
 const STAGED_REF = "refs/infinitary/out/staged";
 const UNDER_WAY_REF = "refs/infinitary/out/under-way";
 
@@ -141,17 +142,27 @@ left=$(
     sed "s/^[^']*'//; s/': Permission denied$//"
 )
 rm -f "$index"
-git update-ref refs/infinitary/out/tree "$tree" || exit 1
-under=
-for doing in ${OPERATION_UNDER_WAY.join(" ")}; do [ ! -e ".git/$doing" ] || under=$tree; done
-note() { if [ -n "$2" ]; then git update-ref "$1" "$2"; else git update-ref -d "$1"; fi; }
-note ${STAGED_REF} "$staged" && note ${UNDER_WAY_REF} "$under" || exit 1
 if at=$(git rev-parse --verify --quiet 'HEAD^{commit}'); then
   git update-ref refs/infinitary/out/head "$at" || exit 1
 else
   at=
   git update-ref -d refs/infinitary/out/head
 fi
+# Asked for a tree alone, git sends every file in it, so each goes as a commit on the one checked out.
+# It is the same at each reading, and newer than any other, so git walks no history to find what is new.
+on_head() {
+  [ -z "$1" ] || (
+    export GIT_AUTHOR_NAME=app GIT_AUTHOR_EMAIL=app GIT_COMMITTER_NAME=app GIT_COMMITTER_EMAIL=app
+    export GIT_AUTHOR_DATE='@2147483647 +0000' GIT_COMMITTER_DATE='@2147483647 +0000'
+    git commit-tree -m edits \${at:+-p "$at"} "$1"
+  )
+}
+edits=$(on_head "$tree") && staged=$(on_head "$staged") || exit 1
+git update-ref refs/infinitary/out/tree "$edits" || exit 1
+under=
+for doing in ${OPERATION_UNDER_WAY.join(" ")}; do [ ! -e ".git/$doing" ] || under=$edits; done
+note() { if [ -n "$2" ]; then git update-ref "$1" "$2"; else git update-ref -d "$1"; fi; }
+note ${STAGED_REF} "$staged" && note ${UNDER_WAY_REF} "$under" || exit 1
 count=100000
 if git show-ref --verify --quiet refs/stash; then
   git reflog show --format=%H refs/stash -- >.git/infinitary-out || exit 1
@@ -290,18 +301,28 @@ const TAKES = [
 const CARRIED = ["refs/heads/*", "refs/tags/*", "refs/remotes/*", "refs/infinitary/*"];
 const same = (ref: string) => `+${ref}:${ref}`;
 
-async function push(cwd: string, copy: InsideCopy, refspecs: readonly string[]): Promise<string> {
+async function push(
+  cwd: string,
+  copy: InsideCopy,
+  refspecs: readonly string[],
+  signal?: AbortSignal,
+): Promise<string> {
   const address = await copy.address(TAKES);
-  return git(cwd, [...EXT, "push", "--quiet", "--no-verify", address, ...refspecs]);
+  const args = [...EXT, "push", "--quiet", "--no-verify", address, ...refspecs];
+  return git(cwd, args, signal ? { signal } : {});
 }
 
 /**
  * Lays the clone at `cwd` down inside, whole: its commits, branches and what
  * they follow, its saved work, and its edits. It starts over what an entry
  * cut short left, so until the caller notes that it ended, the clone here is
- * the copy that counts.
+ * the copy that counts. `signal` ends it, which leaves such an entry.
  */
-export async function enterInside(cwd: string, copy: InsideCopy): Promise<void> {
+export async function enterInside(
+  cwd: string,
+  copy: InsideCopy,
+  signal?: AbortSignal,
+): Promise<void> {
   const gitDir = await ownGitDir(cwd);
   const format = await git(gitDir, ["rev-parse", "--show-object-format"]);
   await scriptInside(copy.start, MAKE, [copy.path, format], await settingsText(gitDir));
@@ -310,12 +331,13 @@ export async function enterInside(cwd: string, copy: InsideCopy): Promise<void> 
   await seedMirrorIndex(cwd, env);
   const tree = await git(cwd, ["write-tree"], { env });
   const stashes = await stashesOf(gitDir);
-  await push(cwd, copy, [
+  const refspecs = [
     ...CARRIED.map(same),
     "^refs/infinitary/out/*",
     `+${tree}:refs/infinitary/in/tree`,
     ...stashes.map((sha, at) => `+${sha}:refs/infinitary/in/stash/${100000 + at}`),
-  ]);
+  ];
+  await push(cwd, copy, refspecs, signal);
   const read = (args: string[]) => git(gitDir, args).catch(() => "");
   const head =
     (await read(["symbolic-ref", "--quiet", "HEAD"])) || (await read(["rev-parse", "HEAD"]));
@@ -347,6 +369,7 @@ export async function bringOut(cwd: string, copy: InsideCopy): Promise<void> {
     console.warn(`[workspace] git inside ${copy.path} could not read ${left.join(", ")}`);
   await git(cwd, [
     ...EXT,
+    ...APART,
     "fetch",
     "--quiet",
     "--prune",

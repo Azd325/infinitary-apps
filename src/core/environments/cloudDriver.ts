@@ -25,7 +25,7 @@ export type Hosts = {
   quiet: DriverHost;
 };
 
-export type CloudHostsOptions = Omit<CloudMachinesOptions, "driver" | "now" | "later"> & {
+export type CloudHostsOptions = Omit<CloudMachinesOptions, "driver"> & {
   provider: CloudProvider;
   /** One folder in it for each connection: the driver's record of each id, its gates' files, and boat.dev's and Agent37's SSH keys. */
   stateDir: string;

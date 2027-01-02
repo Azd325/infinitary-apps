@@ -23,6 +23,7 @@ import { PersonalCopy } from "../../src/core/helper/personalCopy";
 import type { PlacedTasks } from "../../src/core/helper/placedTasks";
 import { type HelperRun, startHelper, workLog } from "../../src/core/helper/run";
 import { SessionHost } from "../../src/core/helper/sessionHost";
+import type { SessionHostOptions } from "../../src/core/helper/sessionHostOptions";
 import { startSignIns } from "../../src/core/helper/signIns";
 import { WorkingCopies } from "../../src/core/helper/workingCopies";
 import { PlanRefusals } from "../../src/core/image/imageService";
@@ -488,6 +489,11 @@ export async function world(
     freeBytes?: (dir: string) => number;
     /** The home crew's disk space, account choice and git endpoint where they stand in for this Mac's own. */
     homeCrew?: Parameters<typeof startPlacedHome>[0]["homeCrew"];
+    /**
+     * The computer has a container runtime, which opens a task's container at
+     * once, or as the one given does; otherwise it refuses a task whose commands run in one.
+     */
+    containers?: true | SessionHostOptions["environments"];
     /** The computer's git endpoint's list of the branches each task created through it; absent, none. */
     computerGitCreated?: import("../../src/core/helper/workingCopies").WorkingCopiesOptions["gitCreated"];
     tools?: readonly CrewmateTool[];
@@ -688,6 +694,9 @@ export async function world(
           pool: false,
           ...(options.computerGitCreated ? { gitCreated: options.computerGitCreated } : {}),
           ...(options.freeBytes ? { freeBytes: options.freeBytes } : {}),
+          ...(options.containers
+            ? { runtimeFact: async (runtime) => ({ runtime, state: "ready" }) }
+            : {}),
         });
         if (options.refuseClone) {
           // GitHub refuses the clone for want of this computer's own sign-in,
@@ -752,6 +761,23 @@ export async function world(
           ask,
           ...(homeChanges ? { homeChanges } : {}),
           ...(options.secretRuns ? { secretRunsDir: join(dir, "secret-runs") } : {}),
+          ...(options.containers
+            ? {
+                environments:
+                  options.containers === true
+                    ? {
+                        open: async () => ({
+                          name: "Docker",
+                          enter: "/bin/sh",
+                          size: { cpus: 2, memoryMiB: 4096 },
+                        }),
+                        refusal: async () => undefined,
+                        insideOf: async () => undefined,
+                        close: async () => {},
+                      }
+                    : options.containers,
+              }
+            : {}),
           // Work compatibility reads the real welcome, as startConversations does;
           // omitting it incorrectly refuses supported artifact and branch operations.
           ...(homeVersion ? { homeVersion } : {}),

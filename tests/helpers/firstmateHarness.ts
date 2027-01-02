@@ -402,6 +402,8 @@ export function setup(
     db?: ReturnType<typeof openInMemoryDatabase>;
     /** The computers that run work for this one, as the crew reads them. */
     machines?: CrewMachines;
+    /** What a task's container, virtual machine or cloud sandbox opens in; absent, no task runs in one. */
+    environments?: ConstructorParameters<typeof CrewSupervisor>[0]["environments"];
     /** The captain's integrations, over this setup's supervisor (docs/integrations.md). */
     integrations?: (supervisor: CrewSupervisor) => IntegrationsService;
     /** The cards whose press changes a setting, over this setup's supervisor. */
@@ -471,6 +473,7 @@ export function setup(
       cards = snapshot;
     },
     ...(options.machines ? { machines: options.machines } : {}),
+    ...(options.environments ? { environments: options.environments } : {}),
     ...(options.crewKnowledge && knowledge ? { knowledge } : {}),
   });
   const session = options.session ?? fakeSession();

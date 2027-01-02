@@ -26,9 +26,11 @@ enum PhoneTaskPresses {
         case .queue:
             return when(started ? task.backlogSince == nil : attempting || task.startPolicy == "when-ready")
         case .unqueue:
-            return when(started ? task.backlogSince != nil : task.startPolicy == "on-request")
+            // A move can end a start that copies its project, and the task is there once that start has ended.
+            return when(started ? task.backlogSince != nil && task.copying != true && task.activity != "starting"
+                : task.startPolicy == "on-request")
         case .interrupt:
-            return started ? when(task.activity != "running") : .void
+            return started ? when(task.activity != "running" && task.copying != true) : .void
         default: return .lacks
         }
     }
@@ -52,8 +54,9 @@ enum PhoneTaskPresses {
             keepOtherWaits(&task)
             task.crewFiling = nil
         case .unqueue:
-            if task.status == "active" { task.backlogSince = at }
-            else { task.startPolicy = "on-request"; keepOtherWaits(&task) }
+            if task.status != "active" { task.startPolicy = "on-request"; keepOtherWaits(&task) }
+            else if task.activity == "starting" { neverBegan(&task) }
+            else { task.backlogSince = at; task.copying = nil }
         case .interrupt:
             task.activity = "stopping"
         case let .pin(_, on):
@@ -71,9 +74,16 @@ enum PhoneTaskPresses {
         task.flags = PhoneTask.Flags(blocked: false, held: false, needsYou: false)
         task.startNotice = nil; task.queueWait = nil
         task.waits = []; task.waitChain = nil; task.blockedBy = []; task.blockedSince = nil
-        task.backlogSince = nil; task.savedPlan = nil; task.captainWait = nil
+        task.backlogSince = nil; task.copying = nil; task.savedPlan = nil; task.captainWait = nil
         task.answerNoteId = nil; task.answerSince = nil
         task.crewFiling = nil; task.filingNew = nil
+    }
+
+    /// A task whose start ended while it copied the project: its crewmate never began (`TaskStarts.returnStart`).
+    private static func neverBegan(_ task: inout PhoneTask) {
+        task.status = "open"; task.startPolicy = "on-request"
+        task.activity = nil; task.assignee = nil; task.model = nil; task.startedAt = nil
+        task.backlogSince = nil; task.copying = nil
     }
 
     /// What unstarted work still waits on once its wait for Start or its failed start is over: other work, or a time.
@@ -91,8 +101,10 @@ enum PhoneTaskPresses {
         guard task.kind == "work", ["open", "active", "dropped"].contains(task.status) else { return nil }
         let bar = PhoneRecord.bar(task)
         let underway = task.status == "active"
-        let held = bar?.next == .starting || (task.status == "open" && task.firstmate == "handed")
-        let movable = !held && (underway || (PhoneRecord.unstartedWork(task) && (task.children?.total ?? 0) == 0))
+        let starting = bar?.next == .starting, handed = task.status == "open" && task.firstmate == "handed"
+        let held = starting || handed
+        // A move to the backlog ends the copy of its project that a start waits for.
+        let movable = !(starting && task.copying != true) && !handed && (underway || (PhoneRecord.unstartedWork(task) && (task.children?.total ?? 0) == 0))
         let offered: [String: Bool] = [
             "answer-done": task.answerNoteId != nil,
             "dismiss-question": false,

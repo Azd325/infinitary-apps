@@ -800,7 +800,9 @@ export class HostOps {
     const record = this.core.options.tasks.get(taskId);
     const key = record?.key || taskId;
     if (!record) return queueMissingRefusal(key);
-    if (this.starting.has(taskId) || this.pendingStarts.has(taskId))
+    // A start that copies the project ends on a stop or a move, so neither waits for it.
+    const starting = this.starting.has(taskId) || this.pendingStarts.has(taskId);
+    if (starting && !this.core.options.tasks.starts.copying(taskId))
       return queueStartedRefusal(key);
     // Started work goes back to the backlog with its work kept (INF-2062).
     if (record.kind === "work" && record.status === "active") {

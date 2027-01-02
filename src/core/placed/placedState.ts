@@ -99,6 +99,8 @@ export type Placed = {
   adoptingSince: number | undefined;
   /** Opens asked there and not yet answered. */
   asking: number;
+  /** Hears that the open asked there began to copy the project (`inf:work:copying`). */
+  copyBegan: (() => void) | undefined;
   /** A cleanup of words from outside under way there, which an open waits for. */
   cleaning: Promise<void> | undefined;
   /**
@@ -301,6 +303,7 @@ export function loadPlaced(
     adopting: undefined,
     adoptingSince: undefined,
     asking: 0,
+    copyBegan: undefined,
     cleaning: undefined,
     reopening: undefined,
     said: undefined,

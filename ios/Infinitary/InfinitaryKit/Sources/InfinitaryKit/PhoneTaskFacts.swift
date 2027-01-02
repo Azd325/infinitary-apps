@@ -181,8 +181,8 @@ public struct PhoneTaskFacts: Sendable {
         // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
         if let required = task.requiredAction { return reading("queued", stepStatusWords(required)) }
         if task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking"
-            || (task.status == "active" && task.activity == "starting") {
-            return reading("starting", "")
+            || (task.status == "active" && (task.copying == true || task.activity == "starting")) {
+            return reading("starting", task.copying == true ? PhoneMessages.taskStatusCopyingProject() : "")
         }
         // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
         if task.status == "active", let since = task.backlogSince {

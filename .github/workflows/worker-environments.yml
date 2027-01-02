@@ -35,6 +35,7 @@ on:
       - "src/core/secrets/insideRecipient.ts"
       - "src/core/storage/cloudSpendingStore.ts"
       - "src/core/tasks/leftoverPrograms.ts"
+      - "src/core/workspace/borrowedClone.ts"
       - "src/core/workspace/cloneCommands.ts"
       - "src/core/workspace/cloneSettings.ts"
       - "src/core/workspace/insideCopy.ts"

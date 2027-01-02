@@ -311,6 +311,7 @@
   "taskStatusComputerOutOfReach": "{computer} is out of reach",
   "taskStatusComputerRestarting": "{computer} is restarting",
   "taskStatusComputerUpdating": "{computer} is updating",
+  "taskStatusCopyingProject": "Copying the project",
   "taskStatusCouldNotStart": "Could not start",
   "taskStatusDecisionReady": "A decision card is ready",
   "taskStatusFirstmateOnStart": "Your first mate does it when you press Start",

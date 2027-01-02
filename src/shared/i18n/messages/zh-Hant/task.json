@@ -292,6 +292,7 @@
   "taskStatusComputerOutOfReach": "連絡不上：{computer}",
   "taskStatusComputerRestarting": "正在重新啟動：{computer}",
   "taskStatusComputerUpdating": "正在更新：{computer}",
+  "taskStatusCopyingProject": "正在複製專案",
   "taskStatusCouldNotStart": "無法開始",
   "taskStatusDecisionReady": "決定卡片已準備好",
   "taskStatusFirstmateOnStart": "按下開始後由你的大副處理",

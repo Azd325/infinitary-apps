@@ -292,6 +292,7 @@
   "taskStatusComputerOutOfReach": "Ngoài tầm với: {computer}",
   "taskStatusComputerRestarting": "Đang khởi động lại: {computer}",
   "taskStatusComputerUpdating": "Đang cập nhật: {computer}",
+  "taskStatusCopyingProject": "Đang sao chép dự án",
   "taskStatusCouldNotStart": "Không khởi chạy được",
   "taskStatusDecisionReady": "Đã có thẻ quyết định",
   "taskStatusFirstmateOnStart": "Thuyền phó của bạn sẽ thực hiện khi bạn nhấn Bắt đầu",

@@ -725,6 +725,8 @@ const taskViewShape = {
     .optional(),
   /** Accepted start, not yet a running crewmate. Absent otherwise. */
   startAttempt: startAttemptSchema.optional(),
+  /** Its project is being copied for the container or sandbox it runs in. Absent otherwise. */
+  copying: z.literal(true).optional(),
   /** Confirmed manual start failure. Absent once cleared. */
   startNotice: startNoticeSchema.optional(),
   /** One dated start wait, shared with the first mate. Absent after starting. */

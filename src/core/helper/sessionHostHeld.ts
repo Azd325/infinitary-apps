@@ -13,6 +13,7 @@ import type {
 } from "../session/session";
 import type { PlacedTasks } from "./placedTasks";
 import type { OutboxTask } from "./sessionHostOutbox";
+import type { CopyOrderRun } from "./workingCopyOrders";
 
 /** What a `SessionHost` holds of one task: its outbox, its orders and its conversation, when one is open. */
 export type Held = OutboxTask & {
@@ -59,6 +60,8 @@ export type Held = OutboxTask & {
   /** The renewal a conversation let go of for the home to open again carries into that open (`holdReopen`). */
   heldRenewal?: SessionRenewal;
   opening: Promise<void> | null;
+  /** Ends `opening` from when it copies the project into a new virtual machine or WSL until it holds a conversation. */
+  entering?: AbortController;
   following: Following | null;
   readonly orders: Map<string, unknown>;
   /** Orders run one at a time per task. */
@@ -71,7 +74,7 @@ export type Held = OutboxTask & {
   interrupting?: true;
   settledPrompt?: { orderId: string; unread: boolean };
   /** The working copy's orders being done now, by id: one asked again waits for the same. */
-  copying: Map<string, Promise<unknown>>;
+  copying: Map<string, CopyOrderRun>;
   /** The tool names, instructions and commands this conversation was opened with. */
   opened:
     | {

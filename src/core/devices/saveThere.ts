@@ -1,5 +1,6 @@
 import { workOrders } from "@shared/work";
 import { UPDATE_RETURN_MS, WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
+import { abortable } from "../abortable";
 import { WORK_UPDATE_SAVE_PAST_LET_GO, WORK_UPDATE_SAVING } from "../connection/cardCompatibility";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { listsChange } from "../connection/contractChanges";
@@ -124,24 +125,5 @@ function back(
       if (contact.deviceId === deviceId && contact.contact === "in-reach") done(resolve);
     });
     signal.addEventListener("abort", aborted, { once: true });
-  });
-}
-
-/** The ask, or the signal's reason once it aborts first; the order still runs there. */
-function abortable<T>(asked: Promise<T>, signal: AbortSignal): Promise<T> {
-  if (signal.aborted) return Promise.reject(signal.reason);
-  return new Promise<T>((resolve, reject) => {
-    const aborted = () => reject(signal.reason);
-    signal.addEventListener("abort", aborted, { once: true });
-    asked.then(
-      (value) => {
-        signal.removeEventListener("abort", aborted);
-        resolve(value);
-      },
-      (error: unknown) => {
-        signal.removeEventListener("abort", aborted);
-        reject(error);
-      },
-    );
   });
 }

@@ -29,6 +29,7 @@ import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
+import type { CopyRun } from "../workspace/taskClone";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
@@ -1521,6 +1522,10 @@ export class CrewSupervisor {
 
   followFolder(taskIds: readonly string[], from: string, to: string): void {
     this.placedSessions.followFolder(taskIds, from, to);
+  }
+
+  copyRun(taskId: string): CopyRun | undefined {
+    return this.placedSessions.copyRun(taskId);
   }
 
   reportHeard(taskId: string): number | undefined {

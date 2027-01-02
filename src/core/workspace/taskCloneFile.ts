@@ -7,7 +7,13 @@ import { z } from "zod";
  * notes it beside the folder and never in it: a container has the folder's
  * git settings to write, so what they say names no repository here.
  */
-const taskCloneSchema = z.object({ taskId: z.string(), repoDir: z.string(), branch: z.string() });
+const taskCloneSchema = z.object({
+  taskId: z.string(),
+  repoDir: z.string(),
+  branch: z.string(),
+  /** It reads the project's own objects where they are, so no container is given it as it is. */
+  borrows: z.literal(true).optional(),
+});
 
 export type TaskClone = z.infer<typeof taskCloneSchema>;
 

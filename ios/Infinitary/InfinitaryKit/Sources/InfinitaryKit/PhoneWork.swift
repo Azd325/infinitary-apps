@@ -109,6 +109,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let short: Short
     }
     public internal(set) var startAttempt: StartAttempt?
+    /// Its project is being copied for the container or sandbox it runs in; absent otherwise and from an older Mac.
+    public internal(set) var copying: Bool?
     public let requiredAction: RequiredAction?
     public internal(set) var activity: String?
     public let tier: String?
@@ -172,7 +174,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     }
     /// Only the record's read carries it from a Mac with `board-rows-slim`; its Tasks rows send null.
     public let goal: String?
-    public let startedAt: Double?
+    public internal(set) var startedAt: Double?
     public internal(set) var moves: [String: PhoneMove]?
     public let outcomeSummary: String?
     public let waitingCardId: String?
@@ -181,7 +183,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let awayCardId: String?
     public internal(set) var answerNoteId: String?
     public internal(set) var answerSince: Double?
-    public let assignee: String?
+    public internal(set) var assignee: String?
     public let modelLabel: String?
     public let brief: String?
     public let outcome: String?
@@ -215,7 +217,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let until: Double?
         public let update: Bool?
     }
-    public let model: String?
+    public internal(set) var model: String?
     public let delivery: Delivery?
     public let activityLog: [ActivityRow]?
     public let said: ActionLine?

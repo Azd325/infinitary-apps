@@ -37,8 +37,12 @@ internal object PhoneTaskPresses {
                 held(attempting || running || task.moves?.get(kind.move)?.ok == false)
             }
             kind is PhoneIntent.Kind.Queue -> held(if (started) task.backlogSince == null else attempting || task.startPolicy == "when-ready")
-            kind is PhoneIntent.Kind.Unqueue -> held(if (started) task.backlogSince != null else task.startPolicy == "on-request")
-            kind is PhoneIntent.Kind.Interrupt -> if (started) held(task.activity != "running") else IntentEvidence.Void
+            // A move can end a start that copies its project, and the task is there once that start has ended.
+            kind is PhoneIntent.Kind.Unqueue -> held(
+                if (started) task.backlogSince != null && task.copying != true && task.activity != "starting" else task.startPolicy == "on-request",
+            )
+            kind is PhoneIntent.Kind.Interrupt ->
+                if (started) held(task.activity != "running" && task.copying != true) else IntentEvidence.Void
             else -> IntentEvidence.Lacks
         }
     }
@@ -53,8 +57,11 @@ internal object PhoneTaskPresses {
                 if (kind.note != null) task.copy(answerNoteId = null, answerSince = null) else close(task, kind.ending.status, kind.ending.reason, at)
             is PhoneIntent.Kind.Drop -> close(task, "dropped", "cancelled", at)
             is PhoneIntent.Kind.Queue -> keepOtherWaits(task).copy(startPolicy = "when-ready", crewFiling = null)
-            is PhoneIntent.Kind.Unqueue ->
-                if (task.status == "active") task.copy(backlogSince = at) else keepOtherWaits(task).copy(startPolicy = "on-request")
+            is PhoneIntent.Kind.Unqueue -> when {
+                task.status != "active" -> keepOtherWaits(task).copy(startPolicy = "on-request")
+                task.activity == "starting" -> neverBegan(task)
+                else -> task.copy(backlogSince = at, copying = null)
+            }
             is PhoneIntent.Kind.Interrupt -> task.copy(activity = "stopping")
             is PhoneIntent.Kind.Pin -> task.copy(pinnedAt = if (kind.on) at else null)
             else -> return task
@@ -68,7 +75,13 @@ internal object PhoneTaskPresses {
         status = status, closedReason = reason, closedAt = at, activity = null,
         flags = PhoneTask.Flags(blocked = false, held = false, needsYou = false),
         startNotice = null, queueWait = null, waits = emptyList(), waitChain = null, blockedBy = emptyList(), blockedSince = null,
-        backlogSince = null, savedPlan = null, captainWait = null, answerNoteId = null, answerSince = null, crewFiling = null, filingNew = null,
+        backlogSince = null, copying = null, savedPlan = null, captainWait = null, answerNoteId = null, answerSince = null, crewFiling = null, filingNew = null,
+    )
+
+    /** A task whose start ended while it copied the project: its crewmate never began (`TaskStarts.returnStart`). */
+    private fun neverBegan(task: PhoneTask) = task.copy(
+        status = "open", startPolicy = "on-request", activity = null, assignee = null, model = null, startedAt = null,
+        backlogSince = null, copying = null,
     )
 
     /** What unstarted work still waits on once its wait for Start or its failed start is over: other work, or a time. */
@@ -88,8 +101,11 @@ internal object PhoneTaskPresses {
         if (task.kind != "work" || task.status !in setOf("open", "active", "dropped")) return null
         val bar = PhoneRecord.bar(task)
         val underway = task.status == "active"
-        val held = bar?.next == PhoneRecord.Next.starting || (task.status == "open" && task.firstmate == "handed")
-        val movable = !held && (underway || (PhoneRecord.unstartedWork(task) && (task.children?.total ?: 0) == 0))
+        val starting = bar?.next == PhoneRecord.Next.starting
+        val handed = task.status == "open" && task.firstmate == "handed"
+        val held = starting || handed
+        // A move to the backlog ends the copy of its project that a start waits for.
+        val movable = !(starting && task.copying != true) && !handed && (underway || (PhoneRecord.unstartedWork(task) && (task.children?.total ?: 0) == 0))
         val offered = mapOf(
             "answer-done" to (task.answerNoteId != null),
             "dismiss-question" to false,

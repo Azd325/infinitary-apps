@@ -1,5 +1,6 @@
-import { saidPart } from "@shared/i18n/said";
+import { said, saidLine, saidPart } from "@shared/i18n/said";
 import type { InterruptEventData } from "@shared/provenance";
+import { savedRunsIn } from "@shared/runsIn";
 import { capWithOverflow } from "../overflow";
 import { mergingClose } from "../storage/changeProjection";
 import { TaskService } from "../tasks/taskService";
@@ -12,6 +13,12 @@ import { keepTurn, refusedWrite } from "./unsavedWrites";
 type SessionCalls = {
   releaseSession(runtime: TaskRuntime, ended?: boolean): void;
 };
+
+/**
+ * What a stop or cancel ended besides a turn: the kept merge approval, or the
+ * copy of its project a task waited for, after which it waits in the backlog.
+ */
+export type StopEnded = { approvalEnded?: true; copyEnded?: true };
 
 /**
  * How a crewmate stops (docs/architecture.md section 2): the first mate's and
@@ -28,26 +35,23 @@ export class CrewStops {
   /**
    * The lifecycle control plane (interrupt_crewmate, the Firstmate's tool;
    * the shell's abort is a cancel). An interrupt's receipt is a feed line:
-   * the tool that asked for it already said it happened. `approvalEnded`
-   * says this stop is what revoked the kept merge approval.
+   * the tool that asked for it already said it happened.
    */
   async interruptCrewmate(
     taskId: string,
     mode: "interrupt" | "cancel",
     source: InterruptSource = { actor: "firstmate", via: "tool", decision: null },
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true }> {
-    const ended = (revoked: boolean) => (revoked ? { approvalEnded: true as const } : {});
-    if (mode !== "cancel" || !closingSentence)
-      return ended(await this.interruptOnce(taskId, mode, source));
+  ): Promise<StopEnded> {
+    if (mode !== "cancel" || !closingSentence) return this.interruptOnce(taskId, mode, source);
     // The first mate's cancel carries its sentence to the close it brings
     // about, now or when the stopped turn ends (INF-547), keyed by the
     // record the close names.
     const id = this.core.options.tasks.resolve(taskId)?.id ?? taskId;
     this.core.settling.closing.expectClosingSentence(id, closingSentence);
-    let revoked: boolean;
+    let ended: StopEnded;
     try {
-      revoked = await this.interruptOnce(taskId, mode, source);
+      ended = await this.interruptOnce(taskId, mode, source);
     } catch (caught) {
       this.core.settling.closing.forgetClosingSentence(id);
       throw caught;
@@ -55,21 +59,20 @@ export class CrewStops {
     // With no turn left to end, no later close will take it, unless one waits to be written.
     if (!this.core.tasks.has(id) && !this.core.unsaved.waits(id, "close"))
       this.core.settling.closing.forgetClosingSentence(id);
-    return ended(revoked);
+    return ended;
   }
 
-  /** True when this stop or cancel is what revoked the task's kept merge approval. */
   private async interruptOnce(
     taskId: string,
     mode: "interrupt" | "cancel",
     source: InterruptSource,
-  ): Promise<boolean> {
-    let revoked = false;
+  ): Promise<StopEnded> {
+    const ended: StopEnded = {};
     const note = (effect: InterruptEventData["effect"], error?: string) => {
-      if (this.recordInterrupt(taskId, mode, source, effect, error)) revoked = true;
+      if (this.recordInterrupt(taskId, mode, source, effect, error)) ended.approvalEnded = true;
     };
-    await this.stopOrCancel(taskId, mode, source, note);
-    return revoked;
+    await this.stopOrCancel(taskId, mode, source, note, ended);
+    return ended;
   }
 
   private async stopOrCancel(
@@ -77,6 +80,7 @@ export class CrewStops {
     mode: "interrupt" | "cancel",
     source: InterruptSource,
     note: (effect: InterruptEventData["effect"], error?: string) => void,
+    ended: StopEnded,
   ): Promise<void> {
     // A start that runs behind the first mate's answer (INF-3060) has no
     // crewmate to stop until it has run: the stop or cancel waits for it,
@@ -153,8 +157,10 @@ export class CrewStops {
       return;
     }
     if (mode === "cancel") {
-      if (!task.turn.busy || over) {
+      if (!task.turn.busy || task.turn.reopening || over) {
         note("cancelled-idle");
+        // A reopening's copy of the project ends with it (`copyRunOf`); a finished turn keeps its own end.
+        if (!over) task.turn.request("cancel");
         this.finish(task, "cancelled");
       } else if (!task.session) {
         task.turn.request("cancel");
@@ -181,6 +187,7 @@ export class CrewStops {
       }
       return;
     }
+    if (task.copying && !task.turn.running && !source.switching) ended.copyEnded = true;
     if (task.turn.busy && !task.turn.running) {
       task.turn.request("stop");
       note("requested");
@@ -212,7 +219,36 @@ export class CrewStops {
       }
       return;
     }
+    if (this.stopsReopening(task, source)) {
+      // One still held here lets go as its computer's open ends (`PlacedHost.letGo`).
+      if (task.session) task.turn.stopWaiting();
+      else task.turn.stopReopening();
+      note("requested");
+      return;
+    }
     note("no-turn");
+  }
+
+  /**
+   * Whether this stop ends a reopening that copies the project, or whose task, moved to the
+   * backlog, could still begin to. Its waiting messages would reopen it and copy again, so a
+   * stopped one waits in the backlog for a Start.
+   */
+  private stopsReopening(task: TaskRuntime, source: InterruptSource): boolean {
+    if (source.switching || (task.session && !task.copying)) return false;
+    const { tasks } = this.core.options;
+    if (!task.copying)
+      return source.backlog === true && savedRunsIn(tasks.get(task.id)?.runsIn) !== null;
+    const held = tasks.starts.setQueued(task.id, "unqueue-task", {
+      actor: source.actor,
+      line: saidLine(said("projectsCopyStopped")),
+    });
+    if (held.ok && held.changed) {
+      this.core.ladder.withdrawStallCard(task.id);
+      this.core.facts.broadcastCrewCounts();
+      this.core.intake.graphChanged();
+    }
+    return true;
   }
 
   /** The interrupt request or outcome's timeline event (R2 forward capture). */
@@ -415,6 +451,7 @@ export class CrewStops {
     runtime.turn.request("settle");
     return (async () => {
       await runtime.session?.abort().catch(() => {});
+      await runtime.copying;
       this.calls.releaseSession(runtime, true);
       this.core.tasks.delete(taskId);
     })();

@@ -77,6 +77,7 @@ export function cloudCrew(extras: SetupExtras = {}) {
     },
     leaveCloud: step("left"),
     deleteLeft: step("deleted"),
+    close: async () => {},
   };
   const h = setup(crewmate, {
     routedModel: CODEX,

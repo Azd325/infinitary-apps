@@ -7,7 +7,7 @@ import { APP_COMMAND_TOOL_NAME } from "../axi/names";
 import { hostPlatform } from "../platform";
 import type { SessionSpec } from "../session/session";
 import type { BoundTool, ToolOutput } from "../session/tools";
-import { type BranchApart, syncTaskClone } from "../workspace/taskClone";
+import { type BranchApart, type CopyRun, syncTaskClone } from "../workspace/taskClone";
 import { taskCloneAt } from "../workspace/taskCloneFile";
 import { PROJECT_BRANCH_REF } from "../workspace/workspaceRefs";
 import { PathsInText } from "./insidePaths";
@@ -25,9 +25,10 @@ const NOT_HERE =
  * ever runs on the computer in its place.
  */
 export async function containedOpen(
-  environments: Pick<TaskEnvironments, "open" | "refusal"> | undefined,
+  environments: Pick<TaskEnvironments, "open" | "close" | "refusal"> | undefined,
   spec: SessionSpec,
   folders: readonly string[],
+  run?: () => CopyRun,
 ): Promise<SessionSpec> {
   const { runsIn: runtime } = spec;
   if (!runtime) return spec;
@@ -44,8 +45,19 @@ export async function containedOpen(
       cwd: spec.cwd,
       folders,
       ...(spec.scratch ? { lent: [spec.scratch] } : {}),
+      ...(run ? { run } : {}),
     })
     .catch(async (caught: unknown) => {
+      // A stopped copy of the project is no failure of the runtime's, and its environment is half-made.
+      if (caught instanceof Error && caught.name === "AbortError") {
+        await environments.close(spec.owner).catch((left: unknown) => {
+          console.warn(
+            "[environments] a stopped copy left its environment to a later close:",
+            left,
+          );
+        });
+        throw caught;
+      }
       // A runtime that stopped since the task began, as with its computer, is named with what helps.
       const refused = await environments.refusal(runtime, spec.owner);
       throw refused ? new SaidError(refused) : caught;

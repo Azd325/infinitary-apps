@@ -1180,7 +1180,8 @@ export class CrewWatch {
   }
 
   private quietAlerts(task: TaskRuntime, now: number): void {
-    if (!task.turn.busy) return;
+    // A large project's copy is silent for as long as it takes, before any turn.
+    if (!task.turn.busy || task.copying) return;
     // Two hours on one turn escalates whatever runs (INF-2603): a job
     // proves the job works, not that the turn does. The wake names the job
     // and what the turn has open.

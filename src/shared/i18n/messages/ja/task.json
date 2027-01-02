@@ -292,6 +292,7 @@
   "taskStatusComputerOutOfReach": "連絡がつきません：{computer}",
   "taskStatusComputerRestarting": "再起動中：{computer}",
   "taskStatusComputerUpdating": "更新中：{computer}",
+  "taskStatusCopyingProject": "プロジェクトをコピー中",
   "taskStatusCouldNotStart": "開始できませんでした",
   "taskStatusDecisionReady": "判断カードの準備ができています",
   "taskStatusFirstmateOnStart": "開始を押すと一等航海士が担当します",

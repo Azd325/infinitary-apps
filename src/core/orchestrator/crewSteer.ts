@@ -1745,9 +1745,9 @@ export class CrewSteer {
   }
 
   /**
-   * ⌃C or Stop in the task card's Crewmate tab: the captain's interrupt of
-   * the crewmate's running turn, on the path Firstmate's interrupt takes;
-   * the task stays steerable. With no turn running it refuses in words.
+   * ⌃C or Stop in the task card's Crewmate tab: the captain's interrupt of the running turn, or of
+   * the project's copy one waits for, on the path Firstmate's interrupt takes; the task stays
+   * steerable. With neither it refuses in words.
    */
   async interruptFromCrewmateTab(
     taskId: string,
@@ -1755,7 +1755,7 @@ export class CrewSteer {
   ): Promise<CrewSendResult> {
     const task = this.core.tasks.get(taskId);
     // The tab offers Stop by the record, which can say it runs with no crewmate behind it.
-    if (!(task ? task.turn.busy : this.core.unsaved.saysRunning(taskId))) {
+    if (!(task ? task.turn.busy || task.copying : this.core.unsaved.saysRunning(taskId))) {
       return { ok: false, text: "Its turn is not running." };
     }
     try {

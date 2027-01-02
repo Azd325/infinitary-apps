@@ -47,6 +47,11 @@ describe("what the record says of a task's start", () => {
     expect(recordStartOf(starting(null), NOW).reason).toBeNull();
   });
 
+  // INF-25173's goal: "While it copies, the task says so, in place of only starting."
+  it("leaves a start that copies the project to the status pill, which names the copy", () => {
+    expect(recordStartOf({ ...preparing(40_000), copying: true }, NOW).reason).toBeNull();
+  });
+
   it("says it is checking whether the start began, however long that has taken", () => {
     for (const ago of [1_000, 40_000]) {
       expect(

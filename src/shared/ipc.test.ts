@@ -1066,6 +1066,7 @@ describe("ipc contract", () => {
       "inf:work:close-card",
       "inf:work:conversation",
       "inf:work:copy-file",
+      "inf:work:copying",
       "inf:work:download-artifact",
       "inf:work:events",
       "inf:work:files",

@@ -83,6 +83,7 @@ export type TaskStatusInput = Pick<
       | "partsStatus"
       | "firstmate"
       | "modelSwitch"
+      | "copying"
     >
   > & {
     closedReason: string | null;
@@ -221,9 +222,9 @@ function standingStatusOf(task: TaskStatusInput, now: number): TaskStatusReading
   if (
     task.startAttempt?.phase === "preparing" ||
     task.startAttempt?.phase === "checking" ||
-    (task.status === "active" && task.activity === "starting")
+    (task.status === "active" && (task.copying || task.activity === "starting"))
   ) {
-    return reading("starting", "");
+    return reading("starting", task.copying ? m.taskStatusCopyingProject() : "");
   }
   if (task.status === "active" && task.stopping) return reading("working", m.crewmateStopping());
   // A switch to another model between its turns (docs/task-record.md,

@@ -126,12 +126,15 @@ export const NO_TAG = "none";
 
 export type NowFilter = { query: string; projectId: string | null; tag?: TagFilter };
 
-type StartMarks = {
+/** What the app's own row says of a start and the published `PanelTaskRow` leaves out. */
+export type StartMarks = {
   startAttempt?: { phase: "preparing" | "checking" };
   startNotice?: { reason: string };
+  /** Its project is being copied for the container or sandbox it runs in. */
+  copying?: true;
 };
 
-function startMarks(task: PanelTaskRow): StartMarks {
+export function startMarks(task: PanelTaskRow): StartMarks {
   return task as PanelTaskRow & StartMarks;
 }
 

@@ -330,6 +330,7 @@
   "taskStatusComputerOutOfReach": "Hors de portée : {computer}",
   "taskStatusComputerRestarting": "Redémarrage en cours : {computer}",
   "taskStatusComputerUpdating": "Mise à jour en cours : {computer}",
+  "taskStatusCopyingProject": "Copie du projet",
   "taskStatusCouldNotStart": "Démarrage impossible",
   "taskStatusDecisionReady": "Une carte de décision est prête",
   "taskStatusFirstmateOnStart": "Votre second s’en charge quand vous appuyez sur Démarrer",

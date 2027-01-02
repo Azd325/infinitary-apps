@@ -349,6 +349,7 @@
   "taskStatusComputerOutOfReach": "Вне досягаемости: {computer}",
   "taskStatusComputerRestarting": "Перезапускается: {computer}",
   "taskStatusComputerUpdating": "Обновляется: {computer}",
+  "taskStatusCopyingProject": "Копирование проекта",
   "taskStatusCouldNotStart": "Не удалось запустить",
   "taskStatusDecisionReady": "Карточка решения готова",
   "taskStatusFirstmateOnStart": "Ваш старпом сделает это, когда вы нажмёте «Запустить»",

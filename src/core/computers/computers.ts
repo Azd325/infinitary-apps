@@ -34,7 +34,11 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
 import { REMOTE_TIMEOUT_MS } from "../workspace/git";
-import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
+import type {
+  WorkspacePaths,
+  WorkspaceService,
+  WorkspaceServiceOptions,
+} from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
 import type { ComputerFoldersSide } from "./folders";
@@ -308,7 +312,7 @@ export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
-  ownClone?: (taskId: string) => boolean,
+  ownClone?: WorkspaceServiceOptions["ownClone"],
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,

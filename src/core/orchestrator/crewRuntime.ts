@@ -264,6 +264,8 @@ export type TaskRuntime = {
    */
   builderText?: { radar: boolean };
   workspace?: TaskWorkspace;
+  /** Settles once the copy of its project being made now has ended; absent, none is (`copyRunOf`). */
+  copying?: Promise<void> | undefined;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */
   conversationBegan?: string;

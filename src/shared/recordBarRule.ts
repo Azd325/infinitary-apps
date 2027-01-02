@@ -126,7 +126,8 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
                   ? "continue"
                   : null;
   return {
-    end: mark === "starting" ? null : end,
+    // A start that copies the project can take half an hour, and ending its task ends the copy.
+    end: mark === "starting" && !task.copying ? null : end,
     next,
     blocked: next === "starting" || ((next === "start" || next === "try-again") && blocked),
   };

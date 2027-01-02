@@ -349,6 +349,7 @@
   "taskStatusComputerOutOfReach": "Počítač {computer} je mimo dosah",
   "taskStatusComputerRestarting": "Počítač {computer} se restartuje",
   "taskStatusComputerUpdating": "Počítač {computer} se aktualizuje",
+  "taskStatusCopyingProject": "Kopíruje se projekt",
   "taskStatusCouldNotStart": "Nepodařilo se spustit",
   "taskStatusDecisionReady": "Karta s rozhodnutím je připravena",
   "taskStatusFirstmateOnStart": "Váš první důstojník ho udělá, až stisknete „Spustit“",

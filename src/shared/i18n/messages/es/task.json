@@ -330,6 +330,7 @@
   "taskStatusComputerOutOfReach": "Fuera de alcance: {computer}",
   "taskStatusComputerRestarting": "Se está reiniciando: {computer}",
   "taskStatusComputerUpdating": "Se está actualizando: {computer}",
+  "taskStatusCopyingProject": "Copiando el proyecto",
   "taskStatusCouldNotStart": "No se pudo iniciar",
   "taskStatusDecisionReady": "Hay una tarjeta de decisión lista",
   "taskStatusFirstmateOnStart": "Tu primer oficial la hace cuando pulsas Iniciar",

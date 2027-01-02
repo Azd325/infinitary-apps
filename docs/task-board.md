@@ -254,7 +254,7 @@ A crew filing's wait words wrap onto the status area's second line instead of en
 A crew filing the first mate has judged adds one dim line under its status, `First mate: <verdict>`, cut with an ellipsis (`crewFiling`, `docs/task-record.md`, "A task waiting to start"); the tile's description carries it, its summary and record show it whole, and a list row never shows it, so the row stays one line.
 Pressing Start, or dragging a tile to Working, shows it in Queued at once, labeled Starting, and moves it to Working when its crewmate begins.
 Every move shows at the press on the board, the row and the record together, before the home answers, and one the home refuses goes back (`primitives/predicted-changes.md`).
-A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.".
+A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.", save that Back to backlog ends the copy of one reading Copying the project.
 Dragging a tile to Queued that nothing holds is a Start.
 A Start tells the first mate first (`captain-start`, `docs/inbox.md`): it applies the standing directions that bear on the task, then starts it.
 A task assigned to the first mate is the exception (`docs/task-graph.md`, "A task assigned to the first mate"): its Start hands it to the first mate at once, with no Starting label and no crewmate, since the first mate does the work with its own tools.

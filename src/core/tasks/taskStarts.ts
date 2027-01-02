@@ -74,7 +74,8 @@ const UNFINISHED_START_RETURNED = "returned to the queue - the start did not fin
  *   tries again; its line reaches Activity only with `feed`, as one a quit
  *   cut short does. With `backlog`, nothing starts it again by itself: it
  *   waits in the backlog for your Start, as after the person at the computer
- *   it runs on said Not now (docs/managed-policy.md, "A yes on this computer").
+ *   it runs on said Not now (docs/managed-policy.md, "A yes on this computer")
+ *   or a stop while its project was being copied.
  * - `held`: it waits behind a gate, such as a sign-in, that clears it.
  * - `failed`: Could not start, back in the backlog for your word. With
  *   `feed`, Activity says so with its reason: the queue's own start, which
@@ -785,6 +786,21 @@ export class TaskStarts {
     return this.writer.events.firstStartGoAfter(id, sinceBegan ?? Number.MIN_SAFE_INTEGER);
   }
 
+  /** The tasks whose copy of their project is being made now (`copyRunOf`). Lost on restart, as the copy is. */
+  private readonly copies = new Set<string>();
+
+  copying(id: string): boolean {
+    return this.copies.has(id);
+  }
+
+  noteCopying(id: string, now: boolean): void {
+    this.writer.write(() => {
+      if (now) this.copies.add(id);
+      else this.copies.delete(id);
+      this.writer.touch(id);
+    })();
+  }
+
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */
   clearStartAttempt(id: string): void {
     if (!this.startAttempts.has(id)) return;
@@ -899,7 +915,8 @@ export class TaskStarts {
           ? {}
           : { repoDir: "", worktreeDir: "", branch: "", workspaceState: "none" as const }),
         ...unclaimed,
-        ...(backlog ? { startPolicy: "on-request" as const } : {}),
+        // It never started, so a move back to the backlog while it was starting is no stay of started work.
+        ...(backlog ? { startPolicy: "on-request" as const, backlogSince: null } : {}),
         ...(freesPlacement ? { placement: null, deviceId: null } : {}),
         updatedAt: at,
       });
@@ -916,8 +933,11 @@ export class TaskStarts {
                 ? {
                     data: {
                       ...(outcome.said ? { said: outcome.said } : {}),
-                      // Back on request: the next-move check reads it as a new stay.
-                      ...(outcome.backlog ? { startPolicy: "on-request" } : {}),
+                      // Back on request: the next-move check reads it as a new stay. A move to the
+                      // backlog while it was starting has a line of its own, which says whose stop it is.
+                      ...(outcome.backlog && record.backlogSince == null
+                        ? { startPolicy: "on-request" }
+                        : {}),
                     },
                   }
                 : {}),

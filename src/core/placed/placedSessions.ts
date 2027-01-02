@@ -49,6 +49,7 @@ import { TaskService } from "../tasks/taskService";
 import type { LandingCheck } from "../workspace/landingRehearsal";
 import type { MovedCopyEnd } from "../workspace/ownCopy";
 import type { ApprovedVersion } from "../workspace/stackedBase";
+import type { CopyRun } from "../workspace/taskClone";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import {
   type AnsweredWait,
@@ -682,8 +683,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     repoId: string | null,
     base?: WorkingCopyBase,
     branch?: string,
+    run?: CopyRun,
   ): Promise<PlacedCopy> {
-    return this.copies.prepare(machine, taskId, repoId, base, branch);
+    return this.copies.prepare(machine, taskId, repoId, base, branch, run);
   }
 
   sourceFile(

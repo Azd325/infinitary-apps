@@ -3,7 +3,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { git } from "./git";
 import { gitPath, writeOver } from "./linkFiles";
 import { moveCloneHome } from "./taskClone";
-import { taskCloneAt, taskCloneFile } from "./taskCloneFile";
+import { taskCloneAt } from "./taskCloneFile";
 import { pathExists, repositoryOf, worktreeAdmin } from "./worktreeLink";
 
 /**
@@ -71,10 +71,8 @@ export async function followFolder(
       await files.restore();
       return { missing: unread };
     }
-    for (const cwd of [...clones.map((copy) => copy.cwd), ...spareClones]) {
-      await files.remember(taskCloneFile(cwd));
-      await moveCloneHome(cwd, folder);
-    }
+    for (const cwd of [...clones.map((copy) => copy.cwd), ...spareClones])
+      await moveCloneHome(cwd, folder, (file) => files.remember(file));
   } catch (caught) {
     await files.restore();
     throw caught;

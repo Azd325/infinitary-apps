@@ -699,6 +699,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:work:typeface": WORK_REQUEST,
   "inf:work:job-exit": WORK_REQUEST,
   "inf:work:events": WORK_REQUEST,
+  "inf:work:copying": WORK_REQUEST,
   "inf:work:browser": WORK_REQUEST,
   "inf:work:browser-frame": WORK_REQUEST,
   "inf:work:browser-event": WORK_REQUEST,

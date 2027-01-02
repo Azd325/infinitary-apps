@@ -349,6 +349,7 @@
   "taskStatusComputerOutOfReach": "{computer} jest poza zasięgiem",
   "taskStatusComputerRestarting": "{computer} uruchamia się ponownie",
   "taskStatusComputerUpdating": "{computer} aktualizuje się",
+  "taskStatusCopyingProject": "Kopiowanie projektu",
   "taskStatusCouldNotStart": "Nie udało się uruchomić",
   "taskStatusDecisionReady": "Karta decyzji jest gotowa",
   "taskStatusFirstmateOnStart": "Twój pierwszy oficer zrobi to, gdy klikniesz „Uruchom”",

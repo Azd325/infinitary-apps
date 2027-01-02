@@ -86,8 +86,8 @@ export function spaceSaid(free: number, need: number): SaidPart {
   return saidPart("crewmateMoveRefusedSpace", { free: gigabytes(free), need: gigabytes(need) });
 }
 
-/** A size as a move writes it: gigabytes of 1024 cubed bytes to one place, whole megabytes or kilobytes below one. */
-function gigabytes(bytes: number): string {
+/** A size as a move or a copy writes it: gigabytes of 1024 cubed bytes to one place, whole megabytes or kilobytes below one. */
+export function gigabytes(bytes: number): string {
   if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
   if (bytes >= 1024 ** 2) return `${Math.round(bytes / 1024 ** 2)} MB`;
   return `${Math.round(bytes / 1024)} KB`;

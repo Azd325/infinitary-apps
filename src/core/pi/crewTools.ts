@@ -356,15 +356,23 @@ export type CrewDelegate = NamedWords & {
     response?: import("@shared/crewResponses").AskedResponsePolicy,
   ): Promise<void>;
   /**
-   * Answers `approvalEnded` when the stop ended a kept merge approval that stood before it, and
-   * `lost` with the sentence naming the open questions a cancel takes down.
+   * Answers `approvalEnded` when the stop ended a kept merge approval that stood before it,
+   * `copyEnded` when it ended the copy of its project the task waited for, and `lost` with the
+   * sentence naming the open questions a cancel takes down.
    */
   interruptCrewmate(
     taskId: string,
     mode: "interrupt" | "cancel",
     closingSentence?: string,
   ): Promise<
-    { approvalEnded?: true; refused?: string; wrote?: string[]; lost?: string } | undefined
+    | {
+        approvalEnded?: true;
+        copyEnded?: true;
+        refused?: string;
+        wrote?: string[];
+        lost?: string;
+      }
+    | undefined
   >;
   crewStatus(taskId?: string): CrewStatusEntry[];
   /**
@@ -1151,7 +1159,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         text:
           params.mode === "cancel"
             ? `Cancelled task ${params.task_id}.${wrote}${done?.lost ? ` ${done.lost}` : ""}`
-            : `Interrupted task ${params.task_id}; it remains steerable.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
+            : `Interrupted task ${params.task_id}${done?.copyEnded ? " while its project was being copied: the copy ended, and the task waits in the backlog for a start" : "; it remains steerable"}.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
       };
     },
   });

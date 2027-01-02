@@ -928,6 +928,15 @@ export const workRequests = {
     response: placedEventsAnswerSchema,
   },
   /**
+   * The task's conversation opening there is copying its project into a new virtual machine or
+   * WSL, until that open is answered (`stop-working-copy.md`): said once, as the copy begins.
+   */
+  "inf:work:copying": {
+    effect: "change",
+    request: z.tuple([z.object({ task: placedTaskIdSchema, stay: staySchema.optional() })]),
+    response: doneSchema,
+  },
+  /**
    * A task's browser there, as the captain reads it, each time it changes
    * (docs/task-browser.md, "On another computer"): asked once, while the
    * home is in reach and never again, since the next one says it whole;

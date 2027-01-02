@@ -29,6 +29,8 @@ describe("the Crewmate tab's state", () => {
     expect(crewStateOf(detail({ status: "done" }), null)).toBe("closed");
     expect(crewStateOf(detail({ activity: "running" }), null)).toBe("working");
     expect(crewStateOf(detail(), { taskId: "t1", text: "", since: 5 })).toBe("working");
+    // Copying its project again, which its Stop ends.
+    expect(crewStateOf(detail({ activity: "idle", copying: true }), null)).toBe("working");
     expect(crewStateOf(detail({ waitingCardId: "card-1" }), null)).toBe("waiting");
     expect(crewStateOf(detail(), null)).toBe("idle");
   });

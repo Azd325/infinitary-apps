@@ -387,6 +387,7 @@
   "taskStatusComputerOutOfReach": "{computer} خارج المتناول",
   "taskStatusComputerRestarting": "{computer} قيد إعادة التشغيل",
   "taskStatusComputerUpdating": "{computer} قيد التحديث",
+  "taskStatusCopyingProject": "جارٍ نسخ المشروع",
   "taskStatusCouldNotStart": "تعذّر البدء",
   "taskStatusDecisionReady": "بطاقة قرار جاهزة",
   "taskStatusFirstmateOnStart": "يتولاها نائب القبطان عندما تضغط على بدء",

@@ -346,6 +346,8 @@ const PLACES: Record<string, (dir: string, clone: string, origin: string) => unk
   // Forced, since git may still have the task's missing copy registered at this place.
   "a person's worktree of the app's clone": (dir, clone) =>
     git(clone, ["worktree", "add", "--quiet", "--force", "--detach", dir, "main"]),
+  "a person's clone that reads the objects of the app's clone": (dir, clone) =>
+    git(dirname(dir), ["clone", "--quiet", "--shared", clone, dir]),
   "the task's files, their .git gone": (dir) => write(join(dir, "README.md"), "# website\n"),
 };
 
@@ -394,11 +396,15 @@ describe("a computer's removal, over a task's commits with no copy of the task's
           expect(await git(clone, ["log", "-1", "--format=%s", commit]), said).toBe(
             "feat: only here",
           );
-        else expect(existsSync(clone), said).toBe(place.includes("worktree"));
+        else expect(existsSync(clone), said).toBe(place.includes("the app's clone"));
+        if (place.includes("the app's clone"))
+          expect(await git(dir, ["status", "--porcelain"], { cloneOwnSettings: true }), said).toBe(
+            "",
+          );
         checked += 1;
       }
-    // Six places, each with no commits, some on the branch, and some off it.
-    expect(checked).toBe(18);
+    // Seven places, each with no commits, some on the branch, and some off it.
+    expect(checked).toBe(21);
   });
 
   it("keeps a clone whose history it cannot read, but not one an earlier removal began to delete", async () => {

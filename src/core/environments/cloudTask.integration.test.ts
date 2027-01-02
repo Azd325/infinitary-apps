@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -18,7 +19,7 @@ import { text } from "node:stream/consumers";
 import { englishOf } from "@shared/i18n/said";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apartExec } from "../../../tests/helpers/apartExec";
-import { freePort, gitRouteHere } from "../../../tests/helpers/containersHere";
+import { gitRouteHere } from "../../../tests/helpers/containersHere";
 import { type GitHttpHost, startGitHttpHost } from "../../../tests/helpers/gitHttpHost";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CloudStandIn, KEY } from "../../../tests/worker-environments/cloudStandIn";
@@ -31,7 +32,8 @@ import { readStops, taskStopsCommand } from "../tasks/taskStops";
 import { git } from "../workspace/git";
 import { configureInsideCopies } from "../workspace/insideCopy";
 import { makeTaskClone, syncTaskClone } from "../workspace/taskClone";
-import { cloudHosts } from "./cloudDriver";
+import { taskCloneAt } from "../workspace/taskCloneFile";
+import { type CloudHostsOptions, cloudHosts } from "./cloudDriver";
 import type { MachineHooks } from "./cloudMachines";
 import { TaskEnvironments, TasksStay } from "./taskEnvironments";
 
@@ -77,6 +79,9 @@ let next: string | undefined;
 let asked: string[];
 /** Holds how often the provider and its machines can still be reached, while a test counts that. */
 let reach: string;
+/** Every command in a machine waits while this file is there, and says so in `held`. */
+let hold: string;
+let held: string;
 /** The app's git endpoint, for a task's key alone. */
 let endpoint: GitHttpHost;
 
@@ -84,6 +89,8 @@ beforeEach(async () => {
   const scratch = realpathSync(scratchDir("cloud-task-"));
   root = join(scratch, "a folder");
   reach = join(root, "reach");
+  hold = join(root, "hold");
+  held = join(root, "held");
   // What a command still ending leaves goes with the test's own folder.
   vi.stubEnv("TMPDIR", scratch);
   opened = [];
@@ -98,7 +105,7 @@ beforeEach(async () => {
   endpoint = await startGitHttpHost((sent) => sent === `Basic ${btoa("infinitary:the-tasks-key")}`);
   endpoint.setRoot(join(root, "hosted"));
   const { port } = new URL(endpoint.origin);
-  standIn = new CloudStandIn(machinesHere(port, String(await freePort())));
+  standIn = new CloudStandIn(machinesHere(port));
   address = await standIn.open(join(root, "ssh"));
   db = openInMemoryDatabase();
   spending = new CloudSpendingStore(db);
@@ -122,30 +129,35 @@ afterEach(async () => {
  * The stand-in's container runtime, whose machines are folders here
  * (`apartExec`). The driver's words come through the stream and not on the
  * command line, so they are turned as they are read. A machine has a loopback
- * of its own, so the app's `port` is `inside` there, in an address or as a
- * whole word alone: a commit's name can hold the same digits.
+ * of its own, so the app's `port` is another one in each, in an address or as
+ * a whole word alone: a commit's name can hold the same digits.
  */
-function machinesHere(port: string, inside: string): string {
+function machinesHere(port: string): string {
   const outside = join(root, "tasks");
   const exec = join(root, "machine.sh");
   apartExec(exec, outside);
   const runtime = join(root, "runtime");
+  const ports = join(root, "ports");
+  mkdirSync(ports);
   // The bracket keeps apartExec from turning this name too.
   const turned = [
     `s#${outside.slice(0, -1)}[s]#${outside}#g`,
-    `s#:${port}/#:${inside}/#g`,
-    `s#${quoted(port)}#${quoted(inside)}#g`,
+    `s#:${port}/#:<inside>/#g`,
+    `s#${quoted(port)}#${quoted("<inside>")}#g`,
   ].join("; ");
-  const read = `base64 -d | sed ${quoted(turned)})`;
+  const read = quoted(`base64 -d | sed ${quoted(turned)})`).replaceAll("<inside>", `'"$inside"'`);
   const lines = [
     "#!/bin/sh",
+    // `run -d --name <name>`: a relay ends the one before it at its port, which two machines never share.
+    `[ "$1" != run ] || perl -MIO::Socket::INET -e 'print IO::Socket::INET->new(Listen => 1, LocalAddr => "127.0.0.1")->sockport' >${quoted(ports)}/"$4" || exit 1`,
     '[ "$1" = exec ] || exit 0',
     `if [ -f ${quoted(reach)} ]; then left=$(cat ${quoted(reach)}); [ "$left" -gt 0 ] || exit 255; echo $((left - 1)) >${quoted(reach)}; fi`,
+    `while [ -f ${quoted(hold)} ]; do : >${quoted(held)}; sleep 0.1; done`,
     "shift",
     '[ "$1" != -i ] || shift',
-    "name=$1; shift; count=$#",
+    `name=$1; shift; count=$#; inside=$(cat ${quoted(ports)}/"$name")`,
     "for word do",
-    `  case $word in *'base64 -d)'*) word="\${word%%base64 -d)*}"${quoted(read)}"\${word#*base64 -d)}" ;; esac`,
+    `  case $word in *'base64 -d)'*) word="\${word%%base64 -d)*}"${read}"\${word#*base64 -d)}" ;; esac`,
     '  set -- "$@" "$word"',
     "done",
     'shift "$count"',
@@ -158,7 +170,7 @@ function machinesHere(port: string, inside: string): string {
 const quoted = (word: string) => `'${word.replaceAll("'", "'\\''")}'`;
 
 /** The app's side, as it is after a start: what the last one knew of a machine it asks the provider for. */
-function environments(): TaskEnvironments {
+function environments(clock: Pick<CloudHostsOptions, "now" | "later"> = {}): TaskEnvironments {
   for (const one of opened) one.dispose();
   const stateDir = join(root, "state");
   const made = new TaskEnvironments({
@@ -201,6 +213,7 @@ function environments(): TaskEnvironments {
           leaseMinutes: () => 15,
           hooks: given,
           address,
+          ...clock,
         });
       },
     },
@@ -227,7 +240,7 @@ async function taskOf(repo: string, taskId: string, branch: string) {
   const cwd = join(folder, "copy");
   const evidence = join(folder, "evidence");
   mkdirSync(evidence, { recursive: true });
-  await makeTaskClone({ cwd, repoDir: repo, branch, taskId });
+  await makeTaskClone({ cwd, repoDir: repo, branch, taskId, borrows: true });
   const task = { taskId, runtime: "cloud" as const, cwd, folders: [evidence] };
   const commits = () => git(repo, ["log", "--format=%s", `main..${branch}`]);
   return { task, repo, cwd, evidence, commits };
@@ -327,6 +340,99 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     expect(edit()).toBe("edited\n");
     expect(await commits()).toBe("inside");
     expect(standIn.machines.size).toBe(0);
+  });
+
+  // Seen in a run of the app: git sent every file of the copy again for a tree on no commit.
+  it("brings home edits on no commit without the files around them", async () => {
+    const { repo } = await project();
+    writeFileSync(join(repo, "film.bin"), randomBytes(2_000_000));
+    await git(repo, ["add", "-A"]);
+    await git(repo, [...ME, "commit", "--quiet", "-m", "film"]);
+    const { task, cwd } = await taskOf(repo, "t2", "inf/second");
+    const { enter } = await environments().open(task);
+    for (const text of ["first", "second"]) {
+      await run(
+        enter,
+        `echo ${text} >page.html; echo ${text} >staged; git add staged; echo >>staged`,
+        cwd,
+      );
+      await syncTaskClone(cwd);
+      expect(readFileSync(join(cwd, "page.html"), "utf8")).toBe(`${text}\n`);
+      expect(readFileSync(join(cwd, "staged"), "utf8")).toBe(`${text}\n\n`);
+    }
+    const packs = join(cwd, ".git/objects/pack");
+    const bytes = readdirSync(packs).reduce(
+      (sum, name) => sum + statSync(join(packs, name)).size,
+      0,
+    );
+    expect(bytes).toBeLessThan(20_000);
+  });
+
+  // Named from the code before it happened: the first copy earned no time, so one longer than a
+  // lease would have lost its machine.
+  it("keeps its machine through a first copy longer than its lease", async () => {
+    const { task, cwd } = await project();
+    let ahead = 0;
+    let due = () => {};
+    const app = environments({
+      now: () => Date.now() + ahead,
+      later: (_, run) => {
+        due = run;
+        return () => {};
+      },
+    });
+    const renewals = () => standIn.calls.filter((call) => call.endsWith("/timeout")).length;
+    const during = async <T>(copy: () => Promise<T>) => {
+      writeFileSync(hold, "");
+      const copied = copy();
+      await vi.waitFor(() => expect(existsSync(held)).toBe(true), { timeout: 20_000 });
+      const before = renewals();
+      // Past half of its 15 minutes, where the app looks at whether the machine is worked in.
+      ahead = 8 * 60_000;
+      due();
+      await vi
+        .waitFor(() => expect(renewals()).toBe(before + 1), { timeout: 5_000 })
+        .finally(() => rmSync(hold));
+      return copied;
+    };
+    const { enter } = await app.open({ ...task, run: () => ({ during }) });
+    expect(await run(enter, "cat page.html", cwd)).toBe("<p>Before</p>\n");
+  });
+
+  // INF-25173's goal: "Stopping or closing a task while its copy is being made ends the copy".
+  it("ends its first copy with the task's stop, and copies again at a later start", async () => {
+    const { task, cwd } = await project();
+    const app = environments();
+    const stop = new AbortController();
+    const during = async <T>(copy: () => Promise<T>) => {
+      writeFileSync(hold, "");
+      const copied = copy();
+      await vi.waitFor(() => expect(existsSync(held)).toBe(true), { timeout: 20_000 });
+      stop.abort();
+      rmSync(hold);
+      return copied;
+    };
+    const opening = app.open({ ...task, run: () => ({ during, signal: stop.signal }) });
+    await expect(opening).rejects.toMatchObject({ name: "AbortError" });
+    await app.close(TASK);
+    expect(standIn.machines.size).toBe(0);
+    const { enter } = await app.open(task);
+    expect(await run(enter, "cat page.html", cwd)).toBe("<p>Before</p>\n");
+  });
+
+  // INF-25173's goal: a cloud start "does not write the project's whole object store", so its clone
+  // reads the project's, which a clean-up there must never take from it.
+  it("has its work here whole though the project had some of it on no branch, and cleans that up", async () => {
+    const { task, repo, cwd } = await project();
+    writeFileSync(join(repo, "loose.html"), "<p>After</p>\n");
+    await git(repo, ["hash-object", "-w", "loose.html"]);
+    const { enter } = await environments().open(task);
+    await run(enter, "echo '<p>After</p>' >page.html; git commit -qam inside", cwd);
+    await syncTaskClone(cwd);
+    await git(repo, ["update-ref", "-d", "refs/heads/inf/task"]);
+    await git(repo, ["gc", "--quiet", "--prune=now"]);
+    await git(cwd, ["rev-list", "--objects", "--all", "--quiet"]);
+    expect(await git(cwd, ["log", "--format=%s", "inf/task"])).toBe("inside\nbase");
   });
 
   // INF-23026's approved design: "A project's code goes only to a connected provider that is not
@@ -679,6 +785,8 @@ describe.skipIf(process.platform === "win32")("a task that leaves its cloud sand
       await next.deleteLeft(TASK);
       expect(standIn.machines.size).toBe(0);
       expect(await here(cwd, evidence)).toBe(inside);
+      // Its commands run here from now on, in a container where the project's Runs in says one.
+      expect(taskCloneAt(cwd)).not.toHaveProperty("borrows");
     },
   );
 
