@@ -160,12 +160,28 @@ const CAPTAIN_TRIED_AGAIN = "the captain chose to try again";
 
 export class Flagship {
   private readonly binder: SessionBinder;
+  private opens:
+    | ((model: { provider: string; id: string }, accountId: string) => boolean)
+    | undefined;
 
   constructor(private readonly options: FlagshipOptions) {
     this.binder = new SessionBinder({
       runtimeFor: (accountId) => options.vault.runtimeFor(accountId),
       baseRuntime: options.baseRuntime,
     });
+  }
+
+  /** Wires the exact-model check a Mistral account choice needs: whether one account's own list opens a model. */
+  setOpens(opens: (model: { provider: string; id: string }, accountId: string) => boolean): void {
+    this.opens = opens;
+  }
+
+  /** A Mistral account may seat a model only when its own list holds it; `modelId` names the model being chosen, else the saved one. */
+  private opensModel(provider: string, modelId: string | undefined, accountId: string): boolean {
+    if (provider !== MISTRAL_PROVIDER_ID) return true;
+    const saved = this.options.settings.getFirstmateModel?.();
+    const id = modelId ?? (saved?.provider === provider ? saved.id : undefined);
+    return id === undefined || this.opens?.({ provider, id }, accountId) !== false;
   }
 
   /**
@@ -179,8 +195,8 @@ export class Flagship {
    * nothing to answer it, so the attach fails the way a model with no
    * sign-in does.
    */
-  async resolveBinding(modelProvider: string | undefined): Promise<SeatBinding> {
-    const accountId = this.resolveAccountId(modelProvider);
+  async resolveBinding(modelProvider: string | undefined, modelId?: string): Promise<SeatBinding> {
+    const accountId = this.resolveAccountId(modelProvider, modelId);
     if (!accountId) {
       if (modelProvider && isCustomApiProvider(modelProvider))
         throw new Error(
@@ -203,7 +219,7 @@ export class Flagship {
    * a pin or an All projects account a fact holds. Undefined binds the base
    * runtime. `resolveAccountId` applies this decision; admission reads it.
    */
-  seatAccountFor(modelProvider: string | undefined): string | undefined {
+  seatAccountFor(modelProvider: string | undefined, modelId?: string): string | undefined {
     const persisted = this.options.settings.getFirstmateAccount();
     if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {
       return persisted;
@@ -213,7 +229,7 @@ export class Flagship {
     if (isCustomApiProvider(modelProvider)) {
       return persisted && this.providerOf(persisted) === modelProvider ? persisted : undefined;
     }
-    const derived = this.deriveForProvider(modelProvider);
+    const derived = this.deriveForProvider(modelProvider, modelId);
     if (derived) return derived;
     // A pin a fact pauses with nothing to replace it stays bound, and so
     // does an All projects account paused by a fact: admission pauses the
@@ -232,19 +248,19 @@ export class Flagship {
    * to selected projects stays the seat's instead of a sibling taking it;
    * every other provider takes its derived default.
    */
-  admittedAccountFor(providerId: string): string | undefined {
+  admittedAccountFor(providerId: string, modelId?: string): string | undefined {
     return providerId === MISTRAL_PROVIDER_ID
-      ? this.seatAccountFor(providerId)
+      ? this.seatAccountFor(providerId, modelId)
       : this.deriveForProvider(providerId);
   }
 
-  resolveAccountId(modelProvider: string | undefined): string | undefined {
+  resolveAccountId(modelProvider: string | undefined, modelId?: string): string | undefined {
     const persisted = this.options.settings.getFirstmateAccount();
-    const accountId = this.seatAccountFor(modelProvider);
+    const accountId = this.seatAccountFor(modelProvider, modelId);
     if (!modelProvider || isCustomApiProvider(modelProvider) || accountId === persisted) {
       return accountId;
     }
-    const derived = this.deriveForProvider(modelProvider);
+    const derived = this.deriveForProvider(modelProvider, modelId);
     if (accountId !== undefined && accountId === derived) {
       this.options.settings.setFirstmateAccount(derived);
       this.record("derived", derived, [
@@ -275,10 +291,15 @@ export class Flagship {
   }
 
   /** The best eligible account of a provider on All projects, by headroom at pin time. */
-  deriveForProvider(providerId: string): string | undefined {
+  deriveForProvider(providerId: string, modelId?: string): string | undefined {
     const candidates = this.options.vault
       .list(providerId)
-      .filter((account) => this.isEligible(account.id) && this.onAllProjects(account.id));
+      .filter(
+        (account) =>
+          this.isEligible(account.id) &&
+          this.onAllProjects(account.id) &&
+          this.opensModel(providerId, modelId, account.id),
+      );
     if (candidates.length === 0) return undefined;
     const measured = candidates
       .map((account) => ({ account, headroom: this.headroom(account.id) }))
@@ -692,7 +713,8 @@ export class Flagship {
         // whatever the reading says meanwhile (`AccountVault.noteReading`):
         // a move onto it would only move again.
         this.options.vault.cutOff(entry.id)?.class !== "no_headroom" &&
-        this.onAllProjects(entry.id),
+        this.onAllProjects(entry.id) &&
+        this.opensModel(account.providerId, undefined, entry.id),
     );
     // The most room, not the first connected: the next run-out, and the
     // move it causes, comes as late as it can.

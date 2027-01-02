@@ -30,7 +30,7 @@ export function modelHandlers(services: CoreServices, emit: CoreEventSink): Mode
   // can stand on Mistral and a connection that opens it, as Auto reads them.
   const openable = (model: { provider: string; id: string }) =>
     (model.provider !== MISTRAL_PROVIDER_ID || services.flagship.servesFirstmate(model.provider)) &&
-    services.slots.openableHere(model, services.flagship.seatAccountFor(model.provider));
+    services.slots.openableHere(model, services.flagship.seatAccountFor(model.provider, model.id));
   return {
     "inf:settings:firstmate-model:get": () => services.settings.getFirstmateModel(),
 

@@ -14,7 +14,7 @@ export function firstmateCanServe(options: {
   const model = options.model;
   if (!model || !options.available.some((entry) => same(entry, model))) return false;
   if (!options.flagship.servesFirstmate(model.provider)) return false;
-  const accountId = options.flagship.resolveAccountId(model.provider);
+  const accountId = options.flagship.resolveAccountId(model.provider, model.id);
   if (!accountId) return options.custom.some((entry) => same(entry, model));
   return (
     !options.flagship.pause(accountId) &&

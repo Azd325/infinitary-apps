@@ -492,7 +492,7 @@ export class FirstmateSeat {
     const binding: SeatBinding = local
       ? { backend: "pi", runtime: local.runtime, local: true }
       : this.options.flagship
-        ? await this.options.flagship.resolveBinding(model.provider)
+        ? await this.options.flagship.resolveBinding(model.provider, model.id)
         : { backend: "pi", runtime: this.options.modelRuntime };
     if (over()) return undefined;
     const factory = this.seats[binding.backend];
@@ -829,7 +829,7 @@ export class FirstmateSeat {
    */
   async applyModelSetting(model: { provider: string; id: string } | null): Promise<void> {
     const flagship = this.options.flagship;
-    const accountId = model ? flagship?.admittedAccountFor(model.provider) : undefined;
+    const accountId = model ? flagship?.admittedAccountFor(model.provider, model.id) : undefined;
     const seat = this.boundSeat;
     // A pick that takes the seat to another account or backend is a move:
     // the ledger says why, and the attachment that carries it out tells its
@@ -1008,10 +1008,9 @@ export class FirstmateSeat {
     if (!pause) {
       // Credits come after every included allowance: a seat on credits
       // moves first to a sibling of the same provider that still has some.
-      const measured = flagship.onCredits(accountId)
+      const sibling = flagship.onCredits(accountId)
         ? flagship.sibling(accountId, "measured")
         : undefined;
-      const sibling = measured && this.canOpenOn(measured.id) ? measured : undefined;
       if (sibling) {
         const label = flagship.labelOf(accountId) ?? accountId;
         flagship.record("rebound", sibling.id, [
@@ -1053,10 +1052,9 @@ export class FirstmateSeat {
     // A removed account has no siblings of its own: the model's provider does.
     const provider = this.options.settings.getFirstmateModel()?.provider;
     const derived = !label && provider ? flagship.deriveForProvider(provider) : undefined;
-    const next =
+    const sibling =
       flagship.sibling(accountId) ??
       (derived ? { id: derived, label: flagship.labelOf(derived) ?? derived } : undefined);
-    const sibling = next && this.canOpenOn(next.id) ? next : undefined;
     if (sibling) {
       flagship.record("rebound", sibling.id, [
         `${label ?? accountId}: ${pause.class}`,
@@ -1606,7 +1604,7 @@ export class FirstmateSeat {
     const accountId =
       stays && providerId !== MISTRAL_PROVIDER_ID
         ? fromAccount
-        : flagship?.admittedAccountFor(providerId);
+        : flagship?.admittedAccountFor(providerId, model.id);
     const fromProvider =
       (fromAccount ? flagship?.providerOf(fromAccount) : undefined) ?? this.boundSeat?.provider;
     const pause = fromAccount ? flagship?.pause(fromAccount) : undefined;

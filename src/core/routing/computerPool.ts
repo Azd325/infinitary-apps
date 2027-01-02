@@ -416,18 +416,29 @@ export function actualComputerPool(
       .filter((account) => choice.serves(account) || choice.heldSpent?.(account) === true)
       .map((account) => account.id),
   );
+  // Only a Mistral account's own list offers a Mistral model there: a route
+  // another provider's account reports is one its runtime cannot open.
+  const mistralAccounts = new Set(
+    signIns.accounts
+      .filter((account) => account.providerId === MISTRAL_PROVIDER_ID)
+      .map((account) => account.id),
+  );
+  const servedModels = (row: (typeof signIns.served)[number]) =>
+    row.models.filter(
+      (model) => model.provider !== MISTRAL_PROVIDER_ID || mistralAccounts.has(row.accountId),
+    );
   const actual = new Map(
     signIns.served
       .filter((row) => serving.has(row.accountId))
       .flatMap((row) =>
-        row.models.map((model) => [`${model.provider}/${model.id}`, model] as const),
+        servedModels(row).map((model) => [`${model.provider}/${model.id}`, model] as const),
       ),
   );
   const described = models.filter((model) => actual.has(`${model.provider}/${model.id}`));
   const servedBy = new Map<string, Set<string>>();
   for (const row of signIns.served)
     if (serving.has(row.accountId))
-      for (const model of row.models) {
+      for (const model of servedModels(row)) {
         const key = `${model.provider}/${model.id}`;
         servedBy.set(key, (servedBy.get(key) ?? new Set()).add(row.accountId));
       }

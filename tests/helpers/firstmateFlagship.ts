@@ -228,6 +228,7 @@ export function setupWithFlagship(options: {
     },
   };
   const flagship = new Flagship(flagshipOptions);
+  if (options.openableOn) flagship.setOpens(options.openableOn);
   const sessions: FakeSession[] = [];
   const specs: SessionSpec[] = [];
   const usages: { accountId?: string; requestStartedAt?: number }[] = [];
@@ -304,6 +305,7 @@ export function setupWithFlagship(options: {
     settings,
     events,
     cards: () => cards,
+    flagship,
     db,
     inbox,
     specs,

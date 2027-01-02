@@ -362,8 +362,8 @@ export class ModelSlots {
    * person wrote. Once this computer has a Mistral account, that account's
    * runtime serves the provider and cannot open a route outside its catalog,
    * so none is offered. `managed`: `available` is a work computer's pool, and
-   * these are its models a Mistral account there serves; a Mistral model it
-   * lists that none serves is a route another account there opens.
+   * these are its models a Mistral account there serves; the pool holds no
+   * other Mistral model.
    */
   listedOf<T extends PiModelRef>(available: readonly T[], managed?: ReadonlySet<string>): T[] {
     const accounts = this.options.accounts();
@@ -378,8 +378,7 @@ export class ModelSlots {
     return available.filter((model) => {
       const key = offeringKey(model);
       if (model.provider === MISTRAL_PROVIDER_ID) {
-        if (!mineListed) return true;
-        return managed && !managed.has(key) ? true : mineListed.has(key);
+        return mineListed ? mineListed.has(key) : managed === undefined;
       }
       return listed.has(key) || !isTrackedProvider(model.provider);
     });

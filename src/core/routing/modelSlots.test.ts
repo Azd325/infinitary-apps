@@ -20,6 +20,7 @@ import {
   managedMistralOn,
   withLeftOut,
 } from "./computerPool";
+import { startHomeRouting } from "./homeRouting";
 import { type AccountModels, ModelSlots, NEW_MARK_MS } from "./modelSlots";
 
 function build(accounts: AccountModels[], catalog?: ModelsCatalogView) {
@@ -1370,10 +1371,6 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
     // A work computer's list follows the lean rule: Large 3 alone is not listed there, and is at home.
     expect(slots.routable([large3], [], new Set([offeringKey(large3)])).rung).toBe("signed-in");
     expect(slots.routable([large3]).rung).toBe("listed");
-    // A Mistral model there that no Mistral account serves is a shared route, listed and never started.
-    const shared = slots.routable([small, own], [], new Set());
-    expect(shared.rung).toBe("listed");
-    expect(shared.models.map((model) => model.id)).toEqual([small.id, own.id]);
   });
 
   it("finds the Mistral models a work computer's own Mistral account serves, not a shared route (issue #692)", () => {
@@ -1424,7 +1421,10 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
   it("offers no shared route a work computer's runtime cannot attach once Use on leaves its Mistral account out (issue #692)", () => {
     const signIns = (mistralEnabled: boolean): ComputerSignIns => ({
       providers: [],
-      accounts: [viewOf("w-codex", "openai-codex"), viewOf("w-mistral", "mistral", mistralEnabled)],
+      accounts: [
+        viewOf("w-codex", "openai-codex"),
+        { ...viewOf("w-mistral", "mistral"), ...(mistralEnabled ? {} : { useOn: ["elsewhere"] }) },
+      ],
       quota: null,
       served: [
         { accountId: "w-codex", models: [{ provider: "mistral", id: own.id }] },
@@ -1449,21 +1449,14 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
       0,
       choiceOver("work", signIns(false), () => 0),
     );
-    // Another provider's account reporting the shared route never offers it while a Mistral account there lists other models.
-    const offline = actualComputerPool(
-      "work",
-      signIns(true),
-      [{ provider: "mistral", id: small.id, name: "Small 4" }],
-      0,
-      choiceOver("work", signIns(true), () => 0),
-    );
-    expect(offline?.available).toEqual([{ provider: "mistral", id: small.id }]);
-    expect(offline?.modelAccounts.has(`mistral/${own.id}`)).toBe(false);
+    // Another provider's account reporting the shared route never offers it, though the catalog holds it.
+    expect(whole?.available).toEqual([{ provider: "mistral", id: small.id }]);
+    expect(whole?.modelAccounts.has(`mistral/${own.id}`)).toBe(false);
     const pool = withLeftOut(task as NonNullable<typeof task>, whole);
     // The shared route has no Mistral account to open it there, so no binding is offered for it.
     expect(pool.available).toEqual([]);
     expect(task?.modelAccounts.has(`mistral/${own.id}`)).toBe(false);
-    expect(pool.leftOut?.map((model) => model.id).sort()).toEqual([own.id, small.id].sort());
+    expect(pool.leftOut?.map((model) => model.id)).toEqual([small.id]);
     // Only the model a Mistral account there serves is managed; the shared route is not.
     expect([...(pool.managedMistral ?? [])]).toEqual(["mistral/mistral-small-2603"]);
   });
@@ -1536,6 +1529,59 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
     slots.reconcile();
     expect(slots.slotsOf(small, new Set(["mistral/mistral-small-2603"]))).toEqual(["low"]);
     expect(slots.slotsOf(small)).toEqual([]);
+  });
+
+  it("wires the real home routing: the base route opens, and the work account's starter is no home placement (issue #692)", () => {
+    const routeSmall = { ...codex, models: [...codex.models, small] };
+    const device = {
+      deviceId: "work-1",
+      name: "work",
+      onThisMac: false,
+      reach: "in-reach",
+      asOf: 0,
+      signIns: {
+        providers: [],
+        accounts: [viewOf("w-mistral", "mistral")],
+        quota: null,
+        served: [{ accountId: "w-mistral", models: [{ provider: "mistral", id: small.id }] }],
+      },
+    } as DeviceSignIns;
+    const settings = new SettingsStore(openInMemoryDatabase());
+    const route = { provider: "mistral", id: own.id };
+    const routing = startHomeRouting({
+      servedStarters: { refresh: async () => {} },
+      settings,
+      vault: {
+        availableModels: () => [],
+        availableModelsByAccount: () => [routeSmall],
+        piModelRuntimes: () => [],
+        viewsNow: () => [],
+        get: () => undefined,
+        listedModels: () => [],
+        poolRead: () => ({}),
+      },
+      served: {
+        speeds: () => undefined,
+        persistent: () => undefined,
+        servedSpeed: () => undefined,
+      },
+      auth: { customProviderModels: () => [route], modelRuntime: {} },
+      quota: { latestModels: () => undefined, latest: () => undefined },
+      placedWork: {},
+      ledger: { lastAccountPick: () => undefined },
+      tasks: { onChange: () => () => {} },
+      contained: () => ({}),
+      ticker: { now: () => 0, register: () => {} },
+      say: () => {},
+      computerName: () => undefined,
+    } as never);
+    routing.attachComputerSignIns({ view: () => [device], lastSaid: () => null } as never);
+    // With no Mistral account here, the base runtime opens the route it holds, and only that one.
+    expect(routing.slots.openableHere(route)).toBe(true);
+    expect(routing.slots.openableHere({ provider: "mistral", id: "other-route" })).toBe(false);
+    routing.slots.reconcile();
+    expect(routing.slots.slotsOf(small, new Set(["mistral/mistral-small-2603"]))).toEqual(["low"]);
+    expect(routing.slots.slotsOf(small)).toEqual([]);
   });
 
   it("keeps a work computer's seeded level off a home route of the same id, through any later edit (issue #692)", () => {

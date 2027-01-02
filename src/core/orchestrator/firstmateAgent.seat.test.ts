@@ -1738,4 +1738,49 @@ describe("a fresh Mistral first mate choice uses the connection that admitted it
     );
     expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
   });
+
+  it("attaches the saved model on the account that lists it when the pin cannot serve", async () => {
+    const account = (id: string, enabled = true) => ({
+      id,
+      providerId: "mistral",
+      label: id,
+      enabled,
+      connected: true,
+    });
+    const t = setupWithFlagship({
+      accounts: [account("acct_pin", false), account("acct_b"), account("acct_c")],
+      availableModels: [mistralLarge],
+      openableModel: () => true,
+      openableOn: (_model, accountId) => accountId !== "acct_b",
+    });
+    t.setHeadroom("acct_b", 90);
+    t.setHeadroom("acct_c", 50);
+    t.settings.setFirstmateBinding(mistralLarge, "acct_pin");
+    await t.agent.converse("first");
+    expect(t.specs.map((spec) => spec.binding)).toEqual([
+      expect.objectContaining({ accountId: "acct_c" }),
+    ]);
+    expect(t.settings.getFirstmateModel()).toEqual(mistralLarge);
+  });
+
+  it("moves to the sibling that lists the saved model, not the one with most headroom", async () => {
+    const account = (id: string) => ({
+      id,
+      providerId: "mistral",
+      label: id,
+      enabled: true,
+      connected: true,
+    });
+    const t = setupWithFlagship({
+      accounts: [account("acct_a"), account("acct_b"), account("acct_c")],
+      availableModels: [mistralLarge],
+      openableModel: () => true,
+      openableOn: (_model, accountId) => accountId !== "acct_b",
+    });
+    t.setHeadroom("acct_a", 10);
+    t.setHeadroom("acct_b", 90);
+    t.setHeadroom("acct_c", 50);
+    t.settings.setFirstmateBinding(mistralLarge, "acct_a");
+    expect(t.flagship.sibling("acct_a")).toEqual({ id: "acct_c", label: "acct_c" });
+  });
 });

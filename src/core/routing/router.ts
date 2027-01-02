@@ -143,7 +143,7 @@ export type RoutingPool = {
   unowned?: PiModelRef[];
   /** Models only accounts whose Use on leaves the task's project out serve there (`usedThere`). */
   leftOut?: PiModelRef[];
-  /** The Mistral models an account of Mistral's own serves there, by provider/id; the rest of its Mistral models are a route written in models.json. */
+  /** The Mistral models an account of Mistral's own serves there, by provider/id; a work computer's pool holds no other Mistral model. */
   managedMistral?: ReadonlySet<string>;
   /**
    * Models a withheld account there would serve, with why (`withheldModelsOf`):
