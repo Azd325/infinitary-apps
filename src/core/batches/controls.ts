@@ -16,6 +16,7 @@ import { asked, carriedOut, START_TRIES_MS, withoutFailure } from "./asks";
 import type { BatchesOptions } from "./batches";
 import { carried, pausedAt, reopened, resumed } from "./line";
 import type { BatchMerges } from "./merge";
+import { letsGo } from "./mergedTask";
 import { type BatchTurns, type Phases, startPhases } from "./turns";
 import { BATCH_WORDS } from "./words";
 
@@ -23,7 +24,7 @@ import { BATCH_WORDS } from "./words";
 export type BatchControlsOwner = {
   options: Pick<
     BatchesOptions,
-    "repos" | "now" | "live" | "note" | "settle" | "forgeFor" | "startFailed"
+    "repos" | "now" | "live" | "newestApproved" | "note" | "settle" | "forgeFor" | "startFailed"
   >;
   record: (repoId: string) => BatchRecord;
   save: (repoId: string, record: BatchRecord) => BatchRecord;
@@ -165,7 +166,7 @@ export class BatchControls {
 
   /** Whether the next batch would carry any of the line, as a pass forms it once the gap passed. */
   private canStart(record: BatchRecord): boolean {
-    return carried(record, "none", (taskId) => !this.owner.options.live(taskId)).length > 0;
+    return carried(record, "none", letsGo(this.owner.options, record)).length > 0;
   }
 
   /**

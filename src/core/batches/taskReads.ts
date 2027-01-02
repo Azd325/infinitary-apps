@@ -1,4 +1,4 @@
-import type { BatchChange } from "@shared/batches";
+import type { BatchChange, BatchReceipt } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import type { Forge } from "../forge";
 import type { CombineInput, MergedBase } from "./combine";
@@ -55,6 +55,12 @@ export type TaskReads = {
    */
   merged?: (taskId: string) => string | undefined;
   /**
+   * Whether no approval of an open task covers another version than `head`, which a batch merged:
+   * then nothing more of it is to merge, and a change built on it waits for it no longer
+   * (`letsGo`). Absent, none does.
+   */
+  newestApproved?: (taskId: string, head: string) => boolean;
+  /**
    * For a change built on another task's approved version (`after`) whose
    * task closed without merging: the version it was built on and the newest
    * version that task's approval covered, which the batch must not carry.
@@ -64,9 +70,10 @@ export type TaskReads = {
   /**
    * For a change built on another task's approved version whose task merged:
    * that task's other versions the change's branch may still carry
-   * (`CombineInput.mergedBase`). Absent, none is known.
+   * (`CombineInput.mergedBase`). `receipt` is a batch's for a task that still closes, whose own
+   * record names no merge yet (`mergedBaseOf`). Absent, none is known.
    */
-  mergedBase?: (change: BatchChange) => MergedBase | undefined;
+  mergedBase?: (change: BatchChange, receipt?: BatchReceipt) => MergedBase | undefined;
   /**
    * Every version the record names of the task a change was built on
    * (`CombineInput.parentVersions`). Absent, none is known.

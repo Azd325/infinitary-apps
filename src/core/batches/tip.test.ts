@@ -563,6 +563,39 @@ describe("the waiting batch's tip", () => {
       await home.pass();
     });
 
+  // Intent: INF-25769's answer on batch #4010, which took 8 of 80 approved changes on Jan 1, 2027.
+  // A merged batch's tasks close minutes after its receipts are saved (`live` keeps them open
+  // here), and a change built on one left the tip meanwhile, with the 50 behind it.
+  it("keeps a change built on a merged one in its place while that task still closes, trying none again", async () => {
+    const at = host();
+    const home = batchesAt(at);
+    const title = page(at, "title", 1_000);
+    await home.approve(title);
+    await home.settled();
+    expect(ids(home.record().open?.members)).toEqual(["task-title"]);
+    const legend = change(at, {
+      taskId: "task-legend",
+      title: "feat(legend): a legend page",
+      files: { "src/legend.ts": "export const legend = 1;\n" },
+      from: title.head,
+      approvedAt: 2_000,
+    });
+    const waiting = [
+      { ...legend, after: title.taskId },
+      page(at, "rows", 3_000),
+      page(at, "grid", 4_000),
+    ];
+    for (const one of waiting) await home.approve(one);
+    await home.settled();
+    const combines = home.combined.length;
+
+    home.forge.merged(lands(at, "src/title.ts", 'export const title = "title";\n'));
+    await home.settled();
+    expect(home.record().receipts.map(({ taskId }) => taskId)).toEqual(["task-title"]);
+    expect(ids(home.record().open?.members)).toEqual(["task-legend", "task-rows", "task-grid"]);
+    expect(home.combined.slice(combines)).toEqual([]);
+  });
+
   // The same question's other half: the wait for the tries holds up neither the person nor the
   // batch for good, and a batch stopped by hand puts its changes back in the same line.
   describe("while a batch that forms by itself waits for a try", () => {

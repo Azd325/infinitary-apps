@@ -1,5 +1,7 @@
+import type { TaskReads } from "../batches/taskReads";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
-import type { TaskService } from "../tasks/taskService";
+import { TaskGraph } from "../tasks/taskGraph";
+import { TaskService } from "../tasks/taskService";
 import { taskPull } from "./mergeAuthorization";
 
 /**
@@ -31,4 +33,24 @@ export function batchTakes(
 ): boolean {
   const review = approvalReview(tasks, record, entry);
   return review ? review.batch === true : entry.target.branch === record.branch;
+}
+
+/** What `letsGo` asks of the tasks: one owner for the batches and the standstill clock. */
+export function letsGoReads(
+  tasks: Pick<TaskService, "get">,
+): Required<Pick<TaskReads, "live" | "newestApproved">> {
+  return {
+    live: (taskId) => {
+      const record = tasks.get(taskId);
+      return record !== undefined && !TaskService.isClosed(record);
+    },
+    newestApproved: (taskId, head) => {
+      const kept = tasks.get(taskId)?.delivery?.mergeAuthorization;
+      // One that ended counts too: a change may have been built on the version it covered.
+      return (
+        !!kept &&
+        [kept, ...(kept.queued ?? [])].every((entry) => TaskGraph.newestApproved(entry) === head)
+      );
+    },
+  };
 }

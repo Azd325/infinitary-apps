@@ -418,8 +418,8 @@ function repairBases(record: TaskRecord, head: string): string[] {
 
 /**
  * Whether the line can follow `version`'s task as the base of a change at
- * `head`: the task is open and its merge closes it, since the line waits for a
- * task to close, or it closed by a merge whose commit on `workBranch` `head`
+ * `head`: the task is open and its merge closes it, since one that stays open may
+ * go on to other versions, or it closed by a merge whose commit on `workBranch` `head`
  * does not hold, or it closed unmerged after a repair moved the change onto it,
  * which leaves the change out. A branch that holds that commit was brought up
  * to date with it, so its own difference is already the one from that branch,

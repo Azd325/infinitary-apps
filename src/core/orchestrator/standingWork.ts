@@ -7,11 +7,13 @@ import {
   waitsInQueue,
 } from "@shared/checkSnapshot";
 import { standing } from "../batches/line";
+import { letsGo } from "../batches/mergedTask";
 import type { TaskRecord } from "../storage/taskRecords";
 import { liveFirstmateTask } from "../tasks/firstmateTasks";
 import { failedStartOf } from "../tasks/roomRetry";
 import { TaskService } from "../tasks/taskService";
 import type { AskEnding } from "./askEnding";
+import { letsGoReads } from "./batchMembership";
 import { latestCaptainAnswer } from "./captainAnswers";
 import type { HeartbeatWaits } from "./idleLadder";
 import { FIRST_LOOK_MS, lastRealStep, type RealStep, type StepHost } from "./standstill";
@@ -132,14 +134,11 @@ type BatchPlace = {
 /** Each change's place in its project's line or open batch, by task. */
 export function batchPlaces(tasks: TaskService, repos: StandingRepos): Map<string, BatchPlace> {
   const places = new Map<string, BatchPlace>();
-  const closed = (id: string) => {
-    const task = tasks.get(id);
-    return !task || TaskService.isClosed(task);
-  };
+  const reads = letsGoReads(tasks);
   for (const { id: repoId, batch } of repos.list()) {
     if (!batch) continue;
     const { formed } = batch;
-    const line = standing(batch, closed);
+    const line = standing(batch, letsGo(reads, batch));
     for (const change of batch.line) {
       const joined = change.admitted ?? change.at;
       const carried = [
