@@ -920,6 +920,7 @@
   "recordNoteTaskReportHeld": "báo cáo được lưu đúng như lúc tạo, sẽ được tính khi lượt kết thúc: {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} đã sửa {fields} của bước bắt buộc: {reason}",
   "recordNoteTaskRequiredActionFrom": "Bước bắt buộc từ {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} nêu một lệnh khác cho bước dùng chung này; bước giữ lệnh đang có.",
   "recordNoteTaskResultHandedOn": "Kết quả của nó đã được chuyển tiếp.",
   "recordNoteTaskRunsOnOneRow": "Chạy trên: {computer}, mục duy nhất còn lại của máy tính đó",
   "recordNoteTaskRunsOnRemoved": "Chạy trên: máy tính được chỉ định đã bị gỡ bỏ, nên tác vụ chạy ở nơi tác vụ cha hoặc dự án của nó chỉ định",

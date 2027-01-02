@@ -982,6 +982,7 @@
   "recordNoteTaskReportHeld": "rapport enregistré tel quel, pris en compte à la fin du tour : {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} a corrigé les champs {fields} de l’étape requise : {reason}",
   "recordNoteTaskRequiredActionFrom": "Étape requise venant de {key} : {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} a indiqué une autre commande pour cette étape partagée, qui garde la sienne.",
   "recordNoteTaskResultHandedOn": "Son résultat a été transmis.",
   "recordNoteTaskRunsOnOneRow": "S’exécute sur : {computer}, la seule entrée que son ordinateur garde désormais",
   "recordNoteTaskRunsOnRemoved": "S’exécute sur : l’ordinateur qu’elle nommait a été retiré, elle tourne donc là où l’indiquent sa tâche parente ou son projet",

@@ -17,6 +17,9 @@ export const STEP_TERMINAL_HERE = contractChange("step-terminal-here");
 /** A computer's word that a step's terminal opened, apart from its end (`step-terminal-opened.md`). */
 export const STEP_TERMINAL_OPENED = contractChange("step-terminal-opened");
 
+/** A step's command that can say `anywhere` and be corrected (`step-command-corrected.md`). */
+export const STEP_COMMAND_CORRECTED = contractChange("step-command-corrected");
+
 /**
  * What a window reads of a terminal step: whether it lists the change, and
  * the computers it stands in front of (the home's own window and a view on
@@ -30,6 +33,8 @@ export type TerminalStepReads = {
   inCard?: boolean;
   /** Whether its page leaves out the Run again it cannot use (`drawnRuns`), since its card overlay draws no terminal. */
   picks?: boolean;
+  /** Whether its schema takes a command that says `anywhere`; an older one refuses the whole card over it. */
+  anywhere?: boolean;
 };
 
 // A step's `terminal` and a captain action's `ran`, `opened` and `lastRun` are objects, and JSON.stringify writes no spaces.
@@ -129,6 +134,11 @@ export function terminalStepFor(value: unknown, reads: TerminalStepReads): unkno
     const next = terminalStepFor(inner, reads);
     if (next !== inner) object = { ...object, [key]: next };
   }
+  const terminal = object.terminal as { anywhere?: unknown } | undefined;
+  if (!reads.anywhere && terminal && typeof terminal === "object" && "anywhere" in terminal) {
+    const { anywhere: _unread, ...known } = terminal;
+    object = { ...object, terminal: known };
+  }
   if (reads.reads) return object;
   const completion = object.completion as { kind?: unknown } | undefined;
   if (
@@ -166,7 +176,7 @@ export function terminalStepFor(value: unknown, reads: TerminalStepReads): unkno
  */
 function readsKey(reads: TerminalStepReads): string {
   return reads.reads
-    ? JSON.stringify([!!reads.inCard, !!reads.picks, ...[...reads.here].sort()])
+    ? JSON.stringify([!!reads.inCard, !!reads.picks, !!reads.anywhere, ...[...reads.here].sort()])
     : "";
 }
 

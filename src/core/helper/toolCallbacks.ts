@@ -12,10 +12,12 @@ import { changesStoryAround, keepsCardTypefaces } from "@shared/contractFeatures
 import { HOME } from "@shared/deviceNames";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { sqlRefusal } from "@shared/sql";
+import type { RequiredActionTerminal } from "@shared/terminalStep";
 import { PLACED_COPY_CHUNK_BYTES, placedCardAnswerSchema, placedSecretsSchema } from "@shared/work";
 import { toolTextSchema, WORK_TOOL_REQUESTS, type WorkToolChannel } from "@shared/workTools";
 import { appTool } from "../axi/appToolWords";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { STEP_COMMAND_CORRECTED } from "../connection/terminalStepCompatibility";
 import type { ProtectedPlaces } from "../files/fileReach";
 import { filesAskedOfHome, type TaskFiles } from "../files/taskFiles";
 import { PLACED_RELEASE_FILE_REFUSAL } from "../forge";
@@ -144,6 +146,22 @@ const STORY_BASE_MEASURED = contractChange("story-base-measured");
 /** A card's or a story's sound clips (`card-sound-clips.md`). */
 const CARD_SOUND_CLIPS = contractChange("card-sound-clips");
 
+/**
+ * Steps as their home reads them: one without `step-command-corrected` refuses a command that
+ * says `anywhere`, so it goes without, and that home's card says nothing of the folder.
+ */
+function stepsForHome<Step extends { terminal?: RequiredActionTerminal }>(
+  steps: readonly Step[],
+  homeChanges: readonly string[] | null,
+): Step[] {
+  if (listsChange(homeChanges, STEP_COMMAND_CORRECTED)) return [...steps];
+  return steps.map((step) => {
+    if (!step.terminal?.anywhere) return step;
+    const { anywhere: _unread, ...terminal } = step.terminal;
+    return { ...step, terminal };
+  });
+}
+
 /** Several check requests on one card (`check-list-card.md`). */
 const CHECK_LIST_CARD = contractChange("check-list-card");
 /** A crewmate's steps filed at once (`card-steps-now.md`). */
@@ -161,8 +179,8 @@ const OLDER_HOME_PART_KINDS: readonly (string | undefined)[] = [undefined, "impl
 
 /**
  * The story as its home reads it: an older home's strict schema refuses a
- * kind on a file, a map's packing and either mark, so they go as that home
- * reads them.
+ * kind on a file, a map's packing, either mark and a command's `anywhere`, so they
+ * go as that home reads them.
  */
 function storyForHome<Story extends StagedChangePresentation | undefined>(
   story: Story,
@@ -177,7 +195,10 @@ function storyForHome<Story extends StagedChangePresentation | undefined>(
   const short = brief && listsChange(homeChanges, SHORT_STORY) ? { brief } : {};
   const measured =
     baseMeasured && listsChange(homeChanges, STORY_BASE_MEASURED) ? { baseMeasured } : {};
-  return { ...rest, ...short, ...measured, ...files, ...views } as Story;
+  const steps = story.requiredActions
+    ? { requiredActions: stepsForHome(story.requiredActions, homeChanges) }
+    : {};
+  return { ...rest, ...short, ...measured, ...files, ...views, ...steps } as Story;
 }
 
 /**
@@ -374,9 +395,20 @@ export function toolCallbacks(
               "inf:work:card",
               {
                 callId: randomUUID(),
-                card: card.files
-                  ? { ...card, files: filesForHome(card.files, options.homeChanges?.() ?? null) }
-                  : card,
+                card: {
+                  ...card,
+                  ...(card.files
+                    ? { files: filesForHome(card.files, options.homeChanges?.() ?? null) }
+                    : {}),
+                  ...(card.requiredActions
+                    ? {
+                        requiredActions: stepsForHome(
+                          card.requiredActions,
+                          options.homeChanges?.() ?? null,
+                        ),
+                      }
+                    : {}),
+                },
               },
               signal,
             ),
@@ -631,6 +663,14 @@ export function toolCallbacks(
         );
       return words("inf:work:github-read", [input], signal);
     },
+    onReviseRequiredAction: (input, signal) =>
+      // An older home drops the command and answers that nothing changed.
+      input.patch.terminal && !listsChange(options.homeChanges?.() ?? null, STEP_COMMAND_CORRECTED)
+        ? Promise.resolve(
+            // i18n-exempt: compatibility refusal served only to the crewmate
+            `Refused: ${HOME.the} runs an older Infinitary that cannot change a step's command. Nothing was sent; report the right command to the first mate, or wait until it is updated.`,
+          )
+        : words("inf:work:revise-required-action", [input], signal),
     onGithubWrite: (input, signal) => {
       if (input.file !== undefined) return Promise.resolve(PLACED_RELEASE_FILE_REFUSAL);
       if (

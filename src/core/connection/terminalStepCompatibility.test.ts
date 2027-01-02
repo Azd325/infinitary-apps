@@ -40,7 +40,22 @@ const cards = [
   },
 ];
 
+// src/shared/contract-changes/step-command-corrected.md: an older window's schema refuses `anywhere`.
+const anywhereCards = cards.map((card) => ({
+  ...card,
+  requiredActions: card.requiredActions.map((step) => ({
+    ...step,
+    terminal: { ...step.terminal, anywhere: true },
+  })),
+}));
+
 describe("a terminal step as each window reads it", () => {
+  it("says a command runs the same from any folder only to a window that reads it", () => {
+    const reads = { reads: true, here: ["dev-1"] };
+    expect(terminalStepFor(anywhereCards, { ...reads, anywhere: true })).toBe(anywhereCards);
+    expect(terminalStepFor(anywhereCards, reads)).toEqual(cards);
+  });
+
   it("keeps Run in Terminal in a window in front of a computer the step names", () => {
     expect(terminalStepFor(cards, { reads: true, here: ["dev-1"] })).toEqual(cards);
   });
@@ -252,6 +267,7 @@ describe("formal verification: every window reads a push as if its frame were re
   const payloads: [string, unknown][] = [
     ["cards with a step on dev-1", cards],
     ["a board quoting the step's operation", board],
+    ["a step that runs the same from any folder", anywhereCards],
     [
       "a done step's captain action",
       {
@@ -282,6 +298,7 @@ describe("formal verification: every window reads a push as if its frame were re
     { reads: true, here: ["this-mac"] },
     { reads: true, here: ["this-mac", "dev-1"] },
     { reads: true, here: ["dev-1", "this-mac"] },
+    { reads: true, here: ["dev-1"], anywhere: true },
   ];
   type Window = { reads: TerminalStepReads; spelling: Spelling; rewritten: boolean };
   const windows: Window[] = reads.flatMap((read) =>
@@ -304,7 +321,7 @@ describe("formal verification: every window reads a push as if its frame were re
   // stamped push is checked too: a rewrite that dropped it would leave a phone
   // with Activity it never reads again.
   const stamps: { changesFeed?: true }[] = [{}, { changesFeed: true }];
-  it("bounded: every run of up to 2 of 24 windows, each payload, stamped or not, pushed then caught up and the other way round", () => {
+  it("bounded: every run of up to 2 of 28 windows, each payload, stamped or not, pushed then caught up and the other way round", () => {
     const runs: Window[][] = [];
     for (const a of windows) {
       runs.push([a]);
@@ -359,6 +376,6 @@ describe("formal verification: every window reads a push as if its frame were re
             });
           cases++;
         }
-    expect(cases).toBe(payloads.length * stamps.length * (24 + 24 ** 2));
+    expect(cases).toBe(payloads.length * stamps.length * (28 + 28 ** 2));
   });
 });

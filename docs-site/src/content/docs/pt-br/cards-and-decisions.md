@@ -453,6 +453,8 @@ Quando você adia um passo até que algo aconteça, como uma versão, seu imedia
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.
 
 Uma etapa que precisa de permissões de administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.
+Ela diz em que pasta o comando é executado, ou que ele funciona igual em qualquer pasta.
+Se a sua tripulação corrigir um comando errado, o cartão avisa, com quem o mudou e por quê, e guarda o anterior recolhido em **O comando anterior**.
 Na janela do Infinitary em um computador que a etapa indica, **Executar no Terminal** abre o comando no seu próprio terminal lá.
 Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
 Se nenhum terminal abrir em 30 segundos, o cartão volta e avisa, e uma janela que abrir depois disso não executa nada.

@@ -1013,6 +1013,7 @@
   "recordNoteTaskReportHeld": "hlášení uloženo tak, jak bylo podáno, započítá se po skončení kola: {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} opravil u požadovaného kroku pole {fields}: {reason}",
   "recordNoteTaskRequiredActionFrom": "Požadovaný krok z úkolu {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "Úkol {key} uvedl pro tento sdílený krok jiný příkaz; krok si ponechává ten svůj.",
   "recordNoteTaskResultHandedOn": "Jeho výsledek byl předán dál.",
   "recordNoteTaskRunsOnOneRow": "Běží na: {computer}, jediný řádek, který jeho počítač teď uchovává",
   "recordNoteTaskRunsOnRemoved": "Běží na: počítač, který uváděl, byl odebrán, takže běží tam, kde určí jeho nadřazený úkol nebo projekt",

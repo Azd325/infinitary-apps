@@ -255,8 +255,10 @@ export class TerminalSteps {
       !this.host.ready(task)
     )
       return undefined;
+    // An older paired window's review takes no `anywhere`, and a run reads none.
+    const { anywhere: _said, ...reviewed } = terminal;
     return {
-      terminal,
+      terminal: reviewed,
       start: (runId: string) => {
         const receipt = { runId, computer: TERMINAL_HOME_ID, at: Date.now(), ssh: true } as const;
         this.running.set(task, receipt);
@@ -359,6 +361,8 @@ export class TerminalSteps {
     run: StepReceipt,
     result: TerminalStepResult,
   ): string | undefined {
+    // A receipt saved before `commandNext` marks a run whose step has another command now.
+    const replaced = this.host.task(taskId)?.action?.opened?.changed === true;
     this.host.opened(taskId, undefined, lastRun(run, result));
     const computer = this.name(run.computer);
     const say = (text: string) => this.host.say(action.cardId, text);
@@ -382,7 +386,12 @@ export class TerminalSteps {
       });
       say(result.output ? `${line}\n\n${result.output}` : line);
       if (finished) return undefined;
-      if (result.exit === 0 && completes && this.host.complete(taskId, generation, run))
+      if (
+        result.exit === 0 &&
+        completes &&
+        !replaced &&
+        this.host.complete(taskId, generation, run)
+      )
         return undefined;
       this.host.offerAgain(taskId);
       if (result.exit !== 0)

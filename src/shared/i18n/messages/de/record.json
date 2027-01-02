@@ -951,6 +951,7 @@
   "recordNoteTaskReportHeld": "Bericht beim Erstellen gespeichert, zählt, wenn der Durchgang endet: {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} hat {fields} des erforderlichen Schritts korrigiert: {reason}",
   "recordNoteTaskRequiredActionFrom": "Erforderlicher Schritt aus {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} nannte für diesen gemeinsamen Schritt einen anderen Befehl; der Schritt behält seinen.",
   "recordNoteTaskResultHandedOn": "Ihr Ergebnis wurde weitergegeben.",
   "recordNoteTaskRunsOnOneRow": "Läuft auf: {computer}, jetzt der einzige Eintrag ihres Computers",
   "recordNoteTaskRunsOnRemoved": "Läuft auf: Der genannte Computer wurde entfernt, deshalb läuft sie dort, wo ihre übergeordnete Aufgabe oder ihr Projekt es vorgibt",

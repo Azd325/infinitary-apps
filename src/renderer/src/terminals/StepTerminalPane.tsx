@@ -15,6 +15,7 @@ import {
   closeStepTerminal,
   herePress,
   type StepTerminal,
+  shownPress,
   stepTerminalFocused,
   stepTerminalOver,
   stepTerminalRuns,
@@ -58,8 +59,7 @@ export function StepTerminalPane({
 }) {
   const pane = useRef<HTMLDivElement>(null);
   const pills = useId();
-  // The step as its card reads now, until it runs: the run keeps the one it ran.
-  const press = open.run ? open.press : (herePress(card) ?? open.press);
+  const press = shownPress(card, open);
   const front = useShellStore((s) => (isView(s.thisMac) ? s.thisMac.deviceId : TERMINAL_HOME_ID));
   const [picked, setPicked] = useState<string>();
   const computer = computerOf(press, open.run?.computer ?? picked ?? front);
@@ -67,14 +67,17 @@ export function StepTerminalPane({
   const covered = open.run !== undefined && !shown && !open.uncovered;
   const [state, setState] = useState<SessionState>({ kind: "open" });
   const [starting, setStarting] = useState(false);
-  const [refusal, setRefusal] = useState<string>();
+  // Why a Return at this command ran nothing; Run here on the card as it reads now starts over.
+  const [refused, setRefusal] = useState<{ press: number; words: string }>();
+  const refusal = refused?.press === press.generation ? refused.words : undefined;
   const leave = useCommandKeys("regions.next").keys;
   const runs = open.run !== undefined && !open.over;
 
   const start = async (size: TerminalSize) => {
     if (starting) return;
+    const refuse = (words: string) => setRefusal({ press: press.generation, words });
     const { thisMac } = useShellStore.getState();
-    if (isView(thisMac) && changesOff(thisMac)) return setRefusal(changesOffWords(thisMac));
+    if (isView(thisMac) && changesOff(thisMac)) return refuse(changesOffWords(thisMac));
     setStarting(true);
     setRefusal(undefined);
     setState({ kind: "open" });
@@ -88,9 +91,9 @@ export function StepTerminalPane({
       });
       if (answer.started)
         stepTerminalRuns(card.id, press, { id: answer.run, computer: computer.id });
-      else setRefusal(answer.words);
+      else refuse(answer.words);
     } catch (error) {
-      setRefusal((error as Error).message);
+      refuse((error as Error).message);
     } finally {
       setStarting(false);
     }

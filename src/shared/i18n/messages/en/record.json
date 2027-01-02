@@ -951,6 +951,7 @@
   "recordNoteTaskReportHeld": "report saved as it was made, counted when the turn ends: {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} corrected the required action's {fields}: {reason}",
   "recordNoteTaskRequiredActionFrom": "Required action from {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} named another command for this shared step, which keeps the one it has.",
   "recordNoteTaskResultHandedOn": "Its result was handed on.",
   "recordNoteTaskRunsOnOneRow": "Runs on: {computer}, the one row its computer keeps now",
   "recordNoteTaskRunsOnRemoved": "Runs on: the computer it named was removed, so it runs where its parent or project says",

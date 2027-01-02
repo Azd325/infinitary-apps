@@ -920,6 +920,7 @@
   "recordNoteTaskReportHeld": "報告を作成した時点で保存しました。ターンの終了時に結果として数えます：{summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} が必要な操作の {fields} を訂正しました：{reason}",
   "recordNoteTaskRequiredActionFrom": "{key} からの必要な操作：{title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} はこの共有ステップに別のコマンドを指定しましたが、ステップは今のコマンドのままです。",
   "recordNoteTaskResultHandedOn": "結果は引き継がれました。",
   "recordNoteTaskRunsOnOneRow": "実行先：{computer}（このコンピューターに今残っている唯一の項目）",
   "recordNoteTaskRunsOnRemoved": "実行先：指定していたコンピューターが削除されたため、親タスクまたはプロジェクトの指定どおりの場所で実行します",

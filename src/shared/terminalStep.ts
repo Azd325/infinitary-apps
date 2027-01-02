@@ -94,6 +94,8 @@ export type RequiredActionTerminal = {
   on: string[];
   folder?: string;
   version?: string;
+  /** Its author says it runs the same from any folder; it starts in the home folder. */
+  anywhere?: true;
 };
 
 export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
@@ -102,6 +104,7 @@ export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
     on: z.array(computerId).min(1),
     folder: z.string().min(1).max(1024).optional(),
     version: z.string().optional(),
+    anywhere: z.literal(true).optional(),
   })
   .strict()
   .superRefine((terminal, ctx) => {
@@ -133,9 +136,47 @@ export const requiredActionTerminalSchema: z.ZodType<RequiredActionTerminal> = z
             "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository", // i18n-exempt: a refusal served to the model stays English
         });
     }
+    if (terminal.anywhere && terminal.folder !== undefined)
+      ctx.addIssue({
+        code: "custom",
+        path: ["anywhere"],
+        message: "it names a folder and says any folder does: keep folder or anywhere, not both", // i18n-exempt: a refusal served to the model stays English
+      });
     if (new Set(terminal.on).size !== terminal.on.length)
       ctx.addIssue({ code: "custom", path: ["on"], message: "a computer is named twice" }); // i18n-exempt: a refusal served to the model stays English
   });
+
+/**
+ * A command as someone writes it now, on a new step or in a correction: it says where it runs
+ * (docs/required-actions.md, "Where it runs"). Only writing asks; a saved step that says neither
+ * keeps reading through `requiredActionTerminalSchema`.
+ */
+export const writtenTerminalSchema: z.ZodType<RequiredActionTerminal> =
+  requiredActionTerminalSchema.superRefine((terminal, ctx) => {
+    if (terminal.folder === undefined && !terminal.anywhere)
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "say where the command runs: folder, the absolute folder it must run in, or anywhere: true when it runs the same from any folder", // i18n-exempt: a refusal served to the model stays English
+      });
+  });
+
+/**
+ * Whether two filings run the same thing. `anywhere` says no more than a missing folder already
+ * does when it runs, so a step saved without it can still be joined by one that must say it.
+ */
+export function sameTerminal(
+  left: RequiredActionTerminal | undefined,
+  right: RequiredActionTerminal | undefined,
+): boolean {
+  if (!left || !right) return left === right;
+  return (
+    left.command === right.command &&
+    left.folder === right.folder &&
+    left.version === right.version &&
+    left.on.join("\n") === right.on.join("\n")
+  );
+}
 
 /** Absolute on a Mac or Linux computer (/...), or on a Windows PC (C:\... or \\server\...). */
 export function isAbsoluteFolder(folder: string): boolean {
@@ -183,6 +224,8 @@ export const terminalHerePressSchema = z.object({
   generation: z.number().int().positive(),
   command: z.string().min(1),
   folder: z.string().min(1).optional(),
+  /** The commit the folder must be at, so an open prompt tells a correction of it (`shownPress`). */
+  version: z.string().optional(),
   /** Each computer the step names, in its order. */
   computers: z.array(z.object({ id: computerId, name: z.string() })).min(1),
   /** The step goes on after its command, so where neither run button shows, its completion button leads. */

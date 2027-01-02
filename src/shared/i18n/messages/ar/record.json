@@ -1075,6 +1075,7 @@
   "recordNoteTaskReportHeld": "حُفظ التقرير كما قُدّم، ويُحتسب عند انتهاء الدور: {summary}",
   "recordNoteTaskRequiredActionCorrected": "صحّح {who} حقول الإجراء المطلوب ({fields}): {reason}",
   "recordNoteTaskRequiredActionFrom": "إجراء مطلوب من {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "ذكرت {key} أمرًا آخر لهذه الخطوة المشتركة، التي تحتفظ بأمرها الحالي.",
   "recordNoteTaskResultHandedOn": "مُرّرت نتيجتها.",
   "recordNoteTaskRunsOnOneRow": "تعمل على: {computer}، الصف الوحيد الذي يحتفظ به حاسوبها الآن",
   "recordNoteTaskRunsOnRemoved": "تعمل على: أُزيل الحاسوب الذي حددته، لذا تعمل حيث تقول مهمتها الأم أو مشروعها",

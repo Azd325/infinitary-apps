@@ -8,7 +8,7 @@
  */
 
 export const STEP_TERMINAL_FIELD =
-  "optional terminal {command: the exact text to run, newlines allowed; on: ids of the computers where it may open, this-mac for the first mate's own; folder?: absolute; version?: the full commit the folder must be at}, which the card shows whole with Copy, Run in Terminal and I ran it myself, which completes the step on the captain's word, as exit status 0 also does for completion terminal";
+  "optional terminal {command: the exact text to run, newlines allowed; on: ids of the computers where it may open, this-mac for the first mate's own; folder: absolute, or anywhere: true when it runs the same from any folder, always one of the two; version?: the full commit the folder must be at}, which the card shows whole with Copy, Run in Terminal and I ran it myself, which completes the step on the captain's word, as exit status 0 also does for completion terminal";
 
 export const STEP_SITE_FIELD =
   "optional site (the host of the website a step is done on, such as example.com, so the captain can hand it to a task's browser)";

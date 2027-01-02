@@ -920,6 +920,7 @@
   "recordNoteTaskReportHeld": "보고를 작성된 그대로 저장했고, 차례가 끝나면 반영해요: {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who}이(가) 필수 조치의 {fields}을(를) 바로잡았어요: {reason}",
   "recordNoteTaskRequiredActionFrom": "{key}의 필수 조치: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} 작업이 이 공유 단계에 다른 명령을 지정했지만, 단계는 지금 명령을 유지해요.",
   "recordNoteTaskResultHandedOn": "결과를 전달했어요.",
   "recordNoteTaskRunsOnOneRow": "실행 위치: {computer}, 이제 그 컴퓨터에 남은 하나뿐인 항목",
   "recordNoteTaskRunsOnRemoved": "실행 위치: 지정한 컴퓨터가 제거되어 상위 작업이나 프로젝트가 정한 곳에서 실행돼요",

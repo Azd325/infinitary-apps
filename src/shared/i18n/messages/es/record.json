@@ -982,6 +982,7 @@
   "recordNoteTaskReportHeld": "informe guardado al hacerse; cuenta cuando termine el turno: {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} corrigió {fields} de la acción requerida: {reason}",
   "recordNoteTaskRequiredActionFrom": "Acción requerida de {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} indicó otro comando para este paso compartido, que conserva el que tiene.",
   "recordNoteTaskResultHandedOn": "Su resultado se transmitió.",
   "recordNoteTaskRunsOnOneRow": "Se ejecuta en: {computer}, la única fila que su computadora conserva ahora",
   "recordNoteTaskRunsOnRemoved": "Se ejecuta en: la computadora que indicaba se quitó, así que se ejecuta donde indiquen su tarea principal o su proyecto",

@@ -3,7 +3,11 @@ import * as m from "./i18n/messages.generated.ts";
 import { englishOf, type Said, said } from "./i18n/said.ts";
 import { type PlanEvent, planEventSchema } from "./planEvent.ts";
 import type { PlanChain } from "./planParts";
-import { type RequiredActionTerminal, requiredActionTerminalSchema } from "./terminalStep.ts";
+import {
+  type RequiredActionTerminal,
+  requiredActionTerminalSchema,
+  writtenTerminalSchema,
+} from "./terminalStep.ts";
 import { terminalRunSchema } from "./terminals.ts";
 
 const whyOnlyYou = z
@@ -118,8 +122,12 @@ export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$stri
   at_merge: z.literal(true).optional(),
 });
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
-// Kept cards and offers predate the reason; only authors of new steps must supply it.
-const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
+// Kept cards and offers predate the reason and where a command runs; only authors of new steps
+// must supply them.
+const newRequiredActionSchema = requiredActionSchema.extend({
+  whyOnlyYou,
+  terminal: writtenTerminalSchema.optional(),
+});
 // A change story's steps wait for its merge, which reads no answer, so its schema offers no
 // `when`; each names when it can be done after that merge (docs/required-actions.md).
 export const newRequiredActionsSchema = z
@@ -148,11 +156,16 @@ export const requiredActionTextSchema = requiredActionSchema
   .pick({ title: true, consequence: true, instructions: true, criterion: true })
   .partial();
 export type RequiredActionText = z.infer<typeof requiredActionTextSchema>;
+/** What a correction may replace: the words, and the step's whole command. */
+const requiredActionPatchSchema = requiredActionTextSchema.extend({
+  terminal: requiredActionTerminalSchema.optional(),
+});
+export type RequiredActionPatch = z.infer<typeof requiredActionPatchSchema>;
 
 /**
- * One correction of a required action's words (docs/required-actions.md,
- * "Correcting the words"): who made it, when, why, the generation it
- * produced and the words it replaced. The original filing - its source
+ * One correction of a required action (docs/required-actions.md,
+ * "Correcting the words" and "Correcting the command"): who made it, when,
+ * why, the generation it produced and what it replaced. The original filing - its source
  * task, offer and version - stays on the requirement beside it.
  */
 export const requiredActionCorrectionSchema = z.object({
@@ -165,14 +178,14 @@ export const requiredActionCorrectionSchema = z.object({
   at: z.number(),
   reason: z.string().min(1).max(500),
   generation: z.number().int().positive(),
-  previous: requiredActionTextSchema,
+  previous: requiredActionPatchSchema,
 });
 export type RequiredActionCorrection = z.infer<typeof requiredActionCorrectionSchema>;
 
 /**
  * A correction as a writer asks for it: the action (its task or card), the
  * requirement by its source task and action id, the generation read, the
- * new words, why, an operation identity, and the declaration that it is
+ * new words or command, why, an operation identity, and the declaration that it is
  * still the same intended action.
  */
 export const requiredActionRevisionInputSchema = z.object({
@@ -180,7 +193,7 @@ export const requiredActionRevisionInputSchema = z.object({
   source: z.string().min(1).max(64),
   actionId: z.string().min(1).max(64),
   expectedGeneration: z.number().int().positive(),
-  patch: requiredActionTextSchema,
+  patch: requiredActionPatchSchema,
   reason: z.string().min(1).max(500),
   operationId: z.string().min(1).max(128),
   sameAction: z.boolean(),
@@ -226,6 +239,23 @@ const stepLastRun = z.object({
 });
 export type StepLastRun = z.infer<typeof stepLastRun>;
 
+/**
+ * The newest change of a step's command, as its card says it in the open
+ * (docs/required-actions.md, "Correcting the command"): a correction, with its
+ * reason, or the step's author filing it again with another command.
+ */
+const stepCommandChange = z.object({
+  by: z.enum(["firstmate", "crewmate", "refiled"]),
+  /** The correcting crewmate's task, or the one that filed the step again. */
+  taskId: z.string().optional(),
+  reason: z.string().optional(),
+  at: z.number(),
+  /** The generation that first had the command it changed to. */
+  generation: z.number().int().positive(),
+  previous: requiredActionTerminalSchema,
+});
+export type StepCommandChange = z.infer<typeof stepCommandChange>;
+
 export const captainActionSchema = z.object({
   requirements: z.array(
     z.object({
@@ -264,6 +294,14 @@ export const captainActionSchema = z.object({
   opened: stepReceipt.optional(),
   /** The last run of the command the step has now; a changed command starts with none. */
   lastRun: stepLastRun.optional(),
+  commandChange: stepCommandChange.optional(),
+  /**
+   * The command its author filed while the earlier one ran: a running command never changes, so
+   * the step takes this one, or none, once that run ends.
+   */
+  commandNext: z
+    .object({ taskId: z.string(), terminal: requiredActionTerminalSchema.optional() })
+    .optional(),
 });
 export type CaptainAction = z.infer<typeof captainActionSchema>;
 export type RequiredActionOffer = {

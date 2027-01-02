@@ -29,7 +29,7 @@ import { hasModelMenu } from "@shared/reviewModels";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS, SECRET_USE_CARD, secretRowsProblem } from "@shared/secrets";
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
-import { TERMINAL_HERE_OP } from "@shared/terminalStep";
+import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import type { MarkedThrough } from "@shared/through";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
@@ -437,7 +437,6 @@ export class CardActions {
       this.core.hostOps.checkFseventsdPress(card, chosen.effect, source);
       this.core.hostOps.checkSettingPress(card, chosen.effect, source, chromeValue(value)?.answers);
     }
-    this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     // A frame value belongs only to a frame reply, never a host effect; a
     // footer click's value is only ever its answers.
     let valueJson: string | undefined;
@@ -631,8 +630,12 @@ export class CardActions {
     // reaching its thread the way It failed does.
     const declinesStep = stepCard && captains && chosen.declines === true && !effect;
     const confirming = effect?.kind === "host" && effect.op === "confirm-required-action";
+    const runsStep = effect?.kind === "host" && effect.op === TERMINAL_STEP_OP;
     const consequentialMerge = card.requiredActions !== undefined && merge !== undefined;
-    if ((confirming || consequentialMerge || declinesStep) && submission !== undefined) {
+    if (
+      (confirming || runsStep || consequentialMerge || declinesStep) &&
+      submission !== undefined
+    ) {
       const gesture = gestureSchema.safeParse(submission);
       if (
         !gesture.success ||
@@ -644,6 +647,8 @@ export class CardActions {
         throw new CardChoiceUnavailableError(merge ? "merge-redrawn" : "action-changed");
       }
     }
+    // Sets the run's computer aside, which only its start clears, so a stale press is refused first.
+    this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     if (effect?.kind === "host" && effect.op === "confirm-required-action") {
       if (this.core.cards.get(card.id)?.awaiting === "answer")
         throw new CardChoiceUnavailableError("not-ready");

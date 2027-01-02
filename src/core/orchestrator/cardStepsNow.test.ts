@@ -43,6 +43,7 @@ const DISK_REPORT = {
   terminal: {
     command: "sudo du -xak /System/Volumes/Data | awk '$1 >= 2097152' | sort -rn | head -400",
     on: ["this-mac"],
+    anywhere: true,
   },
 } satisfies RequiredAction;
 
@@ -61,6 +62,7 @@ describe("a crewmate card's steps", () => {
       "Why only you: Reading the whole disk needs your administrator password",
       "Asks you once you approve",
       "The command it runs",
+      "It runs the same from any folder, and starts in your home folder.",
     ]);
     expect(body.slice(panel)).toContain(`<pre class="inf-mono">${COMMAND_HTML}`);
     // Kept, never filed, until the first mate starts the approved plan.

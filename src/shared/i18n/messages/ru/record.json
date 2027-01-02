@@ -1013,6 +1013,7 @@
   "recordNoteTaskReportHeld": "отчёт сохранён в момент создания и будет учтён, когда закончится ход: {summary}",
   "recordNoteTaskRequiredActionCorrected": "{who}: исправлено в обязательном действии — {fields}. Причина: {reason}",
   "recordNoteTaskRequiredActionFrom": "Обязательное действие из задачи {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "Задача {key} указала для этого общего шага другую команду; шаг сохраняет свою.",
   "recordNoteTaskResultHandedOn": "Её результат передан дальше.",
   "recordNoteTaskRunsOnOneRow": "Работает на: {computer} — теперь это единственная запись этого компьютера",
   "recordNoteTaskRunsOnRemoved": "Работает на: указанный компьютер удалён, поэтому задача работает там, где укажут её родительская задача или проект",

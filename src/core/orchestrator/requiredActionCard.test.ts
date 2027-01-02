@@ -1,4 +1,9 @@
-import type { CaptainAction, RequiredAction, StepLastRun } from "@shared/requiredActions";
+import type {
+  CaptainAction,
+  RequiredAction,
+  StepCommandChange,
+  StepLastRun,
+} from "@shared/requiredActions";
 import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import { type TerminalStepReads, terminalStepFor } from "../connection/terminalStepCompatibility";
@@ -87,11 +92,19 @@ describe("a terminal step's card", () => {
     const run = actions.find((action) => action.id === REQUIRED_ACTION_TERMINAL);
     expect(run).toMatchObject({ label: "Run in Terminal", variant: "secondary" });
     expect(run?.default).toBeUndefined();
-    expect(actions.find((action) => action.id === REQUIRED_ACTION_HERE)).toMatchObject({
+    const here = actions.find((action) => action.id === REQUIRED_ACTION_HERE);
+    expect(here).toMatchObject({
       label: "Run here",
       default: true,
       variant: "primary",
       effect: { kind: "host", op: TERMINAL_HERE_OP },
+    });
+    // An open prompt tells from these whether a correction changed what it runs (`shownPress`).
+    expect(JSON.parse(here?.effect?.kind === "host" ? (here.effect.arg ?? "") : "")).toMatchObject({
+      command: COMMAND,
+      folder: "/Users/sam/nix-config",
+      version: VERSION,
+      computers: [{ id: "this-mac" }, { id: "dev-1" }],
     });
     expect(run?.effect).toEqual({
       kind: "host",
@@ -125,6 +138,88 @@ describe("a terminal step's card", () => {
       ["Run here", true],
     ]);
     expect(body).toContain("Your confirmation runs nothing.");
+  });
+});
+
+// docs/required-actions.md, "Where it runs" and "Correcting the command".
+describe("where a step's command runs, and that it changed", () => {
+  const withTerminal = (
+    terminal: RequiredAction["terminal"],
+    over: Partial<CaptainAction> = {},
+    corrections?: CaptainAction["requirements"][number]["corrections"],
+  ) => {
+    const base = step({ kind: "terminal" });
+    const requirements = base.requirements.map((entry) => ({
+      ...entry,
+      action: { ...entry.action, terminal },
+      ...(corrections ? { corrections } : {}),
+    }));
+    return requiredActionCard("task-1", { ...base, requirements, ...over }, 10, {
+      filedFrom: (id) => (id === "helper" ? "INF-9" : "INF-1"),
+      computerName: (id) => NAMES[id] ?? id,
+    }).body;
+  };
+
+  it("says it runs the same from any folder, and nothing for a step saved before it had to say", () => {
+    const on = ["this-mac"];
+    const ANYWHERE = "It runs the same from any folder, and starts in your home folder.";
+    expect(withTerminal({ command: "uptime", on, anywhere: true })).toContain(ANYWHERE);
+    const saved = withTerminal({ command: "uptime", on });
+    expect(saved).not.toContain(ANYWHERE);
+    expect(saved).not.toContain("In the folder");
+  });
+
+  const previous = { command: "echo '<old>'", on: ["this-mac"], folder: "/Users/sam/old" };
+  const change = (over: Partial<StepCommandChange>): StepCommandChange => ({
+    by: "firstmate",
+    at: 1,
+    generation: 3,
+    previous,
+    ...over,
+  });
+  const now = { command: "echo new", on: ["this-mac"], anywhere: true as const };
+
+  it.each([
+    [change({ reason: "The flake names the <laptop>" }), "first mate", "the &lt;laptop&gt;"],
+    [change({ by: "crewmate", taskId: "helper", reason: "Wrong flag" }), "INF-9", "Wrong flag"],
+    [change({ by: "refiled", taskId: "source-1" }), "INF-1", "filed the step again"],
+  ])(
+    "says in the open who changed it, with the one before in a fold: %j",
+    (commandChange, who, why) => {
+      const body = withTerminal(now, { commandChange });
+      const block = body.slice(body.indexOf("data-inf-command-change"));
+      const [open = "", fold = ""] = block.split("<details>");
+      expect(open).toContain(who);
+      expect(open).toContain(why);
+      expect(open).not.toContain("&lt;old&gt;");
+      expect(fold).toContain("<pre class=\"inf-mono\">echo '&lt;old&gt;'</pre>");
+      expect(fold).toContain("In the folder /Users/sam/old");
+      expect(body.match(/data-inf-copy/g)).toHaveLength(1);
+    },
+  );
+
+  it("says a correction of the command once, and one of its words in the small print too", () => {
+    const correction = (over: object) => ({
+      operationId: "op-1",
+      actor: "firstmate" as const,
+      label: "your first mate",
+      at: 1,
+      reason: "Wrong flag",
+      generation: 3,
+      previous: { terminal: previous },
+      ...over,
+    });
+    const commandChange = change({ reason: "Wrong flag" });
+    // What a reader sees: a said line's mark keeps its words in an attribute too.
+    const count = (body: string) => body.replace(/<[^>]*>/g, " ").split("Wrong flag").length - 1;
+    expect(count(withTerminal(now, { commandChange }, [correction({})]))).toBe(1);
+    expect(
+      count(
+        withTerminal(now, { commandChange }, [
+          correction({ previous: { terminal: previous, title: "Rebuild" } }),
+        ]),
+      ),
+    ).toBe(2);
   });
 });
 

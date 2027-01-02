@@ -920,6 +920,7 @@
   "recordNoteTaskReportHeld": "汇报已在提交时原样保存，这一轮结束时才计入：{summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} 更正了所需操作的 {fields}：{reason}",
   "recordNoteTaskRequiredActionFrom": "来自 {key} 的所需操作：{title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} 为这个共用步骤指定了另一条命令，该步骤保留现有的命令。",
   "recordNoteTaskResultHandedOn": "它的结果已转交。",
   "recordNoteTaskRunsOnOneRow": "运行于：{computer}，它的电脑现在只保留这一个条目",
   "recordNoteTaskRunsOnRemoved": "运行于：它指定的电脑已被移除，因此它在上级任务或项目指定的地方运行",

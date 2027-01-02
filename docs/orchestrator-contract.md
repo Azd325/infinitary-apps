@@ -147,7 +147,7 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   the `terminal` and `site` fields,
   a step's wait and its own card (`src/core/prompts/requiredActionWords.ts`,
   which a crewmate's `required_actions` serves whole),
-  and what `update_task`'s `revise_required_action` takes to correct a step's words;
+  and what `update_task`'s `revise_required_action` takes to correct a step's words or command;
   `schedules`,
   when a clock is the wrong rule and what hears sooner (`src/core/prompts/scheduleWords.ts`,
   which the refusal of an interval under the floor carries too),

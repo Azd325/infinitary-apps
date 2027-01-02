@@ -77,6 +77,11 @@ It opens the terminal in the card, and the card stays up.
 1. **Before Return.**
    The pane names the computer and the folder, shows the exact command at a prompt and takes the keyboard.
    Only this window knows of it, and nothing typed goes anywhere: an unheld Return, alone, starts the command.
+   A command corrected meanwhile does not take its place:
+   the prompt keeps the one it showed,
+   its Return is refused as changed,
+   and Run here opens the new one (`docs/required-actions.md`,
+   "Correcting the command").
    With several computers named, a choice stands in place of the name and starts on the one the window is on, or the first the step names.
 2. **Starting.**
    The window sends the command it showed, the step's generation and the computer.

@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { requiredActionSchema } from "./requiredActions";
+import {
+  declaredRequiredActionsSchema,
+  newRequiredActionsSchema,
+  requiredActionSchema,
+  requiredActionsSchema,
+} from "./requiredActions";
 import {
   lastLines,
   outputTail,
   requiredActionTerminalSchema,
   unknownComputersRefusal,
+  writtenTerminalSchema,
 } from "./terminalStep";
 
 // The #399 plan's declaration rules (docs/required-actions.md, "A step that
@@ -84,6 +90,42 @@ describe("a terminal step's declaration", () => {
     expect(refusal({ command: "ls", on: ["this-mac"], folder: "/tmp", version: "main" })).toEqual([
       "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository",
     ]);
+  });
+
+  // docs/required-actions.md, "Where it runs": only writing a command asks; a saved one keeps reading.
+  it("asks whoever writes a command for its folder or anywhere, and takes a saved one with neither", () => {
+    const bare = { command: "uptime", on: ["this-mac"] };
+    const written = (terminal: unknown) => writtenTerminalSchema.safeParse(terminal).success;
+    expect(refusal(bare)).toEqual([]);
+    expect(refusal({ ...bare, anywhere: true })).toEqual([]);
+    expect(written({ ...bare, anywhere: true })).toBe(true);
+    expect(written({ ...bare, folder: "/tmp" })).toBe(true);
+    const refused = writtenTerminalSchema.safeParse(bare).error?.issues[0]?.message;
+    expect(refused).toContain("folder, the absolute folder it must run in");
+    expect(refused).toContain("anywhere: true when it runs the same from any folder");
+    expect(refusal({ ...bare, folder: "/tmp", anywhere: true })).toEqual([
+      "it names a folder and says any folder does: keep folder or anywhere, not both",
+    ]);
+    const step = {
+      id: "up",
+      target: "this Mac",
+      title: "See how long it ran",
+      consequence: "Nobody knows yet.",
+      whyOnlyYou: "It is your Mac",
+      instructions: ["Run the command."],
+      criterion: "It prints a time.",
+      prerequisites: [],
+      completion: { kind: "terminal" },
+      terminal: bare,
+    };
+    const said = { ...step, terminal: { ...bare, anywhere: true } };
+    const asks = (schema: { safeParse: (steps: unknown) => { error?: { issues: unknown } } }) =>
+      [step, said].map((one) =>
+        JSON.stringify(schema.safeParse([one]).error?.issues ?? "").includes("anywhere: true"),
+      );
+    expect(asks(newRequiredActionsSchema)).toEqual([true, false]);
+    expect(asks(declaredRequiredActionsSchema)).toEqual([true, false]);
+    expect(requiredActionsSchema.safeParse([step]).success).toBe(true);
   });
 
   it("refuses a blank command, no computer and a computer named twice", () => {

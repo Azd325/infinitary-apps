@@ -453,6 +453,8 @@ Khi bạn hoãn một bước cho đến khi có điều gì xảy ra, như mộ
 **Từ chối** cho biết bạn sẽ không làm việc đó: thẻ đóng lại, bước bị bỏ qua, và thuyền phó của bạn nhận được lời từ chối của bạn kèm mọi điều bạn đã gõ.
 
 Một bước cần quyền quản trị, chẳng hạn dựng lại hệ thống của một máy Mac, hiện nguyên vẹn lệnh chính xác của nó, kèm **Sao chép**.
+Bước đó cho biết lệnh chạy trong thư mục nào, hoặc lệnh chạy như nhau từ mọi thư mục.
+Nếu thủy thủ đoàn của bạn sửa một lệnh sai, thẻ sẽ cho biết điều đó, ai đã đổi và vì sao, và giữ lệnh cũ được thu gọn dưới **Lệnh trước đó**.
 Trong cửa sổ Infinitary trên một máy tính mà bước đó nêu, **Chạy trong Terminal** mở lệnh trong terminal của chính bạn ở đó.
 Terminal hiện lại lệnh và chỉ chạy khi bạn nhấn Return; đóng cửa sổ thì không có gì chạy.
 Nếu không có terminal nào mở trong vòng 30 giây, thẻ sẽ quay lại và cho biết điều đó, còn cửa sổ mở sau đó không chạy gì cả.

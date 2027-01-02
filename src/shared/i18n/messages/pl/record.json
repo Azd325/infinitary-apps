@@ -1013,6 +1013,7 @@
   "recordNoteTaskReportHeld": "raport zapisany w chwili złożenia, zostanie uwzględniony po zakończeniu tury: {summary}",
   "recordNoteTaskRequiredActionCorrected": "Poprawiono krok ({fields}) – autor: {who}. Powód: {reason}",
   "recordNoteTaskRequiredActionFrom": "Krok z zadania {key}: {title}",
+  "recordNoteTaskRequiredActionKeptCommand": "Zadanie {key} podało inne polecenie dla tego wspólnego kroku, który zachowuje swoje.",
   "recordNoteTaskResultHandedOn": "Jego wynik przekazano dalej.",
   "recordNoteTaskRunsOnOneRow": "Działa na: {computer} – to teraz jedyny wiersz tego komputera",
   "recordNoteTaskRunsOnRemoved": "Działa na: wskazany komputer usunięto, więc zadanie działa tam, gdzie wskazuje zadanie nadrzędne lub projekt",

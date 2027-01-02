@@ -3,15 +3,20 @@ import type { Card } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
-import type { CaptainAction, RequiredAction, StepLastRun } from "@shared/requiredActions";
+import type {
+  CaptainAction,
+  RequiredAction,
+  StepCommandChange,
+  StepLastRun,
+} from "@shared/requiredActions";
 import {
-  type RequiredActionTerminal,
   TERMINAL_HERE_OP,
   TERMINAL_STEP_OP,
   type TerminalHerePress,
   type TerminalStepPress,
 } from "@shared/terminalStep";
 import type { CardStore } from "../storage/cardStore";
+import { commandOf } from "../tasks/stepCommand";
 import { stepWaits } from "../tasks/stepWaits";
 import type { ProjectShares } from "../tasks/tagProjects";
 import type { TaskService } from "../tasks/taskService";
@@ -111,7 +116,7 @@ export function requiredActionCard(
   // confirms, a command's step too (`completionAllowed`): someone who ran the
   // command by hand, or in a window Run in Terminal skips, finishes it there.
   const byHand = requirements.every((entry) => entry.action.completion.kind !== "device-version");
-  const terminal = terminalOf(action);
+  const terminal = commandOf(action);
   const site = crewBrowserSite(action);
   const last = terminal ? action.lastRun : undefined;
   // A step that goes on after its command asks for what is left once a run
@@ -140,6 +145,10 @@ export function requiredActionCard(
   const ended = provenance?.waitEnded?.(taskId);
   const name = provenance?.computerName ?? ((id: string) => id);
   const files = stepFiles(action, provenance);
+  const filedFrom = provenance?.filedFrom ?? ((id: string) => id);
+  const change = terminal ? action.commandChange : undefined;
+  // Said once, under the first of the step's commands, since every filing names the same one.
+  const changedAt = change ? requirements.findIndex((entry) => entry.action.terminal) : -1;
   return {
     id: action.cardId,
     taskId,
@@ -165,8 +174,8 @@ export function requiredActionCard(
       (last ? lastRunBlock(last, name, onlyRest ? confirm.label : undefined) : "") +
       requirements
         .map(
-          ({ action: entry, source, corrections }) =>
-            `<section><p>${e(entry.consequence)}</p>${entry.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: entry.whyOnlyYou }), "p") : ""}<p>On ${e(entry.target)}</p><ol>${entry.instructions.map((instruction) => `<li>${e(instruction)}</li>`).join("")}</ol>${entry.terminal ? terminalBlock(entry.terminal, name, !onlyRest) : ""}<p>Complete when: ${e(entry.criterion)}</p>${provenance ? provenanceLines(provenance.filedFrom(source), corrections ?? []) : ""}</section>`,
+          ({ action: entry, source, corrections }, at) =>
+            `<section><p>${e(entry.consequence)}</p>${entry.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: entry.whyOnlyYou }), "p") : ""}<p>On ${e(entry.target)}</p><ol>${entry.instructions.map((instruction) => `<li>${e(instruction)}</li>`).join("")}</ol>${entry.terminal ? terminalBlock(entry.terminal, name, !onlyRest) : ""}${change && at === changedAt ? changeBlock(change, filedFrom) : ""}<p>Complete when: ${e(entry.criterion)}</p>${provenance ? provenanceLines(provenance.filedFrom(source), unsaidCorrections(corrections, change)) : ""}</section>`,
         )
         .join("") +
       (provenance?.waitingOn?.(taskId) ?? [])
@@ -237,6 +246,7 @@ export function requiredActionCard(
                   generation: action.generation,
                   command: terminal.command,
                   ...(terminal.folder ? { folder: terminal.folder } : {}),
+                  ...(terminal.version ? { version: terminal.version } : {}),
                   computers: terminal.on.map((id) => ({ id, name: name(id) })),
                   ...(goesOn ? { byHand: true as const } : {}),
                 } satisfies TerminalHerePress),
@@ -265,11 +275,6 @@ export const REQUIRED_ACTION_CREW_BROWSER = "crew-browser";
 export const REQUIRED_ACTION_TERMINAL = "run-in-terminal";
 export const REQUIRED_ACTION_HERE = "run-here";
 
-/** The step's terminal command: shared requirements of one step declare the same one. */
-export function terminalOf(action: CaptainAction | undefined): RequiredActionTerminal | undefined {
-  return action?.requirements.find((entry) => entry.action.terminal)?.action.terminal;
-}
-
 /**
  * The command whole, in mono, marked as text to take out so the card frame
  * draws its Copy (docs/card-authoring.md, "Text to take out"), then where Run in Terminal opens it
@@ -281,23 +286,69 @@ function terminalBlock(
   name: (id: string) => string,
   toRun: boolean,
 ): string {
-  const e = escapeCardText;
   const computers = terminal.on.map(name).join(", ");
+  return (
+    commandFigure(terminal) +
+    (toRun ? saidMark(said("cardRequiredActionTerminalWhere", { computers }), "p") : "") +
+    whereItRuns(terminal)
+  );
+}
+
+function commandFigure(terminal: NonNullable<RequiredAction["terminal"]>): string {
+  const e = escapeCardText;
   return (
     `<figure data-inf-terminal-command aria-label="${e(terminal.command.split("\n")[0] ?? "")}">` +
     `<pre class="inf-mono" data-inf-copy>${e(terminal.command)}</pre>` +
-    "</figure>" +
-    (toRun ? saidMark(said("cardRequiredActionTerminalWhere", { computers }), "p") : "") +
-    (terminal.folder
-      ? saidMark(said("cardRequiredActionTerminalFolder", { folder: terminal.folder }), "p")
-      : "") +
-    (terminal.version
-      ? saidMark(
-          said("cardRequiredActionTerminalVersion", { version: terminal.version }),
-          "p",
-          'class="inf-mono"',
-        )
-      : "")
+    "</figure>"
+  );
+}
+
+/**
+ * The folder and version a command runs in, or that it runs the same from any folder
+ * (docs/required-actions.md, "Where it runs"). A step saved before its author had to say
+ * names none, and the card says nothing it was not told.
+ */
+export function whereItRuns(terminal: NonNullable<RequiredAction["terminal"]>): string {
+  const { folder, version } = terminal;
+  if (!folder)
+    return terminal.anywhere ? saidMark(said("cardRequiredActionTerminalAnywhere"), "p") : "";
+  if (!version)
+    return saidMark(said("cardRequiredActionTerminalFolderAnyVersion", { folder }), "p");
+  return (
+    saidMark(said("cardRequiredActionTerminalFolder", { folder }), "p") +
+    saidMark(said("cardRequiredActionTerminalVersion", { version }), "p", 'class="inf-mono"')
+  );
+}
+
+/**
+ * That the command changed, who changed it and why, with the one before in a fold
+ * (docs/required-actions.md, "Correcting the command"). The fold holds no button that runs it.
+ */
+function changeBlock(change: StepCommandChange, filedFrom: (id: string) => string): string {
+  const key = change.taskId ? filedFrom(change.taskId) : "";
+  const reason = change.reason ?? "";
+  const line =
+    change.by === "refiled"
+      ? said("cardRequiredActionCommandRefiled", { key })
+      : change.by === "crewmate"
+        ? said("cardRequiredActionCommandByCrewmate", { key, reason })
+        : said("cardRequiredActionCommandByFirstmate", { reason });
+  return (
+    `<div data-inf-command-change>${saidMark(line, "p")}` +
+    `<details><summary>${saidMark(said("cardRequiredActionCommandBefore"))}</summary>` +
+    `<pre class="inf-mono">${escapeCardText(change.previous.command)}</pre>${whereItRuns(change.previous)}</details></div>`
+  );
+}
+
+/** The corrections the card has not said in the open already: one that only changed the command it says changed. */
+function unsaidCorrections(
+  corrections: CaptainAction["requirements"][number]["corrections"] = [],
+  change: StepCommandChange | undefined,
+) {
+  return corrections.filter(
+    ({ generation, previous }) =>
+      generation !== change?.generation ||
+      Object.keys(previous).some((field) => field !== "terminal"),
   );
 }
 

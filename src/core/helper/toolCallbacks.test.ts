@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
+import type { Card } from "@shared/cards";
+import type { RequiredAction, RequiredActionPatch } from "@shared/requiredActions";
 import { PLACED_COPY_CHUNK_BYTES, workRequests } from "@shared/work";
 import { describe, expect, it } from "vitest";
 import { MAP_DATA } from "../../../tests/helpers/architectureMap";
@@ -529,6 +531,87 @@ describe("toolCallbacks", () => {
       { task: TASK, ...asked[0]?.fields },
     ]);
     expect(request.input).toEqual(reword);
+  });
+});
+
+// src/shared/contract-changes/step-command-corrected.md: an older home refuses a command that says
+// `anywhere`, and would drop a corrected one and answer that nothing changed.
+describe("a step's command from a computer that runs work", () => {
+  const calls = (homeChanges: readonly string[]) => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: { channel: string; fields: Record<string, unknown> }[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        asked.push({ channel, fields: fields as Record<string, unknown> });
+        return channel === "inf:work:card"
+          ? { shown: true, cardId: "card-1" }
+          : { text: "Corrected." };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    return {
+      asked,
+      callbacks: toolCallbacks(asks, folders, { tasks, homeChanges: () => homeChanges }),
+    };
+  };
+  const terminal = { command: "uptime", on: ["this-mac"], anywhere: true as const };
+  const correction = (patch: RequiredActionPatch) => ({
+    action: "INF-2",
+    source: "INF-1",
+    actionId: "see-uptime",
+    expectedGeneration: 1,
+    patch,
+    reason: "Wrong command",
+    operationId: "op-1",
+    sameAction: true,
+  });
+
+  it("sends a correction of the command only to a home that can make it, and of the words to any", async () => {
+    const older = calls([]);
+    expect(await older.callbacks.onReviseRequiredAction?.(correction({ terminal }))).toContain(
+      "cannot change a step's command",
+    );
+    expect(older.asked).toEqual([]);
+    await older.callbacks.onReviseRequiredAction?.(correction({ title: "See its uptime" }));
+    expect(older.asked).toHaveLength(1);
+
+    const newer = calls(["step-command-corrected"]);
+    await newer.callbacks.onReviseRequiredAction?.(correction({ terminal }));
+    const [request] = workRequests["inf:work:revise-required-action"].request.parse([
+      { task: TASK, ...newer.asked[0]?.fields },
+    ]);
+    expect(request.input.patch).toEqual({ terminal });
+  });
+
+  it("says a command runs the same from any folder only to a home that reads it", async () => {
+    const step: RequiredAction = {
+      id: "see-uptime",
+      target: "this Mac",
+      title: "See its uptime",
+      consequence: "Nobody knows how long it ran.",
+      instructions: ["Run the command."],
+      criterion: "It prints a time.",
+      prerequisites: [],
+      completion: { kind: "terminal" },
+      terminal,
+    };
+    const sent = async (homeChanges: readonly string[]) => {
+      const { asked, callbacks } = calls(homeChanges);
+      await callbacks.onCard?.({
+        title: "See its uptime",
+        body: "<p>One step.</p>",
+        actions: [],
+        requiredActions: [step],
+      });
+      const emitted = asked.find(({ channel }) => channel === "inf:work:card");
+      const card = emitted?.fields.card as Pick<Card, "requiredActions"> | undefined;
+      return card?.requiredActions?.[0]?.terminal;
+    };
+    expect(await sent(["step-command-corrected"])).toEqual(terminal);
+    expect(await sent([])).toEqual({ command: "uptime", on: ["this-mac"] });
   });
 });
 

@@ -920,6 +920,7 @@
   "recordNoteTaskReportHeld": "回報已按原樣儲存，會在這一輪結束時計入：{summary}",
   "recordNoteTaskRequiredActionCorrected": "{who} 更正了必要操作的 {fields}：{reason}",
   "recordNoteTaskRequiredActionFrom": "來自 {key} 的必要操作：{title}",
+  "recordNoteTaskRequiredActionKeptCommand": "{key} 為這個共用步驟指定了另一條指令，該步驟保留現有的指令。",
   "recordNoteTaskResultHandedOn": "它的結果已轉交。",
   "recordNoteTaskRunsOnOneRow": "執行於：{computer}，即它的電腦現在保留的那一列",
   "recordNoteTaskRunsOnRemoved": "執行於：它指定的電腦已被移除，所以改在上層任務或專案指定的地方執行",

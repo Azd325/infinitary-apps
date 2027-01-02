@@ -453,6 +453,8 @@ Quand vous reportez une étape jusqu'à ce que quelque chose arrive, comme une v
 **Refuser** indique que vous ne le ferez pas : la carte se ferme, l’étape est abandonnée, et votre second reçoit votre refus avec ce que vous avez écrit.
 
 Une étape qui demande des droits d’administrateur, comme reconstruire le système d’un Mac, affiche sa commande exacte en entier, avec **Copier**.
+Elle indique dans quel dossier la commande s’exécute, ou qu’elle s’exécute de la même façon depuis n’importe quel dossier.
+Si votre équipage corrige une commande erronée, la carte le dit, avec qui l’a changée et pourquoi, et garde la précédente repliée sous **La commande précédente**.
 Dans la fenêtre d’Infinitary sur un ordinateur que l’étape nomme, **Exécuter dans Terminal** ouvre la commande dans votre propre terminal sur place.
 Votre terminal affiche à nouveau la commande et ne l’exécute que lorsque vous appuyez sur Retour ; fermer la fenêtre n’exécute rien.
 Si aucun terminal ne s’ouvre dans les 30 secondes, la carte revient et le dit, et une fenêtre qui s’ouvre ensuite n’exécute rien.
