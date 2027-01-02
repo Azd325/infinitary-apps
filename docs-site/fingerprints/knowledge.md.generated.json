@@ -154,6 +154,28 @@
 
   },
 
+  "pt-pt": {
+
+    "start": "a7f91922789291be",
+
+    "#give-a-standing-direction": "8f6b32a4963e8cd1",
+
+    "#who-follows-a-direction": "98db1e43a7fd7971",
+
+    "#see-change-or-retire-a-direction": "eb395b5d64ae6c63",
+
+    "#tell-your-first-mate-about-yourself": "9bd023e405ba11f3",
+
+    "#save-a-source": "23ba43e1d418fb3e",
+
+    "#concepts-and-findings": "2ed5abcb78e5f680",
+
+    "#open-knowledge": "b36b696645ec5eb0",
+
+    "#where-it-is-kept": "092b0ef4921aa357"
+
+  },
+
   "ru": {
 
     "start": "a7f91922789291be",

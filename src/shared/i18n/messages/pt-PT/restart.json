@@ -1,0 +1,20 @@
+{
+  "restartCarriedOn": "Continuou automaticamente depois de a app reabrir.",
+  "restartNotCarriedOn": "Não continuou depois de a app reabrir. {reason}",
+  "restartStopped": "Parou depois de a app reabrir: {reason}.",
+  "restartWaiting": "Não continuou depois de a app reabrir: {reason}.",
+  "restartWhyComputerReopened": "o computador dela reabriu e ainda não confirmou um novo pedido",
+  "restartWhyComputerUpdate": "o computador dela tem de ser atualizado primeiro",
+  "restartWhyFolderGone": "a pasta dela não está no computador onde o seu imediato está",
+  "restartWhyMustUpdateOn": "o Infinitary em {computer} tem de ser atualizado primeiro",
+  "restartWhyNewGuidance": "chegaram novas orientações antes de a recuperação automática ser confirmada",
+  "restartWhyNoConversation": "a conversa guardada dela não está disponível",
+  "restartWhyNoRequestYet": "a recuperação automática ainda não iniciou nenhum pedido",
+  "restartWhyNotResumable": "a tarefa dela não pode ser retomada",
+  "restartWhyOutOfReach": "o computador dela está fora de alcance ou ainda está a pôr-se a par",
+  "restartWhyRestartingOn": "o Infinitary em {computer} está a ser reiniciado",
+  "restartWhySignIn": "a subscrição dela aguarda o início de sessão ou o plafond",
+  "restartWhySubscriptionGone": "era executada numa subscrição que o Infinitary já não oferece",
+  "restartWhyUpdating": "o Infinitary está a ser atualizado",
+  "restartWhyUpdatingOn": "o Infinitary em {computer} está a ser atualizado"
+}

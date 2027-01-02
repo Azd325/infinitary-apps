@@ -1,0 +1,869 @@
+---
+title: Teclado
+description: Todos os comandos que pode executar a partir do teclado no Infinitary, e as teclas de cada um em cada esquema de teclas no Mac e no Linux ou Windows.
+---
+
+{/* Written by node scripts/docs-site-keyboard.ts from the app's own command list. Do not edit by hand. */}
+
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+Tudo no Infinitary funciona a partir do teclado.
+Tab passa de um controlo para o seguinte, e as setas movem-se dentro de uma lista.
+Numa pergunta de um cartão, <kbd>⌘Enter</kbd> (<kbd>Ctrl+Enter</kbd> no Linux e no Windows) envia as suas respostas e as palavras do campo de resposta como resposta, sem escolher.
+
+## Pesquisa de comandos {#command-search}
+
+Prima <kbd>⌘K</kbd> no Mac, ou <kbd>Ctrl+K</kbd> no Linux e no Windows, para abrir a pesquisa de comandos.
+Escreva algumas palavras, escolha um comando com as setas e prima Enter.
+Todos os comandos desta página estão lá, com a respetiva tecla ao lado, incluindo os que não têm tecla.
+Abre com os comandos que pode executar agora; os outros aparecem quando as suas palavras os encontram, com o motivo.
+Escreva para encontrar também cartões abertos por palavras do título, do título da tarefa, do projeto, da chave da tarefa ou do autor, mesmo noutra forma da palavra.
+Escolha **Ir para um cartão** para listar os cartões abertos sem filtro.
+Escolha **Ir para uma secção deste cartão** para listar os títulos, as secções recolhidas, as perguntas e as figuras do cartão no ecrã, e Enter vai até à que escolher.
+Escreva também para encontrar uma definição pelo nome ou por palavras como caixa de entrada ou tema, e Enter abre as Definições nessa definição.
+Escolha **Procurar definição** para listar só as definições.
+
+## Esquemas de teclas {#presets}
+
+O Infinitary vem com conjuntos de teclas chamados esquemas de teclas: Vim, Emacs, VS Code, Tmux, Legacy.
+Uma instalação nova começa em Vim.
+Com qualquer esquema, o Infinitary abre com o cursor na caixa de mensagem, por isso as primeiras teclas que premir escrevem a sua mensagem.
+Legacy só aparece se já usava o Infinitary antes de os esquemas existirem.
+Escolha um esquema em **Definições**, em **Teclado**.
+
+## Mudar uma tecla {#change-a-key}
+
+Em **Definições**, em **Teclado**, cada comando tem **Gravar** e um menu ⋯ com **Remover** e **Repor**.
+Os comandos sem tecla ficam ocultos no fim da lista até os mostrar.
+Prima **Gravar**, depois as teclas que quer, depois Enter para as guardar.
+Se outro comando já usar essas teclas, o Infinitary diz qual é antes de mudar alguma coisa.
+
+Depois do primeiro atalho de uma só letra, a caixa de mensagem mostra **Continuar a escrever** e a tecla para voltar à mensagem quando as letras acionam atalhos. Num cartão maximizado, a dica aparece no campo de resposta. A dica só aparece enquanto o campo tem um rascunho. Pode desativar **Mostrar a dica de tecla quando a caixa de mensagem não está ativa** em Definições → Teclado.
+
+## Cartões sobre um jogo em ecrã inteiro {#cards-over-a-full-screen-game}
+
+Num Mac ou num PC com Windows, **Mostrar cartões sobre outras apps** em **Definições**, em **Teclado**, dá-lhe uma tecla que funciona em qualquer app, mesmo num jogo em ecrã inteiro.
+Começa desativada. Ative-a e prima <kbd>⌃⇧O</kbd> (<kbd>Ctrl+Shift+O</kbd> no Windows), ou a tecla que escolheu, para responder ao cartão que espera na margem do ecrã sem sair do jogo.
+Prima a tecla outra vez ou Esc para voltar. Depois de uma escolha, os cartões continuam à vista, e volta ao jogo quando o último cartão fecha.
+Por baixo dos cartões, uma caixa de mensagem envia uma mensagem ao imediato, e, sem cartões à espera, a tecla abre só a caixa. Começa com as palavras que deixou na janela do Infinitary, e as palavras não enviadas voltam para lá.
+As Definições recusam uma tecla que o macOS usa nos seus próprios atalhos, como os de captura de ecrã. Escolha também uma que nenhuma outra app use: quando duas apps usam a mesma tecla, só a que a definiu por último a recebe.
+No Windows, as Definições recusam uma tecla que o próprio Windows usa, como Alt+Tab, ou uma que outra app já usa. Sobre um jogo em ecrã inteiro exclusivo, a tecla não abre nada: ponha o jogo em modo sem bordas ou em janela.
+Durante uma chamada, <kbd>⌃⇧M</kbd> (<kbd>Ctrl+Shift+M</kbd> no Windows), ou a tecla que escolheu por baixo, silencia e reativa o microfone a partir de qualquer app. Também pode ligar a partir da caixa de mensagem: essa chamada termina quando os cartões desaparecem.
+
+## Todos os comandos e as suas teclas {#every-command-and-its-keys}
+
+Um traço significa que o comando ainda não tem tecla: execute-o a partir da pesquisa de comandos, ou dê-lhe uma tecla à sua escolha.
+Duas teclas com um espaço entre elas são premidas uma a seguir à outra.
+
+<Tabs syncKey="keyboard-preset">
+<TabItem label="Vim">
+
+**Em qualquer parte da janela**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Procurar comandos | <kbd>&#58;</kbd> quando não está a escrever, <kbd>⌘K</kbd> | <kbd>&#58;</kbd> quando não está a escrever, <kbd>Ctrl+K</kbd> |
+| Ir para a mensagem principal | <kbd>I</kbd> quando não está a escrever, <kbd>⌘L</kbd> | <kbd>I</kbd> quando não está a escrever, <kbd>Ctrl+L</kbd> |
+| Ir para a resposta do cartão | <kbd>R</kbd> quando não está a escrever, <kbd>⇧⌘L</kbd> | <kbd>R</kbd> quando não está a escrever, <kbd>Ctrl+Shift+L</kbd> |
+| Ir para o corpo do cartão | <kbd>G C</kbd> quando não está a escrever | <kbd>G C</kbd> quando não está a escrever |
+| Ir para os botões do cartão | <kbd>G A</kbd> quando não está a escrever | <kbd>G A</kbd> quando não está a escrever |
+| Premir a escolha recomendada | <kbd>⌘1</kbd> | <kbd>Ctrl+1</kbd> |
+| Premir a segunda escolha | <kbd>⌘2</kbd> | <kbd>Ctrl+2</kbd> |
+| Premir a terceira escolha | <kbd>⌘3</kbd> | <kbd>Ctrl+3</kbd> |
+| Premir a quarta escolha | <kbd>⌘4</kbd> | <kbd>Ctrl+4</kbd> |
+| Abrir o menu do botão deste cartão | <kbd>⌥⌘2</kbd> | <kbd>Ctrl+Alt+2</kbd> |
+| Limpar as escolhas trazidas | <kbd>⌥⌘Z</kbd> | <kbd>Ctrl+Alt+Z</kbd> |
+| Abrir o menu de definições do botão deste plano | <kbd>⌥⌘1</kbd> | <kbd>Ctrl+Alt+1</kbd> |
+| Ir para a próxima parte da janela | <kbd>⌃W W</kbd> quando não está a escrever, <kbd>F6</kbd> | <kbd>F6</kbd> |
+| Ir para a parte anterior da janela | <kbd>⌃W P</kbd> quando não está a escrever, <kbd>⇧F6</kbd> | <kbd>Shift+F6</kbd> |
+| Ir para a parte da janela à esquerda | <kbd>⌃W H</kbd> quando não está a escrever, <kbd>⌃H</kbd> quando não está a escrever | — |
+| Ir para a parte da janela que está abaixo | <kbd>⌃W J</kbd> quando não está a escrever, <kbd>⌃J</kbd> quando não está a escrever | — |
+| Ir para a parte da janela que está acima | <kbd>⌃W K</kbd> quando não está a escrever, <kbd>⌃K</kbd> quando não está a escrever | — |
+| Ir para a parte da janela à direita | <kbd>⌃W L</kbd> quando não está a escrever, <kbd>⌃L</kbd> quando não está a escrever | — |
+| Mover para a esquerda | <kbd>H</kbd> quando não está a escrever | <kbd>H</kbd> quando não está a escrever |
+| Mover para baixo | <kbd>J</kbd> quando não está a escrever, <kbd>⌃N</kbd> | <kbd>J</kbd> quando não está a escrever |
+| Mover para cima | <kbd>K</kbd> quando não está a escrever, <kbd>⌃P</kbd> | <kbd>K</kbd> quando não está a escrever |
+| Mover para a direita | <kbd>L</kbd> quando não está a escrever | <kbd>L</kbd> quando não está a escrever |
+| Mover para o início | <kbd>G G</kbd> quando não está a escrever | <kbd>G G</kbd> quando não está a escrever |
+| Mover para o fim | <kbd>⇧G</kbd> quando não está a escrever | <kbd>Shift+G</kbd> quando não está a escrever |
+| Subir uma página | <kbd>⌃U</kbd> quando não está a escrever, <kbd>⌃B</kbd> quando não está a escrever | — |
+| Descer uma página | <kbd>⌃D</kbd> quando não está a escrever, <kbd>⌃F</kbd> quando não está a escrever | — |
+| Fechar ou voltar | <kbd>⌃&#91;</kbd> | — |
+| Navegar pela tripulação | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| Computadores de trabalho anteriores | — | — |
+| Próximos computadores de trabalho | — | — |
+| Concentrar-se num projeto | <kbd>G P</kbd> quando não está a escrever, <kbd>⇧⌘P</kbd> | <kbd>G P</kbd> quando não está a escrever, <kbd>Ctrl+Shift+P</kbd> |
+| Mostrar todos os projetos | — | — |
+| Mudar para outro imediato | <kbd>⌘I</kbd> | <kbd>Ctrl+I</kbd> |
+| Mostrar o cartão anterior | <kbd>⇧H</kbd> quando não está a escrever, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Shift+H</kbd> quando não está a escrever, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
+| Mostrar o próximo cartão | <kbd>⇧L</kbd> quando não está a escrever, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Shift+L</kbd> quando não está a escrever, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
+| Mostrar o próximo cartão novo | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Alternar entre a pilha de cartões e a lista de cartões | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
+| Mostrar a vista à esquerda | <kbd>⌥⌘←</kbd> | — |
+| Mostrar a vista à direita | <kbd>⌥⌘→</kbd> | — |
+| Pôr o cartão de lado | <kbd>Q</kbd> quando não está a escrever, <kbd>⌃W C</kbd> quando não está a escrever, <kbd>⇧⌘M</kbd> | <kbd>Q</kbd> quando não está a escrever, <kbd>Ctrl+Shift+M</kbd> |
+| Pôr todos os cartões de lado ou trazê-los de volta | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
+| Premir Concluído ou Percebi da nota | — | — |
+| Partilhar uma nova versão do que este cartão alterou | — | — |
+| Terminar o cartão sem nenhuma das escolhas | — | — |
+| Maximizar ou restaurar o cartão | <kbd>⌃W O</kbd> quando não está a escrever | — |
+| Partilhar cartão como link | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Mostrar o que chegou pelo link | — | — |
+| Procurar neste cartão | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
+| Procurar o resultado seguinte | <kbd>N</kbd> quando não está a escrever, <kbd>⌘G</kbd> | <kbd>N</kbd> quando não está a escrever, <kbd>Ctrl+G</kbd> |
+| Procurar o resultado anterior | <kbd>⇧N</kbd> quando não está a escrever, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> quando não está a escrever, <kbd>Ctrl+Shift+G</kbd> |
+| Procurar neste cartão ou procurar uma tarefa | <kbd>&#47;</kbd> quando não está a escrever | <kbd>&#47;</kbd> quando não está a escrever |
+| Mover um cursor no cartão | — | — |
+| Selecionar palavras no cartão | <kbd>V</kbd> quando não está a escrever | <kbd>V</kbd> quando não está a escrever |
+| Ir para a próxima área revista | <kbd>&#93; C</kbd> quando não está a escrever | <kbd>&#93; C</kbd> quando não está a escrever |
+| Ir para a próxima pergunta | <kbd>&#125;</kbd> quando não está a escrever, <kbd>⌘J</kbd> | <kbd>&#125;</kbd> quando não está a escrever, <kbd>Ctrl+J</kbd> |
+| Ir para a pergunta anterior | <kbd>&#123;</kbd> quando não está a escrever, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> quando não está a escrever, <kbd>Ctrl+Shift+J</kbd> |
+| Ir para a próxima pergunta sem resposta | — | — |
+| Apontar para uma parte do cartão | <kbd>⇧V</kbd> quando não está a escrever, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> quando não está a escrever, <kbd>Ctrl+Shift+A</kbd> |
+| Guardar o que o visualizador mostra | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Mostrar ou ocultar a conversa do cartão | <kbd>Z A</kbd> quando não está a escrever, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> quando não está a escrever, <kbd>Ctrl+&#92;</kbd> |
+| Ir para as mensagens novas da conversa | — | — |
+| Reproduzir ou pausar o som do cartão | — | — |
+| Permitir a câmara e o microfone do cartão | — | — |
+| Recusar a câmara e o microfone do cartão | — | — |
+| Parar a câmara e o microfone do cartão | — | — |
+| Mostrar Info | — | — |
+| Mostrar Linha do tempo | — | — |
+| Mostrar Cartões | — | — |
+| Mostrar Ficheiros | — | — |
+| Mostrar Atividade | — | — |
+| Mostrar Tripulante | — | — |
+| Assumir ou devolver o controlo do navegador | — | — |
+| Ir para o endereço do navegador | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
+| Ir para a página do navegador | — | — |
+| Voltar ao cartão | — | — |
+| Mover a tarefa para outro computador | — | — |
+| Trocar o modelo da tarefa | — | — |
+| Fechar a tarefa como concluída | — | — |
+| Editar as etiquetas da tarefa | — | — |
+| Mostrar Navegador | — | — |
+| Separador seguinte | <kbd>G T</kbd> quando não está a escrever, <kbd>⌃⇥</kbd> | <kbd>G T</kbd> quando não está a escrever |
+| Separador anterior | <kbd>G ⇧T</kbd> quando não está a escrever, <kbd>⌃⇧⇥</kbd> | <kbd>G Shift+T</kbd> quando não está a escrever |
+| Procurar uma tarefa | <kbd>⇧⌘F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
+| Abrir o quadro de tarefas | <kbd>G B</kbd> quando não está a escrever, <kbd>⌘B</kbd> | <kbd>G B</kbd> quando não está a escrever, <kbd>Ctrl+B</kbd> |
+| Procurar no quadro de tarefas | — | — |
+| Mostrar o backlog | — | — |
+| Mostrar as tarefas concluídas | — | — |
+| Mostrar os seus pedidos | — | — |
+| Mostrar as tarefas abandonadas | — | — |
+| Recolher todas as partes | — | — |
+| Expandir todas as partes | — | — |
+| Filtrar tarefas por etiqueta | — | — |
+| Agrupar tarefas | — | — |
+| Mostrar tarefas por etiqueta | — | — |
+| Mover a tarefa selecionada | — | — |
+| Abrir Conhecimento | — | — |
+| Abrir Definições | <kbd>G S</kbd> quando não está a escrever, <kbd>⌘,</kbd> | <kbd>G S</kbd> quando não está a escrever, <kbd>Ctrl+,</kbd> |
+| Abrir as definições do teclado | <kbd>&#63;</kbd> quando não está a escrever | <kbd>&#63;</kbd> quando não está a escrever |
+| Organizar painéis | — | — |
+| Mostrar a atualização disponível | — | — |
+| Atualizar mais tarde | — | — |
+| Procurar atualizações | — | — |
+| Atualizar o computador do imediato | — | — |
+| Mostrar as novidades | — | — |
+| Enviar feedback | — | — |
+| Abrir a conversa | — | — |
+| Ligar ao seu imediato ou terminar a chamada | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Silenciar ou ativar o seu microfone numa chamada | — | — |
+| Interromper o seu imediato | — | — |
+| Anular a sua última escolha num cartão | — | — |
+| Reverter a sua última mensagem | — | — |
+| Abrir Manuais | — | — |
+| Abrir a sua pasta de manuais | — | — |
+| Abrir Comunidade | — | — |
+| Abrir Utilização | — | — |
+| Abrir Automação | — | — |
+| Abrir Integrações | — | — |
+| Migrar uma configuração do kunchenguid&#47;firstmate | — | — |
+| Pausar todas as automações | — | — |
+| Reproduzir ou parar a música ambiente | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
+| Escolher a música ambiente | — | — |
+| Mostrar ou ocultar dados pessoais | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Agrupar a animação da tripulação por computador | — | — |
+| Agrupar a animação da tripulação por projeto | — | — |
+| Não agrupar a animação da tripulação | — | — |
+| Trocar as unidades de Utilização | — | — |
+| Abrir Wrapped | — | — |
+| Verificar o plafond novamente | — | — |
+| Definir um leitor de plafond | — | — |
+| Definir um orçamento de gastos | — | — |
+| Procurar novos modelos | — | — |
+| Aumentar tudo | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
+| Diminuir tudo | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
+| Voltar ao tamanho normal | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Ir para um cartão | — | — |
+| Ir para uma secção deste cartão | — | — |
+| Procurar definição | — | — |
+
+**Na mensagem principal e na resposta de um cartão**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Apagar até ao início da linha | <kbd>⌃U</kbd> | — |
+| Apagar até ao fim da linha | <kbd>⌃K</kbd> | — |
+| Apagar a palavra antes do cursor | <kbd>⌃W</kbd> | — |
+| Repor o que foi apagado por último | <kbd>⌃Y</kbd> | — |
+| Deslocar o cartão para baixo | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| Deslocar o cartão para cima | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
+
+**Na mensagem principal**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Recuperar a última mensagem enviada | <kbd>↑</kbd> | <kbd>↑</kbd> |
+
+</TabItem>
+<TabItem label="Emacs">
+
+**Em qualquer parte da janela**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Procurar comandos | <kbd>⌥X</kbd>, <kbd>⌘K</kbd> | <kbd>Alt+X</kbd> |
+| Ir para a mensagem principal | <kbd>⌃X M</kbd>, <kbd>⌘L</kbd> | <kbd>Ctrl+X M</kbd> quando não está a escrever, <kbd>Ctrl+L</kbd> |
+| Ir para a resposta do cartão | <kbd>⇧⌘L</kbd> | <kbd>Ctrl+Shift+L</kbd> |
+| Ir para o corpo do cartão | — | — |
+| Ir para os botões do cartão | — | — |
+| Premir a escolha recomendada | <kbd>⌘1</kbd> | <kbd>Ctrl+1</kbd> |
+| Premir a segunda escolha | <kbd>⌘2</kbd> | <kbd>Ctrl+2</kbd> |
+| Premir a terceira escolha | <kbd>⌘3</kbd> | <kbd>Ctrl+3</kbd> |
+| Premir a quarta escolha | <kbd>⌘4</kbd> | <kbd>Ctrl+4</kbd> |
+| Abrir o menu do botão deste cartão | <kbd>⌥⌘2</kbd> | <kbd>Ctrl+Alt+2</kbd> |
+| Limpar as escolhas trazidas | <kbd>⌥⌘Z</kbd> | <kbd>Ctrl+Alt+Z</kbd> |
+| Abrir o menu de definições do botão deste plano | <kbd>⌥⌘1</kbd> | <kbd>Ctrl+Alt+1</kbd> |
+| Ir para a próxima parte da janela | <kbd>⌃X O</kbd>, <kbd>F6</kbd> | <kbd>Ctrl+X O</kbd> quando não está a escrever, <kbd>F6</kbd> |
+| Ir para a parte anterior da janela | <kbd>⇧F6</kbd> | <kbd>Shift+F6</kbd> |
+| Ir para a parte da janela à esquerda | — | — |
+| Ir para a parte da janela que está abaixo | — | — |
+| Ir para a parte da janela que está acima | — | — |
+| Ir para a parte da janela à direita | — | — |
+| Mover para a esquerda | <kbd>⌃B</kbd> | <kbd>Ctrl+B</kbd> |
+| Mover para baixo | <kbd>⌃N</kbd> | <kbd>Ctrl+N</kbd> |
+| Mover para cima | <kbd>⌃P</kbd> | <kbd>Ctrl+P</kbd> |
+| Mover para a direita | <kbd>⌃F</kbd> | <kbd>Ctrl+F</kbd> |
+| Mover para o início | <kbd>&#60;</kbd> quando não está a escrever | <kbd>&#60;</kbd> quando não está a escrever |
+| Mover para o fim | <kbd>&#62;</kbd> quando não está a escrever | <kbd>&#62;</kbd> quando não está a escrever |
+| Subir uma página | <kbd>⌥V</kbd> | <kbd>Alt+V</kbd> |
+| Descer uma página | <kbd>⌃V</kbd> | <kbd>Ctrl+V</kbd> quando não está a escrever |
+| Fechar ou voltar | <kbd>⌃G</kbd> | <kbd>Ctrl+G</kbd> |
+| Navegar pela tripulação | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| Computadores de trabalho anteriores | — | — |
+| Próximos computadores de trabalho | — | — |
+| Concentrar-se num projeto | <kbd>⌃X P</kbd>, <kbd>⇧⌘P</kbd> | <kbd>Ctrl+X P</kbd> quando não está a escrever, <kbd>Ctrl+Shift+P</kbd> |
+| Mostrar todos os projetos | — | — |
+| Mudar para outro imediato | <kbd>⌘I</kbd> | <kbd>Ctrl+I</kbd> |
+| Mostrar o cartão anterior | <kbd>⌃X ←</kbd>, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+X ←</kbd> quando não está a escrever, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
+| Mostrar o próximo cartão | <kbd>⌃X →</kbd>, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+X →</kbd> quando não está a escrever, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
+| Mostrar o próximo cartão novo | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Alternar entre a pilha de cartões e a lista de cartões | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
+| Mostrar a vista à esquerda | <kbd>⌥⌘←</kbd> | — |
+| Mostrar a vista à direita | <kbd>⌥⌘→</kbd> | — |
+| Pôr o cartão de lado | <kbd>⌃X 0</kbd>, <kbd>⌃X K</kbd>, <kbd>⇧⌘M</kbd> | <kbd>Ctrl+X 0</kbd> quando não está a escrever, <kbd>Ctrl+X K</kbd> quando não está a escrever, <kbd>Ctrl+Shift+M</kbd> |
+| Pôr todos os cartões de lado ou trazê-los de volta | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
+| Premir Concluído ou Percebi da nota | — | — |
+| Partilhar uma nova versão do que este cartão alterou | — | — |
+| Terminar o cartão sem nenhuma das escolhas | — | — |
+| Maximizar ou restaurar o cartão | <kbd>⌃X 1</kbd> | <kbd>Ctrl+X 1</kbd> quando não está a escrever |
+| Partilhar cartão como link | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Mostrar o que chegou pelo link | — | — |
+| Procurar neste cartão | <kbd>⌘F</kbd> | <kbd>Alt+S</kbd> |
+| Procurar o resultado seguinte | <kbd>⌘G</kbd> | <kbd>F3</kbd> |
+| Procurar o resultado anterior | <kbd>⇧⌘G</kbd> | <kbd>Shift+F3</kbd>, <kbd>Ctrl+Shift+G</kbd> |
+| Procurar neste cartão ou procurar uma tarefa | — | — |
+| Mover um cursor no cartão | — | — |
+| Selecionar palavras no cartão | — | — |
+| Ir para a próxima área revista | — | — |
+| Ir para a próxima pergunta | <kbd>⌃X ↓</kbd>, <kbd>⌘J</kbd> | <kbd>Ctrl+X ↓</kbd> quando não está a escrever, <kbd>Ctrl+J</kbd> |
+| Ir para a pergunta anterior | <kbd>⌃X ↑</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Ctrl+X ↑</kbd> quando não está a escrever, <kbd>Ctrl+Shift+J</kbd> |
+| Ir para a próxima pergunta sem resposta | — | — |
+| Apontar para uma parte do cartão | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
+| Guardar o que o visualizador mostra | <kbd>⌘S</kbd> | <kbd>Ctrl+X Ctrl+S</kbd> quando não está a escrever |
+| Mostrar ou ocultar a conversa do cartão | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
+| Ir para as mensagens novas da conversa | — | — |
+| Reproduzir ou pausar o som do cartão | — | — |
+| Permitir a câmara e o microfone do cartão | — | — |
+| Recusar a câmara e o microfone do cartão | — | — |
+| Parar a câmara e o microfone do cartão | — | — |
+| Mostrar Info | — | — |
+| Mostrar Linha do tempo | — | — |
+| Mostrar Cartões | — | — |
+| Mostrar Ficheiros | — | — |
+| Mostrar Atividade | — | — |
+| Mostrar Tripulante | — | — |
+| Assumir ou devolver o controlo do navegador | — | — |
+| Ir para o endereço do navegador | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
+| Ir para a página do navegador | — | — |
+| Voltar ao cartão | — | — |
+| Mover a tarefa para outro computador | — | — |
+| Trocar o modelo da tarefa | — | — |
+| Fechar a tarefa como concluída | — | — |
+| Editar as etiquetas da tarefa | — | — |
+| Mostrar Navegador | — | — |
+| Separador seguinte | <kbd>⌃⇥</kbd> | <kbd>Ctrl+Tab</kbd> |
+| Separador anterior | <kbd>⌃⇧⇥</kbd> | <kbd>Ctrl+Shift+Tab</kbd> |
+| Procurar uma tarefa | <kbd>⌃X B</kbd>, <kbd>⌃S</kbd>, <kbd>⇧⌘F</kbd> | <kbd>Ctrl+X B</kbd> quando não está a escrever, <kbd>Ctrl+S</kbd>, <kbd>Ctrl+Shift+F</kbd> |
+| Abrir o quadro de tarefas | <kbd>⌃X ⌃B</kbd>, <kbd>⌘B</kbd> | <kbd>Ctrl+X Ctrl+B</kbd> quando não está a escrever |
+| Procurar no quadro de tarefas | — | — |
+| Mostrar o backlog | — | — |
+| Mostrar as tarefas concluídas | — | — |
+| Mostrar os seus pedidos | — | — |
+| Mostrar as tarefas abandonadas | — | — |
+| Recolher todas as partes | — | — |
+| Expandir todas as partes | — | — |
+| Filtrar tarefas por etiqueta | — | — |
+| Agrupar tarefas | — | — |
+| Mostrar tarefas por etiqueta | — | — |
+| Mover a tarefa selecionada | — | — |
+| Abrir Conhecimento | — | — |
+| Abrir Definições | <kbd>⌘,</kbd> | <kbd>Ctrl+,</kbd> |
+| Abrir as definições do teclado | <kbd>⌃H B</kbd> quando não está a escrever | <kbd>Ctrl+H B</kbd> quando não está a escrever |
+| Organizar painéis | — | — |
+| Mostrar a atualização disponível | — | — |
+| Atualizar mais tarde | — | — |
+| Procurar atualizações | — | — |
+| Atualizar o computador do imediato | — | — |
+| Mostrar as novidades | <kbd>⌃H N</kbd> quando não está a escrever | <kbd>Ctrl+H N</kbd> quando não está a escrever |
+| Enviar feedback | — | — |
+| Abrir a conversa | — | — |
+| Ligar ao seu imediato ou terminar a chamada | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Silenciar ou ativar o seu microfone numa chamada | — | — |
+| Interromper o seu imediato | — | — |
+| Anular a sua última escolha num cartão | — | — |
+| Reverter a sua última mensagem | — | — |
+| Abrir Manuais | — | — |
+| Abrir a sua pasta de manuais | — | — |
+| Abrir Comunidade | — | — |
+| Abrir Utilização | — | — |
+| Abrir Automação | — | — |
+| Abrir Integrações | — | — |
+| Migrar uma configuração do kunchenguid&#47;firstmate | — | — |
+| Pausar todas as automações | — | — |
+| Reproduzir ou parar a música ambiente | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
+| Escolher a música ambiente | — | — |
+| Mostrar ou ocultar dados pessoais | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Agrupar a animação da tripulação por computador | — | — |
+| Agrupar a animação da tripulação por projeto | — | — |
+| Não agrupar a animação da tripulação | — | — |
+| Trocar as unidades de Utilização | — | — |
+| Abrir Wrapped | — | — |
+| Verificar o plafond novamente | — | — |
+| Definir um leitor de plafond | — | — |
+| Definir um orçamento de gastos | — | — |
+| Procurar novos modelos | — | — |
+| Aumentar tudo | <kbd>⌃X ⌃+</kbd>, <kbd>⌃X ⌃=</kbd>, <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+X Ctrl+Plus</kbd> quando não está a escrever, <kbd>Ctrl+X Ctrl+=</kbd> quando não está a escrever, <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
+| Diminuir tudo | <kbd>⌃X ⌃-</kbd>, <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+X Ctrl+Minus</kbd> quando não está a escrever, <kbd>Ctrl+Minus</kbd> |
+| Voltar ao tamanho normal | <kbd>⌃X ⌃0</kbd>, <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+X Ctrl+0</kbd> quando não está a escrever, <kbd>Ctrl+0</kbd> |
+| Ir para um cartão | — | — |
+| Ir para uma secção deste cartão | — | — |
+| Procurar definição | — | — |
+
+**Na mensagem principal e na resposta de um cartão**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Apagar até ao início da linha | <kbd>⌃U</kbd> | — |
+| Apagar até ao fim da linha | <kbd>⌃K</kbd> | <kbd>Ctrl+K</kbd> |
+| Apagar a palavra antes do cursor | <kbd>⌃W</kbd> | — |
+| Repor o que foi apagado por último | <kbd>⌃Y</kbd> | <kbd>Alt+Y</kbd> |
+| Deslocar o cartão para baixo | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| Deslocar o cartão para cima | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
+
+**Na mensagem principal**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Recuperar a última mensagem enviada | <kbd>↑</kbd> | <kbd>↑</kbd> |
+
+</TabItem>
+<TabItem label="VS Code">
+
+**Em qualquer parte da janela**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Procurar comandos | <kbd>⇧⌘P</kbd>, <kbd>F1</kbd> | <kbd>Ctrl+Shift+P</kbd>, <kbd>F1</kbd> |
+| Ir para a mensagem principal | <kbd>⌃⌘I</kbd>, <kbd>⌘L</kbd> | <kbd>Ctrl+L</kbd> |
+| Ir para a resposta do cartão | <kbd>⇧⌘L</kbd> | <kbd>Ctrl+Shift+L</kbd> |
+| Ir para o corpo do cartão | — | — |
+| Ir para os botões do cartão | — | — |
+| Premir a escolha recomendada | <kbd>⌘1</kbd> | <kbd>Ctrl+1</kbd> |
+| Premir a segunda escolha | <kbd>⌘2</kbd> | <kbd>Ctrl+2</kbd> |
+| Premir a terceira escolha | <kbd>⌘3</kbd> | <kbd>Ctrl+3</kbd> |
+| Premir a quarta escolha | <kbd>⌘4</kbd> | <kbd>Ctrl+4</kbd> |
+| Abrir o menu do botão deste cartão | <kbd>⌥⌘2</kbd> | <kbd>Ctrl+Alt+2</kbd> |
+| Limpar as escolhas trazidas | <kbd>⌥⌘Z</kbd> | <kbd>Ctrl+Alt+Z</kbd> |
+| Abrir o menu de definições do botão deste plano | <kbd>⌥⌘1</kbd> | <kbd>Ctrl+Alt+1</kbd> |
+| Ir para a próxima parte da janela | <kbd>F6</kbd> | <kbd>F6</kbd> |
+| Ir para a parte anterior da janela | <kbd>⇧F6</kbd> | <kbd>Shift+F6</kbd> |
+| Ir para a parte da janela à esquerda | <kbd>⌘K ⌘←</kbd> | <kbd>Ctrl+K Ctrl+←</kbd> |
+| Ir para a parte da janela que está abaixo | <kbd>⌘K ⌘↓</kbd> | <kbd>Ctrl+K Ctrl+↓</kbd> |
+| Ir para a parte da janela que está acima | <kbd>⌘K ⌘↑</kbd> | <kbd>Ctrl+K Ctrl+↑</kbd> |
+| Ir para a parte da janela à direita | <kbd>⌘K ⌘→</kbd> | <kbd>Ctrl+K Ctrl+→</kbd> |
+| Mover para a esquerda | — | — |
+| Mover para baixo | — | — |
+| Mover para cima | — | — |
+| Mover para a direita | — | — |
+| Mover para o início | — | — |
+| Mover para o fim | — | — |
+| Subir uma página | — | — |
+| Descer uma página | — | — |
+| Fechar ou voltar | — | — |
+| Navegar pela tripulação | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| Computadores de trabalho anteriores | — | — |
+| Próximos computadores de trabalho | — | — |
+| Concentrar-se num projeto | <kbd>⌃R</kbd> | — |
+| Mostrar todos os projetos | — | — |
+| Mudar para outro imediato | <kbd>⌘I</kbd> | <kbd>Ctrl+I</kbd> |
+| Mostrar o cartão anterior | <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
+| Mostrar o próximo cartão | <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
+| Mostrar o próximo cartão novo | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Alternar entre a pilha de cartões e a lista de cartões | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
+| Mostrar a vista à esquerda | <kbd>⌥⌘←</kbd> | — |
+| Mostrar a vista à direita | <kbd>⌥⌘→</kbd> | — |
+| Pôr o cartão de lado | <kbd>⌘K W</kbd>, <kbd>⇧⌘M</kbd> | <kbd>Ctrl+K W</kbd>, <kbd>Ctrl+Shift+M</kbd> |
+| Pôr todos os cartões de lado ou trazê-los de volta | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
+| Premir Concluído ou Percebi da nota | — | — |
+| Partilhar uma nova versão do que este cartão alterou | — | — |
+| Terminar o cartão sem nenhuma das escolhas | — | — |
+| Maximizar ou restaurar o cartão | <kbd>⌘K Z</kbd> | <kbd>Ctrl+K Z</kbd> |
+| Partilhar cartão como link | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Mostrar o que chegou pelo link | — | — |
+| Procurar neste cartão | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
+| Procurar o resultado seguinte | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
+| Procurar o resultado anterior | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Procurar neste cartão ou procurar uma tarefa | — | — |
+| Mover um cursor no cartão | — | — |
+| Selecionar palavras no cartão | — | — |
+| Ir para a próxima área revista | <kbd>F7</kbd> | <kbd>F7</kbd> |
+| Ir para a próxima pergunta | <kbd>F8</kbd>, <kbd>⌘J</kbd> | <kbd>F8</kbd>, <kbd>Ctrl+J</kbd> |
+| Ir para a pergunta anterior | <kbd>⇧F8</kbd>, <kbd>⇧⌘J</kbd> | <kbd>Shift+F8</kbd>, <kbd>Ctrl+Shift+J</kbd> |
+| Ir para a próxima pergunta sem resposta | — | — |
+| Apontar para uma parte do cartão | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
+| Guardar o que o visualizador mostra | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Mostrar ou ocultar a conversa do cartão | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
+| Ir para as mensagens novas da conversa | — | — |
+| Reproduzir ou pausar o som do cartão | — | — |
+| Permitir a câmara e o microfone do cartão | — | — |
+| Recusar a câmara e o microfone do cartão | — | — |
+| Parar a câmara e o microfone do cartão | — | — |
+| Mostrar Info | — | — |
+| Mostrar Linha do tempo | — | — |
+| Mostrar Cartões | — | — |
+| Mostrar Ficheiros | — | — |
+| Mostrar Atividade | — | — |
+| Mostrar Tripulante | <kbd>⌃&#96;</kbd> | — |
+| Assumir ou devolver o controlo do navegador | — | — |
+| Ir para o endereço do navegador | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
+| Ir para a página do navegador | — | — |
+| Voltar ao cartão | — | — |
+| Mover a tarefa para outro computador | — | — |
+| Trocar o modelo da tarefa | — | — |
+| Fechar a tarefa como concluída | — | — |
+| Editar as etiquetas da tarefa | — | — |
+| Mostrar Navegador | — | — |
+| Separador seguinte | <kbd>⌃⇥</kbd> | — |
+| Separador anterior | <kbd>⌃⇧⇥</kbd> | — |
+| Procurar uma tarefa | <kbd>⌘P</kbd>, <kbd>⇧⌘F</kbd> | <kbd>Ctrl+P</kbd>, <kbd>Ctrl+Shift+F</kbd> |
+| Abrir o quadro de tarefas | <kbd>⌘B</kbd> | <kbd>Ctrl+B</kbd> |
+| Procurar no quadro de tarefas | — | — |
+| Mostrar o backlog | — | — |
+| Mostrar as tarefas concluídas | — | — |
+| Mostrar os seus pedidos | — | — |
+| Mostrar as tarefas abandonadas | — | — |
+| Recolher todas as partes | — | — |
+| Expandir todas as partes | — | — |
+| Filtrar tarefas por etiqueta | — | — |
+| Agrupar tarefas | — | — |
+| Mostrar tarefas por etiqueta | — | — |
+| Mover a tarefa selecionada | — | — |
+| Abrir Conhecimento | — | — |
+| Abrir Definições | <kbd>⌘,</kbd> | <kbd>Ctrl+,</kbd> |
+| Abrir as definições do teclado | <kbd>⌘K ⌘S</kbd> | <kbd>Ctrl+K Ctrl+S</kbd> |
+| Organizar painéis | — | — |
+| Mostrar a atualização disponível | — | — |
+| Atualizar mais tarde | — | — |
+| Procurar atualizações | — | — |
+| Atualizar o computador do imediato | — | — |
+| Mostrar as novidades | — | — |
+| Enviar feedback | — | — |
+| Abrir a conversa | — | — |
+| Ligar ao seu imediato ou terminar a chamada | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Silenciar ou ativar o seu microfone numa chamada | — | — |
+| Interromper o seu imediato | — | — |
+| Anular a sua última escolha num cartão | — | — |
+| Reverter a sua última mensagem | — | — |
+| Abrir Manuais | — | — |
+| Abrir a sua pasta de manuais | — | — |
+| Abrir Comunidade | — | — |
+| Abrir Utilização | — | — |
+| Abrir Automação | — | — |
+| Abrir Integrações | — | — |
+| Migrar uma configuração do kunchenguid&#47;firstmate | — | — |
+| Pausar todas as automações | — | — |
+| Reproduzir ou parar a música ambiente | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
+| Escolher a música ambiente | — | — |
+| Mostrar ou ocultar dados pessoais | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Agrupar a animação da tripulação por computador | — | — |
+| Agrupar a animação da tripulação por projeto | — | — |
+| Não agrupar a animação da tripulação | — | — |
+| Trocar as unidades de Utilização | — | — |
+| Abrir Wrapped | — | — |
+| Verificar o plafond novamente | — | — |
+| Definir um leitor de plafond | — | — |
+| Definir um orçamento de gastos | — | — |
+| Procurar novos modelos | — | — |
+| Aumentar tudo | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
+| Diminuir tudo | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
+| Voltar ao tamanho normal | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Ir para um cartão | — | — |
+| Ir para uma secção deste cartão | — | — |
+| Procurar definição | — | — |
+
+**Na mensagem principal e na resposta de um cartão**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Apagar até ao início da linha | <kbd>⌃U</kbd> | — |
+| Apagar até ao fim da linha | <kbd>⌃K</kbd> | — |
+| Apagar a palavra antes do cursor | <kbd>⌃W</kbd> | — |
+| Repor o que foi apagado por último | <kbd>⌃Y</kbd> | — |
+| Deslocar o cartão para baixo | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| Deslocar o cartão para cima | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
+
+**Na mensagem principal**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Recuperar a última mensagem enviada | <kbd>↑</kbd>, <kbd>⌃P</kbd> | <kbd>↑</kbd> |
+
+</TabItem>
+<TabItem label="Tmux">
+
+**Em qualquer parte da janela**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Procurar comandos | <kbd>&#58;</kbd> quando não está a escrever, <kbd>⌃B &#58;</kbd>, <kbd>⌘K</kbd> | <kbd>&#58;</kbd> quando não está a escrever, <kbd>Ctrl+B &#58;</kbd>, <kbd>Ctrl+K</kbd> |
+| Ir para a mensagem principal | <kbd>I</kbd> quando não está a escrever, <kbd>⌘L</kbd> | <kbd>I</kbd> quando não está a escrever, <kbd>Ctrl+L</kbd> |
+| Ir para a resposta do cartão | <kbd>R</kbd> quando não está a escrever, <kbd>⇧⌘L</kbd> | <kbd>R</kbd> quando não está a escrever, <kbd>Ctrl+Shift+L</kbd> |
+| Ir para o corpo do cartão | <kbd>G C</kbd> quando não está a escrever | <kbd>G C</kbd> quando não está a escrever |
+| Ir para os botões do cartão | <kbd>G A</kbd> quando não está a escrever | <kbd>G A</kbd> quando não está a escrever |
+| Premir a escolha recomendada | <kbd>⌘1</kbd> | <kbd>Ctrl+1</kbd> |
+| Premir a segunda escolha | <kbd>⌘2</kbd> | <kbd>Ctrl+2</kbd> |
+| Premir a terceira escolha | <kbd>⌘3</kbd> | <kbd>Ctrl+3</kbd> |
+| Premir a quarta escolha | <kbd>⌘4</kbd> | <kbd>Ctrl+4</kbd> |
+| Abrir o menu do botão deste cartão | <kbd>⌥⌘2</kbd> | <kbd>Ctrl+Alt+2</kbd> |
+| Limpar as escolhas trazidas | <kbd>⌥⌘Z</kbd> | <kbd>Ctrl+Alt+Z</kbd> |
+| Abrir o menu de definições do botão deste plano | <kbd>⌥⌘1</kbd> | <kbd>Ctrl+Alt+1</kbd> |
+| Ir para a próxima parte da janela | <kbd>⌃W W</kbd> quando não está a escrever, <kbd>⌃B O</kbd>, <kbd>F6</kbd> | <kbd>Ctrl+B O</kbd>, <kbd>F6</kbd> |
+| Ir para a parte anterior da janela | <kbd>⌃W P</kbd> quando não está a escrever, <kbd>⇧F6</kbd> | <kbd>Shift+F6</kbd> |
+| Ir para a parte da janela à esquerda | <kbd>⌃W H</kbd> quando não está a escrever, <kbd>⌃H</kbd> quando não está a escrever, <kbd>⌃B ←</kbd> | <kbd>Ctrl+B ←</kbd> |
+| Ir para a parte da janela que está abaixo | <kbd>⌃W J</kbd> quando não está a escrever, <kbd>⌃J</kbd> quando não está a escrever, <kbd>⌃B ↓</kbd> | <kbd>Ctrl+B ↓</kbd> |
+| Ir para a parte da janela que está acima | <kbd>⌃W K</kbd> quando não está a escrever, <kbd>⌃K</kbd> quando não está a escrever, <kbd>⌃B ↑</kbd> | <kbd>Ctrl+B ↑</kbd> |
+| Ir para a parte da janela à direita | <kbd>⌃W L</kbd> quando não está a escrever, <kbd>⌃L</kbd> quando não está a escrever, <kbd>⌃B →</kbd> | <kbd>Ctrl+B →</kbd> |
+| Mover para a esquerda | <kbd>H</kbd> quando não está a escrever | <kbd>H</kbd> quando não está a escrever |
+| Mover para baixo | <kbd>J</kbd> quando não está a escrever, <kbd>⌃N</kbd> | <kbd>J</kbd> quando não está a escrever |
+| Mover para cima | <kbd>K</kbd> quando não está a escrever, <kbd>⌃P</kbd> | <kbd>K</kbd> quando não está a escrever |
+| Mover para a direita | <kbd>L</kbd> quando não está a escrever | <kbd>L</kbd> quando não está a escrever |
+| Mover para o início | <kbd>G G</kbd> quando não está a escrever | <kbd>G G</kbd> quando não está a escrever |
+| Mover para o fim | <kbd>⇧G</kbd> quando não está a escrever | <kbd>Shift+G</kbd> quando não está a escrever |
+| Subir uma página | <kbd>⌃U</kbd> quando não está a escrever | — |
+| Descer uma página | <kbd>⌃D</kbd> quando não está a escrever, <kbd>⌃F</kbd> quando não está a escrever | — |
+| Fechar ou voltar | <kbd>⌃&#91;</kbd> | — |
+| Navegar pela tripulação | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| Computadores de trabalho anteriores | — | — |
+| Próximos computadores de trabalho | — | — |
+| Concentrar-se num projeto | <kbd>G P</kbd> quando não está a escrever, <kbd>⌃B S</kbd>, <kbd>⇧⌘P</kbd> | <kbd>G P</kbd> quando não está a escrever, <kbd>Ctrl+B S</kbd>, <kbd>Ctrl+Shift+P</kbd> |
+| Mostrar todos os projetos | — | — |
+| Mudar para outro imediato | <kbd>⌘I</kbd> | <kbd>Ctrl+I</kbd> |
+| Mostrar o cartão anterior | <kbd>⇧H</kbd> quando não está a escrever, <kbd>⌃B P</kbd>, <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Shift+H</kbd> quando não está a escrever, <kbd>Ctrl+B P</kbd>, <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
+| Mostrar o próximo cartão | <kbd>⇧L</kbd> quando não está a escrever, <kbd>⌃B N</kbd>, <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Shift+L</kbd> quando não está a escrever, <kbd>Ctrl+B N</kbd>, <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
+| Mostrar o próximo cartão novo | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Alternar entre a pilha de cartões e a lista de cartões | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
+| Mostrar a vista à esquerda | <kbd>⌥⌘←</kbd> | — |
+| Mostrar a vista à direita | <kbd>⌥⌘→</kbd> | — |
+| Pôr o cartão de lado | <kbd>Q</kbd> quando não está a escrever, <kbd>⌃W C</kbd> quando não está a escrever, <kbd>⌃B D</kbd>, <kbd>⇧⌘M</kbd> | <kbd>Q</kbd> quando não está a escrever, <kbd>Ctrl+B D</kbd>, <kbd>Ctrl+Shift+M</kbd> |
+| Pôr todos os cartões de lado ou trazê-los de volta | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
+| Premir Concluído ou Percebi da nota | — | — |
+| Partilhar uma nova versão do que este cartão alterou | — | — |
+| Terminar o cartão sem nenhuma das escolhas | — | — |
+| Maximizar ou restaurar o cartão | <kbd>⌃W O</kbd> quando não está a escrever, <kbd>⌃B Z</kbd> | <kbd>Ctrl+B Z</kbd> |
+| Partilhar cartão como link | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Mostrar o que chegou pelo link | — | — |
+| Procurar neste cartão | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
+| Procurar o resultado seguinte | <kbd>N</kbd> quando não está a escrever, <kbd>⌘G</kbd> | <kbd>N</kbd> quando não está a escrever, <kbd>Ctrl+G</kbd> |
+| Procurar o resultado anterior | <kbd>⇧N</kbd> quando não está a escrever, <kbd>⇧⌘G</kbd> | <kbd>Shift+N</kbd> quando não está a escrever, <kbd>Ctrl+Shift+G</kbd> |
+| Procurar neste cartão ou procurar uma tarefa | <kbd>&#47;</kbd> quando não está a escrever | <kbd>&#47;</kbd> quando não está a escrever |
+| Mover um cursor no cartão | <kbd>⌃B &#91;</kbd> | <kbd>Ctrl+B &#91;</kbd> |
+| Selecionar palavras no cartão | <kbd>V</kbd> quando não está a escrever | <kbd>V</kbd> quando não está a escrever |
+| Ir para a próxima área revista | <kbd>&#93; C</kbd> quando não está a escrever | <kbd>&#93; C</kbd> quando não está a escrever |
+| Ir para a próxima pergunta | <kbd>&#125;</kbd> quando não está a escrever, <kbd>⌘J</kbd> | <kbd>&#125;</kbd> quando não está a escrever, <kbd>Ctrl+J</kbd> |
+| Ir para a pergunta anterior | <kbd>&#123;</kbd> quando não está a escrever, <kbd>⇧⌘J</kbd> | <kbd>&#123;</kbd> quando não está a escrever, <kbd>Ctrl+Shift+J</kbd> |
+| Ir para a próxima pergunta sem resposta | — | — |
+| Apontar para uma parte do cartão | <kbd>⇧V</kbd> quando não está a escrever, <kbd>⇧⌘A</kbd> | <kbd>Shift+V</kbd> quando não está a escrever, <kbd>Ctrl+Shift+A</kbd> |
+| Guardar o que o visualizador mostra | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Mostrar ou ocultar a conversa do cartão | <kbd>Z A</kbd> quando não está a escrever, <kbd>⌘&#92;</kbd> | <kbd>Z A</kbd> quando não está a escrever, <kbd>Ctrl+&#92;</kbd> |
+| Ir para as mensagens novas da conversa | — | — |
+| Reproduzir ou pausar o som do cartão | — | — |
+| Permitir a câmara e o microfone do cartão | — | — |
+| Recusar a câmara e o microfone do cartão | — | — |
+| Parar a câmara e o microfone do cartão | — | — |
+| Mostrar Info | — | — |
+| Mostrar Linha do tempo | — | — |
+| Mostrar Cartões | — | — |
+| Mostrar Ficheiros | — | — |
+| Mostrar Atividade | — | — |
+| Mostrar Tripulante | — | — |
+| Assumir ou devolver o controlo do navegador | — | — |
+| Ir para o endereço do navegador | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
+| Ir para a página do navegador | — | — |
+| Voltar ao cartão | — | — |
+| Mover a tarefa para outro computador | — | — |
+| Trocar o modelo da tarefa | — | — |
+| Fechar a tarefa como concluída | — | — |
+| Editar as etiquetas da tarefa | — | — |
+| Mostrar Navegador | — | — |
+| Separador seguinte | <kbd>G T</kbd> quando não está a escrever, <kbd>⌃⇥</kbd> | <kbd>G T</kbd> quando não está a escrever |
+| Separador anterior | <kbd>G ⇧T</kbd> quando não está a escrever, <kbd>⌃⇧⇥</kbd> | <kbd>G Shift+T</kbd> quando não está a escrever |
+| Procurar uma tarefa | <kbd>⌃B W</kbd>, <kbd>⌃B F</kbd>, <kbd>⇧⌘F</kbd> | <kbd>Ctrl+B W</kbd>, <kbd>Ctrl+B F</kbd>, <kbd>Ctrl+Shift+F</kbd> |
+| Abrir o quadro de tarefas | <kbd>G B</kbd> quando não está a escrever, <kbd>⌘B</kbd> | <kbd>G B</kbd> quando não está a escrever |
+| Procurar no quadro de tarefas | — | — |
+| Mostrar o backlog | — | — |
+| Mostrar as tarefas concluídas | — | — |
+| Mostrar os seus pedidos | — | — |
+| Mostrar as tarefas abandonadas | — | — |
+| Recolher todas as partes | — | — |
+| Expandir todas as partes | — | — |
+| Filtrar tarefas por etiqueta | — | — |
+| Agrupar tarefas | — | — |
+| Mostrar tarefas por etiqueta | — | — |
+| Mover a tarefa selecionada | — | — |
+| Abrir Conhecimento | — | — |
+| Abrir Definições | <kbd>G S</kbd> quando não está a escrever, <kbd>⌘,</kbd> | <kbd>G S</kbd> quando não está a escrever, <kbd>Ctrl+,</kbd> |
+| Abrir as definições do teclado | <kbd>&#63;</kbd> quando não está a escrever, <kbd>⌃B &#63;</kbd> | <kbd>&#63;</kbd> quando não está a escrever, <kbd>Ctrl+B &#63;</kbd> |
+| Organizar painéis | — | — |
+| Mostrar a atualização disponível | — | — |
+| Atualizar mais tarde | — | — |
+| Procurar atualizações | — | — |
+| Atualizar o computador do imediato | — | — |
+| Mostrar as novidades | — | — |
+| Enviar feedback | — | — |
+| Abrir a conversa | — | — |
+| Ligar ao seu imediato ou terminar a chamada | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Silenciar ou ativar o seu microfone numa chamada | — | — |
+| Interromper o seu imediato | — | — |
+| Anular a sua última escolha num cartão | — | — |
+| Reverter a sua última mensagem | — | — |
+| Abrir Manuais | — | — |
+| Abrir a sua pasta de manuais | — | — |
+| Abrir Comunidade | — | — |
+| Abrir Utilização | — | — |
+| Abrir Automação | — | — |
+| Abrir Integrações | — | — |
+| Migrar uma configuração do kunchenguid&#47;firstmate | — | — |
+| Pausar todas as automações | — | — |
+| Reproduzir ou parar a música ambiente | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
+| Escolher a música ambiente | — | — |
+| Mostrar ou ocultar dados pessoais | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Agrupar a animação da tripulação por computador | — | — |
+| Agrupar a animação da tripulação por projeto | — | — |
+| Não agrupar a animação da tripulação | — | — |
+| Trocar as unidades de Utilização | — | — |
+| Abrir Wrapped | — | — |
+| Verificar o plafond novamente | — | — |
+| Definir um leitor de plafond | — | — |
+| Definir um orçamento de gastos | — | — |
+| Procurar novos modelos | — | — |
+| Aumentar tudo | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
+| Diminuir tudo | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
+| Voltar ao tamanho normal | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Ir para um cartão | — | — |
+| Ir para uma secção deste cartão | — | — |
+| Procurar definição | — | — |
+
+**Na mensagem principal e na resposta de um cartão**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Apagar até ao início da linha | <kbd>⌃U</kbd> | — |
+| Apagar até ao fim da linha | <kbd>⌃K</kbd> | — |
+| Apagar a palavra antes do cursor | <kbd>⌃W</kbd> | — |
+| Repor o que foi apagado por último | <kbd>⌃Y</kbd> | — |
+| Deslocar o cartão para baixo | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| Deslocar o cartão para cima | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
+
+**Na mensagem principal**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Recuperar a última mensagem enviada | <kbd>↑</kbd> | <kbd>↑</kbd> |
+
+</TabItem>
+<TabItem label="Legacy">
+
+**Em qualquer parte da janela**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Procurar comandos | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
+| Ir para a mensagem principal | <kbd>⌘L</kbd> | <kbd>Ctrl+L</kbd> |
+| Ir para a resposta do cartão | <kbd>⇧⌘L</kbd> | <kbd>Ctrl+Shift+L</kbd> |
+| Ir para o corpo do cartão | — | — |
+| Ir para os botões do cartão | — | — |
+| Premir a escolha recomendada | <kbd>⌘1</kbd> | <kbd>Ctrl+1</kbd> |
+| Premir a segunda escolha | <kbd>⌘2</kbd> | <kbd>Ctrl+2</kbd> |
+| Premir a terceira escolha | <kbd>⌘3</kbd> | <kbd>Ctrl+3</kbd> |
+| Premir a quarta escolha | <kbd>⌘4</kbd> | <kbd>Ctrl+4</kbd> |
+| Abrir o menu do botão deste cartão | <kbd>⌥⌘2</kbd> | <kbd>Ctrl+Alt+2</kbd> |
+| Limpar as escolhas trazidas | <kbd>⌥⌘Z</kbd> | <kbd>Ctrl+Alt+Z</kbd> |
+| Abrir o menu de definições do botão deste plano | <kbd>⌥⌘1</kbd> | <kbd>Ctrl+Alt+1</kbd> |
+| Ir para a próxima parte da janela | <kbd>F6</kbd> | <kbd>F6</kbd> |
+| Ir para a parte anterior da janela | <kbd>⇧F6</kbd> | <kbd>Shift+F6</kbd> |
+| Ir para a parte da janela à esquerda | — | — |
+| Ir para a parte da janela que está abaixo | — | — |
+| Ir para a parte da janela que está acima | — | — |
+| Ir para a parte da janela à direita | — | — |
+| Mover para a esquerda | — | — |
+| Mover para baixo | — | — |
+| Mover para cima | — | — |
+| Mover para a direita | — | — |
+| Mover para o início | — | — |
+| Mover para o fim | — | — |
+| Subir uma página | — | — |
+| Descer uma página | — | — |
+| Fechar ou voltar | — | — |
+| Navegar pela tripulação | <kbd>⇧⌘C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| Computadores de trabalho anteriores | — | — |
+| Próximos computadores de trabalho | — | — |
+| Concentrar-se num projeto | <kbd>⇧⌘P</kbd> | <kbd>Ctrl+Shift+P</kbd> |
+| Mostrar todos os projetos | — | — |
+| Mudar para outro imediato | <kbd>⌘I</kbd> | <kbd>Ctrl+I</kbd> |
+| Mostrar o cartão anterior | <kbd>⇧⌘&#91;</kbd>, <kbd>⇧⌘&#123;</kbd> | <kbd>Ctrl+Shift+&#91;</kbd>, <kbd>Ctrl+Shift+&#123;</kbd> |
+| Mostrar o próximo cartão | <kbd>⇧⌘&#93;</kbd>, <kbd>⇧⌘&#125;</kbd> | <kbd>Ctrl+Shift+&#93;</kbd>, <kbd>Ctrl+Shift+&#125;</kbd> |
+| Mostrar o próximo cartão novo | <kbd>⌥⇧⌘&#93;</kbd>, <kbd>⌥⇧⌘&#125;</kbd> | <kbd>Ctrl+Alt+Shift+&#93;</kbd>, <kbd>Ctrl+Alt+Shift+&#125;</kbd> |
+| Alternar entre a pilha de cartões e a lista de cartões | <kbd>⇧⌘U</kbd> | <kbd>Ctrl+Shift+U</kbd> |
+| Mostrar a vista à esquerda | <kbd>⌥⌘←</kbd> | — |
+| Mostrar a vista à direita | <kbd>⌥⌘→</kbd> | — |
+| Pôr o cartão de lado | <kbd>⇧⌘M</kbd> | <kbd>Ctrl+Shift+M</kbd> |
+| Pôr todos os cartões de lado ou trazê-los de volta | <kbd>⌥⇧⌘M</kbd> | <kbd>Ctrl+Alt+Shift+M</kbd> |
+| Premir Concluído ou Percebi da nota | — | — |
+| Partilhar uma nova versão do que este cartão alterou | — | — |
+| Terminar o cartão sem nenhuma das escolhas | — | — |
+| Maximizar ou restaurar o cartão | — | — |
+| Partilhar cartão como link | <kbd>⇧⌘S</kbd> | <kbd>Ctrl+Shift+S</kbd> |
+| Mostrar o que chegou pelo link | — | — |
+| Procurar neste cartão | <kbd>⌘F</kbd> | <kbd>Ctrl+F</kbd> |
+| Procurar o resultado seguinte | <kbd>⌘G</kbd> | <kbd>Ctrl+G</kbd> |
+| Procurar o resultado anterior | <kbd>⇧⌘G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Procurar neste cartão ou procurar uma tarefa | — | — |
+| Mover um cursor no cartão | — | — |
+| Selecionar palavras no cartão | — | — |
+| Ir para a próxima área revista | — | — |
+| Ir para a próxima pergunta | <kbd>⌘J</kbd> | <kbd>Ctrl+J</kbd> |
+| Ir para a pergunta anterior | <kbd>⇧⌘J</kbd> | <kbd>Ctrl+Shift+J</kbd> |
+| Ir para a próxima pergunta sem resposta | — | — |
+| Apontar para uma parte do cartão | <kbd>⇧⌘A</kbd> | <kbd>Ctrl+Shift+A</kbd> |
+| Guardar o que o visualizador mostra | <kbd>⌘S</kbd> | <kbd>Ctrl+S</kbd> |
+| Mostrar ou ocultar a conversa do cartão | <kbd>⌘&#92;</kbd> | <kbd>Ctrl+&#92;</kbd> |
+| Ir para as mensagens novas da conversa | — | — |
+| Reproduzir ou pausar o som do cartão | — | — |
+| Permitir a câmara e o microfone do cartão | — | — |
+| Recusar a câmara e o microfone do cartão | — | — |
+| Parar a câmara e o microfone do cartão | — | — |
+| Mostrar Info | — | — |
+| Mostrar Linha do tempo | — | — |
+| Mostrar Cartões | — | — |
+| Mostrar Ficheiros | — | — |
+| Mostrar Atividade | — | — |
+| Mostrar Tripulante | — | — |
+| Assumir ou devolver o controlo do navegador | — | — |
+| Ir para o endereço do navegador | <kbd>⌥⌘L</kbd> | <kbd>Ctrl+Alt+L</kbd> |
+| Ir para a página do navegador | — | — |
+| Voltar ao cartão | — | — |
+| Mover a tarefa para outro computador | — | — |
+| Trocar o modelo da tarefa | — | — |
+| Fechar a tarefa como concluída | — | — |
+| Editar as etiquetas da tarefa | — | — |
+| Mostrar Navegador | — | — |
+| Separador seguinte | — | — |
+| Separador anterior | — | — |
+| Procurar uma tarefa | <kbd>⇧⌘F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
+| Abrir o quadro de tarefas | <kbd>⌘B</kbd> | <kbd>Ctrl+B</kbd> |
+| Procurar no quadro de tarefas | — | — |
+| Mostrar o backlog | — | — |
+| Mostrar as tarefas concluídas | — | — |
+| Mostrar os seus pedidos | — | — |
+| Mostrar as tarefas abandonadas | — | — |
+| Recolher todas as partes | — | — |
+| Expandir todas as partes | — | — |
+| Filtrar tarefas por etiqueta | — | — |
+| Agrupar tarefas | — | — |
+| Mostrar tarefas por etiqueta | — | — |
+| Mover a tarefa selecionada | — | — |
+| Abrir Conhecimento | — | — |
+| Abrir Definições | <kbd>⌘,</kbd> | <kbd>Ctrl+,</kbd> |
+| Abrir as definições do teclado | — | — |
+| Organizar painéis | — | — |
+| Mostrar a atualização disponível | — | — |
+| Atualizar mais tarde | — | — |
+| Procurar atualizações | — | — |
+| Atualizar o computador do imediato | — | — |
+| Mostrar as novidades | — | — |
+| Enviar feedback | — | — |
+| Abrir a conversa | — | — |
+| Ligar ao seu imediato ou terminar a chamada | <kbd>⌥⌘C</kbd> | <kbd>Ctrl+Alt+C</kbd> |
+| Silenciar ou ativar o seu microfone numa chamada | — | — |
+| Interromper o seu imediato | — | — |
+| Anular a sua última escolha num cartão | — | — |
+| Reverter a sua última mensagem | — | — |
+| Abrir Manuais | — | — |
+| Abrir a sua pasta de manuais | — | — |
+| Abrir Comunidade | — | — |
+| Abrir Utilização | — | — |
+| Abrir Automação | — | — |
+| Abrir Integrações | — | — |
+| Migrar uma configuração do kunchenguid&#47;firstmate | — | — |
+| Pausar todas as automações | — | — |
+| Reproduzir ou parar a música ambiente | <kbd>⌥⌘P</kbd> | <kbd>Ctrl+Alt+P</kbd> |
+| Escolher a música ambiente | — | — |
+| Mostrar ou ocultar dados pessoais | <kbd>⌥⌘S</kbd> | <kbd>Ctrl+Alt+S</kbd> |
+| Agrupar a animação da tripulação por computador | — | — |
+| Agrupar a animação da tripulação por projeto | — | — |
+| Não agrupar a animação da tripulação | — | — |
+| Trocar as unidades de Utilização | — | — |
+| Abrir Wrapped | — | — |
+| Verificar o plafond novamente | — | — |
+| Definir um leitor de plafond | — | — |
+| Definir um orçamento de gastos | — | — |
+| Procurar novos modelos | — | — |
+| Aumentar tudo | <kbd>⌘+</kbd>, <kbd>⌘=</kbd>, <kbd>⌃+</kbd>, <kbd>⌃=</kbd> | <kbd>Ctrl+Plus</kbd>, <kbd>Ctrl+=</kbd> |
+| Diminuir tudo | <kbd>⌘-</kbd>, <kbd>⌃-</kbd> | <kbd>Ctrl+Minus</kbd> |
+| Voltar ao tamanho normal | <kbd>⌘0</kbd>, <kbd>⌃0</kbd> | <kbd>Ctrl+0</kbd> |
+| Ir para um cartão | — | — |
+| Ir para uma secção deste cartão | — | — |
+| Procurar definição | — | — |
+
+**Na mensagem principal e na resposta de um cartão**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Apagar até ao início da linha | <kbd>⌃U</kbd> | — |
+| Apagar até ao fim da linha | <kbd>⌃K</kbd> | — |
+| Apagar a palavra antes do cursor | <kbd>⌃W</kbd> | — |
+| Repor o que foi apagado por último | <kbd>⌃Y</kbd> | — |
+| Deslocar o cartão para baixo | <kbd>PageDown</kbd> | <kbd>PageDown</kbd> |
+| Deslocar o cartão para cima | <kbd>PageUp</kbd> | <kbd>PageUp</kbd> |
+
+**Na mensagem principal**
+
+| Comando | Mac | Linux e Windows |
+| --- | --- | --- |
+| Recuperar a última mensagem enviada | <kbd>↑</kbd>, <kbd>⌃P</kbd> | <kbd>↑</kbd> |
+
+</TabItem>
+</Tabs>

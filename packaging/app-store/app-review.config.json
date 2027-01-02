@@ -122,6 +122,15 @@
         ]
       },
       {
+        "locale": "pt-PT",
+        "sourcePath": [
+          "packaging",
+          "app-store",
+          "listing",
+          "pt-PT.md"
+        ]
+      },
+      {
         "locale": "ar-SA",
         "sourcePath": [
           "packaging",

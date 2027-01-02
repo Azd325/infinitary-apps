@@ -1,0 +1,7 @@
+{
+  "displayXvfbFailed": "O Xvfb está instalado neste computador, mas não arrancou, e o Infinitary precisa dele para funcionar sem ecrã.",
+  "displayXvfbFix": "Corrija o que impede o Xvfb de arrancar e depois execute isto novamente.",
+  "displayXvfbSaid": "O Xvfb disse: {said}",
+  "displayXvfbSilent": "O Xvfb parou sem dizer porquê.",
+  "displayXvfbSlow": "O Xvfb ainda estava a arrancar quando o Infinitary deixou de esperar por ele."
+}

@@ -91,7 +91,7 @@ describe("the App Store listing", () => {
 
   // The languages whose listing links the English Get help and landing pages until the landing page carries them and
   // the docs site has their pages (docs/i18n.md, "Adding a language", step 9).
-  const linksEnglishPages = ["pl", "cs"];
+  const linksEnglishPages = ["pl", "cs", "pt-PT"];
 
   it("names every page a listing links, each once", () => {
     const pages = listingPages(config);

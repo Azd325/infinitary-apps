@@ -144,7 +144,7 @@ Jede bietet die eigene Schrift von Infinitary, **Schrift dieses Computers** oder
 
 **Sprache** legt fest, in welchen Worten Infinitary erscheint und in welcher Sprache dein erster Offizier und deine Crew dir schreiben.
 Englisch ist die Standardsprache.
-Die anderen sind Vereinfachtes Chinesisch, Traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch, wie es in Brasilien geschrieben wird, Vietnamesisch, Arabisch, Russisch, Polnisch und Tschechisch, jeweils in der eigenen Sprache benannt.
+Die anderen sind Vereinfachtes Chinesisch, Traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch, wie es in Brasilien geschrieben wird, Portugiesisch, wie es in Portugal geschrieben wird, Vietnamesisch, Arabisch, Russisch, Polnisch und Tschechisch, jeweils in der eigenen Sprache benannt.
 Einige Teile von Infinitary zeigen noch Englisch.
 
 ### Ton {#sound}

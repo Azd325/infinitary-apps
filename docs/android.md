@@ -1191,7 +1191,7 @@ short description and full description,
 and the icon and feature graphic,
 with the phone pictures' headlines beside them.
 `packaging/play-store/README.md` says where each part comes from.
-`android-play-pictures.yml` builds the app once and takes 15 pictures in each of the 14 languages: eight phone, three foldable and four 10-inch tablet (`docs/android/store-capture.md`, "The screens").
+`android-play-pictures.yml` builds the app once and takes 15 pictures in each of the 15 languages: eight phone, three foldable and four 10-inch tablet (`docs/android/store-capture.md`, "The screens").
 The picture jobs use free hosted Ubuntu and Google's Play emulator profiles; they need no joined computer, Play sign-in or release signing key.
 Each job runs `scripts/android-play-capture.ts`, which reads through the hosted emulator's adb drops as the journeys do (`scripts/android-adb-link.ts`): it finishes the boot wait the Android CLI gives up at a closed link, runs each language's capture on the emulator detached from the link, and reads that language's pictures as one tar stream whose SHA-256 must match the one the emulator takes, reading it again only after a drop the watch saw.
 The release does not commit the pictures: the workflow keeps the complete listing as `play-store-listing`.

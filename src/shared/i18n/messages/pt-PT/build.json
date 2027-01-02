@@ -1,0 +1,33 @@
+{
+  "buildMenuAsProject": "Como neste projeto",
+  "buildMenuAsSoonAsItCan": "Assim que puder",
+  "buildMenuAsksFirstDetail": "Mesmo onde uma regra sua lhe permitiria fazer merge",
+  "buildMenuAt": "Às",
+  "buildMenuAutomatic": "Automático",
+  "buildMenuBuildsElsewhere": "As implementações são executadas em {builds}: {buildsWait}. Este plano foi executado em {plan}: {planWait}.",
+  "buildMenuChevron": "Escolher definições para {button}",
+  "buildMenuChevronPicked": "Escolher definições para {button}, agora {picks}. Delete limpa-as",
+  "buildMenuComputer": "Computador",
+  "buildMenuHead": "Definições para {button}",
+  "buildMenuHeavyRunsWaiting": {
+    "plural": "count",
+    "one": "{count} execução pesada à espera",
+    "many": "{count} execuções pesadas à espera",
+    "other": "{count} execuções pesadas à espera"
+  },
+  "buildMenuHighPriority": "Prioridade alta",
+  "buildMenuLowPriority": "Prioridade baixa",
+  "buildMenuMergesOnItsOwnDetail": "Assim que as verificações passarem, seja qual for o risco",
+  "buildMenuMerging": "Merge",
+  "buildMenuNone": "Este botão não tem definições para escolher agora",
+  "buildMenuOffNoCrewmate": "Isto não inicia nenhum tripulante, por isso não há nada para definir.",
+  "buildMenuReading": "A ler as definições",
+  "buildMenuSet": "Definir",
+  "buildMenuStart": "Início",
+  "buildMenuStartTime": "Hora de início",
+  "buildMenuStartsAt": "Começa às {time}",
+  "buildMenuUnread": "Não foi possível ler as definições",
+  "buildMenuUsual": "Definições habituais",
+  "buildMenuWaitUnknown": "Espera desconhecida",
+  "buildMenuWaitUnknownInLine": "espera desconhecida"
+}

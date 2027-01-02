@@ -99,6 +99,16 @@
     "panels": { "headline": "Do seu jeito.", "under": "Widgets personalizados que transformam o Infinitary exatamente no que você precisa." },
     "close": { "headline": "Código aberto.", "under": "macOS, Linux, Windows e celular." }
   },
+  "pt-PT": {
+    "hero": { "headline": "O seu próprio estúdio de IA", "under": "Execute agentes a uma velocidade extrema." },
+    "crew": { "no": "Nenhuma conversa para vigiar.", "headline": "Um imediato orquestra todo o seu trabalho." },
+    "deck": { "no": "Sem paredes de texto.", "headline": "As decisões voltam como um baralho de cartões." },
+    "rigor": { "no": "Nenhuma alteração de código para rever.", "headline": "A tripulação apresenta riscos, provas e arquitetura." },
+    "vendor": { "no": "Sem dependência de um fornecedor.", "headline": "Os seus computadores. As suas subscrições de IA." },
+    "automation": { "headline": "Automatize o trabalho repetitivo.", "under": "Entregue a rotina ao seu imediato e veja tudo a ser feito." },
+    "panels": { "headline": "À sua maneira.", "under": "Widgets personalizados que transformam o Infinitary exatamente naquilo de que precisa." },
+    "close": { "headline": "Código aberto.", "under": "macOS, Linux, Windows e telemóvel." }
+  },
   "ru-RU": {
     "hero": { "headline": "Ваша собственная ИИ-⁠студия", "under": "Запускайте агентов на предельной скорости." },
     "crew": { "no": "Никаких разговоров, за которыми нужно следить.", "headline": "Один старпом управляет всей вашей работой." },

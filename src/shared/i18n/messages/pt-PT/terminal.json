@@ -1,0 +1,13 @@
+{
+  "terminalStepClose": "O resultado foi para o cartão do passo. Prima Return para fechar esta janela.",
+  "terminalStepCommand": "O comando, exatamente como vai ser executado:",
+  "terminalStepExited": "Concluído. Código de saída:",
+  "terminalStepFolder": "Pasta: {folder}",
+  "terminalStepFolderEdits": "Essa pasta tem edições sem commit, por isso nada foi executado.",
+  "terminalStepFolderMissing": "Essa pasta não está aqui, por isso nada foi executado.",
+  "terminalStepFolderVersion": "Essa pasta está noutra versão, por isso nada foi executado. Está em:",
+  "terminalStepFrom": "Do seu passo: {title}",
+  "terminalStepNotRun": "Escreveu algo antes de Return, por isso nada foi executado.",
+  "terminalStepPress": "Prima Return para o executar, ou feche esta janela para cancelar.",
+  "terminalStepVersion": "Na versão {version}, sem nada pendente de commit."
+}

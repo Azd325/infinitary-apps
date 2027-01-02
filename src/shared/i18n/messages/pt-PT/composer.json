@@ -1,0 +1,27 @@
+{
+  "composerContinueWriting": "Continuar a escrever",
+  "composerFileOver1gb": "Esse ficheiro tem mais de 1 GB, o máximo que um tripulante pode copiar.",
+  "composerFilesBudget": "Uma mensagem leva até {max} MB de ficheiros no total.",
+  "composerFolderNotProject": "Não foi possível adicionar essa pasta como projeto.",
+  "composerFolderProject": "Essa pasta já é um dos seus projetos.",
+  "composerHintFeedback": "{command}: fale ao criador do Infinitary de um problema ou de uma ideia",
+  "composerHintReplaces": "substitui",
+  "composerHintSendsAsNew": "envia como nova",
+  "composerLines": {
+    "plural": "count",
+    "one": "{count} linha",
+    "many": "{count} linhas",
+    "other": "{count} linhas"
+  },
+  "composerPictureOpen": "Abrir {name}",
+  "composerPicturePeekHint": "Clique ou prima Enter para abrir",
+  "composerPictureTooBig": "Essa imagem é demasiado grande, por isso não foi adicionada. Cada imagem pode ter até {max} MB.",
+  "composerPicturesBudget": "Uma mensagem leva até {max} MB de imagens no total.",
+  "composerPicturesNotSent": "Imagens ainda não enviadas",
+  "composerReplacesLast": "Substitui a sua última mensagem",
+  "composerTextNotSent": "Texto ainda não enviado",
+  "composerTextTooBig": "Esse texto é demasiado grande, por isso não foi adicionado. O texto colado pode ter até {max} MB.",
+  "composerTooLargeForHome": "Esta mensagem é demasiado longa para enviar de uma vez ao outro computador. Envie menos imagens ou ficheiros mais curtos com ela, ou atualize o Infinitary lá.",
+  "composerTooLongShorten": "Demasiado longa para enviar. Encurte-a primeiro.",
+  "composerWordsOnly": "Só é possível enviar palavras até o Infinitary ser atualizado. Remova as imagens e os ficheiros para enviar isto."
+}

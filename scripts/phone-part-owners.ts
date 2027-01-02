@@ -224,6 +224,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/ko.lproj/",
     "ios/Infinitary/InfinitaryApp/pl.lproj/",
     "ios/Infinitary/InfinitaryApp/pt-BR.lproj/",
+    "ios/Infinitary/InfinitaryApp/pt-PT.lproj/",
     "ios/Infinitary/InfinitaryApp/ru.lproj/",
     "ios/Infinitary/InfinitaryApp/vi.lproj/",
     "ios/Infinitary/InfinitaryApp/zh-Hans.lproj/",
