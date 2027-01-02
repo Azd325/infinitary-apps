@@ -86,6 +86,9 @@ export type StackSlice = {
   /** Hide applies to this window and this start, not to other windows or later restarts. */
   restartLockId: string | null;
   showRestartLock: (lock: RestartLock | undefined) => void;
+  /** Brings the person's own terminals to the front of the stage (docs/terminals.md). */
+  showTerminals: () => void;
+  closeTerminals: () => void;
   cardIndex: number;
   /** A task or record pointed at a card: focus the new visit once its body is ready. */
   cardFocusRequest: number;
@@ -548,6 +551,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     cards: [],
     records: [],
     restartLockId: null,
+    showTerminals: () => set((s) => toFront(s, { terminals: true }, (held) => "terminals" in held)),
+    closeTerminals: () => set((s) => closeHeld(s, (held) => "terminals" in held)),
     showRestartLock: (lock) =>
       set((s) => {
         if (!lock)

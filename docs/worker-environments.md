@@ -33,6 +33,7 @@ A project or one task can also run them in a cloud sandbox ("Cloud sandboxes").
   with their keys (`cloudKeys.ts`),
   their order, limits and yeses (`src/core/storage/cloudConnectionStore.ts`),
   what their machines cost (`src/core/storage/cloudSpendingStore.ts`) and the machines that run within them (`cloudMachines.ts`).
+- `src/core/workspace/taskClone.ts`: the clone a task gets in place of a worktree, and `borrowedClone.ts` beside it, one that nothing mounts.
 - `src/core/workspace/insideCopy.ts`: a working copy that lives inside, and its mirror here.
 - `src/core/environments/taskFiles.ts`: the task's folders that live inside.
 - `src/core/pi/insideTools.ts`: a Pi session's file tools on files inside.
@@ -222,6 +223,27 @@ a move or a cleanup reads them;
 the app fetches,
 and the container never writes to the project.
 
+- **A container's clone holds every object itself** (`git clone --no-hardlinks`).
+  A hard link would let the container change the project's own objects, and objects borrowed from another folder are not there inside it.
+- **A clone that nothing mounts borrows the project's objects** ("The copy inside"; `borrowedClone.ts`, `cloneFor`).
+  A start in a cloud sandbox, a virtual machine or WSL so writes none of them to this computer's disk.
+  It names only the branches its task needs: its own, the one its work goes into, the one it starts from and `origin`'s default, with the tags its own holds.
+  `giveToClone` brings any other as it is asked for.
+  The project can drop a branch and then delete its objects, so it holds what the clone names on refs of the task's (`refs/infinitary/lent/<task>/`, `lend`) until the clone goes.
+  What comes from inside stays whole in a pack of the clone's own.
+  `ownObjects` gives such a clone every object before a container mounts it or a command runs in it here.
+- **Every copy first asks the disk** (`copyRoom.ts`).
+  It needs room for what it writes and as much again, at most the 10 GB below which the app stops what fills a disk, and otherwise writes nothing and says how much it needs and how much is free.
+- **A stop, cancel or close ends the copy** and removes its folder, its note, its settings and the refs that held its objects (`copyRunOf`, `src/core/orchestrator/copyRun.ts`).
+  This covers the clone and the copy into an environment, whose container or machine is closed with it, at a task's first start and when a started task reopens in a new one.
+  After a stop the task waits in the backlog for a Start, a started one with its branch, its conversation and the messages that wait for it.
+  A computer that runs work checks its disk the same way.
+  Its copy for a container, or into a virtual machine or WSL, ends the same way, by an order (`docs/helper/a-stop-while-it-copies.md`).
+- **Three copies go on past a stop.**
+  A computer that does not list `stop-working-copy` takes no such order, so its copy runs to its end, the task reads only as starting, and the stop is done after it.
+  A computer whose connection goes hears no order: the start ends here at once, the copy there runs to its end, and the task's next start there takes it or its close removes it.
+  A move's own copy, to another computer or out of a cloud sandbox, belongs to the move: Cancel move is what ends the move, and a close waits for it, since the copy carries the task's only work.
+- **While a copy is made the task says Copying the project** in place of only Starting, and is never told of as quiet.
 - Git refuses to bring commits to a branch the person has checked out in the project's folder; the commits then wait in the clone.
 - A person can commit to the task's branch in the project's folder, which a worktree's checkout would have kept from them.
   That branch is then left as it stands, the clone's own commits go on a ref of the task's (`refs/infinitary/clone/<task>/`), and the task's timeline names the branch.
@@ -265,6 +287,7 @@ A task that was inside and opens again where its driver shares a folder has its 
   The clone becomes a mirror in which no command runs, and everything the app reads of a task's work it reads there, as it does any clone's.
   `enterInside` lays the clone down inside with its commits, branches, saved work and uncommitted edits.
   `environment.json` says so with `entered` only once that has ended, and until then the clone is the copy that counts, so an entry cut short starts over.
+  The mirror borrows the project's objects ("The task's clone"), so what goes inside is what the task's own branches hold, and no other branch of the project.
 - **Git carries the work both ways**, over the driver's exec stream (`gitAddress`).
   `syncTaskClone` first makes the mirror what the copy is (`bringOut`), then brings its commits to the project as it does any clone's.
   The app fetches and nothing inside pushes, so the inside names no ref the app did not ask for, and no hook or setting of the copy is read here.
@@ -301,10 +324,11 @@ That copy is then the only one, so no reading takes the missing folder for a clo
 
 - **The folder is made again** by the next thing that reads the task's work: an app command, a turn's end, a close, a machine's rest, or the next start's `sweep` of a closed task.
   `syncTaskClone` clones it from the project once more, on the task's branch as the project holds it, and brings everything inside into it, what came out before included.
+  Nothing mounts a clone whose work is inside, so the new one borrows the project's objects whether or not the first did, and asks the disk first, as above.
   The branch a person committed to since stays theirs, as above.
 - **The container goes only after that.**
   Its commits are then in the project and its edits in the folder made again, which a close saves and removes as it does any clone.
-- **If the work cannot be brought out**, as with a runtime that does not answer or a project's folder that is gone too, the container and its record stay.
+- **If the work cannot be brought out**, as with a runtime that does not answer, a full disk or a project's folder that is gone too, the container and its record stay.
   The close says that the working copy was kept and why, and the next sweep tries again.
   With another folder in the clone's place, that folder is left as it is and the container stays (`docs/task-record.md`, "Only the task's own copy goes").
 - **A rested cloud sandbox's `home`** counts only while the clone's folder that took its work stands, since edits on no commit are in that folder alone.
@@ -407,8 +431,14 @@ Runs on says only Cloud sandbox, and names no account.
 - **The code goes only where the person let it.**
   An account takes a project's task when it is connected and not paused, its Use on serves the project, and the person clicked Allow for that project and that account.
   `CloudMachines` asks again before every create, start and renewal; a pause alone lets a running machine go on.
-- **A new task takes the first account in the person's order that can take it** (`choose`): one known unable, by its pause, its refused key or its full limit, is passed over.
+- **A new task takes the first account in the person's order that can take it** (`choose`):
+  one known unable,
+  by its pause,
+  its refused key,
+  its provider's refusal of the account or its full limit,
+  is passed over.
   A provider that fails while it starts a machine is not, so the task says why and no second provider is tried.
+  Where it failed by refusing the account, that start leaves no record of a machine, so the task's next start takes the next account.
 - **A started task keeps its account**, in `environment.json` alone, and closing it uses that account's key.
   Where the account is removed, the task's work comes home first and its next command goes to another account by the same rules.
 - **The monthly limit** is one total for all the account's projects in one calendar month.
@@ -424,6 +454,7 @@ its Use on,
 the project's yes,
 a pause,
 a refused key,
+an account whose provider makes it no sandbox,
 room under the limit or a model that works there (`CloudHolds`,
 `src/core/orchestrator/cloudHold.ts`).
 A task Automatic sent there by a standing direction never waits: it starts on a computer ([When Automatic picks it](helper/runs-on-a-cloud-sandbox.md#when-automatic-picks-it)).
@@ -466,6 +497,7 @@ Each change, a lease that runs out included, sends the task's row again, and the
   `reserve` writes the lease's whole cost, and `GRANT_MS` more for a request that is slow to arrive, or refuses.
   `settle` trims it to the end the provider answered.
   A request that may have arrived keeps its cost, so the record is never behind the bill.
+  One the provider refused, or was never asked, leaves no record once no machine came of it, so a task Automatic sent there goes on to a computer.
   A price is the provider's list price in its driver's file, so tax, traffic and a change of price are not in it.
 - **What a stopped machine still costs counts whole**, in each month it can reach into.
 - **A machine ends without the app**, so one whose app is closed, asleep or gone stops too.
@@ -474,6 +506,7 @@ Each change, a lease that runs out included, sends the task's row again, and the
 - **Only the crewmate's work earns more time.**
   `work` moves the end to one lease after the last command, once half of the lease is over.
   `look`, the app's reading of what is inside, starts a stopped machine and earns it nothing, and `quiet`, such as git's relay, does neither.
+  The first copy of the project into a machine is asked as `work`, since a large one takes longer than a lease.
 - **The work comes home before the end.**
   Three minutes before it,
   or a quarter of a shorter lease,
@@ -565,6 +598,32 @@ The second keeps to one macOS guest at a time, since macOS allows two and other 
 `tests/worker-environments/tart.integration.test.ts` runs the real driver over a stand-in `tart` on every change.
 
 The kit makes its environments under an owner of its own, and destroys them when it ends.
+
+### The checks' images
+
+The kit starts from two Docker Hub images pinned by digest (`worker-environments/kit/images.ts`),
+and the WSL driver makes each Linux from a third (`OUTER` in `worker-environments/drivers/windows/wsl.ts`).
+On CI all are on the runner before its first check,
+so Docker Hub refusing one request fails no check,
+and a check that fails is the driver's own.
+`.github/actions/environment-images` restores them from the Actions cache,
+where `check-images.yml` keeps them for every branch and refills them once a day when the entry is missing:
+about 70 MB, one entry for Linux and Windows (`docs/testing.md`, "One cache path on every runner").
+Without an entry for these pins the action downloads them itself:
+from Docker Hub,
+else from Amazon's copy of Docker's official images or Google's cache of Docker Hub,
+asking each again for ten minutes before it fails the job (`scripts/environment-images.ts`).
+Each file is checked against its digest, whichever registry served it.
+
+Docker and Podman keep an image's digest only when they pull it.
+So the action serves the files on the runner as Docker Hub's mirror for the length of two pulls,
+then gives the engine its own settings back.
+The Windows drivers read the same files from their own images folder.
+
+The jobs that start from `docker.io/library/node:24-bookworm`, a tag no cache holds, get it through the same script:
+Docker and Podman take Amazon's copy when Docker Hub refuses.
+On Windows the driver's own client asks Docker Hub alone, for the same ten minutes,
+so a fault in how it reads a registry still fails the job.
 
 For the cloud driver, the workflow runs the kit against `tests/worker-environments/cloudStandIn.ts`, which answers as each provider does and runs its machines on Docker.
 That proves the driver's own work and nothing of a provider.

@@ -7,6 +7,7 @@ import {
   cloudSandboxes,
   cloudTask,
 } from "../../src/core/environments/cloudSandboxes";
+import { newEnvironmentId } from "../../src/core/environments/environmentId";
 import { cloudAskCardId } from "../../src/core/orchestrator/cloudHold";
 import type { Router } from "../../src/core/routing/router";
 import { CloudConnectionStore } from "../../src/core/storage/cloudConnectionStore";
@@ -24,6 +25,20 @@ import { scratchDir } from "./scratchDirs";
 
 export const CODEX = { provider: "openai-codex", id: "gpt-6.1-sol" };
 
+/** Secrets that hold this one key, and hand it to the broker that asks. */
+function secretsWith(key: string): Parameters<typeof cloudSandboxes>[0]["secrets"] {
+  type Use = { run(given: { key: Buffer }): Promise<unknown> };
+  let broker: { prepare(input: unknown): Promise<Use> } | undefined;
+  return {
+    shown: () => true,
+    registerBroker: (given: typeof broker) => {
+      broker = given;
+    },
+    use: async ({ input }: { input: unknown }) =>
+      (await broker?.prepare(input))?.run({ key: Buffer.from(key) }),
+  } as never;
+}
+
 /** The one account, as the person connected it. */
 export const BOAT = { id: "boat", provider: "boat", ref: "k" } as const;
 
@@ -31,7 +46,8 @@ export const BOAT = { id: "boat", provider: "boat", ref: "k" } as const;
  * A crew with one account at a cloud sandbox provider and a project whose
  * code may not go there yet: the real choice of account, its real tables and
  * the real supervisor. The provider is never reached, so `opened` names each
- * task whose sandbox a start asked for, and nothing runs in one. `left` names
+ * task whose sandbox a start asked for, and nothing runs in one. With `asks`
+ * set, a start asks it by `fetch` first, which the test answers. `left` names
  * each step that took a task out of one, in turn, with the ignored files it was to bring.
  */
 export function cloudCrew(extras: SetupExtras = {}) {
@@ -39,6 +55,7 @@ export function cloudCrew(extras: SetupExtras = {}) {
   const account = { paused: false, served: true };
   /** Set, it holds the account's answer to a start until it settles, as a slow read of one would. */
   const slow: { answer?: Promise<void> } = {};
+  const provider = { asks: false };
   const opened: string[] = [];
   const left: string[] = [];
   /** Set, the work in a sandbox cannot come to the first mate's computer, for this reason. */
@@ -56,6 +73,15 @@ export function cloudCrew(extras: SetupExtras = {}) {
     if (!cloud) throw new Error("The harness opened no account.");
     return cloud;
   };
+  const made = async (at: string, taskId: string) => {
+    const none = async () => {};
+    const hosts = accounts().clouds.hosts(at, { woke: none, rest: none, works: none });
+    await hosts?.work.create(newEnvironmentId(taskId), {
+      network: { egress: "open" },
+      ...hosts.spec(),
+      workspace: { mode: "inside", path: "/work" },
+    });
+  };
   const taskCommands: SetupExtras["taskCommands"] = {
     grant: () => ({ env: {}, path: ["/app/axi-bin"] }),
     grantAppTools: () => ({ env: {}, path: ["/app/axi-bin"] }),
@@ -67,7 +93,8 @@ export function cloudCrew(extras: SetupExtras = {}) {
     },
     open: async ({ taskId, runtime }) => {
       if (runtime !== CLOUD) throw new Error(`A ${runtime} was opened.`);
-      accounts().clouds.choose(taskId);
+      const at = accounts().clouds.choose(taskId);
+      if (provider.asks) await made(at, taskId);
       opened.push(taskId);
       return { name: "boat.dev", enter: "/enter", size: { cpus: 2, memoryMiB: 4096 } };
     },
@@ -77,6 +104,7 @@ export function cloudCrew(extras: SetupExtras = {}) {
     },
     leaveCloud: step("left"),
     deleteLeft: step("deleted"),
+    close: async () => {},
   };
   const h = setup(crewmate, {
     routedModel: CODEX,
@@ -88,7 +116,8 @@ export function cloudCrew(extras: SetupExtras = {}) {
         db,
         dataDir,
         resourcesDir: ".",
-        secrets: { shown: () => true, registerBroker: () => {} } as never,
+        secrets: secretsWith("key"),
+        address: "http://provider.test",
         taskOf: (id) => cloudTask(h.tasks.get(id)),
         standing: () => ({ name: "boat.dev", paused: account.paused, served: account.served }),
         environments: () => ({}) as never,
@@ -113,6 +142,7 @@ export function cloudCrew(extras: SetupExtras = {}) {
     /** The kept accounts themselves, for a change no window makes. */
     store: new CloudConnectionStore(h.db, () => Date.now()),
     slow,
+    provider,
     opened,
     left,
     stuck,

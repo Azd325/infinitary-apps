@@ -10,7 +10,12 @@ export type PtyProcess = {
   resize: (cols: number, rows: number) => void;
   pause: () => void;
   resume: () => void;
-  kill: () => void;
+  /** Hangs up, or sends another signal where the system has signals. */
+  kill: (signal?: string) => void;
+  /** The shell's own process. */
+  readonly pid?: number;
+  /** The program in front of the terminal, or the shell's on Windows, which does not tell. */
+  readonly process?: string;
 };
 
 export type PtyProgram = {

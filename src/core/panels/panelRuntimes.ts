@@ -4,6 +4,8 @@ import type { PanelKeptFile, SqlAnswer, SqlParam, StoreValue } from "@shared/per
 import { MIN_BACKGROUND_INTERVAL_MS } from "@shared/personal/manifest";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import type { StoreSlice } from "../personal/personalStore";
+import { hostPlatform } from "../platform";
+import { type PanelEnd, panelEnd } from "./panelEnds";
 import {
   PANEL_BEAT_MS,
   PANEL_MESSAGE_MAX_BYTES,
@@ -12,6 +14,7 @@ import {
   type PanelLoadedTask,
   type PanelParentMessage,
 } from "./panelProtocol";
+import { PANEL_RESTART_WAITS_MS, PanelRestarts } from "./panelRestarts";
 import type { PanelRuntimeIdentity, PanelStop, PanelStops } from "./panelStops";
 
 /**
@@ -36,6 +39,12 @@ import type { PanelRuntimeIdentity, PanelStop, PanelStops } from "./panelStops";
  * killed by its process id, and the stop says whether the end was seen.
  * A process that ends on its own is stopped too. Every call waiting on a
  * stopped or disposed process is refused; writes it had acknowledged stay.
+ *
+ * Starting again: a live panel of the captain's own whose process ended
+ * with no word from its own code (./panelEnds.ts) is started again after a
+ * wait, a few times (./panelRestarts.ts). Its stop stands while it waits, so
+ * nothing else starts it early, and says `startsAgain`; then the stop goes
+ * and `onStartAgain` has the panel's adapter start it, as a Retry does.
  *
  * A gap the owner's own check also slept through - the computer asleep, or
  * the app's own loop held - blames no panel: the watch starts over.
@@ -125,9 +134,21 @@ export class PanelActionError extends Error {}
 
 /** The words a refused call and a crewmate's lint read for a stopped runtime. */
 export function stoppedLine(stop: PanelStop): string {
-  return stop.reason === "exited"
-    ? "Its background work ended on its own, so the app stopped it; Retry it from its panel once it is fixed."
-    : "Its background work stopped responding, so the app stopped it; Retry it from its panel once it is fixed.";
+  if (stop.reason === "unresponsive")
+    return "Its background work stopped responding, so the app stopped it; Retry it from its panel once it is fixed.";
+  // i18n-exempt: read by the crew and the panel log, in English
+  const code = typeof stop.exitCode === "number" ? `, with exit code ${stop.exitCode}` : "";
+  if (stop.ownExit !== false) {
+    // i18n-exempt: read by the crew and the panel log, in English
+    const own = stop.ownExit ? ` Its own code ended it${code}.` : "";
+    return `Its background work ended on its own, so the app stopped it; Retry it from its panel once it is fixed.${own}`;
+  }
+  // i18n-exempt: read by the crew and the panel log, in English
+  const ended = `Its background work was ended ${stop.signal ? `by ${stop.signal}` : `from outside${code}`}`;
+  // i18n-exempt: read by the crew and the panel log, in English
+  return stop.startsAgain
+    ? `${ended}; the app is starting the panel again, so try again in a minute.`
+    : `${ended} and stays stopped; Retry it from its panel.`;
 }
 
 export type PanelClock = {
@@ -172,6 +193,10 @@ export type PanelRuntimesOptions = {
   startMs?: number;
   killWaitMs?: number;
   minIntervalMs?: number;
+  /** The wait before each automatic start; `PANEL_RESTART_WAITS_MS` unless a test shortens it. */
+  restartWaitsMs?: readonly number[];
+  /** Whose numbers a process ends with; this computer's unless a test says. */
+  platform?: NodeJS.Platform;
 };
 
 type Waiting = { resolve: (value: unknown) => void; reject: (error: Error) => void };
@@ -180,9 +205,19 @@ export class PanelRuntimes {
   private readonly clock: PanelClock;
   private readonly live = new Set<Runtime>();
   private readonly stopListeners = new Set<(runtime: PanelRuntime, stop: PanelStop) => void>();
+  private readonly startListeners = new Set<() => void>();
+  private readonly restarts: PanelRestarts;
 
   constructor(private readonly options: PanelRuntimesOptions) {
     this.clock = options.clock ?? realClock;
+    this.restarts = new PanelRestarts(
+      this.clock,
+      options.restartWaitsMs ?? PANEL_RESTART_WAITS_MS,
+      (panel) => {
+        options.stops.clear(panel);
+        for (const listener of this.startListeners) listener();
+      },
+    );
   }
 
   onStop(listener: (runtime: PanelRuntime, stop: PanelStop) => void): () => void {
@@ -192,16 +227,31 @@ export class PanelRuntimes {
     };
   }
 
+  /** A waiting panel may start now: its adapter starts whatever has no stop, as after a Retry. */
+  onStartAgain(listener: () => void): () => void {
+    this.startListeners.add(listener);
+    return () => {
+      this.startListeners.delete(listener);
+    };
+  }
+
+  /** The panels switch went off: what waited to start again stays stopped. */
+  endWaits(): void {
+    this.restarts.endWaits();
+  }
+
   get available(): boolean {
     return this.options.spawner !== undefined;
   }
 
   holding(identity: PanelRuntimeIdentity): PanelStop | null {
-    return this.options.stops.holding(identity);
+    const stop = this.options.stops.holding(identity);
+    return stop && this.restarts.waiting(identity) ? { ...stop, startsAgain: true } : stop;
   }
 
-  /** The captain's Retry, or the panel's removal: the runtime may start again. */
+  /** The captain's Retry, or the panel's removal: the runtime may start again, its count from nothing. */
   clear(identity: Omit<PanelRuntimeIdentity, "version">): boolean {
+    this.restarts.forget(identity);
     return this.options.stops.clear(identity);
   }
 
@@ -216,7 +266,7 @@ export class PanelRuntimes {
     entryPath: string,
     services: PanelRuntimeServices,
   ): Promise<PanelRuntime> {
-    const held = this.options.stops.holding(identity);
+    const held = this.holding(identity);
     if (held) return Promise.reject(new PanelStoppedError(held));
     const spawner = this.options.spawner;
     if (!spawner) {
@@ -229,7 +279,15 @@ export class PanelRuntimes {
       killWaitMs: this.options.killWaitMs ?? PANEL_KILL_WAIT_MS,
       minIntervalMs: this.options.minIntervalMs ?? MIN_BACKGROUND_INTERVAL_MS,
       killPid: this.options.killPid ?? defaultKillPid,
+      platform: this.options.platform ?? hostPlatform(),
       stops: this.options.stops,
+      holding: () => this.holding(identity),
+      startsAgain: (stop) =>
+        identity.source === "yours" &&
+        identity.runtime === "live" &&
+        stop.reason === "exited" &&
+        stop.ownExit === false &&
+        this.restarts.plan(identity),
       onStop: (stop) => {
         this.live.delete(runtime);
         this.options.onStop?.(runtime, stop);
@@ -241,8 +299,9 @@ export class PanelRuntimes {
     return runtime.load(entryPath);
   }
 
-  /** Every runtime still running: the app is quitting or the panels switch went off. */
+  /** Every runtime still running, and every wait to start one again: the app is quitting. */
   disposeAll(): void {
+    this.endWaits();
     for (const runtime of [...this.live]) runtime.dispose();
     this.live.clear();
   }
@@ -268,7 +327,11 @@ type RuntimeSettings = {
   killWaitMs: number;
   minIntervalMs: number;
   killPid: (pid: number) => void;
+  platform: NodeJS.Platform;
   stops: PanelStops;
+  holding: () => PanelStop | null;
+  /** Whether the app starts it again by itself after this stop, planned as it is asked. */
+  startsAgain: (stop: PanelStop) => boolean;
   onStop: (stop: PanelStop) => void;
   onGone: () => void;
 };
@@ -286,6 +349,8 @@ class Runtime implements PanelRuntime {
   private lastCheck: number;
   private readonly watch: unknown;
   private exited = false;
+  /** The code its own code is ending it with, once the process says so. */
+  private saidExit: number | undefined;
   private readonly exitWaiters: (() => void)[] = [];
   private loading: Waiting | null = null;
 
@@ -302,7 +367,7 @@ class Runtime implements PanelRuntime {
     // What the process prints reaches the same log as `context.log`, after a
     // stop too: the last lines of a process that ended on its own say why.
     child.onOutput?.((stream, line) => services.log(`${stream}: ${line}`));
-    child.onExit(() => this.exitedOnItsOwn());
+    child.onExit((code, signal) => this.ended(code, signal));
     // The watch starts at spawn, so a process that never comes up is stopped too.
     this.watch = clock.setInterval(() => this.check(), settings.beatMs);
   }
@@ -354,7 +419,7 @@ class Runtime implements PanelRuntime {
 
   private refusal(): string {
     if (this.state === "stopped") {
-      const stop = this.settings.stops.holding(this.identity);
+      const stop = this.settings.holding();
       if (stop) return stoppedLine(stop);
     }
     return `"${this.identity.id}"'s background work is not running`;
@@ -396,6 +461,9 @@ class Runtime implements PanelRuntime {
       }
       case "log":
         this.services.log(message.message);
+        return;
+      case "exiting":
+        this.saidExit = message.code;
         return;
       case "ran": {
         const task = this.background.find((candidate) => candidate.id === message.task);
@@ -492,14 +560,14 @@ class Runtime implements PanelRuntime {
     if (silentMs >= deadline) this.stop("unresponsive", Math.round(silentMs));
   }
 
-  private exitedOnItsOwn(): void {
+  private ended(code: number | null, signal: string | null | undefined): void {
     this.exited = true;
     for (const waiter of this.exitWaiters.splice(0)) waiter();
     if (this.state === "disposed" || this.state === "stopped") return;
-    this.stop("exited", null);
+    this.stop("exited", null, panelEnd(this.saidExit, code, signal, this.settings.platform));
   }
 
-  private stop(reason: "unresponsive" | "exited", silentMs: number | null): void {
+  private stop(reason: "unresponsive" | "exited", silentMs: number | null, end?: PanelEnd): void {
     this.state = "stopped";
     const incidentId = randomUUID();
     const stop = {
@@ -508,10 +576,12 @@ class Runtime implements PanelRuntime {
       at: this.clock.wall().toISOString(),
       silentMs,
       termination: this.exited ? ("confirmed" as const) : ("pending" as const),
+      ...end,
     };
     // Written before the kill: an app that ends now still keeps the stop.
     this.settings.stops.record(this.identity, stop);
-    const recorded = { ...stop, version: this.identity.version };
+    const recorded: PanelStop = { ...stop, version: this.identity.version };
+    if (this.settings.startsAgain(recorded)) recorded.startsAgain = true;
     this.end(new Error(stoppedLine(recorded)));
     const loading = this.loading;
     this.loading = null;

@@ -207,8 +207,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 return reading("queued", stepStatusWords(required))
             }
             if (task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking" ||
-                (task.status == "active" && task.activity == "starting")) {
-                return reading("starting", "")
+                (task.status == "active" && (task.copying == true || task.activity == "starting"))) {
+                return reading("starting", if (task.copying == true) PhoneMessages.taskStatusCopyingProject() else "")
             }
             // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
             if (task.status == "active" && task.backlogSince != null) {

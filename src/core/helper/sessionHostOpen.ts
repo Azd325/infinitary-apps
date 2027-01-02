@@ -41,6 +41,7 @@ import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
 import { bindTools } from "../session/tools";
 import { sameNames } from "../session/workRecovery";
 import { withCommitName } from "../workspace/commitName";
+import type { CopyRun } from "../workspace/taskClone";
 import { conversationHostedTools } from "./besideHosted";
 import { homeActionGate, homeCrewHooks } from "./homeActionGate";
 import { heldAccountLeavesOut } from "./ownAccounts";
@@ -439,14 +440,22 @@ export class SessionHostOpen {
       held.skippedProjectFiles = undefined;
       held.runbookSkillsUnstaged = undefined;
       let session: ModelSession;
+      const entering = new AbortController();
+      const copyRun: CopyRun = {
+        signal: entering.signal,
+        during: (copy) => {
+          held.entering = entering;
+          return this.host.home.duringCopy(held, copy);
+        },
+      };
       try {
         session = await factory.open(
-          await containedOpen(this.options.environments, sessionSpec, [
-            folders.evidence,
-            folders.temp,
-            folders.cardBodies,
-            folders.sourceCards,
-          ]),
+          await containedOpen(
+            this.options.environments,
+            sessionSpec,
+            [folders.evidence, folders.temp, folders.cardBodies, folders.sourceCards],
+            () => copyRun,
+          ),
         );
       } catch (caught) {
         personal?.release();
@@ -456,6 +465,8 @@ export class SessionHostOpen {
       // it left nothing new here only once that let-go is over.
       try {
         if (this.host.stopped()) throw new Error("This computer is stopping.");
+        entering.signal.throwIfAborted();
+        held.entering = undefined;
         held.session = session;
         held.releasePersonal = personal?.release;
         held.opened = {
@@ -547,6 +558,7 @@ export class SessionHostOpen {
       throw lingering ? caught : new NothingOpened(caught);
     } finally {
       held.opening = null;
+      held.entering = undefined;
     }
     return state as PlacedState;
   }

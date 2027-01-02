@@ -42,7 +42,10 @@ Nothing sends it anywhere; a person or a crewmate looking into why a renewal did
 
 The file is 0600 in a 0700 folder.
 A line holds the time, the account by its internal id, the outcome, how the client step ended (`answered`, `failed`, `timed_out` or `no_client`, absent when no step ran), whether the usage answer carried plan windows (`rate_limits` present), the client’s version, the duration in milliseconds, and the step’s error.
-It also holds the client’s own lines about its sign-in refresh, such as “OAuth refresh failed (expected): <error message>”: the newest 20, each passed through `redactObserveText` (`src/core/observe/redact.ts`) with email addresses replaced and cut to 500 characters.
+It also holds the client’s own lines about its sign-in refresh,
+such as “OAuth refresh failed (expected): <error message>”:
+the newest 20,
+each passed through `redactObserveText` (`src/shared/redact.ts`) with email addresses replaced and cut to 500 characters.
 The client prints the refresh’s error message, such as a request that failed with status 400 or a network error, and keeps its failure types (`oauth_refresh_invalid_grant`, `oauth_refresh_account_on_hold`, `oauth_refresh_request_failed`) as analytics codes it does not print, so a record cannot tell an invalid grant from an account on hold.
 A line too long to hold whole is dropped rather than kept in parts, so a token split across them cannot escape redaction.
 Never a token, the store’s contents or an email.

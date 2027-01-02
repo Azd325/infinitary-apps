@@ -228,6 +228,9 @@ export type MergeActor = "captain" | "firstmate" | "app";
  * Sending an untracked draft for review never passes the first mate or the app.
  * The captain must make a separate merge decision after the handoff.
  *
+ * While a stop its crew declared holds the task in the backlog, the first mate
+ * and the app merge nothing on it, whatever autonomy says.
+ *
  * A withdrawn or outgrown merge approval holds the task for the captain
  * whatever autonomy says (FI3-304): only his new click merges it. The one
  * way out the refusal names is the button it is already sitting on: the
@@ -277,12 +280,14 @@ export function mergeGate(
     };
   }
   // His own words to the first mate are his consent too: an override on
-  // asking first lets the first mate's merge through.
+  // asking first lets the first mate's merge through. A stop its crew
+  // declares ends the one given before it (`CaptainOverrides.endForCrewStop`).
   if (
     actor === "firstmate" &&
     overridePasses(record.delivery, "asks-first", record.delivery?.headSha)
   )
     return undefined;
+  const stop = host.tasks.starts.crewStopOf(record);
   const hold = mergeHold(record.delivery);
   // The merge card for the pull request this merge sends (INF-2746).
   const open = scope
@@ -324,7 +329,7 @@ export function mergeGate(
   const permitted = typeof scope?.decision === "number" ? grant : host.taskAutonomy(record.id);
   const unproved =
     byNumber(record, scope?.review, sends) && !proofPasses(host, record, sends?.head ?? at);
-  const passes = !hold && !asks && !open?.held && permitted;
+  const passes = !hold && !stop && !asks && !open?.held && permitted;
   if (passes && !unproved) return undefined;
   const task = { id: record.id, key: record.key || record.id, title: record.title };
   const verb = mode === "merge-pr" ? "Merging the pull request for" : "Merging";
@@ -338,12 +343,15 @@ export function mergeGate(
       : [];
   const why = hold
     ? `${approvalOwner(record.delivery?.mergeAuthorization?.issuer)} merge approval ended because ${hold}, so the captain decides the merge`
-    : asks
-      ? `its crewmate asked the captain to decide this merge: ${asks}`
-      : permitted && unproved
-        ? // i18n-exempt: part of a refusal served to the first mate, never shown to a person
-          "this Careful task merges a pull request named by its number, whose live proof is not accepted at this version"
-        : `autonomy is off for this task (${standing})`;
+    : stop
+      ? // i18n-exempt: part of a refusal served to the first mate, never shown to a person
+        `its ${stop.by === "review" ? "review" : "crewmate"} stopped it until ${stop.until}, and only the captain merges it while it waits in the backlog`
+      : asks
+        ? `its crewmate asked the captain to decide this merge: ${asks}`
+        : permitted && unproved
+          ? // i18n-exempt: part of a refusal served to the first mate, never shown to a person
+            "this Careful task merges a pull request named by its number, whose live proof is not accepted at this version"
+          : `autonomy is off for this task (${standing})`;
   // The captain's click already approved this merge (INF-4525): the host
   // runs it, so no card is owed, and the click passes no hold.
   const kept = !hold && !open && actor === "firstmate" ? keptByCaptain(record, scope) : undefined;

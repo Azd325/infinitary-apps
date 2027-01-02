@@ -1,14 +1,23 @@
 import { z } from "zod";
 import {
-  terminalChunkSchema,
+  personTerminalEndAskSchema,
+  personTerminalEndedSchema,
+  personTerminalStartedSchema,
+  personTerminalStartSchema,
+  personTerminalsSchema,
+  terminalPlacesSchema,
+  terminalShowSchema,
+} from "../personTerminals";
+import {
+  terminalAnswerSchema,
+  terminalKeysSchema,
   terminalReadSchema,
   terminalResizeSchema,
   terminalStepStartedSchema,
   terminalStepStartSchema,
-  terminalTookSchema,
   terminalTypeSchema,
 } from "../terminals";
-import type { ChannelDeclaration } from "./common";
+import { type ChannelDeclaration, okSchema } from "./common";
 
 /**
  * A terminal inside Infinitary (docs/terminals.md), from any window: only a
@@ -29,20 +38,61 @@ export const terminalChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([terminalReadSchema]),
-    response: terminalChunkSchema,
+    response: terminalAnswerSchema,
   },
   "inf:terminal:type": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([terminalTypeSchema]),
-    response: terminalTookSchema,
+    response: terminalKeysSchema,
   },
   "inf:terminal:resize": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([terminalResizeSchema]),
-    response: terminalTookSchema,
+    response: terminalKeysSchema,
+  },
+  // Where the person may open a terminal of their own, this window's own computer first.
+  "inf:terminal:places": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: terminalPlacesSchema,
+  },
+  "inf:terminal:list": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: personTerminalsSchema,
+  },
+  // Opens one shell for its `run`, however often a window asks.
+  "inf:terminal:open": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personTerminalStartSchema]),
+    response: personTerminalStartedSchema,
+  },
+  // A command still running keeps it open until the person is sure.
+  "inf:terminal:end": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personTerminalEndAskSchema]),
+    response: personTerminalEndedSchema,
+  },
+  // The first mate's show-terminal (primitives/app-actions.md): the
+  // captain's windows open their terminals, on a computer's place when it
+  // names one. It starts no shell.
+  "inf:terminal:show": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([terminalShowSchema]),
+    response: okSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

@@ -620,6 +620,15 @@ While the first mate is out of reach the window reads the command's own records 
   which a run a Mac's agent started ends with 0).
   The wait is the entry's own ten seconds plus the ten seconds a window allows a command to welcome it, counted from the command's own record of its stop, or from when the window first saw it gone where it left none; after it the notice offers Start it here (`entryWaitMs`).
   A start entry a person wrote by hand is not recognised, so the notice offers Start it here at once.
+- **While a Windows update installs.**
+  However the command ended,
+  the notice says an update is being installed and offers only Quit while its installer or hand-over works (`updateNotice`,
+  `src/main/besideRun.ts`;
+  `docs/alpha.md`,
+  "While an update installs"),
+  since the installer would end a first mate started then.
+  A window waiting for a first mate it has just started says nothing of it.
+  After a command that ended for its update it also says so for the wait above, before the hand-over may have begun.
 - **Start it here.**
   Where no entry will start it again, the notice offers Start it here beside Quit at once.
   Where the window can start the command, and its starts lasted, it starts it again through the service manager and waits for it as above.
@@ -1070,7 +1079,13 @@ On Windows the start entry is a task in this user's own Task Scheduler, under th
 The task as registered is kept in the data folder as `run-task.xml`, the file `schtasks` reads, so whether it is in place and whether it starts at sign-in are read from that file without asking Task Scheduler, whose answers are in the computer's own language.
 It runs only while the user is signed in: it stops when they sign out, and nothing runs while the computer waits at its sign-in screen, which the command says.
 It starts the run now unless another Infinitary holds the data folder, and otherwise says it starts at the next sign-in.
-Task Scheduler never starts a run again after it ends, so a crash, or an update's 75 from a package installed by hand, waits for the next sign-in or the window, which offers Start it here at once (`entryRestarts`); after the app's own update the installer opens that window.
+Task Scheduler never starts a run again after it ends,
+so a crash,
+or an update's 75 from a package installed by hand,
+waits for the next sign-in or the window,
+which offers Start it here at once after a crash,
+and after an update once the wait above is over with nothing installing;
+after the app's own update the installer opens that window.
 `--settings <file>` and its refusal are as on Linux.
 `--off` deletes the task and leaves a run going alone, since Task Scheduler's own end of a task ends its program at once, with no clean stop.
 A task Task Scheduler would not delete keeps its `run-task.xml`, and `--off` fails saying it is still registered, or that Task Scheduler could not say, unless Task Scheduler itself answers, through its scripting interface in Windows' own PowerShell, that it holds no task by that name (its not-found error from looking up that exact task; the same error reaching the service or its root folder is unknown); a refusal, a timeout or a PowerShell that cannot start is never taken for the task's absence, and neither is a list of tasks, which leaves out one this account cannot read.
@@ -1130,6 +1145,7 @@ and its log line;
 `src/main/runCommand.test.ts` holds the words after `run`, the window's reading of `run.json` and the lock, Windows' lock file among them, Stop's signal, and the program's identity.
 `src/main/besideRun.test.ts` holds how a command ended, which start entry starts it again, the notice for each ending and wait, and the note Start it here leaves.
 `src/main/shell.beside.test.ts` holds the window beside a command against a stand-in door and presence: it asks over the door with no core, follows the first mate's look and keys from its own copy, applies its Dock choice, answers Start at login and a file picker from its own program, posts its cards' notifications, reads everything once a late door opens, shows the notice and never starts a first mate by itself; and, beside a command it started, waits for it with no notice, answers Start at login from the command's starter, stops it on Stop, starts it again on Start it here, and joins another computer by stopping it, by its address too, asking the command's first mate for the link, and on Leave from there starts the app again rather than a first mate of its own.
+`src/main/shell.besideInstalling.test.ts` holds that window while a Windows update installs, and the start count a welcome clears.
 `src/main/shell.beside.restart.test.ts` holds the rest of that window's cases: a command that welcomes it and never answers, Restart it and Start it here against such a run, and the joins that wait on them.
 `src/core/ownWindow.test.ts` and `src/core/core.connection.test.ts` hold the first mate's side: what it asks of this computer's window and says with none open, the requests it takes only from that window, that a command's own program posts no notification and changes no login item, and that it holds a card's push to a phone while its window says someone is there.
 `src/core/update/updateHold.test.ts` holds the save a window's update waits for: a running turn, Update later, a window that leaves mid-save, the replaced program, and the deadline its first mate names, or none.

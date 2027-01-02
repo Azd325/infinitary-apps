@@ -453,6 +453,8 @@ Cuando pospones un paso hasta que pase algo, como una versión, tu primer oficia
 **Rechazar** dice que no lo harás: la tarjeta se cierra, el paso se descarta y tu primer oficial recibe tu negativa con lo que hayas escrito.
 
 Un paso que necesita permisos de administrador, como reconstruir el sistema de un Mac, muestra su comando exacto completo, con **Copiar**.
+Dice en qué carpeta se ejecuta el comando, o que funciona igual desde cualquier carpeta.
+Si tu tripulación corrige un comando equivocado, la tarjeta lo dice, con quién lo cambió y por qué, y guarda el anterior plegado bajo **El comando anterior**.
 En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Terminal** abre el comando en tu propia terminal allí.
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
 Si no se abre ninguna terminal en 30 segundos, la tarjeta vuelve y lo dice, y una ventana que se abra después no ejecuta nada.

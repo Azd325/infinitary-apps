@@ -1187,7 +1187,9 @@ with an older computer they are plain buttons and press as Auto.
 - `PhoneReviewSplit` draws one pill whose border wraps the words and a chevron.
   A tap on the words presses the button.
   A tap on the chevron, or a long press on the words, opens the menu: Auto, then each level, which opens its own Auto and its models.
-- The levels are read from the computer (`inf:cards:review-models`) each time the menu opens, and `PhoneReviewModels.listing` in the kit words them for both the row and what stands under it.
+- The levels are read from the computer (`inf:cards:review-models`) each time the menu opens,
+  behind the ones it last had ("The rows a card's menu keeps" below),
+  and `PhoneReviewModels.listing` in the kit words them for both the row and what stands under it.
   A model that cannot take the run is dim with its reason, and a menu the computer cannot list says why in the levels' place.
 - A pick starts nothing: it shows in the button, "Critique with" and the model's name in the accent color, and Auto clears it.
   It is a part of the card's draft beside the answers ("Unsent picks on the phone" above), so it shows on every other screen a moment later and goes with the card.
@@ -1209,7 +1211,10 @@ with an older computer it is a plain button and approves with the usual settings
   A tap on the words approves.
   A tap on the chevron, or a long press on the words, opens the menu: Usual settings, then a row for each setting with its value now, which opens its choices.
   The rows keep that order when the menu opens above its button, where UIKit would turn them upside down.
-- The rows are read from the computer (`inf:cards:build-menu`) each time the menu opens, naming the computer picked, since a model's room is that computer's.
+- The rows are read from the computer (`inf:cards:build-menu`) each time the menu opens,
+  behind the ones it last had ("The rows a card's menu keeps" below),
+  naming the computer picked,
+  since a model's room is that computer's.
   `PhoneBuildMenu` in the kit keeps, words and sends the picks.
   It words Cloud sandbox in the phone's language, whatever name the computer sent or the draft kept.
 - A start time is picked on the system's own wheel in a sheet, which Set keeps and Cancel leaves alone.
@@ -1224,6 +1229,28 @@ The `cards-build` part (`PhoneJourney+CardsBuild.swift`) approves one plan with 
 a start time,
 a priority and merging picked,
 and reads both plans' builds on the computer.
+Merging is picked, and Critique's menu opened, while the computer holds back its answers.
+A second computer is then picked, whose models Model waits for, says it could not read and lists at the next opening.
+
+### The rows a card's menu keeps
+
+A menu on a card's button,
+a review button's or the approval's,
+opens at once on the rows it last read for that card and reads them again behind,
+as the window's do (`docs/task-graph.md`,
+"Settings picked at approval").
+`PhoneMenuReads` in each kit keeps them for the card's draft (`PhoneCardDrafts`), and each menu draws one opening of them (`PhoneMenuDrawing`):
+
+- Only a card's first opening waits for its rows.
+  They leave with the card or when it opens anew, stay through a revision, and are never saved on the phone.
+- A row drawn since the menu opened stands still until it closes, since a finger may be on its way to it; a newer answer shows at the next opening.
+  The window's rows change in place until the pointer comes onto one, which a finger never does before it presses.
+- The answer to the newest reading answered stands, whatever order the answers came in, and a reading that fails takes no row away.
+- The models are kept for each picked computer apart: until the picked one's are read, Model says it is reading and every other row stands.
+  Once the menu was opened, picking a computer, here or on another screen, reads its models before the next opening.
+- On the iPhone and iPad UIKit asks the button for its menu as it opens (`PhoneMenuPress`), so rows already read are built into it and only what was never read waits in UIKit's own reading row.
+
+`PhoneMenuReadsTests` and Android's `PhoneMenuReadsTest` run every order of up to six openings, closings, picks, answers, failures and departures of the card against these rules.
 
 ### The Allow button's menu
 

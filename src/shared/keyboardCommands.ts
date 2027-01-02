@@ -1042,6 +1042,64 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandModelsCheckWords());
     },
   },
+  // The person's own terminals (docs/terminals.md, "Your own terminals"):
+  // VS Code's keys, with Ctrl on every system. Shift makes the key's "~",
+  // which each system reports in its own way.
+  "terminal.open": {
+    get label() {
+      return m.commandTerminalOpen();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: "`", ctrl: true, shift: false }],
+    get searchWords() {
+      return searchWords(m.commandTerminalWords());
+    },
+  },
+  "terminal.new": {
+    get label() {
+      return m.commandTerminalNew();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [
+      { key: "`", ctrl: true, shift: true },
+      { key: "~", ctrl: true },
+    ],
+    get searchWords() {
+      return searchWords(m.commandTerminalWords());
+    },
+  },
+  "terminal.end": {
+    get label() {
+      return m.commandTerminalEnd();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "close",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandTerminalWords());
+    },
+  },
+  "terminal.send-selection": {
+    get label() {
+      return m.commandTerminalSend();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "edit",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandTerminalWords());
+    },
+  },
   // This Mac's own SSH connections to the Macs it added by their address,
   // each it stopped trying tried once more (docs/devices.md, "Through the
   // home's SSH"); chosen by name, and only where Devices shows.

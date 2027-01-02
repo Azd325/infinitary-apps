@@ -19,9 +19,9 @@ type ChoseOrigin = Extract<SavedOrigin, { kind: "chose" }>;
 /** One inbox row the turn has read, other than a message of the captain's. */
 export type HeldSource =
   /** A click on a card the first mate is told of. */
-  | { kind: "click"; label: string; card: string; chose?: ChoseOrigin }
+  | { kind: "click"; label: string; card: string; at: number; chose?: ChoseOrigin }
   /** Another act of the captain's own (a taken-back message's wake). */
-  | { kind: "act"; words: string }
+  | { kind: "act"; words: string; at: number }
   /** A crewmate's report; `relayed` when the host verified the captain's words it passes on. */
   | { kind: "report"; stamp: KnowledgeOrigin; relayed: boolean }
   /** An automation's run, or a notice about work one leads to. */
@@ -100,6 +100,7 @@ export function sourceAuthority(source: HeldSource): ActionAuthority {
         typed: false,
         asked: [source.label],
         cardWords: [{ text: source.label, card: source.card, typed: [] }],
+        askedAt: source.at,
         clicks: source.chose ? [source.chose] : [],
       };
     case "act":
@@ -109,6 +110,7 @@ export function sourceAuthority(source: HeldSource): ActionAuthority {
         appWake: "captain",
         typed: false,
         asked: source.words ? [source.words] : [],
+        askedAt: source.at,
         clicks: [],
       };
     case "report":
@@ -227,7 +229,9 @@ export function heldReadOf(
   if (row.origin === "captain") {
     if (facts?.kind === "captain-turn") {
       // A saved message is held through its ask; a row with none still holds its words.
-      return facts.askId ? undefined : { source: { kind: "act", words: facts.words }, name };
+      return facts.askId
+        ? undefined
+        : { source: { kind: "act", words: facts.words, at: row.createdAt }, name };
     }
     if (facts?.kind === "card-choice")
       return {
@@ -235,12 +239,13 @@ export function heldReadOf(
           kind: "click",
           label: facts.choice.label,
           card: facts.card.id ?? "",
+          at: row.createdAt,
           ...(turnOrigin?.origin.kind === "chose" ? { chose: turnOrigin.origin } : {}),
         },
         turnOrigin,
         name,
       };
-    return { source: { kind: "act", words: row.text ?? "" }, turnOrigin, name };
+    return { source: { kind: "act", words: row.text ?? "", at: row.createdAt }, turnOrigin, name };
   }
   // A row the captain did not send is never their click, though it carries a
   // card's choice for filing: an answer-closed or answer-chosen wake, the

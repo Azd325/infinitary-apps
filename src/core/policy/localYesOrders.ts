@@ -1,5 +1,6 @@
 import { FILE_ORDER_CHANNELS } from "@shared/files";
 import type { LocalYesKind, LocalYesVersions } from "@shared/localYes";
+import { PERSON_TERMINAL_OPEN_ORDER } from "@shared/personTerminals";
 import {
   WORK_DOWNLOAD_ORDER,
   WORK_PACKAGE_ORDER,
@@ -11,7 +12,8 @@ import { type LocalYes, LocalYesRefusal } from "./localYes";
 /**
  * Which of a home's orders wait for a yes at a computer that runs work
  * (docs/managed-policy.md, "A yes on this computer"), and as what: opening a
- * conversation and giving it words, every file order but letting a copy go,
+ * conversation and giving it words, opening a terminal and using one the
+ * person opened (`gateTerminalUse`), every file order but letting a copy go,
  * and each way of replacing Infinitary there. Every other order runs as it
  * did: what it does stays on this computer or only reads its state.
  */
@@ -25,6 +27,7 @@ export const LOCAL_YES_ORDERS: Readonly<Record<string, LocalYesKind>> = {
       "files" as const,
     ]),
   ),
+  [PERSON_TERMINAL_OPEN_ORDER]: "terminal",
   [WORK_UPDATE_ORDER]: "update",
   [WORK_DOWNLOAD_ORDER]: "update",
   [WORK_SOURCE_ORDER]: "update",
@@ -35,19 +38,25 @@ export function localYesKindOf(channel: string): LocalYesKind | null {
   return Object.hasOwn(LOCAL_YES_ORDERS, channel) ? (LOCAL_YES_ORDERS[channel] ?? null) : null;
 }
 
+type AskingHome = { deviceId: string; name: string; versions: LocalYesVersions };
+
 /**
  * Holds a home's order to the yes at this computer: returns when it may run,
  * and throws `LocalYesRefusal` when it waits or was refused, so its answer
  * carries the typed refusal back (`local-yes`). An update names this
  * computer's version and the home's.
  */
-export function gateHomeOrder(
-  yes: LocalYes,
-  channel: string,
-  home: { deviceId: string; name: string; versions: LocalYesVersions },
-): void {
+export function gateHomeOrder(yes: LocalYes, channel: string, home: AskingHome): void {
   const kind = localYesKindOf(channel);
-  if (!kind) return;
+  if (kind) gate(yes, kind, home);
+}
+
+/** Holds reading, typing in and sizing a terminal the person opened to the same yes as opening one. */
+export function gateTerminalUse(yes: LocalYes, home: AskingHome): void {
+  gate(yes, "terminal", home);
+}
+
+function gate(yes: LocalYes, kind: LocalYesKind, home: AskingHome): void {
   const verdict = yes.gate({
     deviceId: home.deviceId,
     device: home.name,

@@ -65,6 +65,7 @@ const NO_FACTS: LiveFacts = {
   place: undefined,
   computerMove: undefined,
   startAttempt: undefined,
+  copying: false,
 };
 
 fakeCrewTimersEachTest();

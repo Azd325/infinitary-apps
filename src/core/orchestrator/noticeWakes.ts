@@ -19,6 +19,7 @@ import { HERE } from "@shared/deviceNames";
 import type { DiskGrowth, DiskPause } from "@shared/diskResources";
 import { formatDurationShort } from "@shared/durationWords";
 import {
+  crewStopOverrideEndedWords,
   directionOverrideEndedWords,
   directionOverrideWords,
   type HoldOverride,
@@ -604,6 +605,8 @@ export type NoticeFacts =
       withdrawn?: true;
       /** It ended because the direction it cited was revised or retired (INF-7021). */
       directionChanged?: true;
+      /** It ended because the crew stopped the task after the words were given. */
+      crewStopped?: true;
     }
   | {
       /**
@@ -1274,8 +1277,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       : `The captain pressed Review carefully on your merge card, and the app could not start its review: ${undone?.trim() || "no reason was given."} The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.`,
   "plan-critique-findings": (facts) => critiqueFindingsWords(facts),
   "review-advice": (facts) => reviewAdviceWords(facts),
-  "task-override-changed": ({ override, withdrawn, directionChanged }) => {
+  "task-override-changed": ({ override, withdrawn, directionChanged, crewStopped }) => {
     const direction = override.direction;
+    if (withdrawn && crewStopped) return crewStopOverrideEndedWords(override);
     if (withdrawn)
       return directionChanged && direction
         ? directionOverrideEndedWords({ holds: override.holds, direction })

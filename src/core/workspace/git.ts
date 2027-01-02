@@ -174,9 +174,9 @@ async function askGit(
       options,
     );
   if (commandOf(args) === "push") return push(repoDir, args, options);
-  if (commandOf(args) !== "fetch") return runGit(repoDir, args, options);
-  const fetch = () => runGit(repoDir, args, options);
-  const said = await fetch().catch(async (caught: unknown) => {
+  const run = () => pastRemovedRefs(repoDir, options, () => runGit(repoDir, args, options));
+  if (commandOf(args) !== "fetch") return run();
+  const said = await run().catch(async (caught: unknown) => {
     // An empty lock a stopped git left beside a ref fails every fetch that
     // writes or prunes it (`gitLeftOverLocks.ts`), and no lock makes git
     // fetch nothing at all, so only a ref left unwritten is worth a look.
@@ -188,10 +188,47 @@ async function askGit(
     console.warn(
       `[workspace] fetching in ${repoDir}: removed ${removed.join(", ")}, left by a stopped git; fetching again`,
     );
-    return fetch();
+    return run();
   });
   if (!args.includes("--no-auto-maintenance")) askCleanup(repoDir);
   return said;
+}
+
+/** How often in all a command runs while refs go from under it. */
+const REMOVED_REF_TRIES = 5;
+
+/**
+ * Runs `run`, and again when it stopped at a ref that has gone since. Git
+ * lists a repository's refs and then opens each, as a fetch does to check that
+ * what it brought is whole. One removed in between, as a closing task's are,
+ * fails the command with "bad object" though nothing is missing. A ref still
+ * there is one git cannot read or whose commit is missing, and that stands.
+ */
+async function pastRemovedRefs(
+  repoDir: string,
+  options: NonNullable<Parameters<typeof git>[2]>,
+  run: () => Promise<string>,
+): Promise<string> {
+  const { input: _, onStart: __, ...reading } = options;
+  const isGone = (ref: string) =>
+    runGit(repoDir, ["rev-parse", "--verify", "--quiet", ref], reading).then(
+      () => false,
+      // How git ends where there is no such ref. At one it cannot read, it warns as well.
+      (error: { code?: unknown; stderr?: unknown }) => error.code === 1 && !error.stderr,
+    );
+  for (let tries = 1; ; tries++) {
+    try {
+      return await run();
+    } catch (caught) {
+      if (tries === REMOVED_REF_TRIES) throw caught;
+      const said = String((caught as { stderr?: unknown } | undefined)?.stderr);
+      // The repository fetched from lists a ref it cannot open with an id of zeros, and names none.
+      if (/not our ref 0{40,}$/m.test(said)) continue;
+      // Git writes the "fatal:" before these words in the computer's language.
+      const ref = /\bbad object (refs\/\S+)$/m.exec(said)?.[1];
+      if (!ref || !(await isGone(ref))) throw caught;
+    }
+  }
 }
 
 /** Where each remote of the repository at `repoDir` pushes; none where git cannot read one there. */

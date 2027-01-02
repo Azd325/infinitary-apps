@@ -8,8 +8,10 @@ import UIKit
     var drawn: AnyHashable { get }
     /// How the rows stand when the menu opens above its button: UIKit's automatic order can turn them upside down there.
     var order: UIContextMenuConfiguration.ElementOrder { get }
-    /// Builds the menu. Its rows reach the card through `latest`, the menu as the card last drew it.
-    func built(_ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu
+    /// The menu opens: rows the computer lists are read again behind the ones it has. Rows the card itself holds need none.
+    func ask()
+    /// Builds the menu for one opening. Its rows reach the card through `latest`, the menu as the card last drew it.
+    func built(_ opening: PhoneMenuOpening, _ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu
 }
 
 /// A card's button with a menu, the Mac's `MenuSplit`: one pill whose border wraps the words and a chevron, parted by a
@@ -85,6 +87,24 @@ struct PhoneMenuSplit: View {
     }
 }
 
+/// One opening of a split button's menu.
+@MainActor final class PhoneMenuOpening {
+    private var drawing = PhoneMenuDrawing()
+
+    func draw(_ reader: PhoneMenuReader) -> PhoneMenuView { drawing.draw(reader.view) }
+
+    /// UIKit's own reading row, which gives way to `rows` once the computer answered. Only what was never read waits:
+    /// rows this menu has are built into it, so it opens on them.
+    func waiting(_ reader: PhoneMenuReader, _ rows: @escaping @MainActor (PhoneMenuView) -> [UIMenuElement]) -> UIMenuElement {
+        UIDeferredMenuElement.uncached { done in
+            Task { @MainActor in
+                await reader.settled()
+                done(rows(self.draw(reader)))
+            }
+        }
+    }
+}
+
 /// One half of a split button's touch area, over its drawing: a UIKit button, whose menu opens at once or, with a `press`,
 /// on a long press, which then never presses. UIKit's own menu, since SwiftUI rebuilds an open one with the views around
 /// it (`PhoneCardPagerButton`).
@@ -127,7 +147,7 @@ struct PhoneMenuPress: UIViewRepresentable {
         var press: (@MainActor () -> Void)?
         var onHighlight: @MainActor (Bool) -> Void = { _ in }
         private var latest: (any PhoneSplitMenu)?
-        private var drawn: AnyHashable?
+        private var opening = PhoneMenuOpening()
 
         init() {
             super.init(frame: .zero)
@@ -141,13 +161,29 @@ struct PhoneMenuPress: UIViewRepresentable {
             didSet { if isHighlighted != oldValue { onHighlight(isHighlighted) } }
         }
 
-        /// Sets a new menu only when what it draws changes, so a redraw around an open menu leaves it open.
+        /// Sets a new menu only when what it draws changes, so a redraw or an answer around an open menu leaves it open and
+        /// its rows still.
         func show(_ next: any PhoneSplitMenu) {
+            let drawn = latest?.drawn
             latest = next
             guard drawn != next.drawn else { return }
-            drawn = next.drawn
             preferredMenuElementOrder = next.order
-            menu = next.built { [weak self] in self?.latest }
+            build(next)
+        }
+
+        private func build(_ next: any PhoneSplitMenu) {
+            menu = next.built(opening) { [weak self] in self?.latest }
+        }
+
+        /// UIKit asks for the menu as it opens: it is built on the rows last read, which are read again behind it.
+        override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+                                             configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+            if let latest {
+                opening = PhoneMenuOpening()
+                latest.ask()
+                build(latest)
+            }
+            return super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
         }
     }
 }

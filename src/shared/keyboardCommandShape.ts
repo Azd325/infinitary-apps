@@ -11,7 +11,7 @@
  * layout needs Shift to type it - unless the chord holds Shift itself:
  * while ⌘ is down a Mac reports the key's own character with Shift held
  * (⇧⌘] is `]` with Shift), so `]` with Shift is that chord and `]` alone
- * is not.
+ * is not, nor is one that names Shift as false.
  */
 export type KeyChord = {
   key: string;

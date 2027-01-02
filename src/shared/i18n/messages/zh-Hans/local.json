@@ -28,6 +28,7 @@
   "localYesNotNow": "暂不",
   "localYesRefusedOn": "{computer} 前的人选择了“暂不”。",
   "localYesSession": "在这里打开船员对话并给它们发消息",
+  "localYesTerminal": "在这台电脑上打开并使用终端",
   "localYesTitle": "{device} 请求使用这台电脑",
   "localYesUpdate": "把这里的 Infinitary 从 {from} 更新到 {to}",
   "localYesUpdateThere": "在那台电脑前的人允许这次更新之前，那里的 Infinitary 保持不变。",

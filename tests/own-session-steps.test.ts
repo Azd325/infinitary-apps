@@ -45,7 +45,7 @@ function onLinux(job: Job, step: Step): boolean {
   if (!/ubuntu/.test(JSON.stringify([job["runs-on"], job.strategy ?? null]))) return false;
   if (!String(job["runs-on"]).includes("matrix.lane == 'linux-checks'")) return true;
   const contexts = { github: {}, inputs: {}, vars: {}, env: {} };
-  const steps = { install: { outcome: "success" } };
+  const steps = { install: { outcome: "success" }, stale: { outcome: "success" } };
   return Boolean(
     workflowValue(step.if ?? "true", { ...contexts, steps, matrix: { lane: "linux-checks" } }),
   );
@@ -181,8 +181,8 @@ describe("a Linux step that runs tests", () => {
       "batch-confirm: ",
     ])
       expect(found).toContain(part);
-    // The Mac lanes of verify.yml's one job have no setsid and need none.
-    expect(found.match(/^verify\.yml, lane: /gm)).toHaveLength(1);
+    // pnpm check and its second try: the Mac lanes of verify.yml's one job have no setsid and need none.
+    expect(found.match(/^verify\.yml, lane: /gm)).toHaveLength(2);
   });
 
   it.each(cases)(

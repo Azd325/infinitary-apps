@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "batch-takes-changes-built-on-merged",
+      "kind": "fix",
+      "area": "projects",
+      "title": "The next batch no longer leaves out what was built on the last one",
+      "body": "An approved change built on another task's work now goes in the first batch after that work merges, even while that task is still closing. It also keeps its place in line, so the approved changes behind it are not tried all over again.",
+      "noPicture": "This changes which approved changes a batch takes, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

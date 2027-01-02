@@ -23,6 +23,8 @@
   "crewmateCloudNotAllowed": "Der Code dieses Projekts darf noch nicht zu {provider}. Erlaube es in den Einstellungen des Projekts unter „Läuft auf“ und starte die Aufgabe dann erneut.",
   "crewmateCloudNotServed": "{provider} ist nicht für dieses Projekt eingestellt. Ändere „Verwenden für“ unter Einstellungen → Integrationen und starte die Aufgabe dann erneut.",
   "crewmateCloudPaused": "{provider} ist pausiert, also startet dort keine Cloud-Sandbox. Schalte es unter Einstellungen → Integrationen ein und starte die Aufgabe dann erneut.",
+  "crewmateCloudUnable": "{provider} erstellt für dieses Konto keine Sandbox. Kläre das mit {provider}, klicke unter Einstellungen → Integrationen in der Zeile auf „Erneut versuchen“ und starte die Aufgabe dann erneut.",
+  "crewmateCloudUnableSaid": "{provider} erstellt für dieses Konto keine Sandbox: „{said}“ Kläre das mit {provider}, klicke unter Einstellungen → Integrationen in der Zeile auf „Erneut versuchen“ und starte die Aufgabe dann erneut.",
   "crewmateCompacted": "Seine Unterhaltung wurde gekürzt, damit sie passt.",
   "crewmateContainerMissing": "{runtime} ist auf {computer} nicht installiert, und die Befehle dieser Aufgabe laufen darin. Installiere es dort und starte die Aufgabe dann erneut.",
   "crewmateContainerMissingHere": "{runtime} ist auf diesem Computer nicht installiert, und die Befehle dieser Aufgabe laufen darin. Installiere es und starte die Aufgabe dann erneut.",

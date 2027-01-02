@@ -254,7 +254,7 @@ A crew filing's wait words wrap onto the status area's second line instead of en
 A crew filing the first mate has judged adds one dim line under its status, `First mate: <verdict>`, cut with an ellipsis (`crewFiling`, `docs/task-record.md`, "A task waiting to start"); the tile's description carries it, its summary and record show it whole, and a list row never shows it, so the row stays one line.
 Pressing Start, or dragging a tile to Working, shows it in Queued at once, labeled Starting, and moves it to Working when its crewmate begins.
 Every move shows at the press on the board, the row and the record together, before the home answers, and one the home refuses goes back (`primitives/predicted-changes.md`).
-A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.".
+A Starting tile in Queued refuses Back to backlog and Start now with "It is starting.", save that Back to backlog ends the copy of one reading Copying the project.
 Dragging a tile to Queued that nothing holds is a Start.
 A Start tells the first mate first (`captain-start`, `docs/inbox.md`): it applies the standing directions that bear on the task, then starts it.
 A task assigned to the first mate is the exception (`docs/task-graph.md`, "A task assigned to the first mate"): its Start hands it to the first mate at once, with no Starting label and no crewmate, since the first mate does the work with its own tools.
@@ -317,6 +317,7 @@ Back to backlog on started work (INF-2062), from the board, the stall card (INF-
 The task stays active: `TaskService.starts.setQueued` records when it went (`backlogSince`, on its running work's row) and who moved it with one sentence why, and its idle ladder starts over.
 Its running turn stops, as an interrupt does; its working copy, branch, conversation, pull request and background jobs stay.
 A kept merge approval stays (INF-2114, the captain's choice): a merge needs no turn, so it goes ahead while the task waits there, once its checks allow.
+A stop the crew declared ends it instead ("A stop the crew declared").
 While it waits there,
 the host's own rows - a job's end,
 a check's result,
@@ -366,6 +367,22 @@ While the linked work is open, the next-move check reads the link as the wait's 
 A stop saved before owners were typed has none and reads as before, and its wake lists every move.
 `ReportIntake` applies it when the report is made, through `HostOps.crewStop`: the task goes to the backlog as the crew's own move, its line by its crewmate with the stop's why and until (`crewStop` on the event's data).
 A reviewer's stop moves the change it reads instead, names the review, and stops that change's running turn as any move to the backlog does; a crewmate's own stop leaves its turn to end with its report.
+The stop ends every merge approval given before it (#4003),
+the captain's,
+a direction's or the app's own,
+and each approval waiting for another of the task's pull requests (`KeptApproval.endForCrewStop`);
+a merge clicked earlier in the same turn is called off.
+A merge the app keeps no approval for, such as a local one or one on a plain Git host, is held for the captain's next click once called off (`TaskDelivery.mergeStop`, read by `mergeHold`).
+Words of the captain's recorded as passing asking first end their pass on it too, and citing words given before the stop again is refused ([delivery rigor](delivery-rigor.md), "The holds").
+That holds too for a task someone had already moved to the backlog, which the stop does not move: that move kept the approval, and the stop ends it.
+Nothing merges until the captain clicks Merge again, and a start alone brings no approval back; where the app gave its own, its card has its buttons again.
+A merge already sent to the project's host,
+the task's own or that of the batch carrying its change,
+cannot be called back:
+the app never sends it again,
+reads how it ended,
+and the stop's receipt says it may still go in.
+While the stop stands, the first mate and the app merge nothing on the task, whatever autonomy says (`mergeGate`).
 While it waits, `Reviews.returnToReview` returns none of its versions to its reviewer, and every handoff the host sends it waits on its lane, a busy turn's included (`CrewSteer`).
 The stop clears what earlier sends let through, and no delivery takes a review handoff to it until a recorded start, not even a turn on the captain's or the first mate's words (`CrewFacts.deliverableRows`); the captain's choice on its reviewer's card is a review handoff too, and waits there, recorded as held, with whatever pictures or files it carries.
 A stop beside a validation record applies as on any report, and the `backlog-news` wake names the stop, the starts it takes and the link to the work whose close it waits on.

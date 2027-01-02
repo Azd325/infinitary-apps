@@ -84,6 +84,10 @@ describe("the heavy-run job bound approved in INF-7916 part 2", () => {
       // bound sends no note for it or its wrapper, and the task still stops counting as moving.
       expect(wakeLines()).toEqual([]);
       expect(sorts.some(({ rule }) => rule === "idle-nudge")).toBe(true);
+      // #2395: the reminder names the run the line holds, in place of saying nothing runs.
+      expect(crewmate.promptCalls.at(-1)).toContain(
+        `You stopped while your heavy run ${hold.id} (4 processors and 8.00 GB declared) still waits to start: it has waited 2h in its computer's heavy-run line, with no runs ahead.`,
+      );
       expect(line.snapshot().runs).toMatchObject([{ id: hold.id, state: "waiting" }]);
       await endTurn(crewmate, taskId);
       clock.now += 100;

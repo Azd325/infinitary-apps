@@ -13,6 +13,8 @@
   "placeCloudNotServedWait": "Oczekiwanie na piaskownicę w chmurze. {provider} nie obsługuje tego projektu. Zmień „Używaj w” w Ustawienia → Integracje, a zadanie ruszy samo.",
   "placeCloudPausedWait": "Oczekiwanie na konto {provider}, które ma pauzę. Wznów je w Ustawienia → Integracje, a zadanie ruszy samo.",
   "placeCloudSandbox": "piaskownica w chmurze",
+  "placeCloudUnableSaidWait": "Oczekiwanie na konto {provider}, dla którego nie powstaje żadna piaskownica: „{said}” Załatw to z dostawcą {provider}, kliknij „Spróbuj ponownie” w jego wierszu w Ustawienia → Integracje, a zadanie ruszy samo.",
+  "placeCloudUnableWait": "Oczekiwanie na konto {provider}, dla którego nie powstaje żadna piaskownica. Załatw to z dostawcą {provider}, kliknij „Spróbuj ponownie” w jego wierszu w Ustawienia → Integracje, a zadanie ruszy samo.",
   "placeDirectedAwayWait": "Oczekiwanie na powrót komputera {computer}, zgodnie z twoją stałą wytyczną: „{direction}”. Rozpoczęta praca zostaje tam, gdzie się zaczęła.",
   "placeDirectedChose": "Automatycznie wybrano {computer} zgodnie z twoją stałą wytyczną „{direction}”.",
   "placeDirectedHoldWait": "Oczekiwanie, aż twoja stała wytyczna pozwoli komputerowi {computer} je przejąć: „{direction}”. Rozpoczęta praca zostaje tam, gdzie się zaczęła.",

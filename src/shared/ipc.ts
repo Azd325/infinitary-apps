@@ -385,6 +385,8 @@ export const pushContract = {
   // frame to each view whose hello lists `card-drafts`, never numbered or
   // kept (docs/connection.md, "Live pushes").
   "inf:cards:draft": { payload: cardDraftSchema, surface: "core" },
+  // The person's terminals, or where one can open, changed: a window reads both again.
+  "inf:terminals": { payload: z.object({}), surface: "core" },
   // The captain clicked a card's notification: the window takes which card
   // (`inf:cards:take-notified`) and brings it to the front (src/main/notifiedCard.ts).
   "inf:cards:notified": { payload: z.object({}), surface: "host" },

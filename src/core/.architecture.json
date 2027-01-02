@@ -398,7 +398,7 @@
     {
       "name": "terminals",
       "path": "src/core/terminals",
-      "about": "The shells a card's terminal runs, each with its kept screen, and the way to them on any computer",
+      "about": "The shells the person opens and a card's steps run on any computer, each with its kept screen, and who may use one",
       "group": "Other computers"
     }
   ],
@@ -3315,17 +3315,17 @@
     {
       "from": "dispatcher",
       "to": "terminals",
-      "why": "passes a controlling window's reads, keys and size to a terminal"
+      "why": "passes a window's opens, reads, keys, size and ends to a terminal"
     },
     {
       "from": "helper",
       "to": "terminals",
-      "why": "runs and answers the terminals a work computer holds"
+      "why": "runs and answers the terminals a work computer holds, and ends the person's when its policy turns them off"
     },
     {
       "from": "terminals",
       "to": "placed",
-      "why": "orders a work computer's terminal"
+      "why": "orders a work computer's terminal and hears it come back in reach"
     },
     {
       "from": "terminals",
@@ -3731,6 +3731,26 @@
       "from": "computerUse",
       "to": "the system",
       "why": "reads which programs run which app and checks a signature"
+    },
+    {
+      "from": "terminals",
+      "to": "devices",
+      "why": "reads whether the window asking stands in front of a computer, and writes its private file"
+    },
+    {
+      "from": "devices",
+      "to": "terminals",
+      "why": "opens the file that holds each computer's terminal switch"
+    },
+    {
+      "from": "terminals",
+      "to": "policy",
+      "why": "says when a computer waits for its person's yes, and ends terminals a policy turns off"
+    },
+    {
+      "from": "terminals",
+      "to": "connection",
+      "why": "checks which computers open the person's terminals"
     }
   ],
   "machines": [
@@ -5204,6 +5224,44 @@
           "to": "ended",
           "why": "the account is signed in, refused or cancelled",
           "by": "accounts"
+        }
+      ]
+    },
+    {
+      "name": "a terminal of the person's own",
+      "in": "terminals",
+      "about": "One shell the person opened on one of their computers",
+      "states": ["starting", "open", "closing", "ended"],
+      "moves": [
+        {
+          "from": "starting",
+          "to": "open",
+          "why": "its shell runs",
+          "by": "terminals"
+        },
+        {
+          "from": "starting",
+          "to": "ended",
+          "why": "its folder or shell is missing, or a policy turned the terminal off",
+          "by": "terminals"
+        },
+        {
+          "from": "open",
+          "to": "closing",
+          "why": "the person ends it, or a policy turns the terminal off",
+          "by": "terminals"
+        },
+        {
+          "from": "open",
+          "to": "ended",
+          "why": "its shell exits, or the Infinitary that runs it stops",
+          "by": "terminals"
+        },
+        {
+          "from": "closing",
+          "to": "ended",
+          "why": "its shell is gone",
+          "by": "terminals"
         }
       ]
     }

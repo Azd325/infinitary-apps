@@ -10,7 +10,7 @@ import type { UnstartedReview } from "./carefulReview";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { newestCard } from "./idleCardFacts";
 import type { IdleLadderHost } from "./idleLadder";
-import { idleNudge, type WakeNote } from "./idleWakes";
+import { type InLineRun, idleNudge, inLineRun, type WakeNote } from "./idleWakes";
 import { stoppedKeptMerge } from "./keptMergeStop";
 import type { IdleTurn } from "./reportSort";
 import { wakeBuiltOn } from "./reportWakes";
@@ -70,6 +70,7 @@ export type RungsHost = Pick<
   | "openCards"
   | "threadsAwaitingAuthor"
   | "ownMergeCard"
+  | "lineRun"
   | "heldMerge"
   | "premiumCanServe"
   | "notifyOp"
@@ -197,17 +198,19 @@ export class IdleRungs {
     return note ? { id: note.id, title: note.title } : undefined;
   }
 
-  /** The stall card's Nudge: the nudge, naming the newest note up on the task, as rung 1 does. */
-  nudgeFor(taskId: string): TypedWake {
+  /** The nudge rung 1 sends, and the stall card's Nudge: it names the newest note up on the task and its run in line. */
+  nudgeFor(taskId: string, threadUnanswered = false): TypedWake {
     const record = this.host.tasks.get(taskId);
+    const waiting = threadUnanswered ? this.host.threadsAwaitingAuthor(taskId) : [];
     return idleNudge(
-      false,
-      this.noteFor(taskId),
+      threadUnanswered,
+      threadUnanswered ? undefined : this.noteFor(taskId),
       declaredStep(record),
-      [],
+      waiting,
       deliversAnswer(record),
-      false,
+      waiting.some((card) => this.host.ownMergeCard?.(card.id) !== undefined),
       stoppedKeptMerge(record?.delivery),
+      inLineRun(this.host.lineRun?.(taskId)),
     );
   }
 
@@ -362,17 +365,8 @@ export class IdleRungs {
    * turn it starts continues the episode rather than ending it.
    */
   private nudge(record: TaskRecord, now: number, threadUnanswered: boolean): void {
-    const note = threadUnanswered ? undefined : this.noteFor(record.id);
-    const waiting = threadUnanswered ? this.host.threadsAwaitingAuthor(record.id) : [];
-    const nudge = idleNudge(
-      threadUnanswered,
-      note,
-      declaredStep(record),
-      waiting,
-      deliversAnswer(record),
-      waiting.some((card) => this.host.ownMergeCard?.(card.id) !== undefined),
-      stoppedKeptMerge(record.delivery),
-    );
+    const nudge = this.nudgeFor(record.id, threadUnanswered);
+    const facts = nudge.facts?.kind === "idle-nudge" ? nudge.facts : undefined;
     this.host.tasks.turns.recordRecovery(record.id, { rung: 1, count: 0, at: now });
     this.host.recordSort(
       record.id,
@@ -381,7 +375,8 @@ export class IdleRungs {
       "routine",
       threadUnanswered
         ? "the captain wrote under its card and nothing will deliver an answer; nudged the crewmate."
-        : `idle with nothing running, nothing queued and ${note ? "only a note" : "no card"} up; nudged the crewmate.`,
+        : // i18n-exempt: a decision ledger summary, never shown to a person
+          `idle with ${runningWords(facts?.inLine)}, nothing queued and ${facts?.note ? "only a note" : "no card"} up; nudged the crewmate.`,
       "idle-nudge",
       () => {
         void this.host.steer(record.id, nudge).catch((caught: unknown) => {
@@ -414,6 +409,7 @@ export class IdleRungs {
     // The wait it declared is why no nudge went (INF-2600).
     const wait = turn === "nobody" && !nudged ? this.declaredWait(record) : undefined;
     const unstarted = turn === "nobody" ? this.ladder.unstartedReview(record, now) : undefined;
+    const inLine = turn === "thread" ? undefined : inLineRun(this.host.lineRun?.(record.id));
     const wake =
       turn === "owed"
         ? this.owedWake(record, idleMs, count)
@@ -430,6 +426,7 @@ export class IdleRungs {
               wait,
               unstarted,
               yours,
+              inLine,
             );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 2, count, at: now });
     this.host.recordSort(
@@ -449,7 +446,7 @@ export class IdleRungs {
             : "held for the captain with no card up; woke the first mate for the card."
           : count >= 2
             ? "the first wake about this idle crewmate went ignored; woke the first mate again."
-            : `idle with nothing running, nothing queued and ${note ? "only a note" : "no card"} up, ${wait ? "after reporting a wait with an end, which takes no nudge" : "after a nudge"}; woke the first mate.`,
+            : `idle with ${runningWords(inLine)}, nothing queued and ${note ? "only a note" : "no card"} up, ${wait ? "after reporting a wait with an end, which takes no nudge" : "after a nudge"}; woke the first mate.`,
       count >= 2 ? "idle-repeat" : "idle-wake",
       () => this.host.notifyOp(wake, "agent", record.id),
     );
@@ -466,6 +463,7 @@ export class IdleRungs {
     wait: WorkWait | undefined,
     unstartedReview: UnstartedReview | undefined,
     yours: boolean,
+    inLine: InLineRun | undefined,
   ): TypedWake {
     const last = this.lastWords(record);
     const heldMerge = this.host.heldMerge?.(record);
@@ -485,6 +483,7 @@ export class IdleRungs {
       ...(note && note.id !== heldMerge?.heldNote ? { note } : {}),
       ...(unstartedReview ? { unstartedReview } : {}),
       ...(yours ? { yours: true as const } : {}),
+      ...(inLine ? { inLine } : {}),
     };
     return { facts, ways: idleStallWays(record.id) };
   }
@@ -602,6 +601,12 @@ export class IdleRungs {
       ? { kind: "report", excerpt: capWithOverflow(newest.text, "task-report") }
       : { kind: "failed", excerpt: capWithOverflow(newest.text, "turn-error") };
   }
+}
+
+/** What an idle task still has of its own, for the ladder's ledger rows. */
+function runningWords(inLine: InLineRun | undefined): string {
+  // i18n-exempt: a decision ledger summary, never shown to a person
+  return inLine ? "only a heavy run waiting in line" : "nothing running";
 }
 
 /** What a crewmate's last report asked of the Firstmate (`IdleRungs.askOf`). */

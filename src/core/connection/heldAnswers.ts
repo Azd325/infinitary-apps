@@ -149,6 +149,8 @@ const NEVER_HELD: ReadonlySet<string> = new Set([
   "inf:tasks:board",
   "inf:tasks:secret",
   "inf:terminal:read",
+  "inf:terminal:places",
+  "inf:terminal:list",
 ]);
 
 type Kept = { digest: string; text: string; bytes: number };

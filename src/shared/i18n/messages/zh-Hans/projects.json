@@ -18,6 +18,8 @@
     "plural": "count",
     "other": "{project} 中的 {count} 个任务现在改为在本地构建，不创建拉取请求。"
   },
+  "projectsCopyNeedsRoom": "任务的工作副本大约需要所在磁盘有 {need} 可用空间，而现在有 {free}，所以什么都没有复制。请在那里腾出一些空间，然后重新开始任务。",
+  "projectsCopyStopped": "在复制项目时停止了。这个任务会在待办列表中等待，直到你开始它。",
   "projectsEmptyHostAway": "这个项目在这台电脑上仍是空的，也无法从项目所在的地方获取，所以还没有可以开始的基础。等那里有响应后再试：{detail}",
   "projectsFirstCommitNotSigned": "已添加 {name}，但你的 git 会为提交签名，却无法为项目的第一个提交签名，因此应用以 Infinitary 的名义写入了未签名的提交。请在下一次提交前解锁或修复你的签名密钥。",
   "projectsFirstCommitSigningUnanswered": "已添加 {name}，但你的 git 会为提交签名，而你的签名程序没有在 {seconds} 秒内回应，因此应用以 Infinitary 的名义写入了未签名的项目第一个提交。请在下一次提交前解锁它。",

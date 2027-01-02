@@ -20,7 +20,8 @@ export function closeDoneLabel(): string {
  */
 export function recordOffersCloseDone(task: RecordBarInput): boolean {
   if (task.kind !== "work" || task.status !== "active" || task.answerNoteId) return false;
-  return taskStatusOf(task).mark !== "starting";
+  // A started task that copies its project again reads as starting, and its start was accepted before.
+  return taskStatusOf({ ...task, copying: undefined }).mark !== "starting";
 }
 
 export function closeDoneConfirm(key: string): string {

@@ -1236,6 +1236,7 @@ There the task's oldest job, the shell or client job that runs the waiting wrapp
 The crewmate's own reminders about that job are the steer at its check-back's time and the ask for a check-back 15 minutes after a turn ended with it running.
 Both are in `docs/report-sort.md`, "A check-back on a running job".
 They say its heavy run has not started, how long it has waited in which computer's line, how many runs wait ahead and what it starts once.
+After two hours in line with no check-back set, the idle ladder's reminder, its wake to the first mate and its stall card name the waiting run too (`docs/report-sort.md`, "The rungs").
 The join time is placed on the first mate's own clock from the owner's age and holds still while later estimates land within a minute of it, and a farther estimate replaces it; an age no date can place leaves `line_wait` out.
 A waiting run its disk holds says it waits for disk space and how many GB that disk has free, in place of its other reason ("The line holds new runs on a low disk").
 The run first in line, when it waits for room, says how many processors and how much memory are free, from the room the line last compared it with (`free` on the run); the waiting wrapper prints the same room to the crewmate.

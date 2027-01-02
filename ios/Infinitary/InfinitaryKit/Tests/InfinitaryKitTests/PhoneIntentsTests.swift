@@ -217,7 +217,7 @@ struct PhoneIntentsTests {
         #expect(lost.isEmpty, "The second message settles on its own turn")
     }
 
-    private func task(status: String, activity: String?, moves: [String: Bool]? = nil, phase: String? = nil) throws -> PhoneTask {
+    private func task(status: String, activity: String?, moves: [String: Bool]? = nil, phase: String? = nil, copying: Bool? = nil) throws -> PhoneTask {
         var row: [String: Any] = [
             "id": "t-buoys", "key": "INF-13", "projectId": "proj-harbour", "parentId": NSNull(), "kind": "work",
             "title": "Count the buoys", "status": status, "createdAt": 1_793_000_000_000, "startPolicy": "when-ready",
@@ -226,6 +226,7 @@ struct PhoneIntentsTests {
         if let activity { row["activity"] = activity }
         if let moves { row["moves"] = moves.mapValues { ["ok": $0] } }
         if let phase { row["startAttempt"] = ["phase": phase] }
+        if let copying { row["copying"] = copying }
         return try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row))
     }
 
@@ -275,6 +276,15 @@ struct PhoneIntentsTests {
         #expect(PhoneIntentFold.task(running, ledger.intents).state == "Stopping")
         #expect(ledger.saw(.task(running), welcome: 1).isEmpty && !ledger.isEmpty)
         _ = ledger.saw(.task(try task(status: "active", activity: "interrupted")), welcome: 1)
+        #expect(ledger.isEmpty)
+    }
+
+    @Test func anInterruptReadsStoppingUntilTheCopyOfItsProjectEnds() throws {
+        let copying = try task(status: "active", activity: "idle", copying: true)
+        var ledger = ledger([.interrupt(task: "t-buoys")])
+        #expect(PhoneIntentFold.task(copying, ledger.intents).activity == "stopping")
+        #expect(ledger.saw(.task(copying), welcome: 1).isEmpty && !ledger.isEmpty)
+        _ = ledger.saw(.task(try task(status: "active", activity: "idle")), welcome: 1)
         #expect(ledger.isEmpty)
     }
 

@@ -128,6 +128,11 @@ A step that holds the queue for five seconds or more is logged with what it was 
 After a cleanup that fails, the next one there waits at least an hour, then twice as long after each further failure in a row, up to a day; a restart of the app forgets the wait.
 A cleanup that fails first removes each lock on a ref or its history that a stopped git left, an empty file at least an hour old at `HEAD.lock` or under `refs/` or `logs/`, in the git folder or a working copy's own, and runs once more when it removed one; only a cleanup that still fails starts that wait (`removeLeftOverLocks` in `src/core/workspace/gitLeftOverLocks.ts`).
 A fetch that failed to write or prune a ref, which git says by exiting 1, removes the same locks and fetches once more when it removed one, so such a lock beside a branch the app fetches does not fail that fetch for good (`git` in `src/core/workspace/git.ts`).
+A command that stopped at a ref which has gone since runs again, up to five times in all:
+git lists the refs and then opens each,
+so one another task removes in between, as it does when it closes, fails a fetch with "bad object" though nothing is missing (`pastRemovedRefs` in `src/core/workspace/git.ts`).
+A ref still there, whose commit is missing or which git cannot read, still fails it.
+Git's own checks of a bundle never name the ref they stopped at, so `takeBundle` (`src/core/workspace/bundles.ts`) opens every ref by name first and has those checks pass one they cannot open.
 A batch's fetch writes no ref, so stopping it leaves no lock on one; the write after it removes the same old locks and writes once more (`fetchInto` in `src/core/batches/stackReplay.ts`).
 While a launch names kept work again, no command the app runs starts a cleanup in the folder it runs in, since one deletes a save no ref names; the project's next fetch or local merge does.
 A repository whose `maintenance.auto` is off, and a fetch that passes `--no-auto-maintenance` as a hand-over's does, get no cleanup.

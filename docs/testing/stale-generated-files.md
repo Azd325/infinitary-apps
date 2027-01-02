@@ -38,7 +38,41 @@ So the base step keeps that commit in the ref `refs/infinitary/left-main` on a b
 and the second try gives the generators both back, then takes them away again before a test runs.
 
 Journeys, the critical path and the Windows-only tests get no second try: the first two run an app already built with the stale file.
-The one stale file that stops such an app is completed before the build reads it, as the next section says.
+The one stale file that stops such an app is completed before the build reads it, as "The migration order" below says.
+
+## The full Linux run
+
+Repo rule:
+the full Linux run a change sent back from its batch owes (`verify.yml` with `linux_only`;
+[A change sent back from its batch](../testing.md#a-change-sent-back-from-its-batch)) gives a failed check one more try too.
+Without it such a change could not pass:
+one rebuilt on a batch's version left two generated files for the batch to write, as "In a rebuild's own commit" below says,
+and `pnpm check` and three test groups failed on those two files alone (INF-25099).
+
+Its jobs check out one commit, as the batch's own do, so they know no version until a check fails.
+Then `.github/actions/write-stale-again` fetches the branch's history,
+`main` and the batch branches,
+finds the version as the branch check does,
+and runs the generators (`node scripts/stale-version.ts --write`).
+It measures the branch from `main` as the request found it:
+a batch often merges while a branch built on its version is still being checked, and that branch would then seem to have left `main` at the version.
+It takes the history, `main` and `CHANGE_BASE` away again, so the second try reads the checkout the first one read.
+
+- `pnpm check` runs once more, whole.
+- A Linux test group runs again only the test files its log names as failed,
+  three rounds with no retries,
+  as main's run confirms a failed group (`scripts/batch-confirm.ts`):
+  a whole group takes up to 51 of its 60 minutes.
+
+The job stays failed, and nothing runs again, when:
+
+- the branch is built on no version, or on one that had merged when the run was requested, so its files are its own to write;
+- the generators changed no file;
+- the group's log counts an unhandled error it names no test file for, or names no failed test file at all.
+
+The typecheck, the journeys, the critical path and the startup fixtures get no second try, as in the branch check.
+A batch's run, main's run and every other request of `verify.yml` read a stale file as they did: none of them is `linux_only`.
+`tests/stale-version-full-run.test.ts` runs the workflow's own steps over every pairing of these cases.
 
 ## The migration order
 

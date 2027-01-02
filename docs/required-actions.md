@@ -182,13 +182,33 @@ A required action may carry `terminal` (`requiredActionTerminalSchema`, `src/sha
 - `command`: the exact text to run, newlines and tabs allowed.
 - `on`: the ids of the computers where it may open: `this-mac` for the first mate's own computer and a paired computer that runs work by its device id.
   A phone is never one.
-- `folder`: optional, an absolute folder it runs in.
+- `folder`: the absolute folder it runs in, or `anywhere: true` when it runs the same from any folder ("Where it runs").
 - `version`: optional, the full commit the folder must be at; it needs `folder`.
 
 Its completion can be `{ kind: "terminal" }`, which the command's exit status 0 completes, as the captain's I ran it myself also does; a step with manual completion and a `terminal` has the same one completion button and offers Run in Terminal beside it.
 The declaration check refuses, naming the character's position and code, any control character other than newline and tab, any direction-changing or other invisible (Unicode default-ignorable) character and any lone surrogate in the command, and the same, newline and tab included, in the folder: such a character would let a terminal show something other than what runs.
 It also refuses a relative folder, a version without a folder or that is not a full commit id, a computer named twice, completion `terminal` without a `terminal`, and a computer id the first mate's device list does not hold, listing every id it does with its name (`TaskDeliveries.validateRequiredActions`).
-A correction of a step's words never changes its `terminal`, and two filings of one shared step must declare the same one.
+One step has one command:
+two filings of one shared step declare the same one,
+and a filing that names another is refused with the command in force,
+so its author files that one or a step of its own ("Correcting the command").
+
+### Where it runs
+
+A command that works in one folder and fails in another leaves the person to find the right one.
+So whoever writes a command, on a new step or in a correction, says where it runs: `folder`, or `anywhere: true`, never both (`writtenTerminalSchema`, `src/shared/terminalStep.ts`).
+A command that says neither is refused, naming both.
+No code guesses from the command's text which one is right.
+
+The card says it under the command:
+the folder with the version it must be at,
+the folder with no version named,
+or that the command runs the same from any folder and starts in the home folder (`whereItRuns`,
+`requiredActionCard.ts`).
+A plan's step says it in the same words inside its fold.
+Only writing a command asks: a step or a plan card saved before it keeps working, and its card says nothing of a folder it was not told.
+`anywhere` changes nothing that runs, so a filing that says it still joins a step saved without it (`sameTerminal`).
+An older window, and an older home a computer that runs work sends a step to, gets the command without it (`src/shared/contract-changes/step-command-corrected.md`).
 
 ### The card
 
@@ -240,9 +260,8 @@ A run over SSH brings back only its exit status, which the card says; the thread
 A step filed again with the same command,
 computers,
 folder and version keeps its last run;
-with any other it starts with none,
-and a run still out at that moment leaves none (`keptRuns`,
-`src/core/tasks/taskDeliveries.ts`).
+with any other, and with a corrected command, it starts with none,
+since a run of another command says nothing of this one ("Correcting the command").
 Each end redraws an open card's body and buttons (`refreshRequiredActionWaiters`).
 
 A step with manual completion goes on after its command, so once a run of that command exits 0 its card asks for what is left.
@@ -375,7 +394,7 @@ A wait the first mate puts on the step while its run is out, such as work it nee
 
 `CardService` presents the first confirmation card and records its presented generation in one transaction.
 Its host button records manual completion of that generation in the closing interaction's transaction.
-A submitted stale or remounted offer refuses confirmation, a step's Decline or consequential merging before anything closes.
+A submitted stale or remounted offer refuses confirmation, Run in Terminal, a step's Decline or consequential merging before anything closes.
 The captain's own confirmation reads “Confirmed by you”, even for a terminal step.
 When exit 0 completes a terminal step, the record reads “Ran in your terminal” for a local run, “Ran in its card” for Run here and “Ran over SSH” for an SSH run.
 Instructions are inert text; a confirmation runs nothing.
@@ -438,7 +457,7 @@ The captain approved that the words stay correctable, with who corrected them an
 
 The first mate corrects them with `update_task revise_required_action`, a crewmate with its own `revise_required_action` output, and both go through `CardService.reviseRequiredAction` to `TaskService.delivery.reviseRequiredAction`.
 The writer names the requirement by its source task and action id, the generation it read, only the fields it changes, a reason, a stable operation id, and `same_action` true, declaring it is still the same intended action.
-Only the title, consequence, instructions and criterion change, and only on that requirement.
+Only the title, consequence, instructions and criterion change, and only on that requirement; its command has a section of its own, below.
 Its target, ids, source filing, prerequisites and completion mode stay, as do the other requirements of a shared action, its state (blocked, ready or deferred) and its card's thread.
 A different action is a cancellation and a new declaration instead.
 
@@ -452,6 +471,47 @@ A card on the stack shows the new words and generation at once, with a host line
 Under each requirement the card says where it came from and every correction in its small print: "Filed from …", then "Corrected by …: why".
 The writer verifies the right words itself on the target first, and never asks the captain to find them.
 `correct_required_action` stays separate: it reopens a mistaken confirmation, while a correction of the words reopens nothing.
+
+## Correcting the command
+
+A step's command can be wrong as its words can, and a person who must find, copy and check the right one by hand is doing the fleet's work.
+The captain approved that the first mate and any crewmate may put it right in place (INF-19812).
+
+The same `revise_required_action` takes the whole `terminal` in its patch, never a part of it, beside any words it corrects.
+One write gives it to every filing of the step that names a command, whichever filing the writer names (`withCommand`, `src/core/tasks/stepCommand.ts`).
+Everything "Correcting the words" says of the generation,
+the operation id and a refusal holds,
+so a press,
+an open prompt or a review over SSH from before the correction runs nothing and is told the step changed.
+A prompt open in the card keeps the command,
+folder,
+version and computers it showed rather than take corrected ones under the person's Return (`shownPress`,
+`src/renderer/src/terminals/stepTerminals.ts`).
+A correction is refused,
+and nothing is written,
+when the step has no command,
+when the command says nothing of where it runs,
+when it names a computer the first mate does not have,
+and while the command runs,
+naming the computer.
+
+**A running command never changes.**
+An author may file the step again with another command during a run.
+The step keeps the one that runs, holds the other (`CaptainAction.commandNext`) and takes it once the run ends, whose exit 0 then completes nothing (`afterRun`).
+A change's steps are checked when its merge card goes up and filed when it merges,
+with nobody to ask:
+where another task filed the shared step meanwhile with another command,
+the step keeps its own,
+and its timeline says so.
+
+**What the card says.**
+The card says in the open, under the command, that it changed: who corrected it and why, or which task filed the step again (`changeBlock`, `requiredActionCard.ts`).
+The one before stands in a fold, closed, with no Copy and no button that runs it.
+The newest change is the one the card says; the earlier ones stay in the small print, with who and why, and on the task's timeline.
+A filing carries no reason, so a step filed again names only its task.
+The first mate's read of the card gives each requirement's command and the computer a run is out on.
+
+`src/core/terminalStep/stepCommand.test.ts` plays every order of a filing and up to three more filings, corrections, presses and run ends on the real record, card and starts.
 
 ## Observed completion
 

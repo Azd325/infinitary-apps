@@ -11,6 +11,7 @@ import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
 import { saidPartSchema, saidSchema } from "./i18n/said";
 import { lastTurnEligibilitySchema } from "./lastTurn";
 import { slotSchema } from "./modelSlots";
+import { personTerminalEndSchema } from "./personTerminals";
 import { reasoningSchema } from "./reasoning";
 import {
   remoteLoginCopySchema,
@@ -302,6 +303,15 @@ export const turnFailedSchema = z.object({
 });
 
 export type TurnFailed = z.infer<typeof turnFailedSchema>;
+
+/** Where a terminal of the person's ran and from which device they opened it, by the names they had. */
+const terminalFacts = {
+  computer: z.string(),
+  folder: z.string(),
+  /** The folder was the account's home folder. */
+  home: z.boolean(),
+  device: z.string().optional(),
+};
 
 export const fmEventSchema = z.discriminatedUnion("type", [
   z.object({
@@ -598,6 +608,29 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     changedOn: z.string().optional(),
   }),
   /**
+   * The captain turned a computer's Terminal from your other devices on or
+   * off (docs/terminals.md, "Who may use one"), named as `device_scheduler` names one.
+   */
+  z.object({
+    type: z.literal("device_terminal"),
+    deviceId: z.string().optional(),
+    name: z.string(),
+    on: z.boolean(),
+    changedOn: z.string().optional(),
+  }),
+  /**
+   * The captain opened a terminal of their own, and it ended
+   * (docs/terminals.md, "What is kept"): the computer, the folder, the device
+   * it was opened from and the times, never what it showed or was sent.
+   */
+  z.object({ type: z.literal("terminal_opened"), ...terminalFacts }),
+  z.object({
+    type: z.literal("terminal_ended"),
+    ...terminalFacts,
+    startedAt: z.number(),
+    end: personTerminalEndSchema,
+  }),
+  /**
    * A stop signal nobody asked for ended the first mate's run
    * (docs/run.md, "A stop nobody asked for"). `held` says it was one too many
    * within an hour, so the run stayed stopped until someone started it.
@@ -755,6 +788,12 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     section: z.string(),
     item: z.string().optional(),
   }),
+  /**
+   * The first mate opened the captain's terminals in the captain's window
+   * (`show-terminal`, `inf:terminal:show`), on a computer's place when it
+   * names one. It starts no shell, and nothing is stored.
+   */
+  z.object({ type: z.literal("terminal_shown"), computer: z.string().optional() }),
   /**
    * A task's own browser changed for the captain (docs/task-browser.md, "The
    * view"): it opened, moved, acted or stopped. Per-task invalidation for
@@ -971,11 +1010,15 @@ export type CrewCounts = z.infer<typeof crewCountsSchema>;
 
 /**
  * The events that point the captain's window at a place (`show-task`,
- * `show-settings`): each moves the window once, as it arrives. One a
+ * `show-settings`, `show-terminal`): each moves the window once, as it arrives. One a
  * welcome sends again after a drop is an old ask and moves nobody, as an
  * old page to open is never opened.
  */
-const POINTING_EVENTS: ReadonlySet<string> = new Set(["task_record_shown", "settings_shown"]);
+const POINTING_EVENTS: ReadonlySet<string> = new Set([
+  "task_record_shown",
+  "settings_shown",
+  "terminal_shown",
+]);
 
 /** Whether a push a welcome sent again after a drop is an old pointing event, which no window applies. */
 export function replayedPointing(channel: string, payload: unknown, replayed: boolean): boolean {

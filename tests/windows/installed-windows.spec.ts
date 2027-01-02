@@ -1072,7 +1072,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
 
   await checkHomeJoins({ executable, appData, localAppData, gitRoot, evidence, keep });
 
-  await test.step("a step runs in a terminal inside its card, and quitting ends its command", async () => {
+  await test.step("a terminal of one's own opens PowerShell, a step runs in one inside its card, and quitting ends its command", async () => {
     await runStepInInstalledApp(async ({ page, process: app }) => {
       const pid = app.pid as number;
       const children = childApps(pid).map((child) => child.pid);

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "european-portuguese-language",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Infinitary speaks Portuguese (Portugal)",
+      "body": "Choose Português (Portugal) under Language in Settings → Appearance. The window, its cards and Settings then show Portuguese as written in Portugal, and your first mate and crew write to you in it. The iPhone, iPad and Android apps speak it when the phone is set to it, and the help at docs.getinfinitary.com has every page in it. Portuguese as written in Brazil stays a language of its own. Some parts of Infinitary still show English, as in every other language.",
+      "picture": {
+        "dark": "european-portuguese-language-dark.webp",
+        "light": "european-portuguese-language-light.webp",
+        "alt": "Settings → Appearance in Portuguese (Portugal), with the Language row set to Português (Portugal)"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -332,6 +332,25 @@ Es liest nur: Auf einen anderen Computer wird nichts geschrieben.
 Ein Crewmitglied, das als anderer Benutzer auf dem Computer arbeitet, auf dem dein erster Offizier lebt, kopiert Dateien nur von diesem Computer und bittet deinen ersten Offizier um eine Datei auf einem anderen.
 Jede Kopie fügt der Aktivität der Aufgabe eine Zeile hinzu, die die Datei und den Computer nennt, von dem sie kam.
 
+## Ein Terminal öffnen {#open-a-terminal}
+
+Du kannst im Fenster von Infinitary eine eigene Shell öffnen, auf diesem Computer oder auf einem anderen von dir, der Arbeit ausführt oder auf dem dein erster Offizier lebt.
+Drücke <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> unter Linux und Windows) oder wähle **Terminal öffnen** in der Befehlssuche.
+Beim ersten Mal erscheint eine Liste dieser Computer, jeder mit seinem Benutzerordner und seinen Projekten: Wähle mit den Pfeiltasten und drücke Return.
+Drücke die Taste noch einmal, um die Terminals wegzulegen, und wieder, um sie zurückzuholen.
+
+- Jedes Terminal ist ein Tab.
+  **Neues Terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> unter Linux und Windows), fügt ein weiteres hinzu, bis zu 8 auf jedem Computer.
+- Es läuft unter deinem Benutzer, in deiner gewohnten Shell oder unter Windows in PowerShell.
+- Es läuft weiter, wenn du es weglegst oder das Fenster schließt, und jeder deiner Computer zeigt es.
+  Eines, das du auf einem Computer öffnest, der nur steuert, endet, wenn du Infinitary dort beendest.
+- Ein Update von Infinitary auf einem Computer beendet die Terminals darauf und nennt sie vorher.
+- Um deinem ersten Offizier etwas zu zeigen, markiere die Zeilen und wähle **Auswahl an den ersten Offizier senden**.
+  Sie kommen zu deiner Nachricht, ohne das, was nach einem Passwort oder Schlüssel aussieht.
+  Sonst sehen dein erster Offizier und deine Crew nichts in einem Terminal, und sie können nichts darin tippen.
+
+Damit deine anderen Geräte das Terminal eines Computers nicht nutzen können, schalte **Terminal von deinen anderen Geräten aus** in seiner Zeile unter Einstellungen → **Geräte** aus.
+
 ## Deinen ersten Offizier umziehen {#move-your-first-mate}
 
 Du kannst deinen ersten Offizier umziehen, eine Kopie behalten oder zwischen zwei ersten Offizieren wählen, ohne auf dem Computer, auf dem dein erster Offizier lebt, ein Fenster zu öffnen.

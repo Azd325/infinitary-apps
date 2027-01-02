@@ -50,6 +50,7 @@ import {
   CloudRemoveConfirm,
   CloudRowDetail,
   CloudSetup,
+  CloudUnable,
 } from "./CloudIntegration";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
@@ -1030,6 +1031,11 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         {isCloudRow(integration) && integration.health === "needs_reauth" && (
           <CloudNewKey row={integration} onView={take} />
         )}
+        {isCloudRow(integration) &&
+          integration.noSandboxes &&
+          integration.health !== "needs_reauth" && (
+            <CloudUnable row={integration} unable={integration.noSandboxes} onView={take} />
+          )}
         {isCloudRow(integration) && cloudRemoving === integration.id && (
           <CloudRemoveConfirm
             row={integration}

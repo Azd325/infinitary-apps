@@ -272,7 +272,7 @@ a name with no dash before it,
 a value that starts with a dash,
 and a value alone on the next line outside a list.
 
-`hideObserveText` (`src/core/observe/redact.ts`) does the hiding and keeps each hidden piece beside its mark;
+`hideObserveText` (`src/shared/redact.ts`) does the hiding and keeps each hidden piece beside its mark;
 `redactObserveText` returns its text alone,
 the only words Observe,
 logs,

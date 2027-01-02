@@ -99,6 +99,7 @@ import {
 } from "./line";
 import { behindNoteWords } from "./lineBehind";
 import { BatchMerges, memberName } from "./merge";
+import { letsGo } from "./mergedTask";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
 import { type PushOwner, pushingOf, resumePush, sendPush } from "./pushing";
@@ -1394,11 +1395,11 @@ export class Batches extends BatchRepairs {
     const late = !record.open || join === "line" ? joinedSince(record, at) : [];
     const heldBack = versionIn([...holdBack, ...late]);
     // Held back before the line is ordered: a change built on one of them waits with it.
-    // A change waits for its base while that task is live; once it closed, merged or not, the combine decides.
+    // A change waits for its base until that merged or its task closed; then the combine decides.
     const changes = carried(
       { ...record, line: record.line.filter((change) => !heldBack(change) && ready(change)) },
       join === "retry" ? "fixes" : join,
-      (taskId) => !this.options.live(taskId),
+      letsGo(this.options, record),
     );
     if (changes.length === 0) {
       if (unread) throw unread;

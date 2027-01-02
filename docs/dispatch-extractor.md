@@ -35,7 +35,7 @@ The same sources of truth Observe uses (`docs/dev-observe.md`):
 
 Observe's parser deliberately drops tool arguments and truncates results, so the extractor reads the raw entries itself and reuses only Observe's redaction - a corpus must never carry a live key or a system prompt.
 Because a dispatch record carries **tool arguments**, assistant text and strings this tool composes out of them, redaction is a property of the finished record.
-A turn stays raw in memory while card ids, titles, revisions, and task ids are matched; then the one `buildRecord` return boundary applies `redactDeep` (`src/core/observe/redact.ts`) to the complete record.
+A turn stays raw in memory while card ids, titles, revisions, and task ids are matched; then the one `buildRecord` return boundary applies `redactDeep` (`src/shared/redact.ts`) to the complete record.
 It walks nested objects, arrays and keys and consumes complete plain, quoted, shell-quoted, and backslash-escaped assignment values.
 Redacting each input on its way in would both break lineage and miss a credential assembled by a join.
 

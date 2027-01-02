@@ -23,6 +23,8 @@
   "crewmateCloudNotAllowed": "Mã của dự án này chưa được phép gửi tới {provider}. Hãy cho phép trong cài đặt của dự án, ở mục “Chạy trên”, rồi bắt đầu lại tác vụ.",
   "crewmateCloudNotServed": "{provider} không phục vụ dự án này. Hãy đổi “Dùng cho” trong Cài đặt → Tích hợp, rồi bắt đầu lại tác vụ.",
   "crewmateCloudPaused": "{provider} đang tạm dừng nên không sandbox đám mây nào bắt đầu ở đó. Hãy bật lại trong Cài đặt → Tích hợp, rồi bắt đầu lại tác vụ.",
+  "crewmateCloudUnable": "{provider} không tạo sandbox nào cho tài khoản này. Hãy giải quyết việc đó với {provider}, nhấn “Thử lại” ở hàng của nó trong Cài đặt → Tích hợp, rồi bắt đầu lại tác vụ.",
+  "crewmateCloudUnableSaid": "{provider} không tạo sandbox nào cho tài khoản này: “{said}” Hãy giải quyết việc đó với {provider}, nhấn “Thử lại” ở hàng của nó trong Cài đặt → Tích hợp, rồi bắt đầu lại tác vụ.",
   "crewmateCompacted": "Cuộc trò chuyện đã được rút gọn cho vừa khung.",
   "crewmateContainerMissing": "{runtime} chưa được cài trên {computer}, mà các lệnh của tác vụ này chạy trong đó. Hãy cài ở đó rồi bắt đầu lại tác vụ.",
   "crewmateContainerMissingHere": "{runtime} chưa được cài trên máy tính này, mà các lệnh của tác vụ này chạy trong đó. Hãy cài rồi bắt đầu lại tác vụ.",

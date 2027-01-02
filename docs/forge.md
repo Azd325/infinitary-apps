@@ -2948,20 +2948,35 @@ An accepted repair that moved the change onto that version settles it the other 
 the repair's paths are read from its new base, so the approval never covered the work under it,
 and the change is marked whatever became of that task or its approval.
 A branch that holds two tasks' versions on separate lines is not marked, since the line waits behind one task,
-nor is one on the version of a task whose merge leaves it open, since the line waits for that task to close.
-It waits in line, with no left-out note, until that task's change is carried ahead of it, then goes right behind it in the same batch or in a later one, whatever order the approvals came in (`carried`, `inTurn`).
+nor is one on the version of a task whose merge leaves it open, since that task may go on to other versions.
+It waits in line,
+with no left-out note,
+until that task's change is carried ahead of it or merged,
+then goes right behind it in the same batch or in a later one,
+whatever order the approvals came in (`carried`,
+`inTurn`).
 A pull request stacked on another branch (`base` without `after`) whose branch is another change's in line goes the same way behind that change, and a walk through it names the task out of the line it reaches (`goesBehind`, INF-15989).
 One stacked on a branch no change in line has keeps its approval turn, and the combine carries it only once the batch so far holds that branch's work (`carries`).
 While that task has no change in the line or the open batch and has not closed, as when its own kept merge stopped on its checks, no batch can carry this change, so its place names that task (`LineBehind`, `lineBehind`): the batch check, the task's status and the merge answer say "Waiting for INF-11625, which is not in line: its checks have not all passed", with that task's own kept merge wait where one stands (`BatchesOptions.mergeWait`).
 A change built on a change that waits that way names the walk, such as "Waiting for INF-11628, which waits for INF-11625, which is not in line".
 Each batch that forms without such a change notes it once on that change's task, and the one steer its crewmate hears while it waits in line names the same task; the crewmate still owes nothing for the wait.
 The name goes once that task's change is back in line, the open batch carries it, or that task closes.
-A batch that merged that task's change leaves a receipt in the record at least until that task's kept merge reads it and closes the task;
-meanwhile the change still waits,
-since that close is what lets it go,
-but its place names no task,
-as that task is merged,
-not stopped.
+A batch that merged that task's change leaves a receipt in the record at least until that task's kept merge reads it and closes the task, which can take minutes.
+Meanwhile the change goes by that receipt as it goes by the closed task afterwards (`letsGo`,
+`mergedVersionOf` and `mergedBaseOf`,
+`src/core/batches/mergedTask.ts`):
+it goes in the first batch formed after that one merged,
+and keeps its place on the waiting batch's tip.
+It waits on,
+its place naming no task,
+while the line or the open batch holds a version of that task or an approval of that task covers another version than the one that merged,
+since it may be built on that one.
+Evidence:
+`mergedTask.bounded.test.ts` (every place of that task's change,
+receipt,
+close and newer approval),
+`tip.test.ts` (the change and those behind it keep their places,
+none tried again) and `ownBatches.closingBase.test.ts` (what the combine reads from the receipt).
 A change rebuilt on a batch version waits only while the line still holds a carried change at the version that batch carried (`onBatch` members, matched by version as well as task).
 A carried change now in line at another version has left that batch, so it no longer holds this change, and the combine judges this change as any other.
 This change still goes right behind it, and ahead of it only when nothing else in line can go.

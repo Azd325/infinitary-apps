@@ -90,7 +90,11 @@ export class LiveTaskNotices {
       edits.delivery !== undefined ||
       (edits.autonomy !== undefined && !policies.autonomy.value)
     ) {
-      this.host.settling.locks.cancelWait(taskId, "how it merges changed");
+      this.host.settling.locks.cancelWait(
+        taskId,
+        "how it merges changed",
+        saidPart("settleHoldMergeWayChanged"),
+      );
       const ended = record.delivery?.mergeAuthorization;
       if (ended && ended.status !== "standing")
         this.host.settling.approvals.dropQueued(

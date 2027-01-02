@@ -186,7 +186,9 @@ export class OfferedPanels {
     if (!this.host.enabled()) return OFF_LINES[this.host.offReason() ?? "captain"];
     if (entry.builder !== null || this.host.isDrafted(entry.id)) return BUILDING_LINE;
     // i18n-exempt: words served to the first mate and the crew, which stay English
-    if (entry.stopped) return `Not run: this panel is stopped. ${stoppedLine(entry.stopped)}`;
+    if (entry.stopped)
+      // i18n-exempt: words served to the first mate and the crew, which stay English
+      return `Not run${entry.stopped.startsAgain ? "." : ": this panel is stopped."} ${stoppedLine(entry.stopped)}`;
     if (entry.paused !== null)
       // i18n-exempt: words served to the first mate and the crew, which stay English
       return `Not run: this panel's background work is paused. ${entry.error?.message ?? ""}`.trim();

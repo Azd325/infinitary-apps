@@ -603,6 +603,7 @@ describe("a conversation held on a computer that runs work", () => {
                     terminal: {
                       command: "sudo du -xak / | sort -rn | head -400",
                       on: ["this-mac"],
+                      anywhere: true,
                     },
                     now: true,
                   },

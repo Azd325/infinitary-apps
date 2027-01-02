@@ -234,6 +234,17 @@ describe("the record's action bar, from typed state only", () => {
       });
   });
 
+  // INF-25173's goal: "Stopping or closing a task while its copy is being made ends the copy".
+  it("keeps Drop task while a start copies the project, and only then", () => {
+    for (const activity of ["starting", "running"] as const)
+      expect(recordBarOf(active({ activity, copying: true }))).toEqual({
+        end: "stop-task",
+        next: "starting",
+        blocked: true,
+      });
+    expect(recordBarOf(active({ activity: "starting" }))).toMatchObject({ end: null });
+  });
+
   it("lets a waiting decision outrank an interruption or a blocker, as the status does", () => {
     expect(recordBarOf(active({ activity: "interrupted", waitingCardId: "card-1" }))).toMatchObject(
       { next: "show-card" },

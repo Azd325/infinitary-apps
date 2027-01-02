@@ -16,7 +16,7 @@ import { askLoginShellEarly, RUN_WORDS, runCommand, runOptions } from "./runComm
 import { takeRunAgentMark } from "./runEnvironment";
 import { statusCommand } from "./runStatus";
 import { helpCommand, startAtBootCommand } from "./startAtBoot";
-import { windowStartFailed } from "./startFailed";
+import { startFailedReason, windowStartFailed } from "./startFailed";
 import { runTailscaleCommand, tailscaleCommand } from "./tailscaleCommand";
 import { commandWords, workCommand } from "./workCommand";
 
@@ -133,7 +133,7 @@ async function finishAskedReset(windowless = false): Promise<boolean> {
       return false;
     }
     const { showResetHeld } = await import("./reset/held");
-    void showResetHeld();
+    showResetHeld().catch((error: unknown) => windowStartFailed(error, commandDataChoice));
     return false;
   } catch (error) {
     console.warn(`[reset] could not finish the reset: ${(error as Error).message}`);
@@ -289,6 +289,9 @@ if (word) {
   // the data folder private on Windows - says why and ends with 1 (./startFailed.ts), instead of
   // staying up with no window and, past the folder's lock, taking every later launch.
   try {
+    // A window start that failed once ready let the folder go and left its reason to this one.
+    const failed = startFailedReason(process.argv);
+    if (failed !== null) throw new Error(failed);
     const { leftForInstalledCopy } = await import("./installedCopy");
     if (!(await leftForInstalledCopy()) && (await finishAskedReset())) {
       const { startApp } = await import("./app");

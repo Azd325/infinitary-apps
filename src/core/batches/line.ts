@@ -247,7 +247,8 @@ export function standing(
 ): Standing | undefined;
 /**
  * A change's place at `head`; undefined when the record holds none for that version.
- * `closed` says whether a task closed, merged or not; absent, none has.
+ * `closed` says whether a task holds the changes built on it no longer (`letsGo`): it closed, or a
+ * batch merged it with no other version approved. Absent, each holds them.
  */
 export function standing(
   record: BatchRecord,
@@ -787,7 +788,7 @@ export function resumed(record: BatchRecord): BatchRecord {
 export function carried(
   record: BatchRecord,
   join: "none" | "fixes" | "line" = "none",
-  /** Whether a task closed, merged or not; absent, none has. */
+  /** Whether a task holds the changes built on it no longer (`letsGo`); absent, each does. */
   closed: (taskId: string) => boolean = () => false,
 ): BatchChange[] {
   const rs = record.repairSet;
@@ -883,7 +884,8 @@ function placed(line: readonly BatchChange[], rebuilt: readonly BatchChange[]): 
  * "Batches of your own"): a change built on another task's approved
  * version (`after`), or stacked on the branch of another change in
  * `changes` (`goesBehind`), comes once that task's change is carried ahead
- * of it, whatever order the approvals came in, or once that task closed; the
+ * of it, whatever order the approvals came in, or once that task closed or a
+ * batch merged it with no other version of it approved (`letsGo`); the
  * combine checks it builds on the version that merged, or leaves it out
  * while it carries the work of a task that closed without merging. The
  * rest wait in line, with no left-out note, since nothing is wrong with them.

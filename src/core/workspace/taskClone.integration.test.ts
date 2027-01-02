@@ -113,6 +113,7 @@ async function askedInside(cwd: string): Promise<string> {
       enter: "/bin/sh",
       size: { cpus: 2, memoryMiB: 4096 },
     }),
+    close: async () => undefined,
     refusal: async () => undefined,
   };
   const answers: BoundTool = {

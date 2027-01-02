@@ -1,0 +1,11 @@
+reviewed ar/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed de/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed es/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed fr/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed ja/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed ko/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed pt-br/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed ru/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed vi/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed zh-hans/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c
+reviewed zh-hant/panels.md #turn-your-panels-off read=b32c9b0afb6a7853 lines=26b24a10,994a6c42,79b3909c,b7db516c

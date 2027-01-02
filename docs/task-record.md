@@ -2104,6 +2104,10 @@ The receipt distinguishes a merge the app made at the version it sent from one i
 Only the first counts for project files (`approved`); `by` names a captain click, not evidence that the host merged the approved version.
 A later read can confirm that version after a lost answer or a handoff to the host's merge queue.
 Without a kept approval, `handedToQueue` records the request number, version and time until the request or version changes.
+`mergeStop` records the newest stop the crew declared,
+by whom and when:
+no yes to merge given at or before it counts,
+and its `holds` keeps the merge for the captain's next click where the stop called off a merge with no kept approval.
 The next change has its own receipt, so a merge that kept its task open cannot credit a later request.
 A task without its own change row keeps the same facts in `delivery.standaloneReceipt`, including merges recovered on upgrade.
 A merged or locally landed task's by-key `tasks` read exposes `merge_commit` when known; a list row carries neither it nor `first_tag`, and a list read runs no git.

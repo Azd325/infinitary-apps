@@ -43,13 +43,39 @@ export function movedPath(
 }
 
 export function movedJson(value: unknown, from: Froms, to: string, fromSep: string = sep): unknown {
-  if (typeof value === "string") return movedPath(value, from, to, fromSep) ?? value;
-  if (Array.isArray(value)) return value.map((item) => movedJson(item, from, to, fromSep));
+  return rewriteJsonPaths(value, (path) => movedPath(path, from, to, fromSep));
+}
+
+export function rewriteJsonPaths(
+  value: unknown,
+  relocate: (path: string) => string | undefined,
+): unknown {
+  if (typeof value === "string") return relocate(value) ?? value;
+  if (Array.isArray(value)) return value.map((item) => rewriteJsonPaths(item, relocate));
   if (value && typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, movedJson(item, from, to, fromSep)]),
+      Object.entries(value).map(([key, item]) => [key, rewriteJsonPaths(item, relocate)]),
     );
   return value;
+}
+
+/** Use the most specific original root, so a project enclosing the data folder cannot take its paths. */
+export function arrivedPath(
+  value: string,
+  projectPaths: ReadonlyMap<string, string>,
+  froms: Froms,
+  to: string,
+  fromSep: string,
+): string | undefined {
+  for (let end = value.length; end > 0; end = value.lastIndexOf(fromSep, end - 1)) {
+    const root = value.slice(0, end);
+    const clone = projectPaths.get(root);
+    const data = froms.includes(root) ? to : undefined;
+    // If a repository is the data folder itself, its exact project path still names its clone.
+    const landing = end === value.length ? (clone ?? data) : (data ?? clone);
+    if (landing !== undefined) return landing + value.slice(end).split(fromSep).join(sep);
+  }
+  return undefined;
 }
 
 /**

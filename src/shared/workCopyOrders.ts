@@ -465,6 +465,18 @@ export const workingCopyOrders = {
     ]),
     response: z.object({ sha: commitSchema.nullable(), bundle: bundleSchema.optional() }),
   },
+  /**
+   * Ends the `inf:working-copy:prepare` making the task's working copy there,
+   * which then answers `preparation-failed` and leaves nothing of it, or the
+   * copy `inf:session:open` makes into a new virtual machine or WSL, which
+   * then opens nothing and leaves neither; answered once it ended, and at once
+   * when none runs. Sent only to a computer that lists `stop-working-copy`.
+   */
+  "inf:working-copy:stop": {
+    effect: "change",
+    request: z.tuple([z.object({ task: placedTaskIdSchema })]),
+    response: doneSchema,
+  },
   /** The bundle (or move pack) made last for that ref, from `offset`: at most `PLACED_COPY_CHUNK_BYTES`. */
   "inf:working-copy:read": {
     effect: "read",

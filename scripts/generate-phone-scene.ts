@@ -1166,6 +1166,8 @@ try {
           { id: "allowance", kind: "allowance", label: "Waiting for allowance" }] }, null],
       ["starting", { ...unstarted, startAttempt: { phase: "preparing", since: now - 5_000 } }, null],
       ["still starting", { ...unstarted, startAttempt: { phase: "preparing", since: now - 20_000 } }, null],
+      ["copying its project", { activity: "starting", startedAt: now - 20_000, workPosture: undefined, copying: true }, null],
+      ["copying its project again for a conversation that reopens", { activity: "idle", workPosture: { state: "idle", reason: "inactive" }, copying: true }, null],
       ["checking whether it started", { ...unstarted, startAttempt: { phase: "checking", since: now - 40_000 } }, null],
       ["could not start", { ...unstarted, startPolicy: "on-request", startNotice: { reason: "No crewmate could start." }, dropEffects: effects([], [], []) }, null],
       ["what it waited on was dropped", { ...unstarted, flags: { blocked: true, held: false, needsYou: false, ready: false } }, null],
@@ -1385,6 +1387,10 @@ try {
       ["queued, waiting for something other than room", row(3134, "Weigh the kedge", { startPolicy: "when-ready",
         queueWait: { line: "Waiting for a computer with a sign-in", since: now - 6 * min } })],
       ["queued, starting", row(3112, "Ring the bell", { startPolicy: "when-ready", startAttempt: { phase: "preparing", since: now - 5_000 } })],
+      // Back to backlog ends the copy of the project that a start, or a conversation that opens again, waits for.
+      ["queued, starting with a copy of its project", row(3150, "Ring the fog bell", { startPolicy: "when-ready", copying: true,
+        startAttempt: { phase: "preparing", since: now - 5_000 } })],
+      ["started work, copying its project to open again", row(3151, "Ring the ship's bell", { ...started(30), activity: "starting", copying: true })],
       // INF-8452: a task handed to the first mate lists under Working with nothing to start or queue.
       ["handed to the first mate", row(3128, "Draft the harbour notice", { startPolicy: "on-request", assignee: "firstmate", firstmate: "handed" })],
       ["working", row(3113, "Survey the floor", { ...started(30), activity: "running", workPosture: { state: "active", reason: "turn" } })],

@@ -81,6 +81,11 @@
       "name": "phone",
       "path": "src/renderer/src/phone",
       "about": "The iPhone app's screens as a paired browser draws them on a phone's width"
+    },
+    {
+      "name": "terminals",
+      "path": "src/renderer/src/terminals",
+      "about": "The person's own terminals and a step's terminal in its card, drawn and typed in"
     }
   ],
   "outside": [
@@ -680,6 +685,41 @@
       "from": "phone",
       "to": "preload",
       "why": "reads and changes settings"
+    },
+    {
+      "from": "app",
+      "to": "terminals",
+      "why": "shows the terminals view and runs its commands"
+    },
+    {
+      "from": "settings",
+      "to": "terminals",
+      "why": "opens a terminal from a computer’s row and names the ones an update ends"
+    },
+    {
+      "from": "terminals",
+      "to": "app",
+      "why": "reads the window's store and attaches selected lines to the message"
+    },
+    {
+      "from": "terminals",
+      "to": "cards",
+      "why": "lends find the terminal's own lines"
+    },
+    {
+      "from": "terminals",
+      "to": "design",
+      "why": "draws with the design library"
+    },
+    {
+      "from": "terminals",
+      "to": "devices",
+      "why": "reads whether the first mate's computer takes changes"
+    },
+    {
+      "from": "terminals",
+      "to": "character",
+      "why": "reads the board for the steps whose terminals are open"
     }
   ],
   "machines": [

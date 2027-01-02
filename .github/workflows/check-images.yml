@@ -8,7 +8,9 @@ name: check-images
 # download. Here each system's image is filled once, with the package lists and every package its check installs
 # already in it, and kept in the Actions cache as android-cache.yml keeps Gradle's. A check restores it, and installs
 # from those lists and files alone, so dependency resolution is still checked and no mirror, retry or registry is
-# asked. The Android SDK packages the emulator installs are kept the same way.
+# asked. The Android SDK packages the emulator installs are kept the same way, and so are the pinned images the worker
+# environments' kit starts from (docs/worker-environments.md, "The checks' images"), whose entry changes only with a pin
+# or the code that reads them; the day's run fills the new one.
 #
 # It runs on main, where every branch's checks can read the entries (GitHub lets a run restore a cache from its own
 # branch or the default branch alone). A fill that fails keeps the entry it was to replace, since an entry is deleted
@@ -179,3 +181,29 @@ jobs:
       - uses: ./.github/actions/android-sdk
         with:
           fill: true
+
+  environment-images:
+    name: ${{ format('{0} · Fill the worker environment kit images', github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Daily' || 'Manual request') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        timeout-minutes: 5
+        with: &environment-images-checkout
+          persist-credentials: false
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
+        with: *environment-images-checkout
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: ./.github/actions/environment-images

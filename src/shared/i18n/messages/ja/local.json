@@ -28,6 +28,7 @@
   "localYesNotNow": "今はしない",
   "localYesRefusedOn": "{computer} の前にいる人が「今はしない」を選びました。",
   "localYesSession": "ここで乗組員の会話を開き、メッセージを送る",
+  "localYesTerminal": "このコンピューターでターミナルを開いて使う",
   "localYesTitle": "{device} がこのコンピューターの使用を求めています",
   "localYesUpdate": "ここの Infinitary を {from} から {to} にアップデートする",
   "localYesUpdateThere": "そのコンピュータの前にいる人がこの更新を許可するまで、そこの Infinitary はそのままです。",

@@ -58,6 +58,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
 import { openConsentWords } from "./consentStanding";
+import { copyRunOf, reopeningStopped } from "./copyRun";
 import { withAppCommands } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { waitsForItsOpen } from "./crewFacts";
@@ -76,7 +77,7 @@ import {
   isUnsavedConversation,
   unsavedConversation,
 } from "./crewSession";
-import { CrewStops } from "./crewStops";
+import { CrewStops, type StopEnded } from "./crewStops";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
 import { customConnectionGone } from "./customConnection";
@@ -376,7 +377,10 @@ export class CrewSessions {
       if (!spec.runsIn) Object.assign(spec, withCloneCommits(spec));
       spec.shell = await this.core.toolHooks.homeShell(task.id, spec, commitName);
       const { environments, paths } = this.core.options;
-      opening = () => containedOpen(environments, spec, containedFolders(paths, task.id));
+      opening = () =>
+        containedOpen(environments, spec, containedFolders(paths, task.id), () =>
+          copyRunOf(this.core, task),
+        );
     }
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     spec.projectFilesSkipped = (files) => noteSkippedProjectFiles(this.core, task.id, files);
@@ -1235,6 +1239,7 @@ export class CrewSessions {
           : undefined,
       );
     } catch (caught) {
+      if (task.turn.end === "stop") return this.endStoppedReopening(task, caught);
       if (this.core.tasks.get(record.id) === task) this.core.tasks.delete(record.id);
       if (caught instanceof ModelWaitError) throw caught;
       // Its computer must be updated before it opens the conversation: the
@@ -1320,6 +1325,11 @@ export class CrewSessions {
       refuse();
       if (caught instanceof ModelWaitError || caught instanceof NotAcceptedError) throw caught;
       throw notAccepted(caught);
+    }
+    // The stop came as the copy of its project had just ended: no turn runs, and the copy stays.
+    if (task.turn.end === "stop") {
+      refuse();
+      throw reopeningStopped();
     }
     if (verdict !== "committed") {
       refuse();
@@ -1426,6 +1436,16 @@ export class CrewSessions {
     return task;
   }
 
+  /**
+   * A stop ended this reopening while its project was copied (`copyRunOf`), and the task's own copy
+   * keeps its work.
+   */
+  private endStoppedReopening(task: TaskRuntime, caught: unknown): never {
+    if (this.core.tasks.get(task.id) === task) this.core.tasks.delete(task.id);
+    this.core.facts.broadcastCrewCounts();
+    throw reopeningStopped(caught);
+  }
+
   /** Writes what a reopened conversation the task took replaced (`carries`). */
   private acceptOpened(session: ModelSession): void {
     const carry = this.carries.get(session);
@@ -1449,7 +1469,7 @@ export class CrewSessions {
     mode: "interrupt" | "cancel",
     source?: InterruptSource,
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true }> {
+  ): Promise<StopEnded> {
     return this.stops.interruptCrewmate(taskId, mode, source, closingSentence);
   }
 

@@ -26,6 +26,7 @@ import {
 } from "./callController";
 import {
   clearCallStage,
+  followTimers,
   openMicrophone,
   playSpeakers,
   reaches,
@@ -42,8 +43,10 @@ import { turnLine, turnWords } from "./callTurns";
 
 const defaultShell = useShellStore.getState();
 let unfollow = () => {};
+let timersLeft: () => number[] = () => [];
 
 beforeEach(() => {
+  timersLeft = followTimers();
   stubCallStage();
   clearCallStage();
   useShellStore.setState({ callsShown: true });
@@ -51,14 +54,19 @@ beforeEach(() => {
 });
 afterEach(async () => {
   vi.useRealTimers();
+  // A call that ends with turns keeps them drawn on a real timer of READING_MS.
+  useCallStore.setState({ turns: [] });
   endCall();
   await settled();
+  // A call ended before its speakers played stops waiting for them at its next look.
+  await new Promise((looked) => setTimeout(looked, SPEAKERS_POLL_MS));
   unfollow();
   useCallStore.setState({ problem: null });
   useEndedTurns.setState({ turns: [], leaving: false });
   useShellStore.setState(defaultShell, true);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  expect(timersLeft(), "timers this case leaves for the next file in its worker").toEqual([]);
 });
 
 /** The speakers' sound reaches the device, and the window has looked since. */

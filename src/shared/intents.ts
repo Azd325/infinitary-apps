@@ -71,7 +71,7 @@ export const INTENT_TABLE = {
   },
   interrupt: {
     shows: "The record reads Stopping.",
-    settles: "A board or record snapshot not running.",
+    settles: "A board or record snapshot neither running nor copying its project.",
   },
   steer: {
     shows: "The words show as sent in the transcript; the draft clears.",

@@ -212,6 +212,11 @@ Appuyez sur le point, ou sur Entrée, pour ouvrir ses détails, puis utilisez le
 Appuyez sur Échap pour fermer les détails.
 L’app Infinitary sur votre iPhone ou votre iPad affiche le même point ; touchez-le pour lire les détails.
 
+Si quelque chose d’extérieur met fin au travail en arrière-plan de l’un de vos propres panneaux, par exemple parce que votre ordinateur manque de mémoire, le panneau redémarre de lui-même en une minute environ.
+Il le fait jusqu’à trois fois en 24 heures.
+Ensuite, il reste arrêté jusqu’à ce que vous appuyiez sur **Réessayer** ou rouvriez Infinitary.
+Un panneau dont le propre code met fin à son travail, ou qui ne répond plus, ne redémarre jamais de lui-même.
+
 Vous pouvez retirer un panneau personnel ou ajouté depuis la liste sans réactiver les panneaux, même en mode sans échec.
 Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur dans **Réglages → Général**. Choisissez **Retirer** en regard du panneau, puis confirmez.
 Si un autre panneau partage ces données enregistrées, elles restent avec le panneau conservé.

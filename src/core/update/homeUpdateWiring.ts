@@ -2,6 +2,7 @@ import { homeFollowersOf } from "@shared/homeFollowers";
 import { HOME_STOPS_MAX } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import { OWN_WINDOW_WORDS, type OwnWindowAsk } from "@shared/ownWindow";
+import { personTerminalWords } from "@shared/personTerminalWords";
 import type { UpdateChannel, UpdateStatus } from "@shared/update";
 import { askingView } from "../askedFromAView";
 import type { CoreServices } from "../coreServices";
@@ -105,11 +106,13 @@ export function dispatcherHomeUpdates({ services, host, emit, ownWindow }: CoreD
         task: services.tasks.get(owner)?.title ?? m.settingsHomeUpdateFirstMate(),
         jobs,
       })),
-      terminals: services.tasks
-        .listOpen()
-        .filter(openTerminalOf)
-        .slice(0, HOME_STOPS_MAX)
-        .map(({ title }) => title),
+      terminals: [
+        ...services.tasks
+          .listOpen()
+          .filter(openTerminalOf)
+          .map(({ title }) => title),
+        ...services.terminals.list().terminals.map(personTerminalWords),
+      ].slice(0, HOME_STOPS_MAX),
     }),
     asked: (from) => emit("inf:update:asked", { from }),
     followers: (asker) => homeFollowersOf(services.computers.list(), asker),

@@ -18,6 +18,7 @@ import type { ModelSession, SessionFactories } from "../session/session";
 import type { LandingCheck } from "../workspace/landingRehearsal";
 import type { MovedCopyEnd } from "../workspace/ownCopy";
 import type { ApprovedVersion } from "../workspace/stackedBase";
+import type { CopyRun } from "../workspace/taskClone";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import type { PlacedCopy } from "./placedCopies";
 import type { MoveCheckInput } from "./placedRehearsal";
@@ -164,6 +165,8 @@ export type PlacedHost = {
    * read from the record as for a crewmate of this Mac (`CrewToolHooks.appCommandHome`).
    */
   taskCommandFacts?(taskId: string, command: string): Record<string, unknown>;
+  /** The task's copy of its project that began there, as its crewmate here follows it (`copyRunOf`). */
+  copyRun?(taskId: string): CopyRun | undefined;
   /** The review verdict the task's crewmate knew at its newest report (`TaskRuntime.explicitHeard`). */
   reportHeard?(taskId: string): number | undefined;
   /**
@@ -375,7 +378,8 @@ export type CrewMachines = {
    * The task's working copy there, made now or found as it was: its
    * project cloned there once, then a working copy on the task's branch,
    * `branch` when its record saved none yet (docs/helper.md, "Its working
-   * copies").
+   * copies"). `run` ends the copy a container's task is made there, and hears
+   * that it is made, on a computer that takes such a stop.
    */
   prepare(
     machine: string,
@@ -383,6 +387,7 @@ export type CrewMachines = {
     repoId: string | null,
     base?: WorkingCopyBase,
     branch?: string,
+    run?: CopyRun,
   ): Promise<PlacedCopy>;
   /**
    * Copy a source file to the task folder, returning its verified path

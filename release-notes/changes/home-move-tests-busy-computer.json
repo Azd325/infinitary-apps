@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "home-move-tests-busy-computer",
+      "reason": "Tests only: the test of an undo run again now ends the first try's own retry clock with the app it stands for, and the test of git's cleanup after a project's copy no longer reads the computer's own Git settings; nothing a person sees changes."
+    }
+  ]
+}

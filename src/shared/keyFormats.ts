@@ -9,7 +9,7 @@ const keyFormat = (prefix: string, rest: string) =>
 
 /**
  * Key formats a service issues, each recognizable by its own prefix or
- * frame: the one owner the diagnostics redaction (`observe/redact.ts`), a
+ * frame: the one owner the diagnostics redaction (`redact.ts`), a
  * signed-in task browser (docs/task-browser.md, "A signed-in page"), a
  * shared card's private details (docs/card-links.md, "The Share panel") and
  * the details hidden on screen (docs/private-details.md) read. An explicit list, never

@@ -23,6 +23,8 @@ import Observation
     /// Whether the computer reads picked build settings (`build-menu`), as its welcome said, as `takesReviewModels` does
     /// for a model.
     public internal(set) var takesBuildSettings = false
+    /// What each card's menus last read, which no other screen shares: it leaves with the card as the draft does.
+    @ObservationIgnored public let menus = PhoneMenuReads()
     /// The preview settings each card's page set itself, as its body last read them (`FrameAnswers.pageSet` on the Mac).
     @ObservationIgnored private var pageSet: [String: Set<String>] = [:]
     /// How many picks each ended card's draft still holds unsent, as the computer counts them; no entry for an open card, or
@@ -214,6 +216,7 @@ import Observation
         answers[cardID] = nil; pageSet[cardID] = nil; words[cardID] = nil; notes[cardID] = nil; reviewModels[cardID] = nil
         unsentPicks[cardID] = nil; broughtOver[cardID] = nil; allows[cardID] = nil; buildSettings[cardID] = nil
         waitingWords[cardID] = nil; typing.remove(cardID)
+        menus.drop(card: cardID)
     }
 
     private func local(_ cardID: String) -> PhoneDraftLocal {

@@ -36,6 +36,8 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
   awake?: (deviceId: string) => AwakeLine | undefined;
   /** Whether a computer's System resource scheduler is on, its row's switch (`SchedulerSwitches`). */
   scheduler?: (deviceId: string) => boolean;
+  /** Whether the person's other devices may open a terminal on a computer, its row's switch (`TerminalFile`). */
+  opensTerminal?: (deviceId: string) => boolean;
   /**
    * A task whose computer moved repoints, with its unstarted descendants
    * (`TaskPlacement.runsOnChanged`), as one whose computer was forgotten does.

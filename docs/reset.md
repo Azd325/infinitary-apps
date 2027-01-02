@@ -59,7 +59,13 @@ A reset that is not confirmed goes back to the screen and says nothing was reset
 
 ### Infinitary could not start
 
-A window start on its own folder counts itself in `<folder>.start-attempts`, beside the folder and never in it (`src/main/reset/startAttempts.ts`), once it holds the folder's lock; the count goes once a window is ready to show or the first mate or the view started.
+A window start on its own folder counts itself in `<folder>.start-attempts`,
+beside the folder and never in it (`src/main/reset/startAttempts.ts`),
+once it holds the folder's lock;
+the count goes once a window is ready to show,
+the first mate or the view started,
+or the first mate a command runs welcomed the window.
+A start that fails before that says why and ends, which lets the folder go (`readyStartFailed`, `src/main/startFailed.ts`), and stays counted.
 A start that finds two earlier starts that never got that far shows Infinitary could not start instead of trying again (`showCouldNotStart`, `src/main/reset/couldNotStart.ts`), with Try again, which clears the count and starts the app once more, Reset Infinitary, and Quit, which leaves the count so the next start shows the screen again.
 A start with no window, a move and a run beside a command count nothing, a person's own Quit at a startup question (Linux git or sandbox, Windows Git setup) clears the count, and a reset deletes the count with the folder.
 

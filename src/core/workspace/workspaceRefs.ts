@@ -115,6 +115,15 @@ export function cloneRefPrefix(taskId: string): string {
 }
 
 /**
+ * Where the project's repository holds what a clone that borrows its objects
+ * reads there (`borrowedClone.ts`), one ref per object named by its id, so
+ * that no cleanup of the project deletes it, until the clone goes.
+ */
+export function lentRefPrefix(taskId: string): string {
+  return `refs/infinitary/lent/${taskId}/`;
+}
+
+/**
  * Where a clone gets the project's tip of its branch when that holds commits
  * the clone's own does not (`syncTaskClone`), for its crewmate to merge. One
  * name whatever the branch, so a branch of another name never blocks it.

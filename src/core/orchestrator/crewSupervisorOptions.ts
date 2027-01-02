@@ -1054,7 +1054,7 @@ export type CrewSupervisorOptions = {
   /** This computer's task containers; absent, a task whose commands run in one is refused here. */
   environments?: Pick<
     import("../environments/taskEnvironments").TaskEnvironments,
-    "open" | "refusal" | "bringHome" | "leaveCloud" | "deleteLeft"
+    "open" | "refusal" | "bringHome" | "leaveCloud" | "deleteLeft" | "close"
   >;
   /**
    * Resolves once everything the app saved before it is asked is on the disk

@@ -9,6 +9,7 @@ import {
   groupConfirms,
   groupFailure,
   laterPlan,
+  unnamedErrors,
 } from "../scripts/batch-failures.mjs";
 import { BATCH_PULL_CHECKS } from "../scripts/batch-pull.mjs";
 import { DESKTOP_GROUPS } from "../scripts/check-lanes.mjs";
@@ -88,6 +89,16 @@ describe("a failed batch pull request's confirm plan", () => {
         "2026-11-08T08:05:48.8700969Z Vitest caught 1 unhandled error during the test run.\n2026-11-08T08:05:48.8764393Z Error: setup failed\n",
       ),
     ).toEqual([]);
+  });
+
+  it("counts the unhandled errors a log names no test file for", () => {
+    const summary = (errors: string) =>
+      `2026-11-08T08:05:48.9000000Z \u001b[2m     Errors \u001b[22m \u001b[1m\u001b[31m${errors}\u001b[39m\u001b[22m\n`;
+    const named =
+      '2026-11-08T08:05:48.8766094Z This error originated in "tests/phone-scene-projection.test.ts" test file. It doesn\'t mean the error was thrown inside the file itself, but while it was running.\n';
+    expect(unnamedErrors(named + summary("1 error"))).toBe(0);
+    expect(unnamedErrors(named + summary("3 errors"))).toBe(2);
+    expect(unnamedErrors(FAILED_LOG)).toBe(0);
   });
 
   it("leaves to the later confirm only the jobs no test group's confirm took", () => {

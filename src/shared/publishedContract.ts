@@ -41,6 +41,7 @@ import {
 } from "./ipc";
 import { VIEW_OPEN_LISTS } from "./openLists";
 import { SET_ASIDE_WORDS_CHANGE, setAsideWordsOrders } from "./outsideWordsSetAside";
+import { personTerminalOrders } from "./personTerminals";
 import { RESOURCE_OBSERVATIONS_SINCE, resourceOrders } from "./resources";
 import { SIGN_IN_ORDER_CHANNELS, signInOrders } from "./signIns";
 import { STANDBY_CHANGE, STANDBY_ORDER_CHANNELS, standbyOrders } from "./standby";
@@ -427,6 +428,15 @@ export function publishedContract() {
       requests: orderRequests(
         Object.keys(terminalOrders) as (keyof typeof terminalOrders)[],
         terminalOrders,
+      ),
+    },
+    // A home opens, lists and ends the person's terminals on a computer that
+    // runs work, from `open-terminal` on.
+    personTerminalOrders: {
+      change: "open-terminal",
+      requests: orderRequests(
+        Object.keys(personTerminalOrders) as (keyof typeof personTerminalOrders)[],
+        personTerminalOrders,
       ),
     },
     // The order a home asks a computer that runs work about the task folders

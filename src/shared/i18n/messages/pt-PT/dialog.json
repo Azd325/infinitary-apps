@@ -1,0 +1,13 @@
+{
+  "dialogAdd": "Adicionar",
+  "dialogAttach": "Anexar",
+  "dialogCancel": "Cancelar",
+  "dialogChoose": "Escolher",
+  "dialogExport": "Exportar",
+  "dialogLeaveIt": "Deixar estar",
+  "dialogOnceClosedDetail": "Use a janela dele. Se não apareceu nenhuma janela, pode ainda estar a terminar o trabalho, e pode abrir o Infinitary aqui quando ele fechar.",
+  "dialogOpenInDock": "O Infinitary já está aberto.",
+  "dialogOpenInDockDetail": "Clique em Infinitary na Dock para mostrar a janela.",
+  "dialogOpenOnceClosed": "Abrir aqui quando fechar",
+  "dialogSandboxOffPackageDetail": "A sandbox mantém as páginas web e os cartões separados do resto do seu computador. Este sistema não deixa o Infinitary criá-la, como acontece num contentor, por isso o Infinitary funciona sem ela."
+}

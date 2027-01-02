@@ -13,9 +13,10 @@ export async function localFetch(
   to: string,
   from: string,
   refspecs: readonly string[],
+  options: { signal?: AbortSignal | undefined } = {},
 ): Promise<void> {
   if (refspecs.length === 0) return;
-  await git(to, [
+  const args = [
     "-c",
     "protocol.version=2",
     "fetch",
@@ -26,15 +27,21 @@ export async function localFetch(
     "--no-auto-maintenance",
     from,
     ...refspecs,
-  ]);
+  ];
+  await git(to, args, options.signal ? { signal: options.signal } : {});
 }
 
 /** Those of `objects` the repository does not hold. */
-export async function lacking(repo: string, objects: readonly string[]): Promise<string[]> {
+export async function lacking(
+  repo: string,
+  objects: readonly string[],
+  options: { signal?: AbortSignal | undefined } = {},
+): Promise<string[]> {
   if (!objects.length) return [];
   const told = await git(repo, ["cat-file", "--batch-check=%(objecttype)"], {
     env: NO_LAZY_FETCH,
     input: objects.map((object) => `${object}\n`).join(""),
+    ...(options.signal ? { signal: options.signal } : {}),
   });
   return told.split("\n").flatMap((line) => /^([0-9a-f]+) missing$/.exec(line)?.[1] ?? []);
 }

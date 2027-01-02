@@ -40,6 +40,8 @@ export const terminalReadSchema = z.object({
   /** The size it drew them at, so a size another window chose is heard at once. */
   ...sizeFields,
   waitMs: z.number().int().min(0).max(30_000),
+  /** The command this window last heard runs in front of the shell, so another is heard at once. */
+  running: z.string().optional(),
 });
 export type TerminalRead = z.infer<typeof terminalReadSchema>;
 
@@ -59,9 +61,18 @@ export const terminalChunkSchema = z.discriminatedUnion("state", [
     to: z.number().int().nonnegative(),
     data: z.string(),
     ...sizeFields,
+    /** The command in front of a shell the person opened, empty at its prompt; absent where nothing tells. */
+    running: z.string().optional(),
   }),
 ]);
 export type TerminalChunk = z.infer<typeof terminalChunkSchema>;
+
+/** What the home answers a window's read: also why, in the person's words, where the link stands but the terminal's computer waits for a yes there. */
+export const terminalAnswerSchema = z.discriminatedUnion("state", [
+  ...terminalChunkSchema.options,
+  z.object({ state: z.literal("refused"), words: z.string() }),
+]);
+export type TerminalAnswer = z.infer<typeof terminalAnswerSchema>;
 export type TerminalScreen = Extract<TerminalChunk, { snapshot: boolean }>;
 
 export const terminalTypeSchema = z.object({
@@ -75,6 +86,9 @@ export type TerminalResize = z.infer<typeof terminalResizeSchema>;
 
 /** False once the shell ended or its computer no longer holds it: nothing was typed or sized. */
 export const terminalTookSchema = z.object({ ok: z.boolean() });
+/** What the home answers a window's keys and size: also what a refused read says, where the same yes is missing. */
+export const terminalKeysSchema = terminalTookSchema.extend({ refused: z.string().optional() });
+export type TerminalKeys = z.infer<typeof terminalKeysSchema>;
 
 /** The person's Return at a step's prompt: the step their window shows, where and at what size. */
 export const terminalStepStartSchema = z.object({

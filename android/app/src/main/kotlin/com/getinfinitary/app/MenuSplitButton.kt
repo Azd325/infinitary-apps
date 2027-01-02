@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneMenuDrawing
+import com.getinfinitary.kit.PhoneMenuReader
+import com.getinfinitary.kit.PhoneMenuView
 import com.getinfinitary.kit.PhoneMessages
 
 private val CHEVRON = 34.dp
@@ -116,6 +120,15 @@ internal fun MenuSplitButton(
         }
         if (open) menu { open = false }
     }
+}
+
+/** What an open menu draws from: the rows it last read at once, read again behind them. Called only while the menu is open. */
+@Composable
+internal fun openMenu(menu: PhoneMenuReader): PhoneMenuView {
+    val opening = remember { PhoneMenuDrawing() }
+    val now by menu.readings.collectPart(menu.about) { menu.view(it) }
+    LaunchedEffect(Unit) { menu.ask() }
+    return opening.draw(now)
 }
 
 /** A menu row, checked while it is what stands. */

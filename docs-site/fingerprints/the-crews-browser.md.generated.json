@@ -224,6 +224,38 @@
 
   },
 
+  "pt-pt": {
+
+    "start": "97a4321c6dc93ec5",
+
+    "#a-tasks-own-browser": "c47acfb4d9b15900",
+
+    "#how-it-finds-pages": "07592330cd06580f",
+
+    "#watch-it-work": "5c437ad4a0b07294",
+
+    "#take-control": "41083a9b2d2a597c",
+
+    "#point-at-a-place-on-the-page": "510b7d8da72dba9b",
+
+    "#when-a-page-needs-you": "00899ce5117f2c30",
+
+    "#signed-in-sites": "22c7bdae42b81943",
+
+    "#private-sites": "c0a268e35a9cd41a",
+
+    "#your-own-chrome": "e4c0bc583070558c",
+
+    "#purchases-and-bookings-are-yours": "9ddf67213f52de9a",
+
+    "#files-and-downloads": "044480102d482f39",
+
+    "#on-your-other-computers": "3c5b77fe6edff70f",
+
+    "#from-your-phone-or-tablet": "3e27f8ce09bf2978"
+
+  },
+
   "ru": {
 
     "start": "97a4321c6dc93ec5",

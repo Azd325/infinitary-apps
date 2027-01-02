@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { languageArgument, languageFromArgv, resolveLanguage, textDirection } from "./languages.ts";
+import {
+  languageArgument,
+  languageFromArgv,
+  ownLanguageName,
+  resolveLanguage,
+  textDirection,
+} from "./languages.ts";
 
 // The approved plan (INF-3674, question 3): the app follows this computer's
 // language, falling back to English. These lists are what macOS answers for
@@ -22,6 +28,13 @@ describe("resolveLanguage", () => {
   it("takes Brazilian Portuguese for any Portuguese, and Hebrew under its old code", () => {
     expect(resolveLanguage(["pt-PT"], PLANNED)).toBe("pt-BR");
     expect(resolveLanguage(["iw-IL"], PLANNED)).toBe("he");
+  });
+
+  // Issue 875: Portuguese as written in Portugal is a language of its own beside Brazil's.
+  it("tells the two written forms of Portuguese apart by region", () => {
+    const both = [...PLANNED, "pt-PT"];
+    expect(resolveLanguage(["pt-PT"], both)).toBe("pt-PT");
+    expect(resolveLanguage(["pt-BR"], both)).toBe("pt-BR");
   });
 
   it("speaks English when nothing matches, and never picks a pseudo-language", () => {
@@ -49,6 +62,18 @@ describe("textDirection", () => {
     expect(
       ["en", "en-XA", "zh-Hans", "ja", "ko", "de", "pt-BR", "not a tag"].map(textDirection),
     ).toEqual(new Array(8).fill("ltr"));
+  });
+});
+
+// Issue 875's requester asked for Portugal's Portuguese to be named as Brazil's is.
+describe("ownLanguageName", () => {
+  it("names both Portuguese by their country, and the Chinese by their script's own name", () => {
+    expect(["pt-PT", "pt-BR", "zh-Hans", "zh-Hant"].map(ownLanguageName)).toEqual([
+      "Português (Portugal)",
+      "Português (Brasil)",
+      "简体中文",
+      "繁體中文",
+    ]);
   });
 });
 

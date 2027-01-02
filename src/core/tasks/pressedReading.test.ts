@@ -1,4 +1,5 @@
 import { foldTask, type TaskIntent } from "@shared/taskIntents";
+import { taskStatusOf } from "@shared/taskPresentation";
 import { type TaskView, taskViewSchema } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
 import { type TaskProtocolFixture, taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
@@ -13,11 +14,24 @@ import { seedTask } from "./seedTask";
  */
 
 const BY = { actor: "captain" } as const;
+
+/** A move to the backlog as the home makes it, step by step: one that ends a copy of the project waits for its end. */
+function toBacklog({ tasks }: TaskProtocolFixture, id: string): (() => void)[] {
+  const move = () => void tasks.starts.setQueued(id, "unqueue-task", BY);
+  if (!tasks.starts.copying(id)) return [move];
+  const copied = () => tasks.starts.noteCopying(id, false);
+  const back = { kind: "retry", text: "its copy was stopped", backlog: true } as const;
+  const first = tasks.get(id)?.activity === "starting";
+  return [move, copied, ...(first ? [() => tasks.starts.returnStart(id, back)] : [])];
+}
+
 const PRESSES = {
   drop: (f, id) => f.tasks.close(id, { status: "dropped", reason: "cancelled", ...BY }),
   closeDone: (f, id) => f.tasks.close(id, { status: "done", reason: "finished", ...BY }),
   queue: (f, id) => f.tasks.starts.setQueued(id, "queue-task", BY),
-  unqueue: (f, id) => f.tasks.starts.setQueued(id, "unqueue-task", BY),
+  unqueue: (f, id) => {
+    for (const step of toBacklog(f, id)) step();
+  },
 } satisfies Partial<Record<TaskIntent["kind"], (f: TaskProtocolFixture, id: string) => unknown>>;
 
 function harbor(): TaskProtocolFixture {
@@ -72,6 +86,11 @@ function harbor(): TaskProtocolFixture {
     },
   });
   seed("interrupted", { status: "interrupted" });
+  seed("copying-first", { status: "running", startPolicy: "on-request" });
+  tasks.turns.setActivity("copying-first", "starting");
+  tasks.starts.noteCopying("copying-first", true);
+  seed("copying-again", { status: "idle" });
+  tasks.starts.noteCopying("copying-again", true);
   return f;
 }
 
@@ -88,14 +107,21 @@ function keptWrongly(drawn: TaskView, home: TaskView): string[] {
 }
 
 const UNSTARTED = ["for-start", "behind-work", "queued-behind-work", "failed-start", "filing"];
-const STARTED = ["running", "shelved", "saved-plan", "interrupted"];
+const STARTED = [
+  "running",
+  "shelved",
+  "saved-plan",
+  "interrupted",
+  "copying-first",
+  "copying-again",
+];
 
 describe("a press is drawn as the home then reads it", () => {
   for (const [kind, ids] of [
     ["drop", [...UNSTARTED, ...STARTED]],
     ["closeDone", [...UNSTARTED, ...STARTED]],
     ["queue", UNSTARTED],
-    ["unqueue", [...UNSTARTED, "running", "interrupted"]],
+    ["unqueue", [...UNSTARTED, "running", "interrupted", "copying-first", "copying-again"]],
   ] as const)
     for (const id of ids)
       it(`${kind} on ${id}`, () => {
@@ -106,4 +132,20 @@ describe("a press is drawn as the home then reads it", () => {
         PRESSES[kind](f, id);
         expect(keptWrongly(drawn, read())).toEqual([]);
       });
+
+  for (const id of ["copying-first", "copying-again"])
+    it(`unqueue on ${id} stays in Backlog until its copy has ended`, () => {
+      const f = harbor();
+      const intent: TaskIntent = { task: id, kind: "unqueue" };
+      const shown = () => {
+        const task = taskViewSchema.parse(f.protocol.detail(id));
+        return taskStatusOf(foldTask(task, [{ intent, at: f.clock() }]), f.clock()).mark;
+      };
+      const marks = [shown()];
+      for (const step of toBacklog(f, id)) {
+        step();
+        marks.push(shown());
+      }
+      expect(marks).toEqual(marks.map(() => "backlog"));
+    });
 });

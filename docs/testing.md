@@ -2570,7 +2570,7 @@ A change the swept batch sent back passes every Linux test and journey the batch
 A send-back's repair otherwise re-proves only the failure the batch named, while the batch stopped at its first code-check failure never ran the change's other checks, so a change came back once more for a failure the first batch could have shown.
 The request is `verify.yml` with `linux_only: true`, the repaired version's exact commit as `ref`, the task and a reason naming the batch that sent it back ("Full e2e runs are CI-only" has the request body).
 It runs the code checks and build, every Linux test group, every journey in the full suite, the critical path among them, and the Linux startup fixtures, on the project's Linux machines, and no Mac job, signing or packaging.
-A failure on the Mac or Windows alone still shows only in the next batch.
+A failure on the Mac or Windows alone still shows only in the next batch; one on a version's stale generated file gets [a second try](testing/stale-generated-files.md#the-full-linux-run).
 It goes once, at the repaired version, after the branch's own check and the requests above passed, and before the change goes back in line: before its new merge card, or, where the captain's approval is kept across the send-back, before the repair is declared and the change rejoins.
 A later repair of the same send-back requests it again, once, at its new final version; a run on that version, passed or still running, is reused.
 A change sent back again requests it again after that repair, whatever an earlier send-back's run showed.
@@ -2734,7 +2734,14 @@ Twenty-one failing sites in five days were certain breaks after an intentional p
     It reads them with a regular expression of its own holding a word of four or more letters, or its stand-in scripts a tool by name, as `name: "check_change"`, that most journeys do not script.
     Only quoted strings of two or more words on the diff's lines count; a comment, and a one-word value of the code such as `"checked"`, serve nothing.
     The rule compares the pattern's matches, or the tool's mentions, on the removed and added strings of each file, so words that only moved choose nothing;
-11. the freeze journey (`main-thread-freeze.spec.ts`), when the change edits the freeze recorder (`src/core/freeze/`) or the main process's own start and clock (`src/main/index.ts`, `src/main/app.ts`, `src/main/mainWindow.ts`, `src/main/runLife.ts`, `src/core/orchestrator/ticker.ts`), other than a unit test (`FREEZE_JOURNEY`).
+11. the freeze journey (`main-thread-freeze.spec.ts`),
+    when the change edits the freeze recorder (`src/core/freeze/`) or the main process's own start and clock (`src/main/start.ts`,
+    `src/main/index.ts`,
+    `src/main/app.ts`,
+    `src/main/mainWindow.ts`,
+    `src/main/runLife.ts`,
+    `src/core/orchestrator/ticker.ts`),
+    other than a unit test (`FREEZE_JOURNEY`).
     That code can hold the main thread with no hook, symbol or words changing (`docs/freeze-recorder.md`, "Before a change merges").
     Other main-process code selects it only through the rules above, and main's desktop release check runs it on every push (INF-2486, the captain's cut E).
 12. a spec directly importing a changed product module, even when no symbol changes (relative paths and the `@shared/` and `@core/` aliases).

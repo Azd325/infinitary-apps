@@ -113,6 +113,7 @@ Bảng không bao giờ gộp gì cả: việc gộp chỉ diễn ra trên thẻ
 Một thủy thủ có thể tự dừng tác vụ của mình khi hướng dẫn của dự án, một lượt kiểm tra hoặc lời của bạn bảo tạm dừng trước khi lượt rà soát tiếp tục.
 Tác vụ trở lại Kho chờ, và trạng thái của nó cho biết ai đã dừng nó và vì sao.
 Không có gì quay lại rà soát cho đến khi bạn nhấn **Bắt đầu**, hoặc thuyền phó của bạn bắt đầu nó theo lời bạn hoặc khi điều nó chờ đã được giải quyết.
+Việc dừng cũng kết thúc mọi phê duyệt gộp đã có trước đó, nên không có gì được gộp cho đến khi bạn nhấp Gộp lần nữa; một lượt gộp đã gửi đến máy chủ của dự án vẫn có thể hoàn tất.
 Mục **Hoạt động** của nó cho biết ai đã bắt đầu lại và dựa trên điều gì.
 
 ## Thẻ của một tác vụ {#a-tasks-card}

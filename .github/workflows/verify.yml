@@ -274,6 +274,7 @@ jobs:
       lanes: ${{ steps.lanes.outputs.lanes }}
       tests: ${{ steps.lanes.outputs.tests }}
       journeys: ${{ steps.lanes.outputs.journeys }}
+      main: ${{ steps.main.outputs.main }}
     steps:
       - name: Validate and record the manual request
         env:
@@ -370,6 +371,14 @@ jobs:
             exit 1
           fi
           echo "Branch $holder holds $VERSION."
+      # A batch often merges while a branch built on its version is still being
+      # checked. Measured from main as it is then, that branch left main at the
+      # version itself, so a job that failed after the merge would get no second
+      # try (.github/actions/write-stale-again). Each job measures from here.
+      - id: main
+        name: Note main's version for a second try
+        if: inputs.linux_only == true
+        run: echo "main=$(git -C "$RUNNER_TEMP/requested-version" rev-parse refs/remotes/origin/main)" >> "$GITHUB_OUTPUT"
       # The workflow's own lane catalog. A checkout GitHub refuses or leaves
       # hanging ends here, waits until GitHub takes the job's token, then runs
       # once more (docs/testing.md, "A checkout GitHub refuses or leaves
@@ -637,10 +646,28 @@ jobs:
       # below.
       - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
         run: pnpm typecheck
-      - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
+      - id: check
+        if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
         run: pnpm check
         # ci.yml's code checks say why, as for each Linux step below that runs tests.
         shell: &own-session setsid --wait bash --noprofile --norc -eo pipefail {0}
+        timeout-minutes: 15
+        continue-on-error: ${{ inputs.linux_only == true }}
+      # A change sent back from its batch may be built on a version that holds
+      # a generated file stale, and leaves it for the batch to write
+      # (docs/testing/stale-generated-files.md). So a Linux-only request writes
+      # it again once a check failed, then runs what failed again. This step
+      # fails the job when that could answer nothing.
+      - id: stale
+        name: Write the version's stale generated files again
+        if: ${{ !cancelled() && inputs.linux_only == true && steps.check.outcome == 'failure' }}
+        uses: ./Application Support/firstmate/.github/actions/write-stale-again
+        with:
+          main: ${{ needs.request.outputs.main }}
+      - name: pnpm check once more, with those files
+        if: ${{ !cancelled() && steps.stale.outcome == 'success' }}
+        run: pnpm check
+        shell: *own-session
         timeout-minutes: 15
       - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
         run: pnpm lint:adherence
@@ -1016,7 +1043,19 @@ jobs:
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
         run: |
           export INFINITARY_INSTALLED_APP="$PWD/dist/mac-universal/Infinitary Dev.app/Contents/MacOS/Infinitary Dev"
+          export INFINITARY_INSTALLED_EVIDENCE="$PWD/test-results/installed-app"
           pnpm exec playwright test --config playwright.installed.config.ts installed-terminal
+      # The trace, and the app's own output beside it.
+      - name: Keep the failed installed app's evidence
+        if: ${{ always() && steps.installed-terminal.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: installed-terminal-failure
+          path: |
+            Application Support/firstmate/test-results/installed/
+            Application Support/firstmate/test-results/installed-app/
+          if-no-files-found: ignore
+          retention-days: 7
       # The run's page says what a red verify needs first (docs/testing.md):
       # the exact commit it checked, the first stage that failed, and, in a
       # journey lane, the e2e counts, skipped included, with every failure in
@@ -1032,6 +1071,8 @@ jobs:
           LANE: ${{ matrix.lane }}
           STAGES: >-
             install=${{ steps.install.outcome }}
+            check=${{ steps.check.outcome }}
+            stale=${{ steps.stale.outcome }}
             unit=${{ steps.unit.outcome }}
             requested-unit=${{ steps.requested-unit.outcome }}
             live-catalog=${{ steps.live-catalog.outcome }}
@@ -1228,7 +1269,7 @@ jobs:
         shell: *own-session
         # shellcheck disable=SC2086 # one word per project flag
         timeout-minutes: 60
-        continue-on-error: ${{ inputs.confirm_in_group == true }}
+        continue-on-error: ${{ inputs.confirm_in_group == true || inputs.linux_only == true }}
         env:
           PROJECTS: ${{ matrix.projects }}
           SHARD: ${{ matrix.shard }}
@@ -1240,6 +1281,16 @@ jobs:
           # The unit groups also record the project files each test file read, which
           # scripts/read-ledger.ts turns into the ledger the unit test chooser reads.
           INFINITARY_READ_LEDGER_DIR: ${{ matrix.tests == 'Unit tests' && format('{0}/vitest-reads', runner.temp) || '' }}
+      # The code checks' step, which says why: on a Linux-only request it stands
+      # before the confirm below, which then runs the failed files with the
+      # files it wrote.
+      - id: stale
+        name: Write the version's stale generated files again
+        if: ${{ !cancelled() && inputs.linux_only == true && steps.tests.outcome == 'failure' }}
+        uses: ./Application Support/firstmate/.github/actions/write-stale-again
+        with:
+          main: ${{ needs.request.outputs.main }}
+          log: ${{ runner.temp }}/linux-tests.log
       # Main's confirm of this group (inputs.confirm_in_group; INF-8458's fix,
       # the captain's pick "Both: rerun less often, and confirm what still
       # reruns"): once the tests failed, the test files the log names as
@@ -1252,7 +1303,7 @@ jobs:
       # something no rerun of a test answers, so the group stays failed.
       - id: confirm-read
         name: Read the failed test files
-        if: ${{ !cancelled() && inputs.confirm_in_group && steps.tests.outcome == 'failure' }}
+        if: ${{ !cancelled() && (inputs.confirm_in_group || steps.stale.outcome == 'success') && steps.tests.outcome == 'failure' }}
         env:
           LOG: ${{ runner.temp }}/linux-tests.log
         run: |
@@ -1271,7 +1322,7 @@ jobs:
           fi
           echo "files=$files" >> "$GITHUB_OUTPUT"
       - name: Confirm the failed test files, three rounds
-        if: ${{ !cancelled() && inputs.confirm_in_group && steps.tests.outcome == 'failure' && steps.confirm-read.outcome == 'success' }}
+        if: ${{ !cancelled() && (inputs.confirm_in_group || steps.stale.outcome == 'success') && steps.tests.outcome == 'failure' && steps.confirm-read.outcome == 'success' }}
         timeout-minutes: 30
         shell: *own-session
         env:

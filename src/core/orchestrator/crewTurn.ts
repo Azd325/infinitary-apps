@@ -33,6 +33,8 @@ type Phase =
   | {
       kind: "opening" | "preparing" | "prompt" | "continuation";
       batch: Batch;
+      /** A stopped reopening's: no start ends with it (`stopReopening`). */
+      reopening?: true;
       disconnected?: true;
       end?: End;
     };
@@ -131,7 +133,8 @@ export class CrewTurn {
     return own ? AbortSignal.any([own, this.stops.signal]) : this.stops.signal;
   }
 
-  private stopWaiting(): void {
+  /** Ends what waits on `stopOf`, leaving the turn as it is. */
+  stopWaiting(): void {
     this.stops.abort();
     this.stops = new AbortController();
   }
@@ -157,6 +160,25 @@ export class CrewTurn {
     return () => {
       if (phase.end === end) phase.end = before;
     };
+  }
+
+  /**
+   * Stops a reopening, whose turn is at rest until its conversation takes one. It ends as a start
+   * stopped before its first turn does, and whoever asked holds what would reopen it.
+   */
+  stopReopening(): void {
+    if (!isRest(this.phase)) return;
+    this.stopWaiting();
+    this.phase = {
+      kind: "opening",
+      batch: { ids: [], steers: [], prompt: [] },
+      reopening: true,
+      end: { kind: "stop" },
+    };
+  }
+
+  get reopening(): boolean {
+    return !isRest(this.phase) && this.phase.reopening === true;
   }
 
   takeStop(): boolean {

@@ -113,6 +113,7 @@ Le tableau ne fusionne jamais rien : une fusion n’a lieu que sur la carte de 
 Un équipier peut arrêter sa propre tâche quand les instructions du projet, une vérification ou vos mots disent de faire une pause avant que sa revue continue.
 La tâche retourne dans Réserve, et son statut indique qui l’a arrêtée et pourquoi.
 Rien ne retourne en revue tant que vous n’appuyez pas sur **Démarrer**, ou que votre second ne la démarre pas sur vos mots ou une fois réglé ce qu’elle attendait.
+L’arrêt met aussi fin à toute approbation de fusion donnée avant lui : rien n’est fusionné tant que vous ne cliquez pas de nouveau sur Fusionner ; une fusion déjà envoyée à l’hébergeur de votre projet peut encore aboutir.
 Son **Activité** indique qui l’a redémarrée et sur quoi.
 
 ## La carte d’une tâche {#a-tasks-card}

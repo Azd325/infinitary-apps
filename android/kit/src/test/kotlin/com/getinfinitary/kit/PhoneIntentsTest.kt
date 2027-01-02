@@ -138,6 +138,16 @@ class PhoneIntentsTest {
         assertTrue(ledger.intents.isEmpty())
     }
 
+    @Test fun anInterruptReadsStoppingUntilTheCopyOfItsProjectEnds() {
+        val copying = row("active", "idle", more = mapOf("copying" to true))
+        val ledger = ledger(listOf(PhoneIntent.Kind.Interrupt("t-buoys")))
+        assertEquals("stopping", PhoneIntentFold.task(PhoneTask.read(copying), ledger.intents).activity)
+        assertTrue(ledger.saw(PhoneSnapshot.Task(copying), welcome = 1).isEmpty())
+        assertEquals(1, ledger.intents.size)
+        ledger.saw(PhoneSnapshot.Task(row("active", "idle")), welcome = 1)
+        assertTrue(ledger.intents.isEmpty())
+    }
+
     // The iPhone kit's transcript for the steer cases: the brief, then the captain's sent lines.
     private fun crew(sent: List<String>, task: String = "t-buoys"): PhoneCrew = PhoneCrew.read(json(mapOf(
         "taskId" to task, "earlier" to 0,

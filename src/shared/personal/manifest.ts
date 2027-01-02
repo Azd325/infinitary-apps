@@ -429,8 +429,9 @@ export const personalExtensionViewSchema = z.object({
   error: personalErrorSchema.nullable(),
   /**
    * The app stopped its background work (INF-2205 piece B): it went silent
-   * or ended on its own. The stop holds across reloads and restarts until
-   * the captain's Retry; absent while nothing is stopped.
+   * or its process ended. The stop holds across reloads until the captain's
+   * Retry; absent while nothing is stopped, and while the app is starting
+   * the panel again by itself.
    */
   stopped: z
     .object({

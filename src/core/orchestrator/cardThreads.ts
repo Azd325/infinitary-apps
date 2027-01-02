@@ -32,7 +32,7 @@ import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import * as m from "@shared/i18n/messages.generated";
 import type { Said } from "@shared/i18n/said";
 import { type PutOffUntil, savesToBacklog } from "@shared/putOff";
-import type { RequiredActionText } from "@shared/requiredActions";
+import type { RequiredActionPatch } from "@shared/requiredActions";
 import { cutText } from "@shared/textCut";
 import { appTool } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
@@ -83,6 +83,7 @@ import {
 } from "./readerReplies";
 import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
+import { requiredActionRead } from "./requiredActionRead";
 import { openReviewQuestions } from "./reviewCard";
 import { revisionLine } from "./revisionLine";
 import { droppedWordsNotice } from "./unsentWords";
@@ -1041,25 +1042,11 @@ export class CardThreads {
       ...(choiceNotes.length > 0 ? { choiceNotes } : {}),
       ...(captainAction && captainAction.cardId === id
         ? {
-            requiredAction: {
-              task: task?.key || card.taskId,
-              generation: captainAction.generation,
-              state: captainAction.state,
-              requirements: captainAction.requirements.map((entry) => ({
-                source: this.host.tasks.get(entry.source)?.key || entry.source,
-                action: entry.action.id,
-                title: entry.action.title,
-                consequence: entry.action.consequence,
-                instructions: entry.action.instructions,
-                criterion: entry.action.criterion,
-                corrections: (entry.corrections ?? []).map((correction) => ({
-                  by: correction.label,
-                  at: correction.at,
-                  reason: correction.reason,
-                  generation: correction.generation,
-                })),
-              })),
-            },
+            requiredAction: requiredActionRead(
+              this.host.tasks,
+              task?.key || card.taskId,
+              captainAction,
+            ),
           }
         : {}),
     };
@@ -1355,8 +1342,8 @@ export class CardThreads {
   }
 
   /**
-   * Correct a required action's words on its card (docs/required-actions.md,
-   * "Correcting the words"): `TaskService.delivery.reviseRequiredAction` writes the
+   * Correct a required action's words or command on its card (docs/required-actions.md,
+   * "Correcting the words" and "Correcting the command"): `TaskService.delivery.reviseRequiredAction` writes the
    * correction, and a card on the stack shows the new words and generation
    * at once with a thread line naming who corrected it. Every refusal
    * writes nothing.
@@ -1368,7 +1355,7 @@ export class CardThreads {
       source: string;
       actionId: string;
       expectedGeneration: number;
-      patch: RequiredActionText;
+      patch: RequiredActionPatch;
       reason: string;
       operationId: string;
       sameAction: boolean;
@@ -1486,7 +1473,7 @@ export class CardThreads {
             "state",
             "thread",
             ...(changed
-              ? (["title", "consequence", "instructions", "criterion"] as const).filter(
+              ? (["title", "consequence", "instructions", "criterion", "terminal"] as const).filter(
                   (field) => !changed.includes(field),
                 )
               : []),
@@ -1553,7 +1540,7 @@ export class CardThreads {
     }
     const task = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     if (task?.delivery?.captainAction?.cardId === card.id) {
-      return `a required action's words change only through ${appTool("revise_required_action")}, which keeps its filing and moves its generation; its thread takes a reply.`;
+      return `a required action's words and command change only through ${appTool("revise_required_action")}, which keeps its filing and moves its generation; its thread takes a reply.`;
     }
     if (card.author !== "crewmate" && card.author !== "firstmate") {
       return "the app wrote this card, so its words and controls are not prose anyone revises; its thread takes a reply when it has one.";

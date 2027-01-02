@@ -504,6 +504,8 @@ class PhoneCardDrafts(
      * a card's separate buttons.
      */
     val takesAllow: StateFlow<Boolean> = _takesAllow.asStateFlow()
+    /** What the cards' button menus last read; a card's leaves with its draft. */
+    val menus = PhoneMenuReads(scope)
     private val bodies = mutableMapOf<String, MutableMap<Any, (JsonElement) -> Boolean>>()
     private val typing = mutableSetOf<String>()
     private val waitingWords = mutableMapOf<String, Pair<String, String?>>()
@@ -683,6 +685,7 @@ class PhoneCardDrafts(
         _answers.value -= cardId; _words.value -= cardId; _notes.value -= cardId; _reviewModels.value -= cardId; _buildSettings.value -= cardId; _unsentPicks.value -= cardId
         _broughtOver.value -= cardId; _allows.value -= cardId
         pageSet.remove(cardId); waitingWords.remove(cardId); typing -= cardId
+        menus.drop(cardId)
     }
 
     private fun local(cardId: String) = PhoneDraftLocal(

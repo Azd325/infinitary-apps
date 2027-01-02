@@ -227,7 +227,7 @@ export const RULES: readonly Rule[] = [
   {
     class: "reader",
     why: "the persona's opening before the rename, which Observe still redacts from a session recorded then",
-    path: /^src\/core\/observe\/redact\.ts$/,
+    path: /^src\/shared\/redact\.ts$/,
     line: /"You are (Firstmate 3000|a crewmate: a background worker aboard Firstmate 3000)/,
   },
   {

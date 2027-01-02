@@ -7,7 +7,7 @@ which keeps the provider's key ([Worker environments](../worker-environments.md#
 ## When Automatic picks it
 
 Automatic lists a cloud sandbox as one more place while the `computer` decision use is on and a connected account could take the task (`src/core/placed/cloudOffer.ts`):
-its Use on serves the project, it is not paused, its key works and its month has room.
+its Use on serves the project, it is not paused, its key works, its provider makes sandboxes for the account and its month has room.
 A project it lacks only the person's yes for is asked about, as below.
 Whether an account has room is read once more, by the start itself, just before a machine is made.
 A chat model asked with a sandbox listed answers `cc22`, which adds whether a fresh Linux machine can do the whole task,

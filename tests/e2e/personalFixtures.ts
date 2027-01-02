@@ -228,7 +228,8 @@ export function updateOlderApiPanel(workspace: string): void {
 /**
  * INF-2817: a panel whose code writes a line each way a panel can - through
  * `context.log` and on both of its process's streams - and whose process
- * ends on its own once asked, printing a last line as it goes. Each line is
+ * ends on its own once asked, printing a last line as it goes, or says its
+ * process id so a journey can end it from outside. Each line is
  * named once here, where it goes in and where a journey looks for it.
  */
 export const CHATTY_LINES = {
@@ -269,6 +270,7 @@ export function seedChattyPanel(workspace: string): void {
       `    process.stderr.write(${JSON.stringify(`${CHATTY_LINES.last}\n`)}, () => process.exit(3));`,
       '    return "ending";',
       "  },",
+      "  pid: () => process.pid,",
       "};",
     ].join("\n"),
   );

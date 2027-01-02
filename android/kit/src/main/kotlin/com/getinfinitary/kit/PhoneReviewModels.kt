@@ -122,6 +122,13 @@ object PhoneReviewModels {
     fun auto(pick: PhoneReviewPick?) =
         Row("auto", PhoneMessages.`recordModelMenuAuto`(), detail = PhoneMessages.`cardReviewModelAutoDetail`(), chosen = pick == null)
 
+    /** Null while the first reading is under way. */
+    fun listing(view: PhoneMenuView, actionId: String, pick: PhoneReviewPick?): Listing? = when (val read = view.read) {
+        null -> null
+        is PhoneMenuView.Read.Failed -> Listing.Unread(read.why)
+        is PhoneMenuView.Read.Answered -> listing(read.said, actionId, pick)
+    }
+
     fun listing(answer: JsonElement, actionId: String, pick: PhoneReviewPick?): Listing {
         if (!answer["ok"].flag) return Listing.Unread(
             if (answer["reason"].text == "no-routing") PhoneMessages.`cardReviewModelNoRouting`() else PhoneMessages.`cardReviewModelNoMenu`())

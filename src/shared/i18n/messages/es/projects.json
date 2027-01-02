@@ -22,6 +22,8 @@
     "many": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios.",
     "other": "{count} tareas de {project} ahora se hacen en local, sin solicitud de incorporación de cambios."
   },
+  "projectsCopyNeedsRoom": "La copia de trabajo de la tarea necesita unos {need} libres en su disco y hay {free} libres, así que no se copió nada. Libera espacio ahí y vuelve a iniciar la tarea.",
+  "projectsCopyStopped": "Detenida mientras se copiaba su proyecto. Esta tarea espera en Pendientes hasta que la inicies.",
   "projectsEmptyHostAway": "Este proyecto sigue vacío en esta computadora y no se pudo obtener de donde está alojado, así que todavía no hay desde dónde empezar. Inténtalo de nuevo cuando ese lugar responda: {detail}",
   "projectsFirstCommitNotSigned": "Se añadió {name}, pero tu git firma las confirmaciones y no pudo firmar la primera confirmación del proyecto, así que la app la escribió sin firmar con el nombre Infinitary. Desbloquea o corrige tu clave de firma antes de la próxima confirmación.",
   "projectsFirstCommitSigningUnanswered": "Se añadió {name}, pero tu git firma las confirmaciones y tu programa de firma no respondió en {seconds} segundos, así que la app escribió la primera confirmación del proyecto sin firmar con el nombre Infinitary. Desbloquéalo antes de la próxima confirmación.",

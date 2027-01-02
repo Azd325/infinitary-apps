@@ -5,6 +5,8 @@ import { onConversationTurn } from "../session/conversationTurns";
 import { bindTools } from "../session/tools";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
+import type { CopyRun } from "../workspace/taskClone";
+import { copyRunOf } from "./copyRun";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { forgetServedFacts } from "./crewServedFacts";
@@ -151,6 +153,12 @@ export class CrewSessionPlacement {
       workspace.cwd = to;
       this.placedLetGo(id);
     }
+  }
+
+  /** How the crew follows a copy of the task's project that its open there makes (`PlacedHost.copyRun`). */
+  copyRun(taskId: string): CopyRun | undefined {
+    const task = this.core.tasks.get(taskId);
+    return task && copyRunOf(this.core, task);
   }
 
   /** The review verdict the task's crewmate knew at its newest report (`PlacedHost.reportHeard`). */

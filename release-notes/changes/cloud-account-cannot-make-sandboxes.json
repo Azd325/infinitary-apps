@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "cloud-account-cannot-make-sandboxes",
+      "kind": "improvement",
+      "title": "A cloud account says when it cannot make sandboxes",
+      "body": "When E2B, boat.dev or Agent37 makes no sandbox for your account, such as before you start a plan, its row in Settings → Integrations says so in the provider’s own words. New tasks skip that account for the next one in your order. Once you have settled it with the provider, press Try again on the row.",
+      "area": "settings",
+      "picture": {
+        "dark": "cloud-account-cannot-make-sandboxes-dark.webp",
+        "light": "cloud-account-cannot-make-sandboxes-light.webp",
+        "alt": "Settings → Integrations with the boat.dev row saying it cannot make sandboxes, quoting boat.dev’s words about its plan, with Open boat.dev’s plans and Try again buttons"
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

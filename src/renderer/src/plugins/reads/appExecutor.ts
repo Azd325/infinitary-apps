@@ -61,6 +61,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:policy:worker": (_channel, listener) => window.infinitary.policy.onWorkerChange(listener),
   "inf:models:changed": (_channel, listener) =>
     window.infinitary.models.onChanged(() => listener({ ok: true })),
+  // The terminal view subscribes directly.
+  "inf:terminals": (_channel, listener) => window.infinitary.terminal.onChange(() => listener({})),
   // The turn a window can interrupt: the store subscribes directly.
   "inf:firstmate:turn": (_channel, listener) =>
     window.infinitary.conversation.onTurn((turn) => listener({ turn })),

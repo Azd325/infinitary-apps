@@ -24,6 +24,8 @@
     "many": "{count} zadań w projekcie {project} jest teraz budowanych lokalnie, bez pull requesta.",
     "other": "{count} zadania w projekcie {project} jest teraz budowane lokalnie, bez pull requesta."
   },
+  "projectsCopyNeedsRoom": "Kopia robocza zadania potrzebuje około {need} wolnego miejsca na swoim dysku, a wolne jest {free}, więc nic nie skopiowano. Zwolnij tam miejsce, a potem uruchom zadanie ponownie.",
+  "projectsCopyStopped": "Zatrzymano podczas kopiowania projektu. To zadanie czeka w backlogu, aż je uruchomisz.",
   "projectsEmptyHostAway": "Ten projekt jest na tym komputerze nadal pusty i nie udało się go pobrać stamtąd, gdzie się znajduje, więc nie ma jeszcze od czego zacząć. Spróbuj ponownie, gdy to miejsce odpowie: {detail}",
   "projectsFirstCommitNotSigned": "Dodano {name}, ale twój git podpisuje commity i nie mógł podpisać pierwszego commita projektu, więc aplikacja zapisała go bez podpisu pod nazwą Infinitary. Przed następnym commitem odblokuj lub napraw swój klucz do podpisywania.",
   "projectsFirstCommitSigningUnanswered": "Dodano {name}, ale twój git podpisuje commity, a twój program do podpisywania nie odpowiedział w ciągu {seconds} sekund, więc aplikacja zapisała pierwszy commit projektu bez podpisu pod nazwą Infinitary. Przed następnym commitem odblokuj go.",

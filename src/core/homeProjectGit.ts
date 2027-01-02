@@ -1,5 +1,6 @@
 import { join, resolve } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
+import { savedRunsIn } from "@shared/runsIn";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { homeCopyKeeper } from "./computers/computers";
 import { type GitRouteHandle, isRepository, openGitRoute } from "./forge/gitEndpoint/openGitRoute";
@@ -10,6 +11,7 @@ import { ownedBranches } from "./tasks/ownedBranches";
 import type { TaskService } from "./tasks/taskService";
 import { keepAwayCopies, samePlace } from "./workspace/awayCopies";
 import type { RepoRegistry } from "./workspace/repoRegistry";
+import { cloneFor } from "./workspace/taskClone";
 
 export function homeProjectWorkspace(
   paths: AppPaths,
@@ -34,7 +36,7 @@ export function homeProjectWorkspace(
           .find((repo) => resolve(repo.path) === resolve(repoDir)),
       ),
     // Settled before the start makes its copy (`TaskPlacement.settleRunsIn`).
-    (taskId) => Boolean(tasks().get(taskId)?.runsIn),
+    (taskId) => cloneFor(savedRunsIn(tasks().get(taskId)?.runsIn)),
   );
 }
 

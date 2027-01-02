@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-open-during-update",
+      "kind": "fix",
+      "area": "updates",
+      "title": "Opening Infinitary while a Windows update installs no longer leaves it stuck",
+      "body": "If you open Infinitary on Windows while an update is still being installed, it now says an update is being installed, and it opens by itself once the update is done. A window that was already open says the same and no longer offers Start it here meanwhile. Before, a start partway through an update could stay running with no window and keep every later one from opening. On every computer, a window start that fails now says why and ends. The message while opening shows from the next update after this one.",
+      "noPicture": "The words show only for the minute a Windows update installs, in a plain Windows box and as one line of a notice whose layout stays the same.",
+      "noDocsSite": "The Windows page already says an update installs and opens Infinitary again by itself; this makes that hold when you open it early.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -95,9 +95,9 @@ const START_PLAN_CHANGES =
 
 /** What update_task's revise_required_action takes, which the parameter leaves here. */
 const STEP_CORRECTION =
-  "update_task revise_required_action, with task as the action's card id or task key, takes {source, action_id and expected_generation: the filing's source, its action id and the generation, as a tasks card read of its card lists them; patch: only the words that change, {title?, consequence?, instructions? (the whole new list), criterion?}; reason: why the old words were wrong; operation_id: yours, new for each correction and the same only to resend it; same_action: true when it is still the same intended action}. A different action is a cancellation plus a new declaration, never a correction.";
+  "update_task revise_required_action, with task as the action's card id or task key, takes {source, action_id and expected_generation: the filing's source, its action id and the generation, as a tasks card read of its card lists them; patch: only the words that change, {title?, consequence?, instructions? (the whole new list), criterion?, terminal? (the whole new command, as a step declares it, for every filing of the step; none changes while it runs)}; reason: why the old ones were wrong, which the card shows for a command; operation_id: yours, new for each correction and the same only to resend it; same_action: true when it is still the same intended action}. A different action is a cancellation plus a new declaration, never a correction.";
 
-/** A required action's fields, waits, card and first check beyond the names emit_card's required_actions keeps, and how its words are corrected; read before declaring or correcting one. */
+/** A required action's fields, waits, card and first check beyond the names emit_card's required_actions keeps, and how its words and command are corrected; read before declaring or correcting one. */
 const REQUIRED_ACTIONS_GUIDE = `${STEP_CHECK_FIRST} A required action also takes ${STEP_TERMINAL_FIELD}, and ${STEP_SITE_FIELD}. ${STEP_WAITS} ${STEP_OWN_CARD}\n${STEP_CORRECTION}`;
 
 /** When a clock is the wrong rule and what a rule's runs do, beyond the kinds and fields schedule_prompt keeps; read before calling it. */

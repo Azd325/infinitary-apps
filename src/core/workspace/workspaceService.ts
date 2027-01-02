@@ -105,11 +105,13 @@ import {
   AnotherInClonesPlace,
   bindCloneRemote,
   bringTaskBranch,
+  type CopyRun,
   checkOutClone,
   forgetReplacedClone,
   forgetTaskClone,
   giveToClone,
   makeTaskClone,
+  type OwnClone,
   repositoryAt,
   syncTaskClone,
   takeCloneAway,
@@ -235,8 +237,10 @@ export type WorkspaceServiceOptions = {
    * refuses the start.
    */
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
-  /** Whether the task's commands run in a container, so its working copy is a clone of its own (`makeTaskClone`). */
-  ownClone?: (taskId: string) => boolean;
+  /** Whether the task's commands run elsewhere, so its working copy is a clone of its own (`cloneFor`). */
+  ownClone?: (taskId: string) => OwnClone;
+  /** The free space of the disk a folder is on. */
+  freeBytes?: (dir: string) => number;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -775,6 +779,7 @@ export class WorkspaceService {
    * previous assigned base, never over other commits or edits, in the folder
    * its record keeps (`copy`): a hand-over leaves a copy where it was, outside
    * this app's worktrees folder (docs/devices.md, "The work already there").
+   * `run` ends a clone's copy of the project, and hears that it is made.
    */
   async createTaskWorktree(
     taskId: string,
@@ -783,13 +788,14 @@ export class WorkspaceService {
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem | MovingTaskBranch | PushedTaskBranch,
     fromBranch?: string,
+    run: CopyRun = {},
   ): Promise<TaskWorkspace> {
     const started = Date.now();
     const at = startAt && "headSha" in startAt ? startAt : undefined;
     const repo = repoDir ?? (await this.ensureDefaultRepo());
     const cwd = at?.copy || join(this.paths.worktreesDir, taskId);
     const own = resolve(cwd) === resolve(this.paths.worktreesDir, taskId);
-    const ownClone = this.options.ownClone?.(taskId) === true;
+    const ownClone = this.options.ownClone?.(taskId) ?? false;
     const { branch, mayExist } = await branchForWorktree(
       repo,
       taskId,
@@ -887,7 +893,20 @@ export class WorkspaceService {
         if (unindexed) await clearCutMarks(cwd);
         if (leftover || standing) await this.discardDir(cwd);
         await git(repo, ["worktree", "prune"]);
-        await makeTaskClone({ cwd, taskId, repoDir: repo, branch });
+        const { freeBytes } = this.options;
+        const clone = { cwd, taskId, repoDir: repo, branch, freeBytes, ...run };
+        const into = this.options.workingBranch?.(repo, taskId);
+        try {
+          const names = [fromBranch, into, base.ref, await defaultBranchName(repo)].filter(
+            (name): name is string => Boolean(name),
+          );
+          await makeTaskClone(ownClone === "borrows" ? { ...clone, borrows: true, names } : clone);
+        } catch (caught) {
+          // Git drops its settings with it, the task's mark among them.
+          if (!existing && !(await pathExists(cwd)))
+            await git(repo, ["branch", "--quiet", "-D", branch]).catch(() => "");
+          throw caught;
+        }
         await markCopy(cwd, taskId);
         await bindCloneRemote(cwd, remote, branch);
         const acquired = { source: "new" as const, base, ms: Date.now() - started };

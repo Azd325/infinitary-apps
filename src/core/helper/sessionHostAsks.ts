@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { HOME } from "@shared/deviceNames";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
 import { requestRepeatsSafely } from "@shared/work";
+import { background } from "../background";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import { HomeLinkStoppedError, WorkRequestAbortedError } from "../devices/homeLink";
 import { OutcomeUnknownError } from "../session/tools";
 import { changeRecoveryCheck } from "../session/workRecovery";
@@ -18,6 +20,7 @@ import { PLACED_REQUEST_WAIT_MS } from "./toolWait";
  * cap, which would otherwise park the command and answer it busy.
  */
 const TASK_COMMAND_FACTS_MS = 5_000;
+const STOP_WORKING_COPY = contractChange("stop-working-copy");
 
 /** What the requests lean on of `SessionHost`, which holds the tasks. */
 type AsksHost = {
@@ -32,7 +35,7 @@ type AsksHost = {
  */
 export class SessionHostAsks {
   constructor(
-    private readonly options: Pick<SessionHostOptions, "ask">,
+    private readonly options: Pick<SessionHostOptions, "ask" | "homeChanges">,
     private readonly host: AsksHost,
   ) {}
 
@@ -60,6 +63,30 @@ export class SessionHostAsks {
         throw new HomeLinkStoppedError(finalRequest && error.everSent);
       if (!(error instanceof WorkRequestAbortedError)) throw error;
       throw new WorkRequestAbortedError(finalRequest && error.everSent, error.cause);
+    }
+  }
+
+  /**
+   * Runs `copy`, the project's into a new virtual machine or WSL, telling the home that it began
+   * (`stop-working-copy.md`). It waits for no events, as `call` does: the home takes none before
+   * the conversation that makes the copy has opened.
+   */
+  async duringCopy<T>(held: Held, copy: () => Promise<T>): Promise<T> {
+    if (!listsChange(this.options.homeChanges?.(), STOP_WORKING_COPY)) return copy();
+    const ended = new AbortController();
+    background.start(
+      "tell-home-of-copy",
+      this.options
+        .ask("inf:work:copying", [{ task: held.task, ...stayOf(held) }], ended.signal)
+        .catch((error: unknown) => {
+          // i18n-exempt: a line in this computer's own log, read in English like its others
+          if (!ended.signal.aborted) this.host.log(`the copy was not told: ${messageOf(error)}`);
+        }),
+    );
+    try {
+      return await copy();
+    } finally {
+      ended.abort();
     }
   }
 

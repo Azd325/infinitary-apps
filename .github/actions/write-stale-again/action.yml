@@ -1,0 +1,51 @@
+name: Write a version's stale generated files again
+description: After a check failed in the one-commit checkout under Application Support/firstmate, write the stale generated files of the batch's or practice version its branch is built on again (docs/testing/stale-generated-files.md). It fails, and nothing may run again, when the branch is built on none, when no file changed, or when the failed tests' log holds an error no test file is named for.
+inputs:
+  main:
+    description: main's commit when the run was requested, which the branch is measured from though main has moved on since
+    required: true
+  log:
+    description: The failed tests' log, when only the test files it names run again.
+    default: ""
+runs:
+  using: composite
+  steps:
+    # The checkout holds one commit, as the batch's own does, until a check
+    # fails: the version and the generators are found in the branch's history.
+    # It saved its sign-in, which this fetch and later downloads use.
+    - name: Fetch the branch's history, main and the batches
+      shell: bash
+      working-directory: Application Support/firstmate
+      env:
+        MAIN: ${{ inputs.main }}
+      run: |
+        # A machine that keeps its checkouts may hold an earlier branch's.
+        git update-ref -d refs/infinitary/left-main
+        # The depth stands for --unshallow, which refuses a whole history.
+        for try in 1 2 3; do
+          if git fetch --no-tags --no-recurse-submodules --filter=blob:none --depth=2147483647 origin "$(git rev-parse HEAD)" \
+            "+$MAIN:refs/remotes/origin/main" \
+            '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*'; then
+            exit 0
+          fi
+          [ "$try" = 3 ] || sleep $((try * 10))
+        done
+        exit 1
+    - uses: ./Application Support/firstmate/.github/actions/change-base
+      with:
+        from: origin/main
+        version-only: "true"
+        working-directory: Application Support/firstmate
+    - name: Write the version's stale generated files again
+      shell: bash
+      working-directory: Application Support/firstmate
+      env:
+        LOG: ${{ inputs.log }}
+      run: |
+        # What runs again reads the checkout the first try read: one commit, no
+        # main and no base to measure from. The script lifts the first two for
+        # the generators alone.
+        git update-ref -d refs/remotes/origin/main
+        git rev-parse HEAD > "$(git rev-parse --git-path shallow)"
+        echo "CHANGE_BASE=" >> "$GITHUB_ENV"
+        node scripts/stale-version.ts --write ${LOG:+"$LOG"}

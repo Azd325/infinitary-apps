@@ -143,6 +143,16 @@ Turning it off happens at once while nothing waits there; while runs wait, the h
 Escape or Keep it on gives focus back to the switch, which is a Tab stop answering Space like every switch.
 Activity says each change, naming the window it was changed on when that was another computer's (`device_scheduler`).
 The phone apps show no list of computers, so they show no switch.
+Under it,
+"Terminal" holds Open terminal,
+which opens a shell there,
+and the switch Terminal from your other devices,
+which lets the person's other devices open and use one there and is on unless someone turned it off (`docs/terminals.md`,
+"Who may use one").
+It goes through `inf:devices:set-terminal`; the device view carries it as `opensTerminal`, and this computer's row reads its own from `inf:devices:own-name`.
+Turned off, a window on another device loses Open terminal there and what it shows of the terminals open there.
+Activity says each change (`device_terminal`), and the first mate has no action that turns it.
+
 `tests/browser/devices-tab-scheduler.test.tsx` covers the group, Space on the switch and the question by keys; `tests/e2e/system-resource-scheduler.spec.ts` covers the switch off on a fresh launch, on by keys with its Activity line, and on again after a relaunch.
 
 ### Staying awake while it works
@@ -1366,7 +1376,16 @@ asks again every two seconds,
 a task's waiting move included (`lookAgain`),
 and gives up only once it has stayed silent for a minute (`TASKS_SILENCE_MS`,
 `src/core/homeMove/outgoing.ts`).
-Each project folder outside the data folder, and the local-only repository of tasks with no project (`default-workspace/`), crosses as a git bundle of every ref, with its remotes as saved in its git config (never as a `url.<base>.insteadOf` rule rewrites them, which `git remote get-url` applies), and is cloned there under the same place relative to the home folder or data folder, or in `fleet/` when it lay elsewhere; a folder already there is never written over, and the project lands beside it.
+Each ordinary project folder,
+including those inside the data folder,
+and the local-only repository of tasks with no project (`default-workspace/`),
+crosses as a git bundle of every ref,
+with its remotes as saved in its git config (never as a `url.<base>.insteadOf` rule rewrites them,
+which `git remote get-url` applies),
+and is cloned there under the same place relative to the home folder or data folder,
+or in `fleet/` when it lay elsewhere;
+a folder already there is never written over,
+and the project lands beside it.
 The destination reads the old home's paths with the old home's own path rules, which the manifest's data folder names (`pathRulesOf`): a Windows home's `C:\...` paths on Linux or a Mac, or a Linux or Mac home's on Windows, so a project lands under its relative place or as `fleet/<its folder's name>`, never in a folder named after its whole old path.
 A project carries at most `MOVED_PROJECT_REMOTES` (32) remotes, which is all a destination reads: origin first, then the project's own remotes, then the app's task remotes (`taskRemoteName`, `infinitary-<branch>`), so a project with 32 or more live tasks still keeps origin and its own remotes, and leaves out task remotes past the limit (`carriedRemoteNames`, `src/core/homeMove/outgoingProjectReads.ts`).
 The clone there fetches every bundled ref in one pass, including branches, tags, notes, the latest stash and the refs the app keeps under `refs/infinitary/` and Firstmate 3000's `refs/fm3000/` (`cloneProject`, `src/core/homeMove/arriving.ts`), such as a closed task's saved work on `refs/infinitary/kept/<task>`, which no branch holds and a task built on it starts from ([helper](helper.md), "Starting from a source task").
@@ -1439,7 +1458,18 @@ Its connection holds (`HomeConnection.hold`): a change a view asks is refused wi
 Try again once it has.", and a request a computer that runs work asks is left unanswered, so that computer asks it again of the new home, whose record answers it once.
 The old home adds a window for itself to its device list (`DevicePairing.addMovedHome`), so the new home already holds its key, then sends only what changed since the first pass, and the move's list of files last, as JSON lines read one at a time: its first line names the projects, the old home's folders, name and sign-ins, and each later line one file with its size and SHA-256 (`home-move-manifest.jsonl`).
 As each file arrives whole, the destination notes its size and hash in the move's own small SQLite file (`ReceivedList`), so the arrive does not read the whole record again during the stop: it compares each file the list names with that note and the file's size on disk, and reads again only a file noted by an earlier run of the app, since a restart may have lost bytes the note says were written, or one laid out by a takeover.
-`inf:home:arrive` then checks every file this way, after counting the list's files, sets aside what the destination's data folder held of a first mate of its own, its window's grant to another home and its local-only repository, in `moved-away/<move>/`, puts the record in place, rewrites its paths to the destination's folders as the one-time move does (`rewriteDatabases`), matching them by the old home's separator and writing the rest with the destination's, clones each project, writes the next home number and starts the first mate in the background (`startRunAgent`).
+`inf:home:arrive` then checks every file this way,
+after counting the list's files,
+sets aside what the destination's data folder held of a first mate of its own,
+its window's grant to another home and its local-only repository,
+in `moved-away/<move>/`,
+puts the record in place,
+clones each project,
+rewrites the record’s paths (`rewriteDatabases`),
+writes the next home number and starts the first mate in the background (`startRunAgent`).
+The path rewrite uses each project's actual clone folder for paths belonging to that project, including its tasks' saved project folders.
+If a project encloses the data folder, paths in that data folder still name the placed record, except for any more specific project inside it.
+The rewrite reads each original path once with the old home's separator and writes the result with the destination's separator.
 Before that start it sets Start at login there as the manifest says, on or off, through the same files the switch in any controlling window sets (`setRunAgentAtLogin`, `homeAtLogin` in `src/core/helper/cli.ts`; `docs/run.md`, "The window starts it"): a Mac's agent file, a Linux user service's link or a Windows task's sign-in trigger.
 A manifest that says nothing, as from a home without the choice, leaves Start at login there as it was, and so does a takeover; one the system refuses to set is logged and never undoes the move.
 It then leaves the new home a note, `moved-here.json` (`src/core/homeMove/movedToTell.ts`), and the new home's first start says once in Activity where the first mate came from and whether it starts when that computer signs in, read as it was set; when it does not, the line names the switch that turns it on.

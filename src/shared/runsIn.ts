@@ -48,6 +48,10 @@ export const isGuest = (runtime: ContainerRuntime) =>
 export const isVirtualMachine = (runtime: ContainerRuntime) =>
   isGuest(runtime) || runtime === "hyperv";
 
+/** What holds a task's commands has a copy of its own inside, so nothing ever mounts the working copy here. */
+export const copiesInside = (runsIn: EnvironmentKind) =>
+  runsIn === CLOUD || isGuest(runsIn) || isWindowsRuntime(runsIn);
+
 /** The program a person installs or turns on for each. */
 // i18n-exempt: product names, the same in every language
 export const RUNTIME_APPS: Readonly<Record<ContainerRuntime, string>> = {

@@ -16,6 +16,8 @@ Then `ComputerMoves.leaveSandbox` goes in this order:
    what is staged,
    the task's folders and each ignored file `keep` names arrive in the task's working copy here.
    Each submodule checked out in the sandbox is checked out here again.
+   Commands run in that working copy from now on, so it first gets its own copy of the objects it borrowed from the project,
+   and a disk with no room for them stops the move there (`ownObjects`).
    A sandbox that cannot be read, is gone with work in it, or is in the middle of a merge or a rebase stops the move there.
    So does work that no reading carries, which the reason names (`uncarriedInside`):
    a git repository in the working copy that is no submodule and that git does not ignore,

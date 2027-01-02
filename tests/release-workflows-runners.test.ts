@@ -795,6 +795,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android.yml:sdk",
     // The check images' Android SDK fill, hosted like the emulator that restores it.
     "check-images.yml:android-sdk",
+    // The worker environment kit's images, which one job fills for its hosted Linux and Windows machines.
+    "check-images.yml:environment-images",
     "android.yml:journeys",
     "android.yml:older-android",
     // The release launch check, which the Android check and the Play release call: its emulator needs the hosted

@@ -18,6 +18,8 @@
     "plural": "count",
     "other": "{project} 中的 {count} 個任務現在改為在本機建置，不建立 pull request。"
   },
+  "projectsCopyNeedsRoom": "任務的工作副本大約需要所在磁碟有 {need} 可用空間，而現在有 {free}，所以什麼都沒有複製。請在那裡騰出一些空間，然後重新開始任務。",
+  "projectsCopyStopped": "在複製專案時停止了。這個任務會在待辦清單中等待，直到你開始它。",
   "projectsEmptyHostAway": "這個專案在這台電腦上仍是空的，也無法從專案所在的地方取得，所以還沒有可以開始的基礎。等那裡有回應後再試：{detail}",
   "projectsFirstCommitNotSigned": "已新增 {name}，但你的 git 會簽署提交，卻無法簽署專案的第一個提交，因此應用程式以 Infinitary 的名義寫入了未簽署的提交。請在下一次提交前解鎖或修復你的簽署金鑰。",
   "projectsFirstCommitSigningUnanswered": "已新增 {name}，但你的 git 會簽署提交，而你的簽署程式沒有在 {seconds} 秒內回應，因此應用程式以 Infinitary 的名義寫入了未簽署的專案第一個提交。請在下一次提交前解鎖它。",

@@ -22,7 +22,8 @@
 //   in English and, from each shipped language's home page, for a word of
 //   one of its page titles, finding that language's own pages,
 // - the wordmark drawn in anything but the text color, or leading anywhere
-//   but getinfinitary.com's landing page in the page's language,
+//   but getinfinitary.com's landing page in the page's language, or its
+//   English one for a language NO_LANDING_PAGE lists,
 // - a first visit that does not follow the visitor's system to dark or light
 //   (Starlight opens dark unless the system asks for light; Chromium cannot
 //   stand in for a system that states no preference, so that case is not here).
@@ -49,7 +50,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 // Starlight's own English words, which a translated page's notices must not show.
 import starlightEnglish from "../node_modules/@astrojs/starlight/dist/translations/en.js";
-import { pagesFolder, SITE_ORIGIN, segmentOf, shippedLanguages, SOURCE_LANGUAGE, textDirection, wordsOf } from "../languages.ts";
+import { NO_LANDING_PAGE, pagesFolder, SITE_ORIGIN, segmentOf, shippedLanguages, SOURCE_LANGUAGE, textDirection, wordsOf } from "../languages.ts";
 import { CHANNELS_PAGE, notInStableLine } from "../not-in-stable.ts";
 
 const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -449,7 +450,8 @@ try {
     for (const href of await tab.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href")))) {
       links.push({ from: path, href });
     }
-    const landingPage = new URL(languageOf(path).prefix, "https://getinfinitary.com").href;
+    const language = languageOf(path);
+    const landingPage = new URL(NO_LANDING_PAGE.includes(language.tag) ? "/" : language.prefix, "https://getinfinitary.com").href;
     const wordmark = await tab.evaluate(() => document.querySelector("header .wordmark")?.getAttribute("href") ?? null);
     if (wordmark !== landingPage) fail(`${path}'s wordmark leads to ${wordmark}, not the landing page ${landingPage}`);
     if (path !== "/404.html") {

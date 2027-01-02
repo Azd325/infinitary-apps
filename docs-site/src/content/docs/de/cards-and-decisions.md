@@ -453,6 +453,8 @@ Wenn du einen Schritt verschiebst, bis etwas passiert, etwa ein Release, hält d
 **Ablehnen** heißt, dass du es nicht tust: Die Karte schließt sich, der Schritt wird verworfen, und dein erster Offizier erfährt dein Nein mit allem, was du geschrieben hast.
 
 Ein Schritt, der Administratorrechte braucht, etwa das Neuerstellen des Systems eines Macs, zeigt seinen genauen Befehl vollständig, mit **Kopieren**.
+Er sagt, in welchem Ordner der Befehl läuft, oder dass er aus jedem Ordner gleich läuft.
+Wenn deine Crew einen falschen Befehl berichtigt, sagt die Karte das, mit wem und warum, und behält den früheren eingeklappt unter **Der Befehl davor**.
 Im Infinitary-Fenster auf einem Computer, den der Schritt nennt, öffnet **Im Terminal ausführen** den Befehl dort in deinem eigenen Terminal.
 Dein Terminal zeigt den Befehl noch einmal und führt ihn erst aus, wenn du Return drückst; das Fenster zu schließen führt nichts aus.
 Öffnet sich innerhalb von 30 Sekunden kein Terminal, kommt die Karte zurück und sagt es, und ein Fenster, das sich danach öffnet, führt nichts aus.

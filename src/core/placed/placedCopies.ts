@@ -30,6 +30,7 @@ import type {
   Unpushed,
 } from "@shared/workCopies";
 import { commitSchema } from "@shared/workIdentity";
+import { background } from "../background";
 import {
   type CheckedFile,
   type ComputerCopiesSide,
@@ -67,6 +68,7 @@ import {
   taskOfBranch,
   unmarkTaskBranch,
 } from "../workspace/taskBranches";
+import type { CopyRun } from "../workspace/taskClone";
 import {
   checkedOutRefFor,
   type DependencyInstall,
@@ -198,6 +200,8 @@ const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 const WORKING_COPY_IN_USE = contractChange("working-copy-in-use");
 /** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
 const LOCAL_PROJECT_SEED = contractChange("local-project-seed");
+/** It ends a container's copy it is making when the task is stopped (`stop-working-copy.md`). */
+const STOP_WORKING_COPY = contractChange("stop-working-copy");
 
 export class PreparationUnknown extends Error {}
 /** A project with no origin another computer could clone (`originOf`): its history crosses as a seed. */
@@ -253,7 +257,9 @@ export class PlacedCopies {
   /**
    * Asks the computer for the task's working copy: the project cloned there
    * once from where it lives, then a working copy on the task's branch. The
-   * feed says when it cloned the project.
+   * feed says when it cloned the project. A container's task is made a whole
+   * copy of the project there, which `run` ends and hears of as of one made
+   * here (docs/helper/a-stop-while-it-copies.md).
    */
   async prepare(
     deviceId: string,
@@ -261,6 +267,7 @@ export class PlacedCopies {
     repoId: string | null,
     base?: WorkingCopyBase,
     named?: string,
+    run?: CopyRun,
   ): Promise<PlacedCopy> {
     const name = this.options.deviceName(deviceId);
     const committed = this.options.tasks.get(taskId)?.placement?.snapshot;
@@ -328,9 +335,20 @@ export class PlacedCopies {
     );
     const account = project ? workingCopyAccount(this.options, deviceId, repoId) : {};
     const runsIn = workingCopyRunsIn(this.options, deviceId, taskId);
-    let answer: WorkOrderResponse<"inf:working-copy:prepare">;
-    try {
-      answer = await this.ask(deviceId, "inf:working-copy:prepare", [
+    const stops =
+      runsIn.runsIn &&
+      listsChange(this.options.devices.version(deviceId)?.changes, STOP_WORKING_COPY)
+        ? run
+        : undefined;
+    // A stopped preparation made nothing to answer for: the next Start asks for one anew.
+    const endIfStopped = () => {
+      if (!stops?.signal?.aborted) return;
+      if (committed)
+        this.options.tasks.placement.releasePlacement(taskId, committed.orderId, "ended");
+      throw stops.signal.reason;
+    };
+    const asked = () =>
+      this.ask(deviceId, "inf:working-copy:prepare", [
         {
           orderId: routeOrder,
           task: taskId,
@@ -351,12 +369,18 @@ export class PlacedCopies {
           ...runsIn,
         },
       ]);
+    let answer: WorkOrderResponse<"inf:working-copy:prepare">;
+    try {
+      stops?.signal?.throwIfAborted();
+      answer = await (stops ? this.untilStopped(deviceId, taskId, stops, asked) : asked());
     } catch (caught) {
+      endIfStopped();
       throw new PreparationUnknown(
         `${name} could not confirm this task's working copy: ${messageOf(caught)}`,
         { cause: caught },
       );
     }
+    if ("refused" in answer) endIfStopped();
     // The host where the project lives wants that computer's own sign-in:
     // the refusal stays typed, so the task waits for the sign-in there and
     // starts by itself once the computer reports it (docs/forge.md, "A
@@ -402,6 +426,35 @@ export class PlacedCopies {
       branch: answer.branch,
       ...(answer.acquired ? { acquired: answer.acquired } : {}),
     };
+  }
+
+  /**
+   * Runs `copy`, a preparation or an open there, and asks the computer to end it once `signal`
+   * aborts. Its own answer says how it ended, so one that finished first is the start's to go on with.
+   */
+  untilStopped<T>(
+    deviceId: string,
+    task: string,
+    { signal, during = (copy) => copy() }: CopyRun,
+    copy: () => Promise<T>,
+  ): Promise<T> {
+    return during(async () => {
+      const stop = () =>
+        background.start(
+          "stop-copy-there",
+          this.ask(deviceId, "inf:working-copy:stop", [{ task }]).catch((caught: unknown) =>
+            // i18n-exempt: the developer log
+            this.options.log(`no stop reached ${task}'s working copy there: ${messageOf(caught)}`),
+          ),
+        );
+      if (signal?.aborted) stop();
+      else signal?.addEventListener("abort", stop, { once: true });
+      try {
+        return await copy();
+      } finally {
+        signal?.removeEventListener("abort", stop);
+      }
+    });
   }
 
   /** Refresh an existing ordinary copy before a new turn, not a turn already running. */

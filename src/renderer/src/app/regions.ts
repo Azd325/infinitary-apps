@@ -120,6 +120,14 @@ function enter(kind: WindowRegion, root: HTMLElement): boolean {
 export function enterCard(root: HTMLElement): void {
   const page = root.querySelector<HTMLIFrameElement>("[data-panel-card-page] iframe");
   if (page && giveFocusBack(page)) return;
+  // The person's own terminals start where they type, or on their list of places.
+  const typing = root.querySelector<HTMLElement>(
+    "[data-terminals] textarea, [data-terminals] [data-terminal-places-keys]",
+  );
+  if (typing && available(typing)) {
+    land(typing, false);
+    return;
+  }
   land(root, false);
 }
 

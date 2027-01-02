@@ -274,11 +274,11 @@ export function keysOf(bindings: Bindings, id: AnyCommandId): readonly KeyBindin
  * message box's Mac-style Control keys have none, and the size keys keep
  * their ⌘ chords as Ctrl ones. A ⌥⌘ arrow, with ⇧ or without, has none
  * either: as Ctrl+Alt and an arrow it is a desktop's own key
- * (`DESKTOP_ARROW_CHORDS`).
+ * (`DESKTOP_ARROW_CHORDS`). Only the terminal's keys are ⌃ on every system.
  */
 export function systemChord(chord: KeyChord, system: KeySystem): KeyChord | null {
   if (system === "mac" || (!chord.meta && !chord.ctrl)) return chord;
-  if (chord.ctrl) return null;
+  if (chord.ctrl) return TERMINAL_KEYS.has(chord.key) ? chord : null;
   if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
   return {
     key: chord.key,
@@ -287,6 +287,9 @@ export function systemChord(chord: KeyChord, system: KeySystem): KeyChord | null
     ...(chord.shift ? { shift: true } : {}),
   };
 }
+
+/** The key a terminal opens with, with Ctrl on every system, and what Shift makes of it. */
+const TERMINAL_KEYS = new Set(["`", "~"]);
 
 const DESKTOP_ARROWS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
 
@@ -356,6 +359,23 @@ function letterOf(press: KeyPress): string | undefined {
   return /^Key([A-Z])$/.exec(press.code)?.[1]?.toLowerCase();
 }
 
+/**
+ * The commands' map for a key pressed in a terminal (docs/keyboard.md, "In a
+ * terminal"), or undefined for a key that is the terminal's alone: Control
+ * and a letter or one of the signs a shell reads with it, and on a Ctrl
+ * system the keys that copy and paste there. Ctrl+Shift+K stands for the
+ * Ctrl+K the shell takes.
+ */
+export function pressInTerminal(press: KeyPress, system: KeySystem): KeyPress | undefined {
+  if (!press.ctrl || press.meta || press.alt) return press;
+  if (TERMINAL_KEYS.has(press.key)) return press;
+  if (system === "mac") return undefined;
+  if (!press.shift) return /^[a-z@[\\\]^_ ]$/i.test(press.key) ? undefined : press;
+  const letter = press.key.toLowerCase();
+  if (letter === "c" || letter === "v") return undefined;
+  return letter === "k" || letter === "f" ? { ...press, key: letter, shift: false } : press;
+}
+
 export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
   if (
     press.meta !== (chord.meta === true) ||
@@ -367,7 +387,7 @@ export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
     return letterOf(press) === chord.key && press.shift === (chord.shift === true);
   if (chord.key.length > 1 || chord.shift === true)
     return press.key === chord.key && press.shift === (chord.shift === true);
-  return press.key === chord.key;
+  return press.key === chord.key && !(chord.shift === false && press.shift);
 }
 
 /**

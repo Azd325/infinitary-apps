@@ -109,6 +109,7 @@ import { socketRoute } from "./remoteRoute";
 import { readBody } from "./requestBody";
 import { draftFor } from "./reviewModelDraftCompatibility";
 import {
+  STEP_COMMAND_CORRECTED,
   STEP_TERMINAL_HERE,
   STEP_TERMINAL_OPENED,
   TERMINAL_STEP,
@@ -204,6 +205,7 @@ function terminalReadsOf(client: {
     here,
     inCard: !client.phone && (local || listsChange(client.changes, STEP_TERMINAL_HERE)),
     picks: !client.phone && (local || listsChange(client.changes, STEP_TERMINAL_OPENED)),
+    anywhere: local || listsChange(client.changes, STEP_COMMAND_CORRECTED),
   };
 }
 

@@ -1578,10 +1578,19 @@ It is plain Node and **imports no Electron**.
 The fence is mechanical: `biome.json` restricts `electron` (static *and* dynamic imports, type-only included) and any relative escape into `src/main/` for every file under `src/core/**`, so an accidental entanglement fails `pnpm lint` rather than being discovered at D2.
 
 **`src/main/` is the host** - and only the host: the window, the security lockdown (CSP, navigation, permissions, sender-frame checks), the voice plumbing (the voice helper process and `app-model://`), the Electron IPC adapter, `createElectronHost`, and the shell that says whether this app holds the first mate or views another Mac's.
-Its entry (`src/main/index.ts`) only decides which app this process is and loads that one: the window and the core (`src/main/app.ts`), or the work mode (`src/main/work.ts`, `docs/helper.md`), each a chunk of its own.
+Electron starts `src/main/start.ts`, which on Windows ends a start while an installer still writes this copy (`docs/alpha.md`, "While an update installs") and otherwise loads the entry.
+The entry (`src/main/index.ts`) only decides which app this process is and loads that one:
+the window and the core (`src/main/app.ts`),
+or the work mode (`src/main/work.ts`,
+`docs/helper.md`),
+each a chunk of its own.
 The entry awaits that load at its top level, because Electron is ready once the entry has finished evaluating, and each mode sets what Chromium reads only before then: the privileged schemes, userData, its switches.
 Electron answers an entry that throws only through the process's uncaught-exception listeners, which log it (`src/main/processErrors.ts`), and the process then stays up with no window, holding the folder's lock once it took it.
 So a window start that throws before the app is ready, as when the app's own code cannot load or a Windows PC cannot make the data folder, says "Infinitary could not start: " and the reason on its error output, shows the reason in one box under Infinitary could not start, and ends with 1 (`windowStartFailed`, `src/main/startFailed.ts`).
+One that throws once the app is ready and with no window open says the same on its error output and ends with 1 too,
+which lets the folder go,
+and starts the app again with its reason alone (`--start-failed`),
+which shows that box (`readyStartFailed`).
 The box runs Chromium on a throwaway profile outside the data folder, and a window that stays hidden (`windowStaysHidden`), as every journey's does, shows none.
 The window registers every privileged scheme in that one call (`src/main/schemes.ts`).
 The work mode registers the frame scheme alone when its module loads (`src/main/frames/frameScheme.ts`, called from `src/main/work.ts`), which is the scheme its media probe plays a demo from, and it never loads the shell's other protocols.

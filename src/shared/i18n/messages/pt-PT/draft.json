@@ -1,0 +1,17 @@
+{
+  "draftOnlyAsks": "O seu clique pede uma revisão a {who}.",
+  "draftOnlyButton": "Enviar só para revisão",
+  "draftOnlyDenied": "O alojamento do projeto não deu permissão para enviar este rascunho para revisão.",
+  "draftOnlyEligible": "Sem pedidos automáticos. Quem pode aprovar: {who}.",
+  "draftOnlyMergeHold": "Enviar um rascunho para revisão não aprova o merge. O merge precisa de uma decisão à parte.",
+  "draftOnlyMissing": "O alojamento do projeto não encontrou o rascunho.",
+  "draftOnlyMoved": "A versão mudou durante o pedido de revisão. Os revisores podem ver a versão mais nova. Nenhum merge foi aprovado.",
+  "draftOnlyNotSent": "O rascunho mudou ou não foi possível verificá-lo. Nenhum pedido de revisão foi enviado.",
+  "draftOnlyOfferEnded": "Esta proposta já não corresponde a um rascunho por enviar. A tripulação pode mostrar um novo cartão depois de verificar o pedido atual.",
+  "draftOnlyRecipientsUnknown": "O alojamento do projeto não indicou a quem seria pedida a revisão.",
+  "draftOnlyRefused": "O alojamento do projeto recusou o pedido para enviar o rascunho para revisão.",
+  "draftOnlySignIn": "O alojamento do projeto não aceitou o início de sessão. O rascunho não foi enviado para revisão.",
+  "draftOnlyUnavailable": "Um erro temporário do alojamento do projeto impediu o envio do rascunho para revisão.",
+  "draftOnlyUnknown": "A app não conseguiu confirmar se o rascunho ficou pronto para revisão. Não volta a enviar o pedido.",
+  "draftOnlyUnsupported": "O alojamento do projeto não permite enviar este rascunho para revisão."
+}

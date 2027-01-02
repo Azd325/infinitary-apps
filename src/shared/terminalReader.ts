@@ -19,16 +19,25 @@ const CLEAR = "\x1bc";
 export class TerminalReader {
   private at = 0;
   private size: TerminalSize;
+  /** The command last heard in front of the shell, empty at its prompt. */
+  running: string | undefined;
 
   constructor(size: TerminalSize) {
     this.size = size;
   }
 
   next(run: string, waitMs: number): TerminalRead {
-    return { ...this.size, run, after: this.at, waitMs };
+    return {
+      ...this.size,
+      run,
+      after: this.at,
+      waitMs,
+      ...(this.running !== undefined ? { running: this.running } : {}),
+    };
   }
 
   take(answer: TerminalScreen): TerminalDraw | undefined {
+    this.running = answer.running;
     const fits = answer.snapshot ? answer.to > this.at : answer.from === this.at;
     if (!fits) return undefined;
     this.at = answer.to;

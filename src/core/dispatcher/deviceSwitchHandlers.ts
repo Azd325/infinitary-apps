@@ -11,6 +11,7 @@ type DeviceSwitchHandlers = {
     | "inf:devices:set-ability"
     | "inf:devices:set-hours"
     | "inf:devices:set-scheduler"
+    | "inf:devices:set-terminal"
   >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
@@ -31,6 +32,7 @@ export function deviceSwitchHandlers(services: CoreServices): DeviceSwitchHandle
         ...(awake ? { awake } : {}),
         ...(workHours ? { workHours } : {}),
         scheduler: services.loadScheduler.isOn(null),
+        opensTerminal: services.terminals.isOn(null),
       };
     },
     "inf:devices:hours": () => {
@@ -42,5 +44,8 @@ export function deviceSwitchHandlers(services: CoreServices): DeviceSwitchHandle
     "inf:devices:set-hours": (target, hours) => services.devices.setHours(target, hours),
     "inf:devices:set-scheduler": (computerId, on, startWaiting) =>
       setDeviceScheduler(services, computerId, on, startWaiting === true, askingView()),
+    "inf:devices:set-terminal": (computerId, on) => ({
+      ok: services.terminals.setOn(computerId, on),
+    }),
   };
 }

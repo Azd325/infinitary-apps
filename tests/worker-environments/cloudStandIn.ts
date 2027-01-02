@@ -70,6 +70,8 @@ export class CloudStandIn {
   readonly calls: string[] = [];
   /** The person's key was revoked, so nothing asked with it is answered. */
   revoked = false;
+  /** What it answers in place of every call that makes or changes something, while it refuses the account. */
+  refusal: { status: number; message: string } | undefined;
   readonly #runtime: string;
   readonly #runsAs: RunsAs;
   readonly #image: string;
@@ -233,6 +235,9 @@ export class CloudStandIn {
     }
     if (method !== "GET") this.calls.push(`${method} ${url.pathname}`);
     const sent = await buffer(request);
+    if (this.refusal && method !== "GET") {
+      return reply(response, this.refusal.status, { message: this.refusal.message });
+    }
     const body = sent.length > 0 ? JSON.parse(sent.toString()) : {};
     const key = String(headers["idempotency-key"] ?? randomUUID());
     if (url.pathname.startsWith("/api/v1/")) return this.#boat(url, method, body, key, response);

@@ -36,7 +36,7 @@ import {
 import { ARCHIVE_END } from "./tar.ts";
 
 /** What each distribution's own files are: a small Linux with the Perl the driver's two scripts run on. */
-const OUTER =
+export const OUTER =
   "docker.io/library/debian@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979";
 /** Gives an environment a network of its own. Version 1.3.8, by its project's own checksums. */
 const NETWORK: Record<Platform["arch"], { url: string; digest: string }> = {

@@ -182,8 +182,8 @@ const EMACS: PresetTable = {
 /**
  * VS Code: no plain keys, and the ⌘ layer remapped the way VS Code has it:
  * ⇧⌘P and F1 search commands, ⌘P finds a task, ⌘K starts a second key
- * (⌘K ⌘S the keys, ⌘K Z maximize, ⌘K W put aside, ⌘K ⌘ and an arrow the
- * part in that direction), so ⌘K alone no longer searches.
+ * (⌘K ⌘S the keys, ⌘K Z maximize, ⌘K W put aside, ⌘K ⌃` the crewmate,
+ * ⌘K ⌘ and an arrow the part in that direction), so ⌘K alone no longer searches.
  */
 const VSCODE: PresetTable = {
   "commands.search": [cmd("p", true), { key: "F1" }],
@@ -191,7 +191,8 @@ const VSCODE: PresetTable = {
   "settings.keyboard": [cmdK(cmd("s"))],
   "cards.maximize": [cmdK({ key: "z" })],
   "cards.minimize": [cmdK({ key: "w" }), cmd("m", true)],
-  "cards.show-crewmate": [ctrl("`")],
+  // ⌃` is VS Code's own key for its terminal, which Open terminal has in every preset.
+  "cards.show-crewmate": [cmdK(ctrl("`"))],
   "project-focus.open": [ctrl("r")],
   "focus.main-message": [{ key: "i", meta: true, ctrl: true }, cmd("l")],
   "regions.left": [cmdK(cmd("ArrowLeft"))],

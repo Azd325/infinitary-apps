@@ -922,6 +922,12 @@ export const deviceViewSchema = z.strictObject({
    * home without the change.
    */
   scheduler: z.boolean().optional(),
+  /**
+   * Whether the person's other devices may open a terminal on it
+   * (`open-terminal.md`); only on a computer that runs work, and absent from a
+   * home from before the switch.
+   */
+  opensTerminal: z.boolean().optional(),
 });
 export type DeviceView = z.infer<typeof deviceViewSchema>;
 
@@ -1184,6 +1190,8 @@ export const ownComputerNamesSchema = z.strictObject({
   awake: awakeLineSchema.optional(),
   /** Whether the first mate's computer's System resource scheduler is on (`load-scheduler.md`). */
   scheduler: z.boolean().optional(),
+  /** Whether the person's other devices may open a terminal on the first mate's computer (`open-terminal.md`). */
+  opensTerminal: z.boolean().optional(),
   /** The hours this computer takes work the app places on its own (`computer-work-hours.md`); absent is any time. */
   workHours: workHoursSchema.optional(),
 });

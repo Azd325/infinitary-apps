@@ -1051,16 +1051,19 @@ export class CrewFacts {
           ? undefined
           : backlogWords(formatDurationShort(Math.max(0, this.core.now() - backlogSince)));
       const queuedGate = liveGate(record);
-      const gate = starting
-        ? undefined
-        : (backlog ??
-          queueWait?.line ??
-          (record.status === "open"
-            ? queuedGate
-              ? gateText(queuedGate)
-              : (dependency ??
-                (record.startPolicy === "on-request" ? "starts on request" : undefined))
-            : undefined));
+      const gate = runtime?.copying
+        ? // i18n-exempt: crew_status, served only to the first mate's model
+          "copying its project for where its commands run; it starts once that ends"
+        : starting
+          ? undefined
+          : (backlog ??
+            queueWait?.line ??
+            (record.status === "open"
+              ? queuedGate
+                ? gateText(queuedGate)
+                : (dependency ??
+                  (record.startPolicy === "on-request" ? "starts on request" : undefined))
+              : undefined));
       const hold = starting ? undefined : servedHoldWords(record);
       const computer = this.taskComputer(record);
       const away = record.status === "active" ? this.core.moves.awayFact(record) : undefined;

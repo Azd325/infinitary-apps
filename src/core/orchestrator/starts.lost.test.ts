@@ -494,6 +494,7 @@ describe("a start that loses its computer", () => {
       h.repo.id,
       undefined,
       expect.any(String),
+      { signal: expect.any(AbortSignal), during: expect.any(Function) },
     );
   });
 

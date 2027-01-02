@@ -26,6 +26,7 @@ import {
   type RequiredAction,
   type RequiredActionCorrection,
   type RequiredActionOffer,
+  type RequiredActionPatch,
   type RequiredActionText,
   requiredActionSchema,
   type StepLastRun,
@@ -33,6 +34,11 @@ import {
 } from "@shared/requiredActions";
 import { stepWayBackSaid } from "@shared/stepWaits";
 import { shortTaskTitle } from "@shared/taskTitle";
+import {
+  type RequiredActionTerminal,
+  sameTerminal,
+  writtenTerminalSchema,
+} from "@shared/terminalStep";
 import { cutText } from "@shared/textCut";
 import {
   type IntegrationAllowance,
@@ -46,6 +52,7 @@ import {
   withWriteAskOutcome,
 } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
+import { appTool } from "../axi/appToolWords";
 import { CardStore } from "../storage/cardStore";
 import {
   branchStories,
@@ -78,6 +85,15 @@ import { moveOwnBranch, type OwnBranchMove } from "./ownBranchMove";
 import { ownRunsWith } from "./ownRuns";
 import { quotedCard } from "./readerChoiceLines";
 import { isWorkWait } from "./sideEffectMoment";
+import {
+  afterRun,
+  commandChanged,
+  commandIn,
+  commandInForce,
+  commandOf,
+  filedCommand,
+  withCommand,
+} from "./stepCommand";
 import { keptStepTag, stepWaits, stepWayBack } from "./stepWaits";
 import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
 import { TaskGraphRefusal } from "./taskGraph";
@@ -95,6 +111,8 @@ const VALIDATION_KIND: Record<KeptValidationInput["kind"], SaidPart> = {
   decision: saidPart("recordNoteTaskValidationDecision"),
   "effect-state": saidPart("recordNoteTaskValidationEffectState"),
 };
+
+type Requirement = CaptainAction["requirements"][number];
 
 /** What a required-action correction did (`TaskService.delivery.reviseRequiredAction`). */
 export type RequiredActionRevision =
@@ -153,25 +171,6 @@ function sameReceipt(left: PresentationReceipt, right: PresentationReceipt): boo
     left.mediaType === right.mediaType &&
     samePresentationDestination(left.destination, right.destination)
   );
-}
-
-/**
- * What a re-filed step keeps of its command's runs: one still out stays, and
- * the last run stays while the command, its computers, folder and version
- * read as they did, since a run of another command says nothing of this one.
- */
-function keptRuns(
-  prior: CaptainAction | undefined,
-  filed: RequiredAction,
-): Pick<CaptainAction, "opened" | "lastRun"> {
-  const was = prior?.requirements.find((entry) => entry.action.terminal)?.action.terminal;
-  const same = isDeepStrictEqual(was, filed.terminal);
-  return {
-    ...(prior?.opened
-      ? { opened: same ? prior.opened : { ...prior.opened, changed: true as const } }
-      : {}),
-    ...(prior?.lastRun && same ? { lastRun: prior.lastRun } : {}),
-  };
 }
 
 /**
@@ -1053,15 +1052,7 @@ export class TaskDeliveries {
           );
         return row.id;
       });
-      const shared = this.tasks
-        .listOpen()
-        .find((row) =>
-          row.delivery?.captainAction?.requirements.some(
-            (entry) =>
-              (entry.source === sourceId && entry.action.id === action.id) ||
-              (action.sharedId && entry.action.sharedId === action.sharedId),
-          ),
-        );
+      const { holding, step: shared } = this.openStepFor(sourceId, action);
       if (
         shared &&
         prerequisites.some(
@@ -1070,32 +1061,69 @@ export class TaskDeliveries {
         )
       )
         throw new TaskGraphRefusal("The required action's prerequisites would form a cycle.");
-      const terminal = this.terminalComputers.refusal(action);
-      if (terminal) throw new TaskGraphRefusal(terminal);
+      const computers = this.terminalComputers.refusal(action);
+      if (computers) throw new TaskGraphRefusal(computers);
       const incompatible = (other: RequiredAction) =>
         other.target !== action.target ||
         other.completion.kind !== action.completion.kind ||
-        !isDeepStrictEqual(other.terminal, action.terminal) ||
         (other.completion.kind === "device-version" &&
           action.completion.kind === "device-version" &&
           other.completion.deviceId !== action.completion.deviceId);
+      const siblings = action.sharedId
+        ? actions.filter((other) => other.id !== action.id && other.sharedId === action.sharedId)
+        : [];
+      // What the other filings of each open step say, this filing's own earlier words aside.
+      const filed = holding.flatMap((row) => {
+        const others = (row.delivery?.captainAction?.requirements ?? []).filter(
+          (entry) => entry.source !== sourceId || entry.action.id !== action.id,
+        );
+        return others.length ? [{ row, others }] : [];
+      });
       if (
-        (action.sharedId &&
-          actions.some(
-            (other) =>
-              other.id !== action.id && other.sharedId === action.sharedId && incompatible(other),
-          )) ||
-        shared?.delivery?.captainAction?.requirements.some(
-          (entry) =>
-            (entry.source !== sourceId || entry.action.id !== action.id) &&
-            incompatible(entry.action),
+        [...siblings, ...filed.flatMap(({ others }) => others.map((entry) => entry.action))].some(
+          incompatible,
         )
       )
         throw new TaskGraphRefusal(
           "A shared action must keep the same target and completion mode. Declare separate actions instead.",
         );
+      for (const { row, others } of filed) {
+        const inForce = commandIn(others);
+        if (!sameTerminal(inForce, action.terminal))
+          throw new TaskGraphRefusal(
+            // i18n-exempt: a refusal served to the model stays English
+            `Required action ${action.id} is one step with ${keyOrId(row)}, and one step has one command. In force: ${commandInForce(inForce)}. Declare the same terminal, correct that step's command with ${appTool("revise_required_action")} when it is wrong, or declare a separate action.`,
+          );
+      }
+      const sibling = siblings.find((other) => !sameTerminal(other.terminal, action.terminal));
+      if (sibling)
+        throw new TaskGraphRefusal(
+          // i18n-exempt: a refusal served to the model stays English
+          `Required actions ${action.id} and ${sibling.id} declared here are one step, and one step has one command, but their terminals differ. Declare the same terminal on both, or declare separate actions.`,
+        );
       return { ...action, prerequisites };
     });
+  }
+
+  /**
+   * The open step `source`'s filing of `action` belongs to, the one it filed before or else the
+   * one it shares, out of the open steps holding either. A filing's check and its activation both
+   * read it here, so a filing is never checked against one step and filed into another.
+   */
+  private openStepFor(
+    source: string,
+    action: RequiredAction,
+    rows = this.tasks.listWithRequirementFrom(source, action.sharedId ? [action.sharedId] : []),
+  ): { holding: TaskRecord[]; step: TaskRecord | undefined } {
+    const holds = (row: TaskRecord, test: (entry: Requirement) => boolean) =>
+      row.status === "open" && !!row.delivery?.captainAction?.requirements.some(test);
+    const own = rows.filter((row) =>
+      holds(row, (entry) => entry.source === source && entry.action.id === action.id),
+    );
+    const shared = action.sharedId
+      ? rows.filter((row) => holds(row, (entry) => entry.action.sharedId === action.sharedId))
+      : [];
+    return { holding: [...new Set([...own, ...shared])], step: own[0] ?? shared[0] };
   }
 
   /** The declaration and source version are kept before the merge, never inferred from prose. */
@@ -1145,24 +1173,7 @@ export class TaskDeliveries {
         ),
       );
       if (existing) continue;
-      const outstanding = holding.find(
-        (row) =>
-          row.status === "open" &&
-          row.delivery?.captainAction?.requirements.some(
-            (requirement) => requirement.source === sourceId && requirement.action.id === action.id,
-          ),
-      );
-      const shared =
-        outstanding ??
-        (action.sharedId
-          ? holding.find(
-              (row) =>
-                row.status === "open" &&
-                row.delivery?.captainAction?.requirements.some(
-                  (requirement) => requirement.action.sharedId === action.sharedId,
-                ),
-            )
-          : undefined);
+      const shared = this.openStepFor(sourceId, action, holding).step;
       const id = shared?.id ?? randomUUID().slice(0, 8);
       if (!shared)
         this.tasks.create({
@@ -1181,10 +1192,11 @@ export class TaskDeliveries {
       const previous = prior?.requirements.find(
         (requirement) => requirement.source === sourceId && requirement.action.id === action.id,
       );
+      const filed = filedCommand(prior, sourceId, action, this.writer.now());
       const changed =
         !previous ||
         previous.head !== offer.head ||
-        JSON.stringify(previous.action) !== JSON.stringify(action);
+        JSON.stringify(previous.action) !== JSON.stringify(filed.action);
       const state: CaptainAction = {
         requirements: [
           ...(prior?.requirements ?? []).filter(
@@ -1195,7 +1207,7 @@ export class TaskDeliveries {
             source: sourceId,
             offer: offer.offerId,
             ...(offer.head ? { head: offer.head } : {}),
-            action,
+            action: filed.action,
           },
         ],
         generation: (prior?.generation ?? 0) + (changed ? 1 : 0),
@@ -1204,7 +1216,7 @@ export class TaskDeliveries {
         presentedGeneration: prior?.presentedGeneration ?? 0,
         activatedAt: prior?.activatedAt ?? this.writer.now(),
         // A re-filing leaves an outstanding local or SSH run on the step (`dropTerminalRun`).
-        ...keptRuns(prior, action),
+        ...filed.runs,
       };
       this.writer.writeDeliveryRecords(id, { captainAction: state });
       const first = state.requirements[0]?.action;
@@ -1237,6 +1249,14 @@ export class TaskDeliveries {
         data: { source: sourceId, offer: offer.offerId, said: line.said },
         feed: false,
       });
+      // A merge files without asking again, so a command the step could not take is said, not lost.
+      if (filed.adopted)
+        this.tasks.note(id, said("recordNoteTaskRequiredActionKeptCommand", { key: source.key }), {
+          news: false,
+          feed: false,
+          actor: "host",
+          data: { source: sourceId, action: action.id, named: action.terminal },
+        });
     }
   }
 
@@ -1335,14 +1355,15 @@ export class TaskDeliveries {
   }
 
   /**
-   * Correct the words of one requirement of an outstanding required action
-   * (docs/required-actions.md, "Correcting the words"). The caller names the
+   * Correct the words of one requirement of an outstanding required action, or
+   * the command of every one (docs/required-actions.md, "Correcting the words"
+   * and "Correcting the command"). The caller names the
    * requirement by its source task and action id, the generation it read,
    * the words to replace, why, and an operation identity; it declares that
    * this is still the same intended action, and a different one is a
    * cancellation and a new declaration instead. Only title, consequence,
-   * instructions and criterion change; the original filing, target, ids,
-   * prerequisites and completion mode stay. A real change moves the
+   * instructions, criterion and the command change; the original filing, target, ids,
+   * prerequisites and completion mode stay. A command that is running never changes. A real change moves the
    * generation, so an older confirmation offer no longer completes it, and
    * keeps its blocked, ready or deferred state. A completed or closed action
    * refuses, and nothing is written on any refusal. The same operation
@@ -1354,7 +1375,7 @@ export class TaskDeliveries {
       source: string;
       actionId: string;
       expectedGeneration: number;
-      patch: RequiredActionText;
+      patch: RequiredActionPatch;
       reason: string;
       operationId: string;
       sameAction: boolean;
@@ -1442,9 +1463,18 @@ export class TaskDeliveries {
         );
       }
       const next: RequiredAction = parsed.data;
-      const changed = REQUIRED_ACTION_TEXT_FIELDS.filter(
+      const words = REQUIRED_ACTION_TEXT_FIELDS.filter(
         (field) => JSON.stringify(next[field]) !== JSON.stringify(requirement.action[field]),
       );
+      const was = commandOf(action);
+      const asked = input.patch.terminal;
+      if (asked) {
+        const refusal = this.commandRefusal(action, requirement.action, asked);
+        if (refusal) return refuse(refusal);
+      }
+      const terminal = asked && !isDeepStrictEqual(asked, was) ? asked : undefined;
+      const replaced = terminal !== undefined && !sameTerminal(terminal, was);
+      const changed = [...words, ...(terminal ? (["terminal"] as const) : [])];
       if (changed.length === 0) {
         return {
           effect: "unchanged",
@@ -1463,17 +1493,32 @@ export class TaskDeliveries {
         at: this.writer.now(),
         reason: cutText(reason, 500),
         generation,
-        previous: Object.fromEntries(
-          changed.map((field) => [field, requirement.action[field]]),
-        ) as RequiredActionText,
+        previous: {
+          ...(Object.fromEntries(
+            words.map((field) => [field, requirement.action[field]]),
+          ) as RequiredActionText),
+          ...(terminal && was ? { terminal: was } : {}),
+        },
       };
-      const requirements = action.requirements.map((entry, at) =>
+      const worded = action.requirements.map((entry, at) =>
         at === index
           ? { ...entry, action: next, corrections: [...(entry.corrections ?? []), correction] }
           : entry,
       );
+      const requirements = terminal ? withCommand(worded, terminal) : worded;
+      const { lastRun, ...kept } = action;
       const state: CaptainAction = {
-        ...action,
+        ...kept,
+        ...(lastRun && !replaced ? { lastRun } : {}),
+        ...(replaced
+          ? commandChanged(was, terminal, {
+              by: input.by.actor,
+              ...(input.by.taskId ? { taskId: input.by.taskId } : {}),
+              reason: correction.reason,
+              at: correction.at,
+              generation,
+            })
+          : {}),
         requirements,
         generation,
         ...(input.presented ? { presentedGeneration: generation } : {}),
@@ -1493,7 +1538,7 @@ export class TaskDeliveries {
       const line = saidLine(
         said("recordNoteTaskRequiredActionCorrected", {
           who: correction.label,
-          fields: changed.join(", "),
+          fields: changed.map((field) => (field === "terminal" ? "command" : field)).join(", "),
           reason: correction.reason,
         }),
       );
@@ -1525,6 +1570,25 @@ export class TaskDeliveries {
         correction,
       };
     })();
+  }
+
+  /** Why a correction may not give a step this command, or undefined when it may. */
+  private commandRefusal(
+    action: CaptainAction,
+    filed: RequiredAction,
+    terminal: RequiredActionTerminal,
+  ): string | undefined {
+    if (!commandOf(action))
+      // i18n-exempt: a refusal served to the model stays English
+      return "This step has no command to correct. For one that runs a command, cancel it and declare the new step from its source task.";
+    if (action.opened)
+      // i18n-exempt: a refusal served to the model stays English
+      return `The step's command is running on ${this.terminalComputers.name(action.opened.computer)}, and a running command never changes. Correct it once that run ends.`;
+    const parsed = writtenTerminalSchema.safeParse(terminal);
+    if (!parsed.success)
+      // i18n-exempt: a refusal served to the model stays English
+      return `The corrected command cannot be taken: ${zodRefusal(parsed.error, { input: terminal, prefix: "patch.terminal" })}`;
+    return this.terminalComputers.refusal({ ...filed, terminal });
   }
 
   captainActionReady(id: string): boolean {
@@ -1579,7 +1643,8 @@ export class TaskDeliveries {
    * once its waits clear, whichever wait came during the run: work linked meanwhile marks
    * nothing blocked while the card is away (`holdRequiredAction`), unlike a tag or event wait.
    * `last`, how it ended, stays on the step in the same write, so the card that comes back
-   * tells it, unless the step's command changed while the run was out.
+   * tells it, unless the step's command changed while the run was out. A command its author filed
+   * meanwhile takes its place now (`afterRun`).
    */
   dropTerminalRun(id: string, last?: StepLastRun): void {
     const record = this.tasks.get(id);
@@ -1592,7 +1657,9 @@ export class TaskDeliveries {
         ...(last.exit === 0 || kept.lastRun?.succeeded ? { succeeded: true } : {}),
       };
     if (record?.status === "open" && !this.captainActionReady(id)) kept.state = "blocked";
-    this.writer.writeDeliveryRecords(id, { captainAction: kept });
+    this.writer.writeDeliveryRecords(id, {
+      captainAction: record?.status === "open" ? afterRun(kept, this.writer.now()) : kept,
+    });
   }
 
   /** Only the captain's button, a fresh typed observation or their command's exit 0 finish this. */
@@ -1610,7 +1677,7 @@ export class TaskDeliveries {
       const state = mode === "checked" ? "checked" : "confirmed";
       // A run still out when the captain's word finishes the step is awaited no
       // more: its end only adds its line to the thread (`TerminalSteps.heard`).
-      const { opened: _outstanding, ...finished } = action;
+      const { opened: _outstanding, commandNext: _untaken, ...finished } = action;
       const next: CaptainAction = { ...finished, state, completedAt: this.writer.now(), ...kept };
       this.writer.writeDeliveryRecords(id, { captainAction: next });
       this.tasks.close(id, {

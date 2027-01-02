@@ -380,6 +380,12 @@ Das Menü am Ende der Zeile hat:
 - **Entfernen**: Die Arbeit der Aufgaben kommt nach Hause, dann löscht Infinitary ihre Sandboxes und vergisst den Schlüssel.
 
 Lehnt der Anbieter den Schlüssel später ab, sagt die Zeile das und nimmt an seiner Stelle einen neuen an.
+
+Erstellt der Anbieter für dein Konto keine Sandbox, etwa bevor du dort einen Tarif abgeschlossen hast, sagt die Zeile das in den Worten des Anbieters.
+Neue Aufgaben nutzen dann dein nächstes Konto.
+Kläre das mit dem Anbieter und drücke dann in der Zeile auf **Erneut versuchen**.
+Das erstellt eine Sandbox und löscht sie wieder, was der Anbieter berechnen kann.
+
 Dein erster Offizier und deine Crew können die aktiven Sandboxes auflisten und die Kosten dieses Monats lesen.
 Sie können auf diesem Weg keine Sandbox erstellen oder löschen und sehen den Schlüssel nie.
 

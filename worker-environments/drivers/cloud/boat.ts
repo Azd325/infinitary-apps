@@ -3,6 +3,7 @@ import { type EnvironmentSpec, providerFailed } from "../../lib/protocol.ts";
 import {
   Api,
   type Found,
+  machineAnswer,
   type NewMachine,
   type Price,
   type Provider,
@@ -27,6 +28,11 @@ const TYPES = [
 /** Whether a machine runs, and whether it can take a command yet. */
 const READY = new Set(["ready", "idle", "running"]);
 const STOPPED = new Set(["archiving", "archived", "stopped", "error", "cancelled"]);
+
+/** Beside a payment that is due: an account stopped by boat.dev, and a trial whose time is used up, which comes as a 429. */
+const STARTS = machineAnswer(
+  ({ code }) => code === "org_suspended" || code === "trial_compute_limit_reached",
+);
 
 type Listed = {
   id: string;
@@ -78,6 +84,7 @@ export class Boat implements Provider {
         // The account's own secrets stay out of it.
         noEnv: true,
       },
+      account: STARTS,
     });
     return this.#ready((body as { sandbox: Listed }).sandbox.id);
   }
@@ -158,6 +165,7 @@ export class Boat implements Provider {
     await this.#api.ask(`/sandboxes/${encodeURIComponent(handle)}/resume`, {
       method: "POST",
       body: { ttlSeconds: leaseSeconds },
+      account: STARTS,
     });
     await this.#ready(handle);
   }
@@ -166,6 +174,15 @@ export class Boat implements Provider {
     await this.#api.ask(`/sandboxes/${encodeURIComponent(handle)}`, {
       method: "PATCH",
       body: { ttlSeconds: leaseSeconds },
+    });
+  }
+
+  async plan(): Promise<void> {
+    await this.#api.ask("/limits", {
+      account: (_, body) => {
+        const { canStart, checkoutRequired } = (body ?? {}) as Record<string, unknown>;
+        return canStart === false && checkoutRequired === true ? { unable: "" } : undefined;
+      },
     });
   }
 

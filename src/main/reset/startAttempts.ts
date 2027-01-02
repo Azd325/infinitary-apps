@@ -39,5 +39,9 @@ export function noteStartAttempt(dataDir: string, earlier: number): void {
 
 /** This start got through: the count goes. */
 export function clearStartAttempts(dataDir: string): void {
-  rmSync(startAttemptsPath(dataDir), { force: true });
+  try {
+    rmSync(startAttemptsPath(dataDir), { force: true });
+  } catch {
+    // A file something holds for a moment never stops a start that got through; the next one clears it.
+  }
 }

@@ -15,9 +15,10 @@ import * as m from "./i18n/messages.generated";
  * - `session`: open a crew conversation here, or give one words (a prompt or a steer);
  * - `files`: list a folder here or set a file aside to copy it off;
  * - `update`: replace Infinitary here, by the home's copy, a download, a build or a package;
- * - `control`: a window or a phone controlling this computer's first mate.
+ * - `control`: a window or a phone controlling this computer's first mate;
+ * - `terminal`: open a terminal of the person's here, or read and type in one.
  */
-export const localYesKindSchema = z.enum(["session", "files", "update", "control"]);
+export const localYesKindSchema = z.enum(["session", "files", "update", "control", "terminal"]);
 export type LocalYesKind = z.infer<typeof localYesKindSchema>;
 
 /** How long one yes lets its device drive this computer: the captain's pick, 8 hours. */
@@ -174,5 +175,7 @@ export function localYesAsksTo(ask: Pick<LocalYesAsk, "kind" | "versions">): str
       });
     case "control":
       return m.localYesControl();
+    case "terminal":
+      return m.localYesTerminal();
   }
 }

@@ -7,7 +7,9 @@ import {
 } from "@shared/liveValidation";
 import { SANDBOX_LACKS_MAX } from "@shared/placement";
 import { RECOVERY_APPROACHES, type RecoveryApproach } from "@shared/recovery";
+import type { RequiredActionPatch } from "@shared/requiredActions";
 import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
+import { type RequiredActionTerminal, writtenTerminalSchema } from "@shared/terminalStep";
 import type { WorkTool } from "@shared/workTools";
 import { type Static, Type } from "typebox";
 import { appTool } from "../axi/appToolWords";
@@ -131,8 +133,8 @@ export const SETTLES_DESCRIPTION =
   "On your decision the captain's message settled: what it decided, in a few words.";
 
 /**
- * Correct a required action's words (docs/required-actions.md, "Correcting
- * the words"): any crewmate may, with no grant, and the app keeps the
+ * Correct a required action's words or command (docs/required-actions.md, "Correcting
+ * the words" and "Correcting the command"): any crewmate may, with no grant, and the app keeps the
  * filing, the target and the completion as they were. A stale generation
  * and a completed action are said by the correction's own refusals; the
  * card read lists the generation and each filing's source and action id,
@@ -140,7 +142,7 @@ export const SETTLES_DESCRIPTION =
  * "The fixed-context budget").
  */
 export const REVISE_REQUIRED_ACTION_TOOL_DESCRIPTION = [
-  "Correct a required action's wrong words once you verified the right ones on its target yourself.",
+  "Correct a required action's wrong words or command once you verified the right ones on its target yourself.",
   `Read its card first with ${appTool("tasks")} card.`,
   "A different action is a cancellation plus a new declaration, never a correction.",
 ].join(" ");
@@ -487,7 +489,7 @@ export const REPORT_TOOL = crewmateTool({
         },
         {
           description:
-            "When the project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on: your task (a reviewer: the change it reads) moves to the backlog, and nothing returns to review or hands off until a recorded start. When the captain ends it, your open card asks them how the work goes on. Never for an ordinary wait on the captain.",
+            "When the project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on: your task (a reviewer: the change it reads) moves to the backlog, any merge approval on it ends, and nothing returns to review or hands off until a recorded start. When the captain ends it, your open card asks them how the work goes on. Never for an ordinary wait on the captain.",
         },
       ),
     ),
@@ -743,7 +745,20 @@ export const REPLY_TOOL = crewmateTool({
     })),
 });
 
-/** Correct a required action's words, keeping its filing (docs/required-actions.md). */
+/** A new command is checked here, so a refusal names its field before anything is asked of the home. */
+function correctedPatch(patch: RequiredActionPatch): RequiredActionPatch {
+  if (patch.terminal === undefined) return patch;
+  return {
+    ...patch,
+    terminal: parseWithZodRefusal(writtenTerminalSchema, patch.terminal, {
+      prefix: "patch.terminal",
+      // i18n-exempt: a refusal served to the crewmate's model stays English
+      lead: "Correction refused",
+    }),
+  };
+}
+
+/** Correct a required action's words or command, keeping its filing (docs/required-actions.md). */
 export function reviseRequiredActionToolFor() {
   return crewmateTool({
     name: "revise_required_action",
@@ -762,6 +777,14 @@ export function reviseRequiredActionToolFor() {
         consequence: Type.Optional(Type.String()),
         instructions: Type.Optional(Type.Array(Type.String())),
         criterion: Type.Optional(Type.String()),
+        // emit_card's required_actions spells a terminal, and the host parses this one.
+        terminal: Type.Optional(
+          Type.Unsafe<RequiredActionTerminal>({
+            type: "object",
+            additionalProperties: true,
+            description: `The step's whole new command, as ${appTool("emit_card")} declares one; never while it runs`,
+          }),
+        ),
       }),
       reason: Type.String(),
       // A resent operation_id answers with its first result, which says so.
@@ -780,7 +803,7 @@ export function reviseRequiredActionToolFor() {
               source: params.source,
               actionId: params.action_id,
               expectedGeneration: params.expected_generation,
-              patch: params.patch,
+              patch: correctedPatch(params.patch),
               reason: params.reason,
               operationId: params.operation_id,
               sameAction: params.same_action,

@@ -65,6 +65,9 @@ nsis:
   artifactName: Infinitary-${version}-windows-${arch}-setup.${ext}
   oneClick: true
   perMachine: false
+  # Holds a file while it replaces the app, so a copy opened meanwhile says an
+  # update is being installed instead of starting on half its files.
+  include: packaging/build/installer.nsh
   # Windows takes the app's identity from the Start menu entry; notifications
   # need it to match the one the app sets (src/main/windowsStartup.ts).
   createStartMenuShortcut: true

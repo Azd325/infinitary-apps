@@ -79,8 +79,13 @@ struct PhoneBuildMenuTests {
         "merging": .bool(true),
     ])
 
+    /// A menu that read this answer about the picked computer.
+    private static func view(_ answer: PhoneJSON) -> PhoneMenuView {
+        PhoneMenuView(about: "", read: .answered(answer), latest: answer["ok"].flag ? answer : nil)
+    }
+
     private func rows(_ answer: PhoneJSON, _ picks: PhoneBuildPicks?) throws -> [PhoneBuildMenu.Row] {
-        guard case .rows(let rows) = PhoneBuildMenu.listing(answer, picks: picks) else { throw CocoaError(.coderInvalidValue) }
+        guard case .rows(let rows) = PhoneBuildMenu.listing(Self.view(answer), picks: picks) else { throw CocoaError(.coderInvalidValue) }
         return rows
     }
 
@@ -112,8 +117,26 @@ struct PhoneBuildMenuTests {
         #expect(try rows(alone, nil).map(\.id) == ["start", "model", "priority"])
         let picks = PhoneBuildPicks.changed(PhoneBuildPicks.changed(nil, actionID: "approve", .merging(.asks)), actionID: "approve", .computer(id: "mini", name: "Mac mini"))
         #expect(try rows(alone, picks).map(\.id) == ["computer", "start", "model", "priority", "merging"])
-        #expect(PhoneBuildMenu.listing(.object(["ok": .bool(false), "reason": .string("no-menu")]), picks: nil)
+        #expect(PhoneBuildMenu.listing(Self.view(.object(["ok": .bool(false), "reason": .string("no-menu")])), picks: nil)
             == .unread("This button offers no settings now"))
+    }
+
+    /// The ask, "if i need to adjust several settings in a row, i don't need to wait for the reload every single time": while
+    /// a newly picked computer's models are read, or cannot be, every other row stands and Model says so, offering no other
+    /// computer's; with nothing read yet the menu lists nothing.
+    @Test func onlyTheModelRowWaitsForAPickedComputersModels() throws {
+        let picks = PhoneBuildPicks.changed(nil, actionID: "approve", .computer(id: "mini", name: "Mac mini"))
+        let usual = try rows(Self.answer, picks)
+        for (read, last) in [(nil, "Reading the models"), (.failed("The connection went."), "The models could not be read")] as [(PhoneMenuView.Read?, String)] {
+            guard case .rows(let rows) = PhoneBuildMenu.listing(PhoneMenuView(about: "mini", read: read, latest: Self.answer), picks: picks) else {
+                throw CocoaError(.coderInvalidValue)
+            }
+            #expect(rows.filter { $0.id != "model" } == usual.filter { $0.id != "model" })
+            let model = try #require(rows.first { $0.id == "model" })
+            #expect(model.choices.map(\.title) == ["Automatic", last])
+            #expect(model.choices.map(\.enabled) == [true, false])
+        }
+        #expect(PhoneBuildMenu.listing(PhoneMenuView(about: "mini", read: nil, latest: nil), picks: picks) == nil)
     }
 
     /// The goal: the phones' menu has "the same rows, values, words and picks" as the computer's, which words Cloud sandbox in

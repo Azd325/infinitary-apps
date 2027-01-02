@@ -28,6 +28,7 @@
   "localYesNotNow": "나중에",
   "localYesRefusedOn": "{computer} 앞에 있는 사람이 “나중에”를 골랐어요.",
   "localYesSession": "여기서 선원 대화를 열고 메시지 보내기",
+  "localYesTerminal": "이 컴퓨터에서 터미널을 열고 사용",
   "localYesTitle": "{device}에서 이 컴퓨터를 사용하려고 해요",
   "localYesUpdate": "여기 Infinitary를 {from}에서 {to} 버전으로 업데이트",
   "localYesUpdateThere": "그 컴퓨터 앞의 사람이 이 업데이트를 허용할 때까지 그곳의 Infinitary는 그대로입니다.",

@@ -10,7 +10,13 @@ import { type CloudRow, projectClouds, projectsToAllow } from "./cloudConnection
 
 const row = (
   id: string,
-  set: { allowed?: boolean; refused?: boolean; paused?: true; useOn?: string[] } = {},
+  set: {
+    allowed?: boolean;
+    refused?: boolean;
+    paused?: true;
+    useOn?: string[];
+    noSandboxes?: { said?: string };
+  } = {},
 ): CloudRow => {
   const { allowed, refused, ...rest } = set;
   return {
@@ -53,6 +59,13 @@ it.each([
   [
     "an allowed one's key was refused",
     [row("e2b", { allowed: true, refused: true }), row("boat", { allowed: true })],
+    ["boat"],
+    [],
+  ],
+  // INF-25993's goal: "New tasks skip a marked account for the next one in the order".
+  [
+    "an allowed one's provider makes it no sandbox",
+    [row("e2b", { allowed: true, noSandboxes: {} }), row("boat", { allowed: true })],
     ["boat"],
     [],
   ],

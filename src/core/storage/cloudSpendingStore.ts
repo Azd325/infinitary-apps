@@ -189,6 +189,12 @@ export class CloudSpendingStore {
     })();
   }
 
+  /** No machine came of it, so the account and its task had none. */
+  unmade(environment: string): void {
+    // i18n-exempt: SQL, never shown
+    prepared(this.db, "DELETE FROM cloud_spending WHERE environment = ?").run(environment);
+  }
+
   /** Every stretch of a task's machines, at whichever account, oldest first. */
   private ofTask(taskId: string): (Row & { gone: number })[] {
     const rows = prepared(
@@ -231,7 +237,7 @@ export class CloudSpendingStore {
     ).all(environment) as Row[];
   }
 
-  /** One written again is there again, as when the provider is asked anew for a machine it refused. */
+  /** A stretch written again counts its machine as there, until `ended` says it is gone. */
   private write(row: Row): void {
     prepared(
       this.db,

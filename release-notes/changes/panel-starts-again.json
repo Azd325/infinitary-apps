@@ -1,0 +1,30 @@
+{
+  "entries": [
+    {
+      "id": "panel-starts-again",
+      "kind": "fix",
+      "area": "other",
+      "title": "A panel stopped from outside starts again by itself",
+      "body": "When something outside one of your own panels ended its background work, such as your computer running short of memory, the panel stayed stopped until you pressed Retry. It now starts again by itself within about a minute, up to three times in 24 hours. After that it waits for Retry or the next time you open Infinitary. A panel whose own code ends its work, or that stops answering, still waits for you.",
+      "noPicture": "The panel looks the same once it runs again.",
+      "docsSite": [
+        "panels"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "panel-stopped-at-start",
+      "kind": "fix",
+      "area": "other",
+      "title": "A panel that stops while Infinitary opens says so",
+      "body": "If one of your panels stopped while Infinitary was still opening, it showed no dot and Retry did nothing. It now shows the dot, and Retry starts it.",
+      "noPicture": "The dot and its Retry look as they did.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -196,6 +196,10 @@ export function besideShell(
     policy?: ShellOptions["policy"];
     /** The first mate runs from the work's kept copy, and this window's copy offers to restart it. */
     keptCopy?: boolean;
+    /** Whether a Windows installer replaces the app now; absent, no installer ever does. */
+    updateInstalling?: () => Promise<boolean>;
+    /** Told each time the first mate welcomed the window (`BesideOptions.welcomed`). */
+    welcomed?: () => void;
   } = {},
 ) {
   const startCore: Mock<() => Promise<Core>> = vi.fn(async () => ownCore().core);
@@ -262,6 +266,8 @@ export function besideShell(
       startEntry: () => command.entry,
       // The entry's own wait is the rule's (besideRun.test.ts); here the window only waits to join.
       restartWaitMs: 0,
+      ...(options.updateInstalling ? { updateInstalling: options.updateInstalling } : {}),
+      ...(options.welcomed ? { welcomed: options.welcomed } : {}),
       presence: {
         getStartAtLogin: () => program.startAtLogin,
         setStartAtLogin: (enabled) => {

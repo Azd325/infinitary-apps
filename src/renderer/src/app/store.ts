@@ -32,6 +32,7 @@ import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExe
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
 import type { AccountArrival } from "../settings/accountArrival";
 import { readSecretsOffer } from "../settings/secretsTabOf";
+import { showTerminal } from "../terminals/personTerminals";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
@@ -880,6 +881,10 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       beginPointing();
       if (get().view !== "home") get().setView("home");
       get().openRecord(event.taskId);
+    }
+    if (event.type === "terminal_shown") {
+      beginPointing();
+      void showTerminal(event.computer);
     }
     if (event.type === "settings_shown") {
       // The check a panel's point.openSettings meets: a section this window

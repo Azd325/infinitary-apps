@@ -1,0 +1,15 @@
+{
+  "reproduce": "Reproduzir primeiro",
+  "plan": "Planear primeiro",
+  "legend": "Quando começar",
+  "alwaysReproduce": "A partir de agora, registar assim cada bug que “{rule}” pedir para reproduzir, sem cartão",
+  "alwaysPlan": "A partir de agora, registar assim cada ideia que “{rule}” pedir para planear, sem cartão",
+  "start": "Começar agora",
+  "later": "Guardar para depois",
+  "skip": "Não registar",
+  "welcome": "Convidar a um pull request",
+  "startHelp": "Regista a tarefa e começa-a quando aprovar este cartão.",
+  "laterHelp": "Regista a tarefa sem a começar.",
+  "skipHelp": "Não regista nada.",
+  "welcomeHelp": "Não regista nada; o tripulante pede para responder, à maneira do projeto, que um pull request é bem-vindo."
+}

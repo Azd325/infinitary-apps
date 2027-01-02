@@ -107,6 +107,7 @@ import { MacApprover } from "./macApprover";
 import { namedHere, namedHereError } from "./namedHere";
 import { refusedForOlderHome } from "./olderHomeRefusal";
 import { answerOwnApp, OWN_APP } from "./ownApp";
+import type { OwnTerminals, TerminalsLink } from "./ownTerminals";
 import { PairedClipboard } from "./pairedClipboard";
 import { PairedRecovery } from "./pairedRecovery";
 import { panelReadArgsFor } from "./panelReadNames";
@@ -190,6 +191,8 @@ export type ViewBackendOptions = ViewNetworkOptions & {
    */
   lookStore?: JoinedHome;
   record: Joined;
+  /** The terminals this computer runs for its own window, one owner for every first mate it shows. */
+  ownTerminals?: Pick<OwnTerminals, "answer">;
   /** Hands a push to this Mac's windows. */
   broadcast: (channel: PushChannel, payload: unknown) => void;
   /** This Mac's Notification Center, and whether its window is in front. */
@@ -378,6 +381,12 @@ export class ViewBackend {
   /** The pushes a replaying welcome sent again are still arriving. */
   private replaying = false;
   private disposed = false;
+  private readonly terminalsLink: TerminalsLink = {
+    name: () => this.homeName(),
+    changes: () => this.link.state().homeChanges,
+    inReach: () => this.link.state().contact === "in-reach",
+    ask: (channel, args) => this.link.invoke(channel, args),
+  };
   private readonly unsubLocalTailscale?: () => void;
   private readonly unfollowNetwork?: () => void;
   private readonly privateNetwork: () => boolean;
@@ -406,6 +415,8 @@ export class ViewBackend {
   private heardListed = false;
   /** The link's last word was that Can control is off, so only a new refusal is heard. */
   private controlRefused = false;
+  /** The home was in reach at the last word, so a window hears when its terminals come or go. */
+  private reached = false;
   /** What the other Mac's list says of this Mac's work: whether it is in reach, and why not. */
   private workThere: { inReach: boolean; workSetup?: DeviceWorkSetup } | null = null;
   /** This app catching up with the other Mac's version (docs/view.md, "Following the home's version"). */
@@ -916,6 +927,12 @@ export class ViewBackend {
         (look) => this.followedLook.ownLook(look, []),
       )) as InvokeResponse<C>;
     if (OWN_APP.has(channel)) return (await this.ownApp(channel, rawArgs)) as InvokeResponse<C>;
+    // A computer that runs no work opens its own terminals in this window, whatever its link does.
+    const ownTerminal =
+      this.record.grant.kind === "mac"
+        ? undefined
+        : this.options.ownTerminals?.answer(channel, rawArgs, this.terminalsLink);
+    if (ownTerminal) return (await ownTerminal) as InvokeResponse<C>;
     if (viewer && isBrowserWatchChannel(channel))
       return (await this.browsers.view(channel, rawArgs, viewer)) as InvokeResponse<C>;
     if (channel === "inf:secrets:action" && this.pairedClipboard?.copied && this.pairedCopyView) {
@@ -1385,6 +1402,9 @@ export class ViewBackend {
       return;
     }
     if (state.contact === "in-reach") this.foldOnce(state);
+    const reached = state.contact === "in-reach";
+    if (reached !== this.reached) this.options.broadcast("inf:terminals", {});
+    this.reached = reached;
     // A replay cut short ends with the connection; the next welcome says again.
     if (state.contact === "lost" || state.contact === "closed") this.replaying = false;
     const refused = state.controlOff === true && !this.controlRefused;

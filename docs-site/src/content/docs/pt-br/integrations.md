@@ -380,6 +380,12 @@ O menu no fim da linha tem:
 - **Remover**: o trabalho das tarefas volta para casa, e depois o Infinitary exclui os sandboxes delas e esquece a chave.
 
 Se o provedor recusar a chave mais tarde, a linha avisa e aceita uma nova no lugar.
+
+Se o provedor não criar nenhum sandbox para a sua conta, por exemplo antes de você assinar um plano lá, a linha diz isso com as palavras do próprio provedor.
+As tarefas novas usam então a sua próxima conta.
+Resolva com o provedor e depois pressione **Tentar de novo** na linha.
+Isso cria um sandbox e o exclui em seguida, e o provedor pode cobrar por ele.
+
 Seu imediato e sua tripulação podem listar os sandboxes ativos e ler o custo deste mês.
 Eles não podem criar nem excluir um sandbox por aí, e nunca veem a chave.
 

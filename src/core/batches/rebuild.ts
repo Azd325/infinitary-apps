@@ -32,6 +32,7 @@ import {
   toldPractice,
   toldRebuild,
 } from "./line";
+import { mergedBaseOf, mergedVersionOf } from "./mergedTask";
 import { fetchDefault } from "./stackReplay";
 import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
@@ -70,6 +71,7 @@ export type RebuildOwner = {
     | "clashes"
     | "merged"
     | "mergedBase"
+    | "newestApproved"
     | "now"
     | "parentVersions"
     | "practice"
@@ -407,8 +409,8 @@ export class BatchRebuilds {
         candidate?.after && current.open?.members.find((entry) => entry.taskId === candidate.after);
       return {
         replay: candidate && parent ? options.stackReplay?.(repo, candidate, parent) : undefined,
-        merged: candidate?.after ? options.merged?.(candidate.after) : undefined,
-        mergedBase: candidate ? options.mergedBase?.(candidate) : undefined,
+        merged: candidate?.after ? mergedVersionOf(options, current, candidate.after) : undefined,
+        mergedBase: candidate ? mergedBaseOf(options, current, candidate) : undefined,
         unmergedBase: candidate ? options.unmergedBase?.(candidate) : undefined,
         parentVersions: candidate ? options.parentVersions?.(candidate) : undefined,
         carriers: candidate?.onBatch?.members.map(({ taskId }) =>
@@ -609,7 +611,7 @@ export class BatchRebuilds {
   /** The version of `taskId` that merged, while no open batch carries it. */
   private mergedBase(record: BatchRecord, taskId: string): string | undefined {
     if (record.open?.members.some((member) => member.taskId === taskId)) return undefined;
-    return this.host.options.merged?.(taskId);
+    return mergedVersionOf(this.host.options, record, taskId);
   }
 
   /**

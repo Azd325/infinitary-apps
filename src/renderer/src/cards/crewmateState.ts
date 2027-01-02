@@ -13,9 +13,9 @@ export type CrewState = "working" | "paused" | "waiting" | "idle" | "closed";
 export function crewStateOf(detail: TaskDetail, live: CrewLive | null): CrewState {
   if (detail.status === "done" || detail.status === "dropped") return "closed";
   if (detail.browser && browserDriverOf(detail, detail.browser) === "captain") return "paused";
-  if (detail.activity === "running" || detail.activity === "starting" || live?.since != null) {
-    return "working";
-  }
+  // A conversation that copies the project before it opens again can be stopped, as its turn can.
+  const opening = detail.activity === "starting" || detail.copying === true;
+  if (detail.activity === "running" || opening || live?.since != null) return "working";
   if (detail.waitingCardId || detail.flags.needsYou || detail.captainWait) return "waiting";
   return "idle";
 }

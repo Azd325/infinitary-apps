@@ -332,6 +332,25 @@ Thủy thủ chỉ đọc: không có gì được ghi lên máy tính khác.
 Một thủy thủ chạy dưới tên một người dùng khác trên máy tính nơi thuyền phó của bạn sống chỉ sao chép tệp từ máy tính đó, và nhờ thuyền phó của bạn lấy tệp trên máy tính khác.
 Mỗi bản sao thêm một dòng vào Hoạt động của tác vụ, nêu tên tệp và máy tính mà tệp đến từ đó.
 
+## Mở một terminal {#open-a-terminal}
+
+Bạn có thể mở một shell của riêng mình trong cửa sổ Infinitary, trên máy tính này hoặc trên một máy tính khác của bạn đang chạy công việc hay là nơi thuyền phó của bạn sống.
+Nhấn <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> trên Linux và Windows), hoặc chọn **Mở terminal** trong tìm kiếm lệnh.
+Lần đầu, nó liệt kê các máy tính đó, mỗi máy kèm thư mục chính và các dự án: chọn một mục bằng phím mũi tên rồi nhấn Return.
+Nhấn phím đó lần nữa để cất các terminal đi, và lần nữa để đưa chúng trở lại.
+
+- Mỗi terminal là một thẻ.
+  **Terminal mới**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> trên Linux và Windows), thêm một terminal nữa, tối đa 8 trên mỗi máy tính.
+- Nó chạy bằng tài khoản của bạn, trong shell quen thuộc của bạn, hoặc trong PowerShell trên Windows.
+- Nó tiếp tục chạy khi bạn cất nó đi hoặc đóng cửa sổ, và mọi máy tính của bạn đều hiện nó.
+  Terminal mở trên một máy tính chỉ dùng để điều khiển sẽ kết thúc khi bạn thoát Infinitary ở đó.
+- Cập nhật Infinitary trên một máy tính sẽ kết thúc các terminal trên đó, và bản cập nhật nêu tên chúng trước.
+- Để cho thuyền phó xem điều gì đó, hãy chọn các dòng rồi chọn **Gửi phần đã chọn cho thuyền phó**.
+  Chúng được thêm vào tin nhắn của bạn, bỏ đi những gì trông giống mật khẩu hoặc khóa.
+  Thuyền phó và đội của bạn không thấy gì khác trong terminal và không thể gõ vào đó.
+
+Để các thiết bị khác của bạn không dùng được terminal của một máy tính, hãy tắt **Terminal từ các thiết bị khác của bạn** ở hàng của máy đó trong Cài đặt → **Thiết bị**.
+
 ## Chuyển thuyền phó của bạn {#move-your-first-mate}
 
 Bạn có thể chuyển thuyền phó, giữ một bản sao hoặc chọn một trong hai thuyền phó mà không cần mở cửa sổ trên máy tính nơi thuyền phó ở.

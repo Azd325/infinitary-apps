@@ -6,7 +6,7 @@ const SLOW_START_MS = 15_000;
 
 export type RecordStartInput = Pick<
   TaskView,
-  "activity" | "startedAt" | "startAttempt" | "startNotice"
+  "activity" | "startedAt" | "startAttempt" | "startNotice" | "copying"
 >;
 
 /**
@@ -34,7 +34,8 @@ export function recordStartOf(task: RecordStartInput, now: number): RecordStart 
   const preparing = task.startAttempt?.phase === "preparing" || task.activity === "starting";
   const since = task.startAttempt?.since ?? (task.activity === "starting" ? task.startedAt : null);
   const checking = task.startAttempt?.phase === "checking";
-  const slow = preparing && since != null && now - since >= SLOW_START_MS;
+  // The status pill names the copy it waits for.
+  const slow = preparing && !task.copying && since != null && now - since >= SLOW_START_MS;
   const reason = checking
     ? m.cardRecordChecking()
     : slow

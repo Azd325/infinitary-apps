@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
@@ -166,8 +166,35 @@ export async function launchInstalled(
   app.stdout?.on("data", (chunk) => log.push(String(chunk)));
   app.stderr?.on("data", (chunk) => log.push(String(chunk)));
   let browser: Browser | undefined;
+  const keep = (name: string, text: string) => {
+    const evidence = process.env.INFINITARY_INSTALLED_EVIDENCE;
+    if (!evidence) return;
+    mkdirSync(evidence, { recursive: true });
+    writeFileSync(join(evidence, name), text);
+  };
   const close = async () => {
-    await browser?.close().catch(() => undefined);
+    // An app that stopped answering never closes its debugging port's side, and would hide the check's own error.
+    let limit: NodeJS.Timeout | undefined;
+    const answered = await Promise.race([
+      browser?.close().then(
+        () => true,
+        () => true,
+      ) ?? true,
+      new Promise<false>((stop) => {
+        limit = setTimeout(() => stop(false), 10_000);
+      }),
+    ]);
+    clearTimeout(limit);
+    if (!answered) {
+      console.warn("The installed app stopped answering its debugging port.");
+      // What its main process was doing, by macOS's own reading.
+      if (process.platform === "darwin" && app.pid)
+        keep(
+          "app-sample.txt",
+          spawnSync("/usr/bin/sample", [`${app.pid}`, "2"], { encoding: "utf8", timeout: 30_000 })
+            .stdout ?? "",
+        );
+    }
     // A signal ends it with no exit code, and a check that quits the app closes it again.
     if (app.exitCode === null && app.signalCode === null) {
       app.kill("SIGTERM");
@@ -176,12 +203,8 @@ export async function launchInstalled(
       await exited;
       clearTimeout(killed);
     }
+    keep("app-output.txt", log.join(""));
     if (!options.reuseMockProvider) await mockProvider.close();
-    const evidence = process.env.INFINITARY_INSTALLED_EVIDENCE;
-    if (evidence) {
-      mkdirSync(evidence, { recursive: true });
-      writeFileSync(join(evidence, "app-output.txt"), log.join(""));
-    }
   };
   try {
     const port = await debuggingPort(userDataDir, app, log);

@@ -1,10 +1,22 @@
-import { copyFile, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { withoutSignIn } from "@shared/forge";
 import { saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
+import { copiesInside, type EnvironmentKind } from "@shared/runsIn";
 import { refuseMounts } from "../folderMounts";
 import { KeyedTurns } from "../keyedTurns";
+import {
+  type Ask,
+  asking,
+  borrowedFrom,
+  borrowFrom,
+  gitPath,
+  lend,
+  makeBorrowing,
+  ORIGIN_HEAD,
+  takeBackLent,
+} from "./borrowedClone";
 import {
   broughtTips,
   cloneRepository,
@@ -15,7 +27,8 @@ import {
   ownGitDir,
 } from "./cloneSettings";
 import { noteAt, noteCopy } from "./copyNote";
-import { git, inheritWorktreeRemotes, taskRemoteName } from "./git";
+import { checkoutBytes, reachedBytes, requireRoom, storeBytes } from "./copyRoom";
+import { APP_GIT_IDENTITY, git, inheritWorktreeRemotes, taskRemoteName } from "./git";
 import {
   bringOut,
   checkOutInside,
@@ -29,6 +42,7 @@ import {
   tookFromInside,
   uncarriedInside,
 } from "./insideCopy";
+import { diskFreeBytes } from "./landingRehearsal";
 import { lacking, localFetch } from "./localFetch";
 import { stashesOf } from "./stashes";
 import {
@@ -64,90 +78,212 @@ export async function repositoryAt(cwd: string): Promise<string> {
   return basename(common) === ".git" ? dirname(common) : common;
 }
 
-/** Makes the task's clone of `repoDir` at `cwd`, on `branch` as `repoDir` holds it. */
-export async function makeTaskClone({ cwd, ...clone }: TaskClone & { cwd: string }): Promise<void> {
-  const own = `refs/heads/${clone.branch}`;
-  await placeClone(cwd, clone, {
-    checkOut: (gitDir) => git(gitDir, ["symbolic-ref", "HEAD", own]),
-    settle: async (gitDir) => {
+/** Which clone of its own a task gets: none, one that holds every object, or one that borrows them. */
+export type OwnClone = boolean | "borrows";
+
+export const cloneFor = (runsIn: EnvironmentKind | null | undefined): OwnClone =>
+  runsIn && copiesInside(runsIn) ? "borrows" : Boolean(runsIn);
+
+/** What a copy of a project answers to while it is made: what ends it, and who hears that it runs. */
+export type CopyRun = {
+  /** Ends the copy, which then leaves nothing. */
+  signal?: AbortSignal | undefined;
+  during?: (<T>(copy: () => Promise<T>) => Promise<T>) | undefined;
+};
+
+export type CloneInput = TaskClone &
+  CopyRun & {
+    cwd: string;
+    /** The branches a borrowing clone names beside its own, such as the one its work goes into. */
+    names?: readonly string[];
+    freeBytes?: ((dir: string) => number) | undefined;
+  };
+
+/**
+ * Makes the task's clone of `repoDir` at `cwd`, on `branch` as `repoDir` holds it.
+ *
+ * One a container mounts holds every object itself: a hard link would let the
+ * container change the project's own, and objects borrowed from another
+ * folder are not there inside it. One that nothing mounts (`borrows`) reads
+ * the project's objects where they are and writes none of them, and names
+ * only the branches its task needs, which are then all that goes into the
+ * sandbox (`borrowedClone.ts`).
+ */
+export function makeTaskClone(input: CloneInput): Promise<void> {
+  const { cwd, branch, signal, during = (copy) => copy() } = input;
+  const own = `refs/heads/${branch}`;
+  return during(() =>
+    placeClone(input, own, async (gitDir) => {
       await keepCloneSettings(cwd, gitDir);
-      await noteBroughtTip(cwd, await git(gitDir, ["rev-parse", own]));
-    },
-  });
+      await noteBroughtTip(cwd, await asking(gitDir, signal)(["rev-parse", own]));
+    }),
+  );
 }
 
 /**
  * Makes the folder of a clone again that is gone while the task's work is in
  * its copy inside: what the project holds, for the next reading to bring the
- * rest into. What the app kept of the clone stays as it was, the tips it was
- * brought at among it, which tell a commit a person made on the task's branch
- * from the task's own. That branch can have gone with an earlier cleanup.
+ * rest into. It borrows, as nothing mounts a clone with a copy inside, and
+ * answers what the clone is noted as from now on. What the app kept of the
+ * clone stays as it was, the tips it was brought at among it, which tell a
+ * commit a person made on the task's branch from the task's own. That branch
+ * can have gone with an earlier cleanup.
  */
-async function makeCloneAgain(cwd: string, clone: TaskClone): Promise<void> {
+async function makeCloneAgain(cwd: string, noted: TaskClone): Promise<TaskClone> {
+  const clone: TaskClone = { ...noted, borrows: true };
   const own = `refs/heads/${clone.branch}`;
-  await placeClone(cwd, clone, {
-    checkOut: async (gitDir) =>
-      (await holds(gitDir, own)) ? git(gitDir, ["symbolic-ref", "HEAD", own]) : "",
-    settle: async (gitDir) => {
-      await startMirrorOver(cwd);
-      if (!(await pathExists(join(cloneSettingsDir(cwd), "config"))))
-        await keepCloneSettings(cwd, gitDir);
-      await git(gitDir, ["update-ref", copyMarkFor(clone.taskId), "HEAD"]);
-    },
+  const start = (await holds(clone.repoDir, own))
+    ? own
+    : await git(clone.repoDir, ["rev-parse", "HEAD"]);
+  await placeClone({ cwd, ...clone }, start, async (gitDir) => {
+    await startMirrorOver(cwd);
+    if (!(await pathExists(join(cloneSettingsDir(cwd), "config"))))
+      await keepCloneSettings(cwd, gitDir);
+    await git(gitDir, ["update-ref", copyMarkFor(clone.taskId), "HEAD"]);
   });
   await noteCopy(cwd, clone.taskId);
+  return clone;
 }
 
 /**
  * A clone is made beside its place and moved there whole, its note first, so a
- * quit on the way leaves a folder no start takes for a copy. `checkOut` says
- * what it has checked out, and `settle` ends what the app keeps of it.
+ * quit on the way leaves a folder no start takes for a copy. It has `start`
+ * checked out, a branch of the project's or a commit, and `settle` ends what
+ * the app keeps of it. One that fails leaves what was kept of a clone that was
+ * noted here before.
  */
 async function placeClone(
-  cwd: string,
-  { taskId, repoDir, branch }: TaskClone,
-  { checkOut, settle }: Record<"checkOut" | "settle", (gitDir: string) => Promise<unknown>>,
+  input: CloneInput,
+  start: string,
+  settle: (gitDir: string) => Promise<void>,
 ): Promise<void> {
+  const { cwd, repoDir, branch, taskId, borrows, signal } = input;
+  const before = keptCloneAt(cwd);
   const making = join(dirname(cwd), `.cloning-${taskId}`);
+  const clone: TaskClone = {
+    taskId,
+    repoDir: resolve(repoDir),
+    branch,
+    ...(borrows ? { borrows } : {}),
+  };
+  const at = (dir: string) => asking(dir, signal);
+  const project = at(repoDir);
   await rm(making, { recursive: true, force: true });
-  await mkdir(making, { recursive: true });
+  await mkdir(dirname(making), { recursive: true });
   try {
+    signal?.throwIfAborted();
+    const alternates = await project(gitPath("objects/info/alternates"));
+    const afar = !borrows && (await pathExists(alternates));
+    await roomForClone(input, project, start, afar);
+    await mkdir(making);
     const gitDir = join(making, ".git");
-    // A hard link would let the container change the project's own objects, and
-    // objects borrowed from another folder are not there inside it.
-    const borrows = await pathExists(await gitFile(repoDir, "objects/info/alternates"));
-    await git(dirname(cwd), [
-      "clone",
-      "--quiet",
-      "--bare",
-      borrows ? "--no-local" : "--no-hardlinks",
-      "--",
-      repoDir,
-      gitDir,
-    ]);
-    await localFetch(gitDir, repoDir, [
-      "+refs/remotes/*:refs/remotes/*",
-      `^refs/remotes/${taskRemoteName("*")}`,
-    ]);
-    await carryOriginHead(repoDir, gitDir);
-    await carrySettings(repoDir, gitDir);
-    const exclude = await gitFile(repoDir, "info/exclude");
+    const own = at(gitDir);
+    let held: ReadonlySet<string> | undefined;
+    if (borrows) {
+      await mkdir(gitDir);
+      held = await makeBorrowing(project, own, { gitDir, start, branch, names: input.names ?? [] });
+    } else {
+      const how = afar ? "--no-local" : "--no-hardlinks";
+      await at(making)(["clone", "--quiet", "--bare", how, "--", clone.repoDir, gitDir]);
+      const remotes = ["+refs/remotes/*:refs/remotes/*", `^refs/remotes/${taskRemoteName("*")}`];
+      await localFetch(gitDir, repoDir, remotes, { signal });
+    }
+    await carryOriginHead(project, own);
+    await carrySettings(project, own, held);
+    const exclude = await project(gitPath("info/exclude"));
     if (await pathExists(exclude)) {
       await mkdir(join(gitDir, "info"), { recursive: true });
       await copyFile(exclude, join(gitDir, "info", "exclude"));
     }
-    await checkOut(gitDir);
-    await git(gitDir, ["config", "core.bare", "false"]);
-    await git(making, ["reset", "--quiet", "--hard"]);
+    if (start.startsWith("refs/")) await own(["symbolic-ref", "HEAD", start]);
+    else await own(["update-ref", "--no-deref", "HEAD", start]);
+    await own(["config", "core.bare", "false"]);
+    await at(making)(["reset", "--quiet", "--hard"]);
     // Git makes these as it first needs them, but never through the app's links to them.
     for (const name of ["info", "logs"]) await mkdir(join(gitDir, name), { recursive: true });
     await settle(gitDir);
-    await noteClone(cwd, { taskId, repoDir: resolve(repoDir), branch });
+    signal?.throwIfAborted();
+    // Before the project holds anything for it: whoever forgets the clone lets go of that by its note.
+    await noteClone(cwd, clone);
+    if (borrows) await lend(own, gitDir, clone, signal);
+    signal?.throwIfAborted();
     await rename(making, cwd);
   } catch (caught) {
-    await rm(making, { recursive: true, force: true }).catch(() => undefined);
+    await removeHeld(making).catch(() => undefined);
+    // A copy that stood there already is not this one's to take apart.
+    if (!before && !(await pathExists(cwd))) {
+      for (const note of notesOf(cwd)) await rm(note, { force: true }).catch(() => undefined);
+      await forgetCloneSettings(cwd).catch(() => undefined);
+      if (borrows) await takeBackLent(clone).catch(() => undefined);
+    }
     throw caught;
   }
+}
+
+/** Tries a few times, as Windows deletes no file that a git which was just ended still holds. */
+const removeHeld = (path: string) => rm(path, { recursive: true, force: true, maxRetries: 5 });
+
+/** Refuses a clone its disk has no room for, before anything of it is written. */
+async function roomForClone(
+  { cwd, borrows, freeBytes = diskFreeBytes }: CloneInput,
+  project: Ask,
+  start: string,
+  afar: boolean,
+): Promise<void> {
+  const files = await checkoutBytes(project, start);
+  // Git copies the whole folder of objects, unless the project borrows some itself.
+  const objects = borrows
+    ? 0
+    : afar
+      ? await reachedBytes(project, ["--branches", "--tags", "--remotes"])
+      : await storeBytes(project);
+  requireRoom(objects + files, freeBytes(dirname(cwd)));
+}
+
+/**
+ * Gives the clone at `cwd` its own copy of every object it borrows, once its
+ * disk has the room: a container is about to mount it, as for a task that
+ * left its cloud sandbox. A clone that borrows none is left as it is.
+ */
+export async function ownObjects(
+  cwd: string,
+  { signal, during = (copy) => copy(), freeBytes = diskFreeBytes }: OwnObjects = {},
+): Promise<void> {
+  if (!taskCloneAt(cwd)?.borrows) return;
+  await withCloneTurn(cwd, async (clone) => {
+    if (!clone.borrows) return;
+    if (await anotherInPlace(cwd, clone.taskId)) throw new AnotherInClonesPlace(cwd);
+    const gitDir = await ownGitDir(cwd);
+    const own = asking(gitDir, signal);
+    await during(async () => {
+      const project = asking(clone.repoDir, signal);
+      // A partial clone's repack takes all that its project was ever sent, what nothing here leads to included.
+      const partial = await project(["config", "--get-regexp", PROMISED]).catch(() => "");
+      const bytes = partial
+        ? (await storeBytes(project)) + (await storeBytes(own))
+        : await reachedBytes(own, ["--all"]);
+      requireRoom(bytes, freeBytes(dirname(cwd)));
+      await own(["repack", "-a", "-d", "--quiet"]).catch(async (caught: unknown) => {
+        await removeHalfPacks(gitDir).catch(() => undefined);
+        throw caught;
+      });
+    });
+    await rm(borrowedFrom(gitDir), { force: true });
+    const { borrows: _, ...whole } = clone;
+    await noteClone(cwd, whole);
+    await takeBackLent(clone);
+  });
+}
+type OwnObjects = CopyRun & Pick<CloneInput, "freeBytes">;
+
+/** What names the remote a partial clone asks for what it lacks: one git writes the first, another the second. */
+const PROMISED = String.raw`^(extensions\.partialclone|remote\..*\.promisor)$`;
+
+/** Git ended part way through a pack leaves what it had written, which nothing reads, under a name of its own. */
+async function removeHalfPacks(gitDir: string): Promise<void> {
+  const packs = join(gitDir, "objects", "pack");
+  for (const name of await readdir(packs))
+    if (/^\.?tmp[-_]/.test(name)) await removeHeld(join(packs, name));
 }
 
 /** The project's branch holds commits its task's clone lacks: `tip` is its tip, left as it stands. */
@@ -192,12 +328,10 @@ export function syncTaskClone(
     // An older build that made the task a worktree here left the clone's spare note.
     if (stands && !taskCloneAt(cwd) && (await worktreeAdmin(cwd))) return undefined;
     const inside = copy ?? (await insideCopyOf(now.taskId));
-    if (!stands) {
-      if (!inside) return undefined;
-      await makeCloneAgain(cwd, now);
-    }
-    await noteBoth(cwd, now);
-    const apart = await bringHome(cwd, now, inside);
+    if (!stands && !inside) return undefined;
+    const clone = stands ? now : await makeCloneAgain(cwd, now);
+    await noteBoth(cwd, clone);
+    const apart = await bringHome(cwd, clone, inside);
     const left = whole && inside ? (inside.unread ?? leftInside(inside.id)) : [];
     const repositories =
       whole === true && inside
@@ -241,7 +375,7 @@ async function anotherInPlace(cwd: string, taskId: string): Promise<boolean> {
     return true;
   }
   if ((await noteAt(cwd, taskId)) !== "other") return false;
-  return !(await git(cwd, ["for-each-ref", copyMarkFor(taskId)]));
+  return !(await git(cwd, ["for-each-ref", "--format=%(refname)", copyMarkFor(taskId)]));
 }
 
 const NAMED = 10;
@@ -303,9 +437,10 @@ export async function bringTaskBranch(
 
 async function bringHome(
   cwd: string,
-  { taskId, repoDir, branch }: TaskClone,
+  clone: TaskClone,
   inside: InsideCopy | undefined,
 ): Promise<BranchApart | undefined> {
+  const { taskId, repoDir, branch } = clone;
   if (inside) await bringOut(cwd, inside);
   const gitDir = await ownGitDir(cwd);
   const read = (args: string[]) => git(gitDir, args).catch(() => "");
@@ -357,7 +492,10 @@ async function bringHome(
     if (inside) await giveInside(cwd, inside, [PROJECT_BRANCH_REF]);
   }
   if (own && own !== here && !apart) await noteBroughtTip(cwd, own);
-  await localFetch(repoDir, await cloneRepository(cwd), bring);
+  const from = await cloneRepository(cwd);
+  // First, since git refuses the rest while the person has the task's branch checked out.
+  if (clone.borrows) await lend(asking(gitDir), from, clone);
+  await localFetch(repoDir, from, bring);
   for (const sha of kept)
     if (!tips.has(sha)) await git(repoDir, ["update-ref", "-d", `${prefix}${sha}`]);
   return apart ? { branch, tip: here } : undefined;
@@ -390,7 +528,19 @@ export async function withTree<T>(cwd: string, tree: string, work: () => Promise
   const clone = taskCloneAt(cwd);
   if (!clone) return work();
   const ref = cloneTreeRefFor(clone.taskId);
-  await localFetch(clone.repoDir, await cloneRepository(cwd), [`+${tree}:${ref}`]);
+  const from = await cloneRepository(cwd);
+  // Asked for a tree alone, git sends every file in it, so it goes as a commit on the one checked out.
+  const at = await git(cwd, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]).catch(() => "");
+  const parent = at ? ["-p", at] : [];
+  const edits = await git(cwd, [
+    ...APP_GIT_IDENTITY,
+    "commit-tree",
+    "-m",
+    "edits",
+    ...parent,
+    tree,
+  ]);
+  await localFetch(clone.repoDir, from, [`+${edits}:${ref}`]);
   try {
     return await work();
   } finally {
@@ -436,7 +586,9 @@ async function give(
         given.push(`+${ref}:${ref}`);
     }
   }
-  await localFetch(await ownGitDir(cwd), clone.repoDir, given);
+  const gitDir = await ownGitDir(cwd);
+  await localFetch(gitDir, clone.repoDir, given);
+  if (clone.borrows && given.length) await lend(asking(gitDir), await cloneRepository(cwd), clone);
   if (inside)
     await giveInside(
       cwd,
@@ -503,8 +655,23 @@ export async function restoreCloneBranch(cwd: string, branch: string): Promise<v
   await renote(cwd, { branch });
 }
 
-/** The project's repository is at `repoDir` from now on: its folder moved. */
-export async function moveCloneHome(cwd: string, repoDir: string): Promise<void> {
+/**
+ * The project's repository is at `repoDir` from now on: its folder moved.
+ * `remember` is given each file this writes before it does.
+ */
+export async function moveCloneHome(
+  cwd: string,
+  repoDir: string,
+  remember: (file: string) => Promise<void>,
+): Promise<void> {
+  const clone = taskCloneAt(cwd);
+  for (const note of notesOf(cwd)) await remember(note);
+  // Another folder in the clone's place may borrow for itself.
+  if (clone?.borrows && !(await anotherInPlace(cwd, clone.taskId))) {
+    const gitDir = await ownGitDir(cwd);
+    await remember(borrowedFrom(gitDir));
+    await borrowFrom(gitDir, asking(repoDir));
+  }
   await renote(cwd, { repoDir: resolve(repoDir) });
 }
 
@@ -520,11 +687,16 @@ function renote(cwd: string, change: Partial<TaskClone>): Promise<boolean> {
   });
 }
 
-/** The clone's note, whole, beside its folder and in the place the folder cannot take it along from. */
-async function noteClone(cwd: string, clone: TaskClone): Promise<void> {
+/** Where the clone's note is: in the place its folder cannot take it along from, and beside that folder. */
+function notesOf(cwd: string): string[] {
   const spare = spareCloneFile(cwd);
-  if (spare) await mkdir(dirname(spare), { recursive: true });
-  for (const file of spare ? [spare, taskCloneFile(cwd)] : [taskCloneFile(cwd)]) {
+  return spare ? [spare, taskCloneFile(cwd)] : [taskCloneFile(cwd)];
+}
+
+/** Notes the clone in both places, each whole. */
+async function noteClone(cwd: string, clone: TaskClone): Promise<void> {
+  for (const file of notesOf(cwd)) {
+    await mkdir(dirname(file), { recursive: true });
     await writeFile(`${file}.new`, `${JSON.stringify(clone)}\n`, { mode: 0o600 });
     await rename(`${file}.new`, file);
   }
@@ -559,10 +731,9 @@ export async function forgetTaskClone(cwd: string): Promise<void> {
   if (!clone) return;
   for (const sha of await strayCloneTips(cwd).catch(() => []))
     await git(clone.repoDir, ["update-ref", "-d", `${cloneRefPrefix(clone.taskId)}${sha}`]);
+  if (clone.borrows) await takeBackLent(clone).catch(() => undefined);
   await forgetCloneSettings(cwd);
-  const spare = spareCloneFile(cwd);
-  if (spare) await rm(spare, { force: true });
-  await rm(taskCloneFile(cwd), { force: true });
+  for (const note of notesOf(cwd)) await rm(note, { force: true });
 }
 
 /** Takes the clone's folder away with `take` and forgets the clone, with no sync between the two to make the folder again. */
@@ -573,15 +744,10 @@ export function takeCloneAway(cwd: string, take: () => Promise<void>): Promise<v
   });
 }
 
-async function gitFile(repoDir: string, path: string): Promise<string> {
-  return git(repoDir, ["rev-parse", "--path-format=absolute", "--git-path", path]);
-}
-
 /** A fetch writes what a symbolic ref points at, so origin's named default branch is set again. */
-async function carryOriginHead(repoDir: string, gitDir: string): Promise<void> {
-  const head = "refs/remotes/origin/HEAD";
-  const named = await git(repoDir, ["symbolic-ref", "--quiet", head]).catch(() => "");
-  if (named) await git(gitDir, ["symbolic-ref", head, named]);
+async function carryOriginHead(project: Ask, own: Ask): Promise<void> {
+  const named = await project(["symbolic-ref", "--quiet", ORIGIN_HEAD]).catch(() => "");
+  if (named) await own(["symbolic-ref", ORIGIN_HEAD, named]);
 }
 
 /** What a clone reads of a remote. Every other setting stays out: a proxy's address can hold a sign-in, and some name a program. */
@@ -594,12 +760,15 @@ const BRANCH_SETTINGS = /\.(remote|pushremote|merge|rebase)$/i;
  * them, without any task's (`taskRemoteName`), and no sign-in, which any of
  * them can hold: a branch may follow an address, and a remote be named by one.
  * `origin` would otherwise name the project's folder, which a container does
- * not hold.
+ * not hold. Of a clone that names only some `branches`, theirs alone.
  */
-async function carrySettings(repoDir: string, gitDir: string): Promise<void> {
-  await git(gitDir, ["config", "--remove-section", "remote.origin"]).catch(() => "");
-  const settings = await git(
-    repoDir,
+async function carrySettings(
+  project: Ask,
+  own: Ask,
+  branches: ReadonlySet<string> | undefined,
+): Promise<void> {
+  await own(["config", "--remove-section", "remote.origin"]).catch(() => "");
+  const settings = await project(
     ["config", "--local", "--null", "--get-regexp", "^(remote|branch|extensions\\.partialclone)"],
     { trim: false },
   ).catch(() => "");
@@ -618,10 +787,10 @@ async function carrySettings(repoDir: string, gitDir: string): Promise<void> {
     entries.filter((entry) => entry.kind === "branch" && isTasks(entry)).map(({ name }) => name),
   );
   for (const { key, value, kind, name } of entries) {
-    if (kind === "branch" && tasks.has(name)) continue;
+    if (kind === "branch" && (tasks.has(name) || branches?.has(name) === false)) continue;
     if (kind === "remote" && name.startsWith(taskRemoteName(""))) continue;
     if (kind === "remote" && !REMOTE_SETTINGS.test(key)) continue;
     if (kind === "branch" && !BRANCH_SETTINGS.test(key)) continue;
-    await git(gitDir, ["config", "--add", withoutSignIn(key), withoutSignIn(value)]);
+    await own(["config", "--add", withoutSignIn(key), withoutSignIn(value)]);
   }
 }

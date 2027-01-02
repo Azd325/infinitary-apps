@@ -4,6 +4,7 @@ import { type Card, cardWord } from "@shared/cards";
 import { formatDurationShort } from "@shared/durationWords";
 import { said } from "@shared/i18n/said";
 import type { ProofAwaitingReader } from "@shared/liveValidation";
+import type { LoadRun } from "@shared/load";
 import { answeringAgainSaid, isSpentAllowance, providerOutageFold } from "@shared/plainProblem";
 import type { KeptPutOff } from "@shared/putOff";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
@@ -128,8 +129,8 @@ export type IdleLadderHost = Pick<
   oldestBoundJob?: (taskId: string, now: number) => BoundJob | undefined;
   /** The job its crewmate's words name, with its heavy run's wait (`crewJob`). */
   crewJob?: (taskId: string, now: number) => CrewJob | undefined;
-  /** A run of the task waits in its computer's heavy-run line (`CrewSupervisorOptions.lineRun`). */
-  lineWaiting?: (taskId: string) => boolean;
+  /** The task's run waiting in its computer's heavy-run line (`CrewSupervisorOptions.lineRun`). */
+  lineRun?: (taskId: string) => LoadRun | undefined;
   openCards(): Iterable<Card>;
   /** Where a card stands for the captain (`CardService.place`); on the stack when absent. */
   place?(id: string): CardPlace | undefined;
@@ -659,7 +660,7 @@ export class IdleLadder {
     // usually the shell or client job wrapping that run: the line's wake tells
     // it, and only when the task can move (`LineWait`). The bound still ends
     // the count as moving (`jobInBound`).
-    if (this.host.lineWaiting?.(record.id) === true) return;
+    if (this.host.lineRun?.(record.id) !== undefined) return;
     const job =
       this.host.oldestBoundJob?.(record.id, now) ?? this.host.oldestRunningJob?.(record.id);
     if (!job || now - job.startedAt < JOB_BOUND_MS) return;

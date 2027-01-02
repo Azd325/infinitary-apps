@@ -194,6 +194,9 @@ Playwright emulates a focused window for the hidden window's main frame alone, a
 `launchApp` turns the same emulation on for each such frame as it commits a page, so the frames hold focus the way a shown, focused window gives it.
 A card body's page reports no navigation, so it gets none, and Playwright's keyboard focuses the window with every key, as the window coming forward does.
 A card's page the stage prepares while the keyboard is in another page therefore gives the window's focus to the window's own page at the next key, and the app gives it back (`docs/keyboard.md`, "Cards and frames"), but that key can be lost.
+`pressKey` and `pressKeyTakingFrame` (`tests/e2e/windowKeys.ts`) keep a prepared card's page from giving that focus away for as long as their press takes,
+so a press on a Tasks row whose card is prepared goes through them,
+never through `page.keyboard` after a focus of its own.
 That focus also reaches a card's page apart from the key that brings it, and on Linux the key can arrive first, while the page's `document.hasFocus()` is still false.
 The frame's bridge offers the window a key only while its page holds focus (`src/shared/plugins/frameScript.ts`), so a journey whose key a card's page is to offer back to the window first gives that page the window's focus with `frameHoldsWindowFocus(target)` (`tests/e2e/windowKeys.ts`), which returns once the page holds it (`tests/e2e/not-typing-keys.spec.ts`).
 Playwright's mouse takes the window's focus too: a move while the keyboard is in a frame puts focus on the window's own page, and the app gives it back to that frame.

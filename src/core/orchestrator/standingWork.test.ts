@@ -756,6 +756,33 @@ describe("a change in its project's batch line", () => {
     expect(f.read().rows[0]?.clocks[0]?.step.what).toBe("taken into a batch");
   });
 
+  // INF-25769's answer: a merged batch's task closes minutes after its receipt is saved, and a change
+  // built on it waits for it no longer, unless another version of the task is approved.
+  it.each([
+    { approves: "only the version that merged", newer: false },
+    { approves: "a newer version too", newer: true },
+  ])(
+    "reads a change a batch passed over while its merged base still closes, which approves $approves",
+    ({ newer }) => {
+      const f = fixture();
+      f.at(APPROVED_AT - T0);
+      const merged = standingApproval({ approvedHead: VERSION });
+      const again = standingApproval({ id: "again", approvedHead: "b".repeat(40) });
+      approved(f, "front", undefined, {
+        mergeAuthorization: newer ? { ...merged, queued: [again] } : merged,
+      });
+      approved(f, "built", queued);
+      project(f, {
+        line: [change("built", APPROVED_AT, { after: "front" })],
+        receipts: [{ taskId: "front", head: VERSION, number: 1171, at: BATCH_1172 - HOUR }],
+        formed: BATCH_1172,
+      });
+      f.at(BATCH_1172 - T0 + 5 * MINUTE);
+      expect(batchPlaces(f.tasks, f.host.repos).get("built")?.passedOver).toBe(!newer);
+      expect(ends(f)).toContainEqual(newer ? ["line:batch:infinitary", ["built"]] : ["built", []]);
+    },
+  );
+
   // INF-11625's kept merge stopped on one cancelled check while batches formed without it and the
   // five approved changes in line built on it.
   it("gives an approval stopped out of the line one row with its red check and the five changes behind it (INF-12323)", () => {

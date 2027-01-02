@@ -145,6 +145,8 @@ data class PhoneTask(
      */
     val savedAsk: SavedAsk? = null,
     val startAttempt: StartAttempt? = null,
+    /** Its project is being copied for the container or sandbox it runs in; absent otherwise and from an older Mac. */
+    val copying: Boolean? = null,
     val requiredAction: RequiredAction? = null,
     val activity: String? = null,
     val tier: String? = null,
@@ -766,6 +768,7 @@ data class PhoneTask(
                 queueWait = f.objOr("queueWait", QueueWait::read),
                 savedAsk = f.objOr("savedAsk", SavedAsk::read),
                 startAttempt = f.objOr("startAttempt") { val s = PhoneFields.of(it); StartAttempt(s.string("phase"), s.doubleOr("since")) },
+                copying = f.boolOr("copying"),
                 requiredAction = f.objOr("requiredAction") {
                     val r = PhoneFields.of(it)
                     RequiredAction(r.stringOr("state"), r.stringOr("result"), r.objOr("wayBack", WayBack::read))

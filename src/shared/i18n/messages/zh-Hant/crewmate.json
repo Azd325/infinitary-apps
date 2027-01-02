@@ -23,6 +23,8 @@
   "crewmateCloudNotAllowed": "這個專案的程式碼還不能傳送到 {provider}。請在專案設定的「執行於」中允許，然後重新開始任務。",
   "crewmateCloudNotServed": "{provider} 不用於這個專案。請在設定 → 整合中變更它的「用於」，然後重新開始任務。",
   "crewmateCloudPaused": "{provider} 已暫停，不會在那裡啟動雲端沙盒。請在設定 → 整合中恢復它，然後重新開始任務。",
+  "crewmateCloudUnable": "{provider} 不為此帳號建立沙盒。請在 {provider} 那裡解決此問題，在設定 → 整合中它的那一列按一下「再試一次」，然後重新開始任務。",
+  "crewmateCloudUnableSaid": "{provider} 不為此帳號建立沙盒：「{said}」請在 {provider} 那裡解決此問題，在設定 → 整合中它的那一列按一下「再試一次」，然後重新開始任務。",
   "crewmateCompacted": "它的對話已縮短以便容納。",
   "crewmateContainerMissing": "{computer} 上沒有安裝 {runtime}，而這個任務的指令要在其中執行。請在那台電腦上安裝，然後重新開始任務。",
   "crewmateContainerMissingHere": "這台電腦上沒有安裝 {runtime}，而這個任務的指令要在其中執行。請安裝，然後重新開始任務。",

@@ -89,6 +89,10 @@ export class PlacedRequests {
       if (channel !== "inf:work:events") throw refusal;
       return dropped((request as InvokeRequest<"inf:work:events">[0]).events) as InvokeResponse<C>;
     }
+    if (channel === "inf:work:copying") {
+      this.reach.load(asked.task, deviceId).copyBegan?.();
+      return { ok: true } as InvokeResponse<C>;
+    }
     // A browser's fact and pictures are said once, and the next says it whole.
     if (channel === "inf:work:browser") {
       const { fact, unstarted } = request as InvokeRequest<"inf:work:browser">[0];

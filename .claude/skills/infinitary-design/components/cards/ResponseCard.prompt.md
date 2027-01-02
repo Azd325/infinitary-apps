@@ -277,6 +277,8 @@ The card's open-browser action does not answer it: the card docks beside the pag
 **A step's last run.**
 Above a step's own words its card shows how its command last ended (`docs/required-actions.md`, "The last run"): one weight 600 sentence with the exit status or why nothing ran, under it in `.inf-muted` where and when, then the last lines in a `pre.inf-mono` with Copy.
 Once the command of a step that goes on after it succeeded, one more sentence names the button that finishes the step, which leads, and the run button reads `Run again` as a `secondary`.
+Under a step's command its card says where it runs in one plain line, the folder or that any folder does.
+A command that changed says so right below, in the open: one sentence with who changed it and why, then a closed native disclosure, “The command before”, holding the earlier one in a `pre.inf-mono` with no Copy and no run button (`docs/required-actions.md`, "Correcting the command").
 **A terminal in a step's card.**
 Run here on a step that names a command opens a terminal (`docs/terminals.md`, "A step in its card") in the live attachment's place, a `--line-1` hairline above it.
 Its first line names the computer in `--fg-1`, or offers the step's computers as grouped pills before the command runs, then the folder in mono `--fg-3`, with Close terminal at the end as a small `ghost` Button while nothing runs.

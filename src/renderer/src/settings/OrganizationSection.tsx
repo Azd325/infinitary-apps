@@ -157,6 +157,10 @@ export const keyWords = (
     title: m.settingsPolicySecretsWithoutAsking,
     off: m.settingsPolicySecretsWithoutAskingOff,
   },
+  disableTerminal: {
+    title: m.settingsPolicyTerminal,
+    off: m.settingsPolicyTerminalOff,
+  },
   disablePersonalResources: { title: m.settingsPolicyPersonal, off: m.settingsPolicyPersonalOff },
   disableClaudePluginSkills: {
     title: m.settingsPolicyPluginSkills,

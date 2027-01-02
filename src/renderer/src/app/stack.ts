@@ -100,6 +100,7 @@ export type OpenRecord =
   | { browserTaskId: string; from?: EntryFrom | BrowserViewFrom; arrived?: string }
   | { crewmateTaskId: string; from?: EntryFrom }
   | { restartLock: RestartLock }
+  | { terminals: true }
   | { panelCard: PanelCardEntry; from?: EntryFrom };
 /**
  * The entry a panel's card was opened from by a link in it, a past card
@@ -137,9 +138,12 @@ export type StackEntry = Card & {
   crewmateTaskId?: string;
   panelCard?: PanelCardEntry;
   restartLock?: RestartLock;
+  /** The person's own terminals (docs/terminals.md, "Your own terminals"). */
+  terminals?: true;
 };
 
 export const CONVERSATION_ENTRY_ID = "conversation";
+export const TERMINALS_ENTRY_ID = "terminals";
 export const panelCardEntryId = (panel: string, id: string) => `panel-card:${panel}/${id}`;
 
 type HeldEntry = Pick<StackEntry, "id"> &
@@ -157,11 +161,13 @@ type HeldEntry = Pick<StackEntry, "id"> &
       | "crewmateTaskId"
       | "panelCard"
       | "restartLock"
+      | "terminals"
     >
   >;
 
 /** A shell-held record's stack entry: the one place each kind of record is told apart. */
 function heldEntry(held: OpenRecord): HeldEntry {
+  if ("terminals" in held) return { id: TERMINALS_ENTRY_ID, terminals: true };
   if ("restartLock" in held)
     return { id: `restart-lock:${held.restartLock.id}`, restartLock: held.restartLock };
   if ("taskId" in held)
@@ -256,7 +262,8 @@ export const isHeldEntry = (entry: StackEntry | undefined): boolean =>
   entry?.browserTaskId !== undefined ||
   entry?.crewmateTaskId !== undefined ||
   entry?.panelCard !== undefined ||
-  entry?.restartLock !== undefined;
+  entry?.restartLock !== undefined ||
+  entry?.terminals !== undefined;
 
 export const isTaskTab = (held: OpenRecord, taskId: string): boolean =>
   ("taskId" in held && held.taskId === taskId) ||

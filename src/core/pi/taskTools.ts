@@ -13,6 +13,7 @@ import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
 import { CAPTAIN_GIVES, type CaptainGives } from "@shared/tasks";
 import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
+import { writtenTerminalSchema } from "@shared/terminalStep";
 import type { TasksRead } from "@shared/workTools";
 import { type Static, type TSchema, Type } from "typebox";
 import { z } from "zod";
@@ -329,6 +330,7 @@ const revisionAskSchema = z.object({
     consequence: z.string().optional(),
     instructions: z.array(z.string()).optional(),
     criterion: z.string().optional(),
+    terminal: writtenTerminalSchema.optional(),
   }),
   reason: z.string(),
   operation_id: z.string(),
@@ -769,7 +771,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           type: "object",
           additionalProperties: true,
           description:
-            "Correct a required action's verified-wrong words, as the required-actions guide spells it; it reopens nothing.",
+            "Correct a required action's verified-wrong words or command, as the required-actions guide spells it; it reopens nothing.",
         }),
       ),
       cost_limit: Type.Optional(

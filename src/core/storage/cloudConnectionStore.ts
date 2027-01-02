@@ -18,6 +18,8 @@ export type CloudConnection = CloudLimits & {
   ref: string;
   /** The provider last turned that key down. */
   refused: boolean;
+  /** Why the provider last made no machine for the account, in its own words, empty where it gave none; absent while it makes them. */
+  unable?: string;
 };
 
 type Row = {
@@ -26,6 +28,7 @@ type Row = {
   name: string | null;
   ref: string;
   refused: number;
+  unable: string | null;
   limit_usd: number;
   lease_minutes: number;
 };
@@ -77,11 +80,11 @@ export class CloudConnectionStore {
   /** Answers the entry it replaced, for its caller to forget. */
   setKey(id: string, ref: string): string | undefined {
     const replaced = this.get(id)?.ref;
-    // i18n-exempt: SQL, never shown
-    prepared(this.db, "UPDATE cloud_connections SET ref = ?, refused = 0 WHERE id = ?").run(
-      ref,
-      id,
-    );
+    prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      "UPDATE cloud_connections SET ref = ?, refused = 0, unable = NULL WHERE id = ?",
+    ).run(ref, id);
     return replaced === ref ? undefined : replaced;
   }
 
@@ -92,6 +95,16 @@ export class CloudConnectionStore {
       // i18n-exempt: SQL, never shown
       "UPDATE cloud_connections SET refused = ? WHERE ref = ? AND refused <> ?",
     ).run(Number(refused), ref, Number(refused));
+    return changes > 0;
+  }
+
+  /** Why the account under `ref` makes no machine, or undefined once it makes them again. Answers whether that is news. */
+  setUnable(ref: string, said: string | undefined): boolean {
+    const { changes } = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      "UPDATE cloud_connections SET unable = ? WHERE ref = ? AND unable IS NOT ?",
+    ).run(said ?? null, ref, said ?? null);
     return changes > 0;
   }
 
@@ -182,5 +195,6 @@ function connectionOf(row: Row): CloudConnection | undefined {
     ...(row.name === null ? {} : { name: row.name }),
     ref: row.ref,
     refused: row.refused !== 0,
+    ...(row.unable === null ? {} : { unable: row.unable }),
   };
 }

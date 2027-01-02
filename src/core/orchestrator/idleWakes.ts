@@ -10,6 +10,7 @@
  */
 
 import { formatDurationShort } from "@shared/durationWords";
+import { LOAD_COMMAND, type LoadDemand, type LoadRun } from "@shared/load";
 import type { WorkWait } from "@shared/recovery";
 import type { CrewStop } from "@shared/tasks";
 import { appTool, seatTool } from "../axi/appToolWords";
@@ -18,6 +19,7 @@ import { CAPTAIN_WAIT_WORDS } from "../prompts/captainWait";
 import { type UnstartedReview, unstartedReviewWords } from "./carefulReview";
 import { type HeldMergeFact, heldMergeWords } from "./heldMergeWake";
 import { type HoldRefusal, type HoldWay, renderHold } from "./holds";
+import { declaredWords, runsAhead } from "./jobWakes";
 import type { KeptMergeStop } from "./keptMergeStop";
 import {
   builtOnText,
@@ -47,6 +49,8 @@ export type IdleFacts =
       merge?: true;
       /** Where the task's kept merge stopped, when the nudge is not about a thread (`keptMergeStop`, INF-12323). */
       stop?: KeptMergeStop;
+      /** The task's heavy run that still waits in its computer's line, when the nudge is not about a thread (#2395). */
+      inLine?: InLineRun;
     }
   | {
       /** Rung 2 (and its repeat): an idle crewmate nobody is moving. */
@@ -76,6 +80,8 @@ export type IdleFacts =
       note?: WakeNote;
       /** Its review whose start was refused, which only the first mate's start moves. */
       unstartedReview?: UnstartedReview;
+      /** The task's heavy run that still waits in its computer's line, when the wake is not about a thread (#2395). */
+      inLine?: InLineRun;
     }
   | {
       /**
@@ -213,15 +219,71 @@ export type IdleFacts =
       report?: string;
     };
 
+/**
+ * A heavy run of the task waiting in its computer's line, by the id its own
+ * list and cancel take. The run is the line's, never paired with a shell
+ * job: a task may have several, and the oldest need not be the one waiting.
+ */
+export type InLineRun = {
+  hold: string;
+  demand: LoadDemand;
+  ahead: number;
+  /** Absent when its computer gave no age. */
+  waitedMs?: number;
+};
+
+export function inLineRun(run: LoadRun | undefined): InLineRun | undefined {
+  if (!run) return undefined;
+  const { id, demand, ahead, ageMs } = run;
+  return { hold: id, demand, ahead, ...(ageMs === undefined ? {} : { waitedMs: ageMs }) };
+}
+
 /** The plain, step and answer nudges' one opening; a stopped kept merge's nudge is it followed by the stop's words, with no ask to finish. */
 // i18n-exempt: served to the crewmate, never shown to a person
 const IDLE_OPENING = "You stopped with nothing running and nothing up for the captain to decide.";
 
-export const IDLE_NUDGE_TEXT = `${IDLE_OPENING} Either finish with your report and merge card, as your instructions say, or say what blocks you.`;
+/** A nudge's opening and the word its ask to finish begins with: a run in line adds a way on before it. */
+function opened(inLine: InLineRun | undefined): { opening: string; either: string } {
+  return inLine
+    ? { opening: inLineWords(inLine), either: "Otherwise either" }
+    : { opening: IDLE_OPENING, either: "Either" };
+}
+
+function plainNudgeText(inLine?: InLineRun): string {
+  const { opening, either } = opened(inLine);
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `${opening} ${either} finish with your report and merge card, as your instructions say, or say what blocks you.`;
+}
+
+export const IDLE_NUDGE_TEXT = plainNudgeText();
 
 /** How the nudge naming a note up on the task begins (`idleNoteNudgeText`). */
 // i18n-exempt: served to the crewmate, never shown to a person
 const IDLE_NOTE_OPENING = "You stopped with nothing running, and the note ";
+
+/** How every nudge but the thread's begins while a run of the task waits in line (`inLineWords`). */
+// i18n-exempt: served to the crewmate, never shown to a person
+const IDLE_IN_LINE_OPENING = "You stopped while your heavy run ";
+
+/** The opening in place of one that says nothing runs: the waiting run, and the two ways to end the reminders. */
+function inLineWords(run: InLineRun): string {
+  const waited =
+    run.waitedMs === undefined
+      ? // i18n-exempt: served to the crewmate, never shown to a person
+        "it is"
+      : // i18n-exempt: served to the crewmate, never shown to a person
+        `it has waited ${formatDurationShort(run.waitedMs)}`;
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `${IDLE_IN_LINE_OPENING}${run.hold} (${declaredWords(run.demand)}) still waits to start: ${waited} in its computer's heavy-run line, with ${runsAhead(run.ahead)}. If you are waiting for it, ${appTool("report")} with check_back for your next look: that stops these reminders until then. If you no longer need it, stop it with \`${LOAD_COMMAND} cancel ${run.hold}\` and say so.`;
+}
+
+/** The same run as the first mate hears of it, in place of "nothing running". */
+function stillInLineWords(run: InLineRun): string {
+  // i18n-exempt: served to the first mate's model, never shown to a person
+  const waited = run.waitedMs === undefined ? "" : ` after ${formatDurationShort(run.waitedMs)}`;
+  // i18n-exempt: served to the first mate's model, never shown to a person
+  return `its heavy run ${run.hold} (${declaredWords(run.demand)}) still waiting to start in its computer's heavy-run line${waited} with ${runsAhead(run.ahead)}`;
+}
 
 /** How the nudge naming the captain's unanswered words under a card begins (`idleThreadNudgeText`). */
 // i18n-exempt: served to the crewmate, never shown to a person
@@ -233,8 +295,8 @@ const IDLE_THREAD_OPENING = "The captain wrote under your ";
  * recording never saw as a silent turn.
  */
 export function isIdleNudge(text: string): boolean {
-  return [IDLE_OPENING, IDLE_NOTE_OPENING, IDLE_THREAD_OPENING].some((opening) =>
-    text.startsWith(opening),
+  return [IDLE_OPENING, IDLE_NOTE_OPENING, IDLE_IN_LINE_OPENING, IDLE_THREAD_OPENING].some(
+    (opening) => text.startsWith(opening),
   );
 }
 
@@ -250,7 +312,12 @@ const STEP_FINISH_WORDS =
   "report the whole answer, if your report does not carry it yet, or say what blocks you. If it already does, nothing is left for you: say so in one line, and the first mate decides the next step.";
 
 /** The nudge to a task the Firstmate declared an internal step (`shape.internal_step`). */
-export const IDLE_STEP_NUDGE_TEXT = `${IDLE_OPENING} ${STEP_ANSWER_WORDS} Either ${STEP_FINISH_WORDS}`;
+function stepNudgeText(inLine?: InLineRun): string {
+  const { opening, either } = opened(inLine);
+  return `${opening} ${STEP_ANSWER_WORDS} ${either} ${STEP_FINISH_WORDS}`;
+}
+
+export const IDLE_STEP_NUDGE_TEXT = stepNudgeText();
 
 /**
  * A captain-asked answer task shows its outcome on a card marked answering.
@@ -267,7 +334,13 @@ function answerFinishWords(): string {
   return `when nothing is left for you, ${appTool("report")} with finished true - saying so in words does not close the task - or say what blocks you.`;
 }
 
-export const IDLE_ANSWER_NUDGE_TEXT = `${IDLE_OPENING} ${ANSWER_WORDS} Either post that card, or ${answerFinishWords()}`;
+function answerNudgeText(inLine?: InLineRun): string {
+  const { opening, either } = opened(inLine);
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `${opening} ${ANSWER_WORDS} ${either} post that card, or ${answerFinishWords()}`;
+}
+
+export const IDLE_ANSWER_NUDGE_TEXT = answerNudgeText();
 
 /**
  * The nudge while a note is up on the task (FI3-438). A note does not hold
@@ -280,8 +353,9 @@ export function idleNoteNudgeText(
   step = false,
   answer = false,
   stop?: KeptMergeStop,
+  inLine?: InLineRun,
 ): string {
-  const noted = `${IDLE_NOTE_OPENING}"${note.title}" (${note.id}) is up, asking the captain nothing.${stop ? ` ${keptMergeStopWords(stop)}` : ""}`;
+  const noted = `${inLine ? `${inLineWords(inLine)} The note ` : IDLE_NOTE_OPENING}"${note.title}" (${note.id}) is up, asking the captain nothing.${stop ? ` ${keptMergeStopWords(stop)}` : ""}`;
   const waits = `If that note is your outcome and only the captain can act next, ${appTool("report")} with waiting_on_captain naming it; do not post it again.`;
   if (step) return `${noted} ${STEP_ANSWER_WORDS} ${waits} Otherwise either ${STEP_FINISH_WORDS}`;
   if (answer) return `${noted} ${ANSWER_WORDS} ${waits} Otherwise, ${answerFinishWords()}`;
@@ -400,7 +474,7 @@ function nextMoveTail(facts: NextMoveFacts): string {
 /** What a crew stop holds and the only starts it takes, for each wake that meets one. */
 function crewStopRule(stop: CrewStop): string {
   // i18n-exempt: served to the first mate's model, never shown to a person
-  return `It waits until ${stop.until}. While it waits nothing returns to review and no review handoff reaches it. Start it with ${seatTool("update_task")} start_now only on the captain's words to start it (from naming where they are, or this turn's) or once what it waits for has cleared (reason naming what cleared)`;
+  return `It waits until ${stop.until}. While it waits nothing returns to review and no review handoff reaches it. Any merge approval given before the stop has ended, and a start brings none back. Start it with ${seatTool("update_task")} start_now only on the captain's words to start it (from naming where they are, or this turn's) or once what it waits for has cleared (reason naming what cleared)`;
 }
 
 /**
@@ -491,6 +565,7 @@ export function idleNudge(
   answer = false,
   merge = false,
   stop?: KeptMergeStop,
+  inLine?: InLineRun,
 ): TypedWake {
   return {
     facts: {
@@ -500,6 +575,7 @@ export function idleNudge(
       ...(thread && merge ? { merge: true as const } : {}),
       ...(note && !thread ? { note } : {}),
       ...(!thread && stop ? { stop } : {}),
+      ...(!thread && inLine ? { inLine } : {}),
       ...(step && !thread ? { step: true as const } : {}),
       ...(answer && !step && !thread ? { answer: true as const } : {}),
     },
@@ -554,19 +630,27 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
   "idle-nudge": (facts) => {
     if (facts.thread) return idleThreadNudgeText(facts.waiting, facts.merge === true);
     if (facts.note)
-      return idleNoteNudgeText(facts.note, facts.step === true, facts.answer, facts.stop);
+      return idleNoteNudgeText(
+        facts.note,
+        facts.step === true,
+        facts.answer,
+        facts.stop,
+        facts.inLine,
+      );
     const stop = facts.stop ? ` ${keptMergeStopWords(facts.stop)}` : "";
-    if (facts.step) return `${IDLE_STEP_NUDGE_TEXT}${stop}`;
-    if (facts.answer) return `${IDLE_ANSWER_NUDGE_TEXT}${stop}`;
+    if (facts.step) return `${stepNudgeText(facts.inLine)}${stop}`;
+    if (facts.answer) return `${answerNudgeText(facts.inLine)}${stop}`;
     // A change already approved owes no merge card: the stop says what it owes instead.
-    return facts.stop ? `${IDLE_OPENING}${stop}` : IDLE_NUDGE_TEXT;
+    return facts.stop ? `${opened(facts.inLine).opening}${stop}` : plainNudgeText(facts.inLine);
   },
   "idle-stall": (facts, wake) => {
+    // i18n-exempt: served to the first mate's model, never shown to a person
+    const running = facts.inLine ? stillInLineWords(facts.inLine) : "nothing running";
     const state = facts.thread
       ? `since the captain wrote under ${facts.waiting?.length ? waitingCardWords(facts.waiting) : "its card"}, without answering them, and nothing queued will`
       : facts.note
-        ? `with nothing running, nothing queued and only the note "${facts.note.title}" (${facts.note.id}) up, which asks the captain nothing`
-        : "with nothing running, nothing queued and no card up";
+        ? `with ${running}, nothing queued and only the note "${facts.note.title}" (${facts.note.id}) up, which asks the captain nothing`
+        : `with ${running}, nothing queued and no card up`;
     const noted =
       facts.note && !facts.thread
         ? " If that note is its outcome, steer it to report waiting on the captain naming the note, never to post it again."

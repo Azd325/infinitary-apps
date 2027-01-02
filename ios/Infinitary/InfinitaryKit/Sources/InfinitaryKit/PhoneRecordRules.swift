@@ -86,7 +86,8 @@ public enum PhoneRecord {
             : task.status == "open" && task.startPolicy == "when-ready" && !parent && task.queueWait?.startNow != nil ? .startAnyway
             // A held turn crashed the app twice: Continue would replay it, as the Mac's `recordBarOf` says.
             : mark == "interrupted" && task.workPosture?.crashHeld != true ? .continue : nil
-        return Bar(end: mark == "starting" ? nil : end, next: next,
+        // A start that copies the project can take half an hour, and ending its task ends the copy.
+        return Bar(end: mark == "starting" && task.copying != true ? nil : end, next: next,
                    blocked: next == .starting || ((next == .start || next == .tryAgain) && blocked))
     }
 
@@ -119,7 +120,8 @@ public enum PhoneRecord {
     public static func status(_ task: PhoneTask, now: Double, zone: TimeZone = .current) -> PhoneTaskFacts.Status {
         let read = waitStatus(task, PhoneTaskFacts.status(task, now: now), now: now, zone: zone)
         let since = task.startAttempt?.since ?? (task.activity == "starting" ? task.startedAt : nil)
-        let preparing = task.startAttempt?.phase == "preparing" || task.activity == "starting"
+        // The reading names the copy a start waits for.
+        let preparing = task.copying != true && (task.startAttempt?.phase == "preparing" || task.activity == "starting")
         let reason = task.startAttempt?.phase == "checking" ? checkingWords
             : since.map { now - $0 >= 15_000 } == true && preparing ? slowStartWords
             : task.startNotice != nil ? ""
@@ -661,7 +663,8 @@ public enum PhoneRecord {
         if task.status == "done" || task.status == "dropped" { return .closed }
         if task.browser?.state == "open" && task.browser?.control == "captain" { return .paused }
         // A Stop the computer still holds keeps the line on Working, its button saying Stopping, as the Mac's does.
-        if task.activity == "running" || task.activity == "starting" || task.activity == "stopping" || live?.since != nil { return .working }
+        // A conversation that copies the project before it opens again can be stopped, as its turn can.
+        if task.activity == "running" || task.activity == "starting" || task.activity == "stopping" || task.copying == true || live?.since != nil { return .working }
         if task.waitingCardId != nil || task.flags?.needsYou == true || task.captainWait == true { return .waiting }
         return .idle
     }

@@ -871,6 +871,11 @@ select.fm-runs-on {
   row-gap: var(--space-2);
 }
 
+/* Its switch keeps the column every other switch stands in, with Open terminal before it. */
+.fm-device-terminal {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
 .fm-device-ability-text {
   display: flex;
   flex-direction: column;

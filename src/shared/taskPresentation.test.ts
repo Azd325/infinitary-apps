@@ -21,6 +21,17 @@ const base: TaskStatusInput = {
 };
 const read = (changes: Partial<TaskStatusInput>) => taskStatusOf({ ...base, ...changes });
 describe("one task status", () => {
+  // INF-25173's goal: "While it copies, the task says so, in place of only starting."
+  it("says that a starting task copies its project, while it does", () => {
+    const starting = { status: "active", activity: "starting" } as const;
+    expect(read(starting)).toMatchObject({ mark: "starting", reason: "" });
+    for (const at of [starting, { ...starting, activity: "running" } as const])
+      expect(read({ ...at, copying: true })).toMatchObject({
+        mark: "starting",
+        reason: "Copying the project",
+      });
+  });
+
   // INF-5578 finding 4: a passed review read "No continuing work" for a day
   // while its change waited on a task held for an app update. The row names
   // where its wait stops and until when, from the view's typed chain.

@@ -114,17 +114,19 @@ export function taskMovesOf(task: TaskMovesInput): TaskMoves | undefined {
   // Started work goes back to the backlog with its work kept, and only Start picks it up (INF-2062).
   const underway = task.status === "active";
   const inBacklog = underway && task.backlogSince !== undefined;
-  const queueGuard: TaskMoveAllowance | null = starting
-    ? heldStart
-    : withFirstmate
-      ? withFirstmate
-      : underway
-        ? null
-        : !unstarted
-          ? started
-          : parts
-            ? no("Its parts do the work. Move a part instead.")
-            : null;
+  // A move to the backlog ends the copy of its project that a start waits for.
+  const queueGuard: TaskMoveAllowance | null =
+    starting && !task.copying
+      ? heldStart
+      : withFirstmate
+        ? withFirstmate
+        : underway
+          ? null
+          : !unstarted
+            ? started
+            : parts
+              ? no("Its parts do the work. Move a part instead.")
+              : null;
   const queue =
     queueGuard ??
     (underway

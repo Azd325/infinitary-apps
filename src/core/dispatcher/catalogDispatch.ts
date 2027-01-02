@@ -664,6 +664,8 @@ export function createCatalogDispatch({
       } else if (name === "show-settings") {
         if (actor.kind === "firstmate")
           trail(name, { section: (args[0] as { section: string }).section }, actor);
+      } else if (name === "show-terminal") {
+        if (actor.kind === "firstmate") trail(name, {}, actor);
       } else if (name === "show-whats-new") {
         // As show-card: the captain's own door is not news; Firstmate's is.
         if (actor.kind === "firstmate")

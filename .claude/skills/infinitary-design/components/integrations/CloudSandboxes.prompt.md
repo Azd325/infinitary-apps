@@ -21,6 +21,13 @@ The new row opens itself.
 A refused key turns the row's words to "key refused" in `--danger`, and under it a line and a field take another key in place, with "Use this key" quiet beside it.
 The account keeps its limit, its projects and its tasks.
 
+An account that its provider makes no sandbox for, such as one without a plan, turns them to "cannot make sandboxes" in `--warn`.
+Under it stands one line in the provider's own words, "boat.dev makes no sandbox for this account: “Start the $20/month Boat plan to create sandboxes.”
+New tasks skip it until it does.", or the same without a quote where the provider gave none.
+Two buttons follow, "Open boat.dev’s plans" and a quiet "Try again", with the note "Try again makes one sandbox there, then deletes it. boat.dev may charge for its time."
+Try again and its note are left out while the account is paused.
+When the try makes none, its line says so there: "boat.dev made no sandbox this time, so new tasks still skip it."
+
 Open, over the actions:
 
 - "Monthly limit", "$3.10 used this month" under it and the amount in a field after a dollar sign, saved on Enter or on leaving the field; an amount that is not above 0 saves nothing and says so there;

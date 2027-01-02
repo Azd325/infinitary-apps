@@ -7,6 +7,8 @@ export type FailedJob = {
 };
 /** The test files a failed job's log names as failed, in the order it names them. */
 export function failedTestFiles(log: string): string[];
+/** How many unhandled errors a failed job's log counts and names no test file for. */
+export function unnamedErrors(log: string): number;
 /** The confirm's plan: the failed jobs' names, one a line, and the failed files, separated by spaces; null when nothing runs again. */
 export function confirmPlan(failedJobs: readonly FailedJob[]): { jobs: string; files: string } | null;
 /** The run's failed jobs outside the confirms, each with the test files its log names; `only` picks the jobs read. */

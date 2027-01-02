@@ -13,7 +13,7 @@ import type { WaitingPage } from "@shared/filesWaiting";
 import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { computerLanguage, defaultLanguage, startLanguage } from "@shared/i18n/start";
-import { boundCommand, isShellCommand, type KeyPress } from "@shared/keyboard";
+import { boundCommand, isShellCommand, type KeyPress, pressInTerminal } from "@shared/keyboard";
 import { desktopConventions, IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
 import { CallsOverLink } from "../main/callsHere";
@@ -287,6 +287,8 @@ async function start(): Promise<void> {
     },
     notifications,
   };
+  // Keys a terminal on this page has are its shell's, as on the desktop.
+  let inTerminal = false;
   const api = createApi(
     {
       invoke: async (channel, ...args) => {
@@ -307,6 +309,7 @@ async function start(): Promise<void> {
           if (id !== undefined && isShellCommand(id)) push("inf:keyboard:command", { command: id });
           return { ok: true };
         }
+        if (channel === "inf:keyboard:terminal") inTerminal = args[0] === true;
         const here = answerHere(channel, args, context);
         if (here) return here.value;
         if (isBrowserWatchChannel(channel)) return watches.view(channel, args, thisWindow);
@@ -335,7 +338,9 @@ async function start(): Promise<void> {
   window.addEventListener(
     "keydown",
     (event) => {
-      const press = pressOf(event);
+      const pressed = pressOf(event);
+      const press = inTerminal ? pressInTerminal(pressed, system) : pressed;
+      if (!press) return;
       const id = boundCommand(press, { notTyping: false }, installedKeymap(system).bindings);
       if (id === undefined || !isShellCommand(id)) return;
       event.preventDefault();

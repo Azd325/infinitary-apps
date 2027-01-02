@@ -82,6 +82,7 @@ export class CloudDriver {
   readonly provider: Provider;
   readonly #ledger: Ledger;
   readonly #creating = new Map<string, Promise<Environment>>();
+  readonly #asked = new Set<string>();
   readonly #workspaces = new Map<string, string>();
   /** Awake before the ledger tells their new lease, so nobody who asks about them stops them for the old one. */
   readonly #starting = new Set<string>();
@@ -181,6 +182,12 @@ export class CloudDriver {
     return this.get(id);
   }
 
+  /** How far a create of this process came: whether its provider was asked for a machine, and whether it gave one. */
+  async came(id: string): Promise<"unasked" | "asked" | "made"> {
+    if ((await this.#ledger.marked(id, "made")) !== undefined) return "made";
+    return this.#asked.has(id) ? "asked" : "unasked";
+  }
+
   async #refuseDestroyed(id: string): Promise<void> {
     if ((await this.#ledger.marked(id, "destroyed")) !== undefined) {
       throw refused("id", "this environment was destroyed, and its id is not used again");
@@ -193,6 +200,7 @@ export class CloudDriver {
     const found = await this.#find(id, owner);
     if (found) return found;
     if (made) throw providerFailed("the machine was removed outside this driver", false);
+    this.#asked.add(id);
     const created = await this.provider.create({
       // The digest is in it too: a provider keeps a key for a day, whatever became of its machine.
       key: `workenv-${sha256(`${owner} ${id} ${facts.specDigest}`).slice(0, 48)}`,

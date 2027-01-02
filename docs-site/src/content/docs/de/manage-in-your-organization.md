@@ -19,11 +19,13 @@ Jede Einstellung ist ein Schalter: `true` schaltet ihren Teil aus, und `false` o
 | `disableCardSharing` | Das Teilen von Karten als Link. Keine Karte bietet **Teilen** an, und offene Links bleiben in den Einstellungen aufgelistet, zum Kopieren oder Beenden. |
 | `disableUsageConnection` | Die eigenen Nutzungsberichte der Person. In den Einstellungen lässt sich keine Berichtsverbindung hinzufügen oder bearbeiten, und eine bereits gespeicherte sendet nichts, während **Entfernen** weiter angeboten wird. Eine Berichtseinrichtung der Firma in den verwalteten Einstellungen von Claude Code ist nicht diese Verbindung und berichtet weiter. |
 | `disableSecretsWithoutAsking` | **Immer erlaubt** und **Für dieses Projekt erlauben** für aufbewahrte Geheimnisse. Einstellungen → **Geheimnisse** zeigt die Wahl ausgeschaltet, die Karte eines Geheimnisses bietet keines von beiden an, und jedes Geheimnis, das auf Immer erlaubt steht oder in einem Projekt erlaubt ist, fragt wieder vor jeder Nutzung. Beides bleibt gespeichert und gilt wieder, sobald die Richtlinie aufgehoben wird. |
+| `disableTerminal` | Die eigenen Terminals der Person. Auf diesem Computer öffnet sich keines, und die offenen enden. |
 
 Jeder Computer liest seine eigene Richtlinie.
 Läuft eine Aufgabe auf einem anderen Computer der Person, folgt sie der strengeren der Richtlinien beider Computer, sodass eine Richtlinie auf dem Computer, auf dem der erste Offizier lebt, auch für Arbeit gilt, die er anderswohin schickt.
 Diagnose, die Verbindung für Nutzungsberichte und geteilte Karten senden nur von dem Computer, auf dem der erste Offizier lebt, daher wirken `disableDiagnostics`, `disableUsageConnection` und `disableCardSharing` dort.
 Secrets entscheidet auch jede Nutzung auf diesem Computer, daher wirkt `disableSecretsWithoutAsking` dort.
+Auf dem Computer, auf dem der erste Offizier lebt, gilt `disableTerminal` für jeden Computer, der über ihn erreicht wird; auf jedem anderen nur für diesen Computer.
 
 Eine Version von Infinitary, die einen Schlüssel nicht kennt, listet ihn in den Einstellungen auf und schaltet dafür nichts aus.
 
@@ -59,7 +61,7 @@ Unter Windows schränkt **Deaktiviert** für diese Richtlinie nichts ein, ebenso
 Ein weiterer Schalter, `requireLocalApproval`, lässt den Fernzugriff an, fragt aber vorher.
 Auf einem Computer, dessen eigene Richtlinie ihn auf `true` setzt, steuert kein anderes Gerät Infinitary dort, bis die Person an diesem Computer zustimmt:
 
-- der erste Offizier auf einem anderen Computer, der dort eine Unterhaltung der Crew öffnet, ihr Nachrichten schickt, eine Datei von dort kopiert oder Infinitary dort aktualisiert;
+- der erste Offizier auf einem anderen Computer, der dort eine Unterhaltung der Crew öffnet, ihr Nachrichten schickt, eine Datei von dort kopiert, dort ein Terminal öffnet oder benutzt oder Infinitary dort aktualisiert;
 - ein Fenster auf einem anderen Computer oder ein Telefon oder Tablet, das den ersten Offizier steuert, der dort lebt.
 
 Die Person antwortet im Fenster von Infinitary auf diesem Computer, in einer Mitteilung des Systems mit **Erlauben** und **Nicht jetzt** oder, auf einem Computer ohne Bildschirm, mit `work allow` und `work end` in einem Terminal.

@@ -132,7 +132,14 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
       source: "INF-1",
       action_id: "remove-job-host",
       expected_generation: 1,
-      patch: { instructions: ["Run C:\\FleetCheckSetup\\shell-pc-job-host-remove.cmd"] },
+      patch: {
+        instructions: ["Run C:\\FleetCheckSetup\\shell-pc-job-host-remove.cmd"],
+        terminal: {
+          command: "C:\\FleetCheckSetup\\shell-pc-job-host-remove.cmd",
+          on: ["shell-pc"],
+          anywhere: true,
+        },
+      },
       reason: "The remover's path was wrong",
       operation_id: "op-1",
       same_action: true,

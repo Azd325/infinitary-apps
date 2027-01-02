@@ -902,7 +902,8 @@ export class KeptMerge {
     const resumed: string[] = [];
     for (const record of this.host.tasks.pendingQueueRemovals())
       void this.approvals.queueMarksSettled(record.id).catch(() => {});
-    for (const record of this.host.tasks.listLive()) {
+    for (const listed of this.host.tasks.listLive()) {
+      let record = listed;
       if (record.delivery?.mergeOrder) {
         this.host.tasks.delivery.recordPermissionRecords(record.id, { mergeOrder: undefined });
         const line = said("recordNoteMergeClickBeforeVersion", { title: record.title });
@@ -912,6 +913,13 @@ export class KeptMerge {
           ok: false,
           text,
         });
+      }
+      // A stop an earlier build recorded left the approval given before it standing.
+      const stop = this.host.tasks.starts.crewStopOf(record);
+      const before = standingAuthorization(record.delivery);
+      if (stop && before && before.at <= (record.backlogSince ?? 0)) {
+        this.approvals.endForCrewStop(record.id, stop);
+        record = this.host.tasks.get(record.id) ?? record;
       }
       const approval = record.delivery?.mergeAuthorization;
       if (approval) this.approvals.restoreQueueMarks(record.id, approval);

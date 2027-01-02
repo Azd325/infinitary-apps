@@ -12,7 +12,7 @@ final class PhoneChoiceHintTests: XCTestCase {
         let line = "Another model looks for problems in this plan."
         try verifyHint(line, press: "card-action-critique", chevron: "review-model-critique", on: PhoneReviewSplit(
             id: "critique", label: "Critique", follows: line, kind: .secondary, armed: false, sending: false, keys: false,
-            pick: nil, read: { .null }, choose: { _ in }, press: {}
+            pick: nil, reader: PhoneMenuReads().reader(card: "plan", button: "critique") { .null }, choose: { _ in }, press: {}
         ))
     }
 
@@ -20,7 +20,7 @@ final class PhoneChoiceHintTests: XCTestCase {
         let line = "Files both parts. The second waits for the first to merge."
         try verifyHint(line, press: "card-action-approve", chevron: "build-menu-approve", on: PhoneBuildSplit(
             id: "approve", label: "Approve and build", follows: line, kind: .primary, armed: false, sending: false, keys: false,
-            picks: nil, read: { .null }, choose: { _ in }, press: {}
+            picks: nil, reader: PhoneMenuReads().reader(card: "plan", button: "approve") { .null }, choose: { _ in }, press: {}
         ))
     }
 

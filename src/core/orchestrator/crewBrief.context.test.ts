@@ -544,6 +544,7 @@ describe("finding context is not starting code (INF-1964)", () => {
             undefined,
             // The task's branch name, which this test does not judge.
             expect.any(String),
+            { signal: expect.any(AbortSignal), during: expect.any(Function) },
           );
         expect(bringBranchHome).not.toHaveBeenCalled();
         // User intent: a finding in another project must not turn a valid Start into Backlog.

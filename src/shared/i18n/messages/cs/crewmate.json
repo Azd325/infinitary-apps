@@ -23,6 +23,8 @@
   "crewmateCloudNotAllowed": "Kód tohoto projektu zatím nesmí k poskytovateli {provider}. Povolte to v nastavení projektu v řádku „Běží na“ a pak úkol spusťte znovu.",
   "crewmateCloudNotServed": "{provider} neslouží tomuto projektu. Změňte „Použít pro“ v Nastavení → Integrace a pak úkol spusťte znovu.",
   "crewmateCloudPaused": "{provider} má pauzu, takže tam žádný cloudový sandbox nezačne. Zapněte ho v Nastavení → Integrace a pak úkol spusťte znovu.",
+  "crewmateCloudUnable": "{provider} pro tento účet nevytváří žádný sandbox. Vyřešte to u poskytovatele {provider}, klikněte na „Zkusit znovu“ v jeho řádku v Nastavení → Integrace a pak úkol spusťte znovu.",
+  "crewmateCloudUnableSaid": "{provider} pro tento účet nevytváří žádný sandbox: „{said}“ Vyřešte to u poskytovatele {provider}, klikněte na „Zkusit znovu“ v jeho řádku v Nastavení → Integrace a pak úkol spusťte znovu.",
   "crewmateCompacted": "Jeho konverzace byla zkrácena, aby se vešla.",
   "crewmateContainerMissing": "Na počítači {computer} není nainstalován {runtime}, ve kterém běží příkazy tohoto úkolu. Nainstalujte ho tam a pak úkol spusťte znovu.",
   "crewmateContainerMissingHere": "Na tomto počítači není nainstalován {runtime}, ve kterém běží příkazy tohoto úkolu. Nainstalujte ho a pak úkol spusťte znovu.",

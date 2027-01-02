@@ -1016,7 +1016,7 @@ A stable `operation_id` sent again returns the first result instead of writing t
 
 Some words have their own owners, and a revision of them is refused in words that name the right path.
 A closed card keeps its offered words, choices and decision history.
-A required action's words change only through `revise_required_action` (`docs/required-actions.md`, "Correcting the words").
+A required action's words and command change only through `revise_required_action` (`docs/required-actions.md`, "Correcting the words" and "Correcting the command").
 The app's own cards are not prose anyone revises.
 A choice that carries an effect is checked against its own task, checks and version, so only its author's path changes it, and a saved change story belongs to its own crewmate.
 A card still asking about an unanswered validation request takes a revision only from its author, since its buttons answer only the version bound to that request (outside request #3225).

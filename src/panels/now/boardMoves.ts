@@ -18,7 +18,7 @@ import {
 } from "@infinitary/ui";
 import type { BoardColumn, BoardLane } from "./boardTiles";
 import * as m from "./messages.generated";
-import { isCardOnly } from "./rows";
+import { isCardOnly, startMarks } from "./rows";
 
 type DropEffects = NonNullable<PanelTaskDetail["dropEffects"]>;
 
@@ -197,7 +197,10 @@ export function boardMoveOf(
     };
   }
   if (from === "queued" && taskStatusOf(task).mark === "starting") {
-    return { kind: "refused", text: m.nowPanelBoardMoveStarting() };
+    // Back to backlog ends the copy of its project that a start waits for (`taskMovesOf`).
+    const back =
+      startMarks(task).copying && target === "backlog" ? task.moves?.["unqueue-task"] : undefined;
+    if (!back?.ok) return { kind: "refused", text: back?.text ?? m.nowPanelBoardMoveStarting() };
   }
   if (task.status === "active") return startedMoveOf(task, from, target);
   if (from === "working" || !isUnstartedWork(task)) {

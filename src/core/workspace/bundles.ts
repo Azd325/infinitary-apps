@@ -83,15 +83,18 @@ export async function takeBundle(
   if (size !== expected.size || (await sha256Of(file)) !== expected.sha256)
     throw new Error("The bundle that arrived is not the one that was sent.");
   if (!(await takeIntoPartialClone(repoDir, file, to, sha))) {
-    await git(repoDir, ["bundle", "verify", "--quiet", file]);
-    await git(repoDir, [
-      "fetch",
-      "--quiet",
-      "--no-tags",
-      "--no-write-fetch-head",
-      file,
-      `+${from}:${to}`,
-    ]);
+    // Git's own two checks of a bundle open every ref here, and at one another task removes
+    // meanwhile they say only that the bundle's base is not connected. So every ref is opened
+    // by name first, where `git` asks again past a removed one and a missing commit stops it,
+    // and the two then pass a ref that has gone.
+    await git(repoDir, ["rev-list", "--all", "--max-count=1"]);
+    const env = { GIT_REF_PARANOIA: "0" };
+    await git(repoDir, ["bundle", "verify", "--quiet", file], { env });
+    await git(
+      repoDir,
+      ["fetch", "--quiet", "--no-tags", "--no-write-fetch-head", file, `+${from}:${to}`],
+      { env },
+    );
   }
   if ((await commitOf(repoDir, to)) !== sha)
     throw new Error(`${to} does not point at ${sha} after the bundle was fetched.`);

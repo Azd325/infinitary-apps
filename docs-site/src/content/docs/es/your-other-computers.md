@@ -332,6 +332,25 @@ Solo lee: no se escribe nada en otra computadora.
 Un tripulante que trabaja como otro usuario en la computadora donde vive tu primer oficial solo copia archivos de esa computadora, y le pide a tu primer oficial los de cualquier otra.
 Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y la computadora de la que vino.
 
+## Abrir un terminal {#open-a-terminal}
+
+Puedes abrir un shell propio en la ventana de Infinitary, en esta computadora o en otra de las tuyas que ejecute trabajo o donde viva tu primer oficial.
+Presiona <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> en Linux y Windows), o elige **Abrir terminal** en la búsqueda de comandos.
+La primera vez aparece la lista de esas computadoras, cada una con su carpeta personal y sus proyectos: elige con las flechas y presiona Return.
+Presiona la tecla otra vez para guardar los terminales, y una vez más para traerlos de vuelta.
+
+- Cada terminal es una pestaña.
+  **Nuevo terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> en Linux y Windows), agrega otro, hasta 8 en cada computadora.
+- Se ejecuta con tu usuario, en tu shell de siempre, o en PowerShell en Windows.
+- Sigue ejecutándose cuando lo guardas o cierras la ventana, y todas tus computadoras lo muestran.
+  Uno abierto en una computadora que solo controla termina cuando cierras Infinitary ahí.
+- Actualizar Infinitary en una computadora termina sus terminales, y la actualización los nombra antes.
+- Para mostrarle algo a tu primer oficial, selecciona las líneas y elige **Enviar la selección al primer oficial**.
+  Se suman a tu mensaje, sin lo que parezca una contraseña o una clave.
+  Tu primer oficial y tu tripulación no ven nada más en un terminal, ni pueden escribir en él.
+
+Para que tus otros dispositivos no usen el terminal de una computadora, desactiva **Terminal desde tus otros dispositivos** en su fila en Configuración → **Dispositivos**.
+
 ## Mudar a tu primer oficial {#move-your-first-mate}
 
 Puedes mudar a tu primer oficial, guardar una copia o elegir entre dos primeros oficiales sin abrir una ventana en la computadora donde vive tu primer oficial.

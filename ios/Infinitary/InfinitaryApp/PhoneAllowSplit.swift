@@ -36,7 +36,9 @@ struct PhoneAllowMenuRows: PhoneSplitMenu {
     var drawn: AnyHashable { [AnyHashable(cardID), AnyHashable(rows)] }
     var order: UIContextMenuConfiguration.ElementOrder { .fixed }
 
-    func built(_ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu {
+    func ask() {}
+
+    func built(_ opening: PhoneMenuOpening, _ latest: @escaping @MainActor () -> (any PhoneSplitMenu)?) -> UIMenu {
         let lasting = rows.filter(\.lasting).map(row)
         return UIMenu(title: PhoneMessages.allowMenuHead(), children: rows.filter { !$0.lasting }.map(row)
             + (lasting.isEmpty ? [] : [UIMenu(options: .displayInline, children: lasting)]))

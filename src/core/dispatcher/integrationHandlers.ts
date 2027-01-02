@@ -39,6 +39,7 @@ export function integrationHandlers(
       if (request.ask === "key") await cloud.setKey(request.id, request.key);
       else if (request.ask === "limits") cloud.setLimits(request.id, request.limits);
       else if (request.ask === "first") cloud.first(request.id);
+      else if (request.ask === "try") await cloud.tryAgain(request.id);
       else {
         if (request.repoIds.some((id) => repos.get(id)?.kind !== "project"))
           // i18n-exempt: only a hand-made call names no project of the list

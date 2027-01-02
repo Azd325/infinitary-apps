@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Core } from "@core/index";
 import { seedTask } from "@core/tasks/seedTask";
 import type { PressedBuildSettings } from "@shared/buildSettings";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { Scenario } from "../e2e/mockProvider";
 import { buildMenu } from "../e2e/scenarios/buildMenu";
 import {
@@ -70,8 +71,31 @@ const plans = new WeakMap<Core, { id: string; card: string }>();
 const filedBy = (core: Core, planId: string) =>
   core.services.tasks.get(planId)?.delivery?.requiredActionOffer?.chain?.filed;
 
+const paired = new WeakSet<Core>();
+
+/** Stand-in: the menu lists a second computer, whose models are the home's own, since the test home has none paired. */
+function pairMenuComputer(core: Core): void {
+  if (paired.has(core)) return;
+  paired.add(core);
+  const { buildMenus } = core.services.supervisor.cardActions;
+  const read = buildMenus.read.bind(buildMenus);
+  buildMenus.read = async (...asked) => {
+    const menu = await read(...asked);
+    if (!menu.ok) return menu;
+    const [, , , home] = asked;
+    return {
+      ...menu,
+      computers: [
+        { id: RUNS_ON_THIS_MAC, name: home },
+        { id: "mini", name: "Mac mini" },
+      ],
+    };
+  };
+}
+
 /** `POST swipe-build-plan`: puts a new plan up alone, and answers its card's title and its builds' titles. */
 export async function raiseBuildPlan(core: Core): Promise<{ title: string; builds: string[] }> {
+  pairMenuComputer(core);
   const { tasks, supervisor } = core.services;
   const before = plans.get(core);
   for (const id of Object.values((before && filedBy(core, before.id))?.tasks ?? {}))
@@ -98,6 +122,59 @@ export async function raiseBuildPlan(core: Core): Promise<{ title: string; build
     title: PLAN_CRITIQUE_CARD_TITLE,
     builds: PLAN_CRITIQUE_PARTS.map((part) => part.title),
   };
+}
+
+const menuHolds = new WeakMap<Core, { refuse: () => void; release: () => void }>();
+
+/** `POST swipe-build-hold`: from now on the computer reads each menu a phone asks for, and answers on `swipe-build-release`. */
+export function holdMenus(core: Core): { held: true } {
+  const { reviewModels, buildMenus } = core.services.supervisor.cardActions;
+  const readModels = reviewModels.read.bind(reviewModels);
+  const readBuilds = buildMenus.read.bind(buildMenus);
+  let answer = () => {};
+  let refuse = () => {};
+  const released = new Promise<void>((resolve, reject) => {
+    answer = resolve;
+    refuse = () => reject(new Error("The stand-in computer refuses its menus"));
+  });
+  // With no menu asked for, nothing else hears the refusal.
+  released.catch(() => {});
+  reviewModels.read = async (...asked) => {
+    const menu = await readModels(...asked);
+    await released;
+    return menu;
+  };
+  buildMenus.read = async (...asked) => {
+    const menu = await readBuilds(...asked);
+    await released;
+    return menu;
+  };
+  menuHolds.set(core, {
+    refuse,
+    release: () => {
+      reviewModels.read = readModels;
+      buildMenus.read = readBuilds;
+      answer();
+    },
+  });
+  return { held: true };
+}
+
+/** `POST swipe-build-refuse`: every answer held fails, and so does each next one until `swipe-build-release`. */
+export function refuseMenus(core: Core): { refused: true } {
+  const hold = menuHolds.get(core);
+  if (!hold) throw new Error("Hold the menus first");
+  hold.refuse();
+  return { refused: true };
+}
+
+/** `POST swipe-build-release`: every answer held goes out, and the next ones go as they are read. */
+export function releaseMenus(core: Core): { held: false } {
+  const hold = menuHolds.get(core);
+  if (!hold) throw new Error("Hold the menus first");
+  menuHolds.delete(core);
+  hold.release();
+  return { held: false };
 }
 
 /** `GET swipe-build-state`: the plan's kept picks, the button pressed, and what the press filed. */

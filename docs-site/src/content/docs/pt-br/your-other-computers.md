@@ -332,6 +332,25 @@ Ele só lê: nada é escrito em outro computador.
 Um tripulante que roda como outro usuário no computador onde seu imediato mora só copia arquivos desse computador, e pede ao seu imediato os de qualquer outro.
 Cada cópia acrescenta uma linha à Atividade da tarefa, com o nome do arquivo e o computador de onde ele veio.
 
+## Abrir um terminal {#open-a-terminal}
+
+Você pode abrir um shell seu na janela do Infinitary, neste computador ou em outro dos seus que roda trabalho ou onde seu imediato mora.
+Pressione <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> no Linux e no Windows) ou escolha **Abrir terminal** na busca de comandos.
+Na primeira vez, aparece a lista desses computadores, cada um com a pasta pessoal e os projetos: escolha um com as setas e pressione Return.
+Pressione a tecla de novo para guardar os terminais, e mais uma vez para trazê-los de volta.
+
+- Cada terminal é uma aba.
+  **Novo terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> no Linux e no Windows), adiciona outro, até 8 em cada computador.
+- Ele roda como você, no seu shell de sempre, ou no PowerShell no Windows.
+- Ele continua rodando quando você o guarda ou fecha a janela, e todos os seus computadores o mostram.
+  Um terminal aberto em um computador que só controla termina quando você encerra o Infinitary nele.
+- Atualizar o Infinitary em um computador encerra os terminais dele, e a atualização diz quais são antes.
+- Para mostrar algo ao seu imediato, selecione as linhas e escolha **Enviar a seleção ao imediato**.
+  Elas entram na sua mensagem, sem o que parecer senha ou chave.
+  Seu imediato e sua tripulação não veem mais nada em um terminal, nem podem digitar nele.
+
+Para impedir que seus outros dispositivos usem o terminal de um computador, desative **Terminal a partir dos seus outros dispositivos** na linha dele em Ajustes → **Dispositivos**.
+
 ## Mudar seu imediato de computador {#move-your-first-mate}
 
 Você pode mudar seu imediato, manter uma cópia ou escolher entre dois imediatos sem abrir uma janela no computador onde seu imediato mora.

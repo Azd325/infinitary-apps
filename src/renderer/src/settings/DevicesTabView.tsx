@@ -15,6 +15,7 @@ import { remoteAllowsLine } from "@shared/remoteAccessWords";
 import { tailscaleHostname } from "@shared/tailscale";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { MacPrompt, MacQuestions } from "../devices/MacPrompt";
+import { DeviceTerminal } from "./DeviceTerminal";
 import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
@@ -233,13 +234,23 @@ export function DevicesTabView(
   // Its own name, never "This computer": each language's sentences take a name in place.
   const ownLabel = ownNames ? (ownNames.chosen ?? ownNames.name) : home;
   const ownWhile = (
-    <WhileItWorks
-      computerId={null}
-      label={ownLabel}
-      awake={ownNames?.awake}
-      scheduler={ownNames?.scheduler}
-      onTurn={ownEdits.setScheduler}
-    />
+    <>
+      <WhileItWorks
+        computerId={null}
+        label={ownLabel}
+        awake={ownNames?.awake}
+        scheduler={ownNames?.scheduler}
+        onTurn={ownEdits.setScheduler}
+      />
+      <DeviceTerminal
+        computerId={null}
+        label={ownLabel}
+        on={ownNames?.opensTerminal}
+        inFront={!fromAView}
+        reached
+        onTurn={ownEdits.setTerminal}
+      />
+    </>
   );
   const ownRow =
     renaming === THIS_ROW && ownNames ? (

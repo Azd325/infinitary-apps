@@ -29,6 +29,7 @@ import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
+import type { CopyRun } from "../workspace/taskClone";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
@@ -974,7 +975,7 @@ export class CrewSupervisor {
         boundJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
       crewJob: (taskId, now) =>
         crewJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
-      lineWaiting: (taskId) => options.lineRun?.(taskId) !== undefined,
+      lineRun: (taskId) => options.lineRun?.(taskId),
       openCards: () => this.cards.values(),
       place: (id) => this.cards.place(id),
       heldMerge: (record) => heldMergeFact(record, this.cards, this.facts),
@@ -1085,6 +1086,7 @@ export class CrewSupervisor {
       // Before any approval runs again, so a ban not read yet holds it.
       this.readDirectionsAhead();
       this.settling.settle.resumePendingSettles();
+      this.overrides.resumeCrewStops();
       this.settling.kept.resumeMergeAuthorizations();
       // A direction revised or retired while the app was closed ends the
       // override that cited it now.
@@ -1521,6 +1523,10 @@ export class CrewSupervisor {
 
   followFolder(taskIds: readonly string[], from: string, to: string): void {
     this.placedSessions.followFolder(taskIds, from, to);
+  }
+
+  copyRun(taskId: string): CopyRun | undefined {
+    return this.placedSessions.copyRun(taskId);
   }
 
   reportHeard(taskId: string): number | undefined {

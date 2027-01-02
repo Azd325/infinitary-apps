@@ -17,7 +17,7 @@ import type { RiskAssessment } from "@shared/risk";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { LevelWaitCause } from "@shared/taskHold";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
-import type { ReviewFrom, RunChecks, TaskDeliveryMode } from "@shared/tasks";
+import type { CrewStop, ReviewFrom, RunChecks, TaskDeliveryMode } from "@shared/tasks";
 import type { UpstreamChangeLines } from "@shared/upstreamChangeLines";
 import type { IntegrationAllowance, IntegrationDecline, WriteAsk } from "@shared/writeAsk";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
@@ -291,7 +291,7 @@ export type MergeWait =
  * transaction as the card's resolution. It covers that pull request, that
  * head and the repairs the host accepted after it, and it
  * stands through conflicts, waits and restarts until it is consumed by the
- * merge, revoked (an interruption, his withdrawal), invalidated (the work
+ * merge, revoked (an interruption, a stop its crew declared, his withdrawal), invalidated (the work
  * changed, the pull request or project is no longer the one approved) or
  * superseded (a new merge card or a new click). `generation` advances
  * on every one of those, so a run that started earlier can tell before it
@@ -379,9 +379,9 @@ export type MergeAuthorization = {
   reason?: string;
   endedAt?: number;
   /**
-   * The end holds the task's merge for the captain: he withdrew it, his
-   * newer guidance changed the work, or a repair changed it on a task that
-   * did not merge on its own then. Project autonomy does not merge past it;
+   * The end holds the task's merge for the captain: he withdrew it, its crew
+   * stopped the task, his newer guidance changed the work, or a repair
+   * changed it on a task that did not merge on its own then. Project autonomy does not merge past it;
    * a new click does.
    */
   holds?: boolean;
@@ -917,6 +917,13 @@ export type TaskDelivery = {
    * carries his words; `override` with empty `holds` clears it.
    */
   override?: HoldOverride;
+  /**
+   * The newest stop the crew declared on the task, moved by it or already in the backlog: a yes
+   * to merge given at or before `at` is spent. `holds` keeps the merge for the captain's next
+   * click where the stop called off a merge the app keeps no approval for, such as a local one
+   * (`mergeHold`).
+   */
+  mergeStop?: { by: CrewStop["by"]; at: number; holds?: true };
   /**
    * The host's watch on the change's checks (docs/forge.md, "The check
    * watch"): present while a reading found them running and the host reads

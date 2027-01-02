@@ -28,6 +28,10 @@ It installs under `%LOCALAPPDATA%\Programs`, registers its removal for this pers
 The Start menu entry carries the app's identity (its AppUserModelID), `appId` from `electron-builder.yml`; the app sets the same one at start (`src/main/windowsStartup.ts`), so Windows files its windows and notifications as Infinitary's.
 A run from source takes the development flavor's identity, with `.dev` after it, so it never stands in for the installed app.
 At its end the installer opens the app through that Start menu entry (electron-builder's `runAfterFinish`, a shell open of the shortcut), so Explorer starts the app as the Start menu does, never the installer.
+While it writes the app's files it holds a file open beside the install folder,
+by which a start meanwhile says an update is being installed (`packaging/build/installer.nsh`;
+`docs/alpha.md`,
+"While an update installs").
 Removing Infinitary in Windows Settings keeps the saved work: `deleteAppDataOnUninstall` is false, so tasks, settings and sign-ins stay in `%APPDATA%\infinitary` for a later install.
 Nothing the app does afterwards needs administrator rights either:
 every link the app makes to a folder of its own accord is a junction,
@@ -291,6 +295,9 @@ in the same Edge and Chrome and in the built-in task browser (`docs/task-browser
 "What a crewmate reads").
 It runs `src/main/host/panelCapture.windows.integration.test.ts` too ([personal panels](personal-panels.md), "Build, live").
 It photographs a docked personal panel in both themes in a real Electron, beside the app's window shown and minimized.
+It runs `src/main/host/panelProcess.windows.integration.test.ts` too,
+which ends a panel's process by its own code and from outside in a real Electron ([personal panels](personal-panels.md),
+"What ended it").
 It runs `src/main/crashFile.windows.integration.test.ts` too, where a run in a real Electron lets go of its crash files and Windows deletes the folder they are in (`docs/crash-file.md`).
 It runs `src/core/removeWhole.windows.integration.test.ts` too,
 which finishes a reset,

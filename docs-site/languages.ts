@@ -39,6 +39,9 @@ export function shippedLanguages(): string[] {
   return catalogLanguages().filter(isShipped);
 }
 
+/** Shipped languages getinfinitary.com has no landing page for, whose pages' wordmark leads to its English one; a tag goes once its landing page answers. */
+export const NO_LANDING_PAGE: readonly string[] = ["pt-PT"];
+
 export function pagesFolder(tag: string): string {
   return fileURLToPath(tag === SOURCE_LANGUAGE ? PAGES : new URL(`${segmentOf(tag)}/`, PAGES));
 }

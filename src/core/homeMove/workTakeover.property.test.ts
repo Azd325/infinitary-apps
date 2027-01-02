@@ -335,6 +335,8 @@ describe("a hand-over's undo run again", () => {
           },
         });
         await expect(askAgain(first)).rejects.toBe(ended);
+        // The app that ended there takes its own next try of the undo with it (`watchUndos`).
+        await first.drain();
         await startAndAskAgain(at, arrivingDir);
         expect([end, afterUndo(at, way.noted)]).toEqual([end, before]);
       }

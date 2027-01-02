@@ -703,6 +703,7 @@ describe("CrewSupervisor", () => {
           said: [MERGE_WORDS.whenChecksPass, ""],
           cardWords: [{ text: MERGE_WORDS.whenChecksPass, card: h.card.id, typed: [] }],
           mergeClick: true,
+          heardAt: expect.any(Number),
         });
         expect(
           h.supervisor.overrides.declareOverride(h.taskId, {

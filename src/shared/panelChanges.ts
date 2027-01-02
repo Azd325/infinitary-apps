@@ -204,6 +204,7 @@ export const PANEL_CHANGES = {
   "secrets-page": ["credential", "Secrets stay in Settings → Secrets"],
   "show-task": ["crew-only", "A panel opens a task's record through its own pointing"],
   "show-settings": ["crew-only", "A panel opens Settings through its own pointing"],
+  "show-terminal": ["crew-only", "A terminal is the captain's alone"],
   "update-channel": true,
   "update-check": true,
   "models-check": true,

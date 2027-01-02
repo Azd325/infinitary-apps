@@ -437,6 +437,8 @@ const CLOUD_WAITS = {
   crewmateCloudNotAllowed: "placeCloudNotAllowedWait",
   crewmateCloudPaused: "placeCloudPausedWait",
   crewmateCloudKeyRefused: "placeCloudKeyRefusedWait",
+  crewmateCloudUnable: "placeCloudUnableWait",
+  crewmateCloudUnableSaid: "placeCloudUnableSaidWait",
   crewmateCloudLimit: "placeCloudLimitWait",
 } as const;
 /**

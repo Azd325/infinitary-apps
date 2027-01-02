@@ -17,7 +17,7 @@ import {
 import type { WorkDevices } from "../placed/workDevices";
 import { ASK_AGAIN_MS, askUntilEnded } from "./askUntilEnded";
 import { startStepTerminal } from "./stepTerminal";
-import { Terminals } from "./terminals";
+import type { Terminals } from "./terminals";
 
 /** How many runs' computers are remembered; a window reads one a while after it ended. */
 const PLACES_KEPT = 200;
@@ -38,10 +38,16 @@ export class TerminalRoutes {
     private readonly askAgainMs = ASK_AGAIN_MS,
   ) {}
 
-  private place(run: string, computerId: string): void {
+  /** Remembers which computer holds `run`. */
+  place(run: string, computerId: string): void {
     this.places.set(run, computerId);
     if (this.places.size > PLACES_KEPT)
       this.places.delete(this.places.keys().next().value as string);
+  }
+
+  /** The computer holding `run`, a step's or the person's, while it is remembered. */
+  placeOf(run: string): string | undefined {
+    return this.places.get(run);
   }
 
   private order(computerId: string, channel: TerminalOrderChannel, asked: unknown) {
@@ -110,12 +116,19 @@ export class TerminalRoutes {
 
 /** The home's own terminals and its way to every paired computer's. */
 export function homeTerminals(
+  own: Terminals,
   workDevices: Pick<WorkDevices, "ask">,
   devices: { list(): { id: string }[] },
 ): TerminalRoutes {
-  return new TerminalRoutes(new Terminals(), workDevices, (id) =>
+  return new TerminalRoutes(own, workDevices, (id) =>
     devices.list().some((device) => device.id === id),
   );
+}
+
+/** The run an order to read, type in or size a terminal names. */
+export function terminalRunOf(args: unknown): string | undefined {
+  const asked = Array.isArray(args) ? (args[0] as { run?: unknown } | undefined) : undefined;
+  return typeof asked?.run === "string" ? asked.run : undefined;
 }
 
 /** A terminal order on the computer whose service holds the shells. */

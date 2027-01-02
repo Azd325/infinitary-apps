@@ -23,6 +23,8 @@
   "crewmateCloudNotAllowed": "このプロジェクトのコードを {provider} に送ることは、まだ許可されていません。プロジェクトの設定の「実行先」で許可してから、タスクをもう一度開始してください。",
   "crewmateCloudNotServed": "{provider} はこのプロジェクトでは使われません。設定 → 連携で「使用先」を変えてから、タスクをもう一度開始してください。",
   "crewmateCloudPaused": "{provider} は一時停止中のため、そこではクラウドサンドボックスが始まりません。設定 → 連携で再開してから、タスクをもう一度開始してください。",
+  "crewmateCloudUnable": "{provider} はこのアカウントにサンドボックスを作成しません。{provider} 側で解決し、設定 → 連携のその行で「再試行」を押してから、タスクをもう一度開始してください。",
+  "crewmateCloudUnableSaid": "{provider} はこのアカウントにサンドボックスを作成しません：「{said}」{provider} 側で解決し、設定 → 連携のその行で「再試行」を押してから、タスクをもう一度開始してください。",
   "crewmateCompacted": "会話は収まるように短縮されました。",
   "crewmateContainerMissing": "{computer} に {runtime} がインストールされていません。このタスクのコマンドはその中で実行されます。インストールしてから、タスクをもう一度開始してください。",
   "crewmateContainerMissingHere": "このコンピューターに {runtime} がインストールされていません。このタスクのコマンドはその中で実行されます。インストールしてから、タスクをもう一度開始してください。",

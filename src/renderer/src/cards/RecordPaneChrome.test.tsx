@@ -357,6 +357,9 @@ describe("task record action bar", () => {
       false,
     );
     expect(recordOffersCloseDone(view({ activity: "starting" }))).toBe(false);
+    // Started work that copies its project again keeps the button it had.
+    expect(recordOffersCloseDone(view({ activity: "running", copying: true }))).toBe(true);
+    expect(recordOffersCloseDone(view({ activity: "starting", copying: true }))).toBe(false);
     expect(recordOffersCloseDone(view({ answerNoteId: "card-answer" }))).toBe(false);
     expect(recordOffersCloseDone(view({ kind: "decision" }))).toBe(false);
     expect(recordOffersCloseDone(view({ status: "done", activity: null }))).toBe(false);

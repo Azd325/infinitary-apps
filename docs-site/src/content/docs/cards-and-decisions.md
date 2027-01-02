@@ -453,6 +453,8 @@ When you put a step off until something happens, such as a release, your first m
 **Decline** says you will not do it: the card closes, the step is dropped, and your first mate hears your no with anything you typed.
 
 A step that needs an administrator, such as rebuilding a Mac's system, shows its exact command whole, with **Copy**.
+It says which folder the command runs in, or that it runs the same from any folder.
+If your crew puts a wrong command right, the card says so, with who changed it and why, and keeps the earlier one folded under **The command before**.
 In Infinitary's window on a computer the step names, **Run in Terminal** opens the command in your own terminal there.
 Your terminal shows the command again and runs it only when you press Return; closing the window runs nothing.
 If no terminal opens within 30 seconds, the card comes back and says so, and a window that opens after that runs nothing.
