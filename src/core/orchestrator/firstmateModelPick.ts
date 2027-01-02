@@ -41,6 +41,24 @@ export function deriveModelForProvider(
   return deriveFrom(options, available);
 }
 
+/** The model a move names, and whether a Mistral move is refused: a stale or blocked target, or no seat that can stand on Mistral. */
+export function namedMoveTarget(options: ModelPickOptions, providerId: string, modelId?: string) {
+  const named = modelId
+    ? options
+        .availableModels()
+        .find(
+          (model) =>
+            model.provider === providerId &&
+            model.id === modelId &&
+            options.openableModel?.(model) !== false,
+        )
+    : undefined;
+  const refused =
+    providerId === MISTRAL_PROVIDER_ID &&
+    (Boolean(modelId && !named) || !options.flagship?.servesFirstmate(providerId));
+  return { named, refused };
+}
+
 function listed<T extends ModelRef>(options: ModelPickOptions, available: readonly T[]): T[] {
   if (!options.listedModels) return [...available];
   const listed = new Set(options.listedModels().map((model) => `${model.provider}/${model.id}`));

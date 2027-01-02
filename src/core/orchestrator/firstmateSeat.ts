@@ -32,6 +32,7 @@ import type { FirstmateAgentOptions } from "./firstmateAgent";
 import {
   crewOnlyFirstmate,
   deriveModelForProvider,
+  namedMoveTarget,
   otherModelFor,
   pictureReaderFor,
   preflightModel,
@@ -809,7 +810,7 @@ export class FirstmateSeat {
     if (this.host.running() || this.session?.isStreaming()) return;
     const persisted = this.options.settings.getFirstmateAccount();
     if (!persisted || persisted === (this.boundAccountId ?? from)) return;
-    if (!flagship.isEligible(persisted) || !flagship.opensSavedModel(persisted)) return;
+    if (!flagship.canSeat(persisted)) return;
     this.refusals.leave();
     if (!this.session) {
       void this.host.drain();
@@ -991,12 +992,7 @@ export class FirstmateSeat {
     if (this.boundAccountId && this.storeHolds.has(this.boundAccountId)) return undefined;
     // An explicit pin change in Settings applies at this idle boundary.
     const persisted = this.options.settings.getFirstmateAccount();
-    if (
-      persisted &&
-      persisted !== this.boundAccountId &&
-      flagship.isEligible(persisted) &&
-      flagship.opensSavedModel(persisted)
-    ) {
+    if (persisted && persisted !== this.boundAccountId && flagship.canSeat(persisted)) {
       flagship.record("pinned", persisted, [
         `the setting names ${flagship.labelOf(persisted) ?? persisted}`,
       ]);
@@ -1557,22 +1553,8 @@ export class FirstmateSeat {
     const slash = target.indexOf("/");
     const providerId = slash < 0 ? target : target.slice(0, slash);
     const modelId = slash < 0 ? undefined : target.slice(slash + 1);
-    const named = modelId
-      ? this.options
-          .availableModels()
-          .find(
-            (model) =>
-              model.provider === providerId &&
-              model.id === modelId &&
-              this.options.openableModel?.(model) !== false,
-          )
-      : undefined;
-    // A Mistral move is admitted as Settings and Auto admit it: a seat that can stand on Mistral and
-    // a connection that opens the named model. A stale or blocked target is refused, never swapped.
-    if (
-      providerId === MISTRAL_PROVIDER_ID &&
-      ((modelId && !named) || !this.options.flagship?.servesFirstmate(providerId))
-    ) {
+    const { named, refused } = namedMoveTarget(this.options, providerId, modelId);
+    if (refused) {
       this.raiseTurnFailureCard(
         m.accountsMistralNotOpenable({ provider: this.providerNameOf(providerId) }),
       );
@@ -1588,17 +1570,15 @@ export class FirstmateSeat {
     const flagship = this.options.flagship;
     const fromAccount = this.seatAccount();
     // A named model of the provider it is on is another model of the same
-    // account, so the move never takes a sibling account in its place.
+    // account, so the move never takes a sibling account in its place;
+    // Mistral saves the connection the admission read chose instead.
     const stays =
       named !== undefined &&
       fromAccount !== undefined &&
+      providerId !== MISTRAL_PROVIDER_ID &&
       flagship?.providerOf(fromAccount) === providerId &&
       flagship.isEligible(fromAccount);
-    // Mistral saves the connection admission read, not the account the seat stands on now.
-    const accountId =
-      stays && providerId !== MISTRAL_PROVIDER_ID
-        ? fromAccount
-        : flagship?.admittedAccountFor(providerId, model.id);
+    const accountId = stays ? fromAccount : flagship?.admittedAccountFor(providerId, model.id);
     const fromProvider =
       (fromAccount ? flagship?.providerOf(fromAccount) : undefined) ?? this.boundSeat?.provider;
     const pause = fromAccount ? flagship?.pause(fromAccount) : undefined;

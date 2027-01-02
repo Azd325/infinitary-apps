@@ -278,8 +278,7 @@ a shared entry added after a managed account signed in does not reach that accou
 which stays on its own folder and takes a replacement key,
 while the route keeps serving sessions the base sign-in file or models.json opens.
 The first mate's seat binds one of the two connections, not both at once:
-it offers and accepts only the models that connection opens
-(`src/core/pi/piAccountBackend.ts`, `PiAuthService.customProviderModels`, `docs/model-lists.md`).
+it offers and accepts only the models that connection opens (`src/core/pi/piAccountBackend.ts`, `PiAuthService.customProviderModels`, `docs/model-lists.md`).
 
 ## A code sign-in
 

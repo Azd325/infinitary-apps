@@ -186,6 +186,10 @@ export class Flagship {
     );
   }
 
+  canSeat(accountId: string): boolean {
+    return this.isEligible(accountId) && this.opensSavedModel(accountId);
+  }
+
   /** Whether one account's own list holds the saved first mate model, so it may take the seat. */
   opensSavedModel(accountId: string): boolean {
     const provider = this.options.settings.getFirstmateModel?.()?.provider;
@@ -277,6 +281,7 @@ export class Flagship {
         persisted && persisted !== derived
           ? `the pinned ${this.labelOf(persisted) ?? persisted} cannot serve ${modelProvider}`
           : `no account pinned for ${modelProvider}`,
+        // i18n-exempt: a decision-record reason, English like the lines beside it
         `picked ${this.labelOf(derived) ?? derived}: most headroom among ${narrowed ? "the accounts that list the model" : "eligible accounts"}`,
       ]);
     } else if (persisted) {
