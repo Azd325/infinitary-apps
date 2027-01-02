@@ -1281,6 +1281,8 @@
   "cardStallCrashHeld": "O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.",
   "cardStallNudgeNewConversation": "Cutucar a inicia de novo em uma nova conversa, com o trabalho salvo.",
   "cardStallPullRequest": "A solicitação de pull dela é {pullRequest}.",
+  "cardStallRunInLine": "A execução pesada dela ainda espera na fila, com {ahead} à frente, e ela não tem nenhuma pergunta para você.",
+  "cardStallRunInLineWaited": "A execução pesada dela espera há {waited} na fila, com {ahead} à frente, e ela não tem nenhuma pergunta para você.",
   "cardStandingStripLead": "{button} também pede ao seu imediato que guarde isto como uma diretriz permanente para este projeto",
   "cardStandingStripNote": "Escritas futuras que ela cobre seguem sem perguntar a você. Peça ao seu imediato para desfazer.",
   "cardStandingYes": "Sim, e tornar permanente",

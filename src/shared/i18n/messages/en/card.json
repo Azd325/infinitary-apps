@@ -1222,6 +1222,8 @@
   "cardStallCrashHeld": "The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.",
   "cardStallNudgeNewConversation": "Nudge starts it again in a new conversation, with its saved work.",
   "cardStallPullRequest": "Its pull request is {pullRequest}.",
+  "cardStallRunInLine": "Its heavy run still waits in line with {ahead} ahead, and it has no question for you.",
+  "cardStallRunInLineWaited": "Its heavy run has waited {waited} in line with {ahead} ahead, and it has no question for you.",
   "cardStandingStripLead": "{button} also asks your first mate to keep this as a standing direction for this project",
   "cardStandingStripNote": "Later writes it covers go without asking you. Ask your first mate to take it back.",
   "cardStandingYes": "Yes, and make it standing",

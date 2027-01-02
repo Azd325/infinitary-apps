@@ -1163,6 +1163,8 @@
   "cardStallCrashHeld": "应用在它的回合中意外停止了两次，所以没有“催促”：由你的大副决定是引导它、重新开始还是移走它。",
   "cardStallNudgeNewConversation": "“催促”会让它带着已保存的工作在新对话中重新开始。",
   "cardStallPullRequest": "它的拉取请求是 {pullRequest}。",
+  "cardStallRunInLine": "它的繁重运行仍在排队，前面还有 {ahead} 个，它没有问题要问你。",
+  "cardStallRunInLineWaited": "它的繁重运行已排队等待 {waited}，前面还有 {ahead} 个，它没有问题要问你。",
   "cardStandingStripLead": "{button}还会请你的大副把这句话保存为此项目的长期指引",
   "cardStandingStripNote": "之后它涵盖的写入会直接发送，不再问你。要收回，请告诉你的大副。",
   "cardStandingYes": "同意，并长期有效",

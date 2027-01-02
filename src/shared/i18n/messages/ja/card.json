@@ -1163,6 +1163,8 @@
   "cardStallCrashHeld": "このタスクのターン中にアプリが予期せず2回停止したため、促す操作はありません。指示する、再開する、移すのどれにするかは一等航海士が選びます。",
   "cardStallNudgeNewConversation": "「促す」を押すと、保存済みの作業を引き継いで新しい会話で再開します。",
   "cardStallPullRequest": "このタスクのプルリクエストは {pullRequest} です。",
+  "cardStallRunInLine": "重い実行はまだ順番待ちで、前に {ahead} 件あります。あなたへの質問はありません。",
+  "cardStallRunInLineWaited": "重い実行は順番待ちで {waited} 待っていて、前に {ahead} 件あります。あなたへの質問はありません。",
   "cardStandingStripLead": "{button}を押すと、この内容をこのプロジェクトの方針として保持するよう一等航海士にも依頼します",
   "cardStandingStripNote": "これに該当する今後の書き込みは確認なしで送信されます。取り消すには一等航海士に伝えてください。",
   "cardStandingYes": "はい、今後も許可する",

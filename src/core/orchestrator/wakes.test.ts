@@ -169,6 +169,11 @@ describe("renderWake", () => {
       idleNudge(false, undefined, true),
       idleNudge(false, undefined, false, [], true),
       idleNudge(false, undefined, false, [], false, false, stop),
+      idleNudge(false, note, false, [], false, false, stop, {
+        hold: "5d1e9c07",
+        demand: { cpu: 4, memoryBytes: 12 * 1024 ** 3 },
+        ahead: 3,
+      }),
     ];
     expect(forms.filter((nudge) => !isIdleNudge(renderWake(nudge)))).toEqual([]);
     const card = { id: "card-t1-answer", title: "The answer" };

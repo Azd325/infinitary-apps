@@ -1281,6 +1281,8 @@
   "cardStallCrashHeld": "L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc il n'y a pas de Relancer : votre second choisit de la guider, de la redémarrer ou de la déplacer.",
   "cardStallNudgeNewConversation": "Relancer la redémarre dans une nouvelle conversation, avec son travail enregistré.",
   "cardStallPullRequest": "Sa demande de tirage est {pullRequest}.",
+  "cardStallRunInLine": "Son exécution lourde attend toujours dans la file, avec {ahead} devant, et elle n'a aucune question pour vous.",
+  "cardStallRunInLineWaited": "Son exécution lourde attend depuis {waited} dans la file, avec {ahead} devant, et elle n'a aucune question pour vous.",
   "cardStandingStripLead": "{button} demande aussi à votre second de garder ceci comme consigne permanente pour ce projet",
   "cardStandingStripNote": "Les écritures suivantes qu’elle couvre partent sans vous demander. Demandez à votre second de la retirer.",
   "cardStandingYes": "Oui, et de façon permanente",

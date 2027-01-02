@@ -975,7 +975,7 @@ export class CrewSupervisor {
         boundJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
       crewJob: (taskId, now) =>
         crewJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
-      lineWaiting: (taskId) => options.lineRun?.(taskId) !== undefined,
+      lineRun: (taskId) => options.lineRun?.(taskId),
       openCards: () => this.cards.values(),
       place: (id) => this.cards.place(id),
       heldMerge: (record) => heldMergeFact(record, this.cards, this.facts),

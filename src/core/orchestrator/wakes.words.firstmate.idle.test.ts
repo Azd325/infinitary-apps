@@ -133,6 +133,29 @@ const CASES: WordsCases<FirstmateIdleWakeKind> = {
       words:
         '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has been idle for 25m with nothing running, nothing queued and only the note "Coverage measured" (card-n) up, which asks the captain nothing; the host\'s nudge did not move it. If that note is its outcome, steer it to report waiting on the captain naming the note, never to post it again.\n```json\n{\n  "held": "idle-stall",\n  "task": {\n    "id": "479823ee",\n    "title": "Restructure the wakes file"\n  },\n  "ways": [\n    {\n      "label": "Tell it what to do next",\n      "tool": "steer_crewmate",\n      "args": {\n        "task_id": "479823ee"\n      },\n      "hold": "waits",\n      "basis": "record",\n      "approach": "workaround",\n      "needsConsent": false\n    },\n    {\n      "label": "Link it to the task whose close it waits on",\n      "tool": "link_tasks",\n      "args": {\n        "from": "<task whose close it waits on>",\n        "to": "479823ee",\n        "type": "blocks"\n      },\n      "hold": "waits",\n      "basis": "record",\n      "approach": "workaround",\n      "needsConsent": false\n    },\n    {\n      "label": "Park it in the backlog until something changes",\n      "tool": "update_task",\n      "args": {\n        "task": "479823ee",\n        "start_policy": "on-request"\n      },\n      "hold": "waits",\n      "basis": "record",\n      "approach": "workaround",\n      "needsConsent": false\n    },\n    {\n      "label": "Hold it until its wait ends",\n      "tool": "update_task",\n      "args": {\n        "task": "479823ee",\n        "hold": {\n          "until": "<ISO time>",\n          "reason": "<what it waits for>"\n        }\n      },\n      "hold": "waits",\n      "basis": "record",\n      "approach": "workaround",\n      "needsConsent": false\n    },\n    {\n      "label": "Drop task",\n      "tool": "interrupt_crewmate",\n      "args": {\n        "task_id": "479823ee",\n        "mode": "cancel"\n      },\n      "hold": "asks-first",\n      "basis": "consent",\n      "approach": "pass-hold",\n      "needsConsent": true\n    },\n    {\n      "label": "Discard the work",\n      "tool": "settle_task",\n      "args": {\n        "task_id": "479823ee",\n        "mode": "discard"\n      },\n      "hold": "asks-first",\n      "basis": "consent",\n      "approach": "pass-hold",\n      "needsConsent": true\n    }\n  ]\n}\n```',
     },
+    {
+      name: "a note up, while its heavy run waits in a line that gave no age (#2395)",
+      wake: {
+        facts: {
+          kind: "idle-stall",
+          task: TASK,
+          crewmate: "crewmate 61",
+          key: "INF-2696",
+          idleMs: 1_500_000,
+          thread: false,
+          nudged: true,
+          wakes: 1,
+          note: { id: "card-n", title: "Coverage measured" },
+          inLine: {
+            hold: "5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3",
+            demand: { cpu: 1, memoryBytes: 2 * 1024 ** 3 },
+            ahead: 1,
+          },
+        },
+      },
+      words:
+        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has been idle for 25m with its heavy run 5d1e9c07-3b52-4f6a-8d11-0c9a7e42b6f3 (1 processor and 2.00 GB declared) still waiting to start in its computer\'s heavy-run line with 1 run ahead, nothing queued and only the note "Coverage measured" (card-n) up, which asks the captain nothing; the host\'s nudge did not move it. If that note is its outcome, steer it to report waiting on the captain naming the note, never to post it again.\n```json\n{\n  "held": "idle-stall",\n  "task": {\n    "id": "479823ee",\n    "title": "Restructure the wakes file"\n  },\n  "ways": []\n}\n```',
+    },
   ],
   "idle-asked": [
     {

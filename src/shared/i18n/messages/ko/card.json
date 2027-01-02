@@ -1163,6 +1163,8 @@
   "cardStallCrashHeld": "이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서 재촉하기가 없어요. 방향을 잡을지, 다시 시작할지, 옮길지는 일등항해사가 정해요.",
   "cardStallNudgeNewConversation": "재촉하기를 누르면 저장된 작업을 이어받아 새 대화에서 다시 시작해요.",
   "cardStallPullRequest": "이 작업의 끌어오기 요청은 {pullRequest}에서 볼 수 있어요.",
+  "cardStallRunInLine": "무거운 실행이 아직 대기열에서 기다리고 있고 앞에 {ahead}개가 있어요. 선장님께 드릴 질문은 없어요.",
+  "cardStallRunInLineWaited": "무거운 실행이 대기열에서 {waited}째 기다리고 있고 앞에 {ahead}개가 있어요. 선장님께 드릴 질문은 없어요.",
   "cardStandingStripLead": "{button}은 이 내용을 이 프로젝트의 지침으로 보관하도록 일등항해사에게도 요청해요",
   "cardStandingStripNote": "이후 여기에 해당하는 쓰기는 묻지 않고 보내요. 되돌리려면 일등항해사에게 말하세요.",
   "cardStandingYes": "예, 앞으로도 허용",

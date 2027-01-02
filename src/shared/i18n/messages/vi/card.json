@@ -1163,6 +1163,8 @@
   "cardStallCrashHeld": "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.",
   "cardStallNudgeNewConversation": "Nhắc sẽ khởi động lại nó trong một cuộc trò chuyện mới, với công việc đã lưu.",
   "cardStallPullRequest": "Pull request của tác vụ là {pullRequest}.",
+  "cardStallRunInLine": "Lượt chạy nặng của tác vụ vẫn đang trong hàng chờ, với {ahead} lượt phía trước, và tác vụ không có câu hỏi nào cho bạn.",
+  "cardStallRunInLineWaited": "Lượt chạy nặng của tác vụ đã chờ {waited} trong hàng chờ, với {ahead} lượt phía trước, và tác vụ không có câu hỏi nào cho bạn.",
   "cardStandingStripLead": "{button} cũng yêu cầu thuyền phó của bạn giữ điều này làm chỉ dẫn cố định cho dự án này",
   "cardStandingStripNote": "Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.",
   "cardStandingYes": "Có, và đặt làm chỉ dẫn cố định",

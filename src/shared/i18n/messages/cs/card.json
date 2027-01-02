@@ -1340,6 +1340,8 @@
   "cardStallCrashHeld": "Aplikace se během jeho kola dvakrát nečekaně ukončila, proto tu chybí tlačítko „Nudge“: váš první důstojník rozhodne, zda ho nasměruje, restartuje, nebo přesune.",
   "cardStallNudgeNewConversation": "„Nudge“ ho znovu spustí v nové konverzaci, s jeho uloženou prací.",
   "cardStallPullRequest": "Jeho pull request: {pullRequest}.",
+  "cardStallRunInLine": "Jeho náročný běh stále čeká ve frontě (před ním: {ahead}) a úkol na vás nemá žádnou otázku.",
+  "cardStallRunInLineWaited": "Jeho náročný běh čeká ve frontě už {waited} (před ním: {ahead}) a úkol na vás nemá žádnou otázku.",
   "cardStandingStripLead": "Tlačítko {button} také požádá vašeho prvního důstojníka, aby to pro tento projekt zachoval jako trvalou zásadu",
   "cardStandingStripNote": "Pozdější zápisy, na které se vztahuje, proběhnou bez dotazu. Chcete-li ji zrušit, požádejte o to svého prvního důstojníka.",
   "cardStandingYes": "Ano, a nastavit natrvalo",
