@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const git = vi.fn();
 const lacking = vi.fn();
-vi.mock("../workspace/git", () => ({ git: (...a: unknown[]) => git(...a) }));
+vi.mock("../workspace/git", () => ({
+  git: (...a: unknown[]) => git(...a),
+  NO_LAZY_FETCH: { GIT_NO_LAZY_FETCH: "1" },
+}));
 vi.mock("../workspace/localFetch", () => ({ lacking: (...a: unknown[]) => lacking(...a) }));
 vi.mock("../workspace/changeReading", () => ({ reviewDiffBase: async () => "origin/main" }));
 
