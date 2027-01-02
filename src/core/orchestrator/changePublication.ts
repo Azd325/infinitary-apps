@@ -31,7 +31,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
-import { git, NO_LAZY_FETCH, renamedFrom } from "../workspace/git";
+import { git, renamedFrom } from "../workspace/git";
 import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";

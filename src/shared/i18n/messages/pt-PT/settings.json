@@ -2782,7 +2782,7 @@
   "settingsRunbookCleanUiName": "Interface limpa",
   "settingsRunbookComputerCleanupDescription": "Uma análise só de leitura, depois de dar autorização, um cartão para escolher que restos parar ou eliminar, e a vigilância do serviço de alterações de ficheiros de cada Mac.",
   "settingsRunbookComputerCleanupName": "Limpeza do computador",
-  "settingsRunbookDeliveryDescription": "Como os tripulantes avaliam as verificações, as reparações e se algo está pronto para o merge.",
+  "settingsRunbookDeliveryDescription": "Como os tripulantes avaliam as verificações, as reparações, se algo está pronto para o merge e as descrições dos pull requests.",
   "settingsRunbookDeliveryName": "Critério de entrega",
   "settingsRunbookFeedbackDescription": "Transforma /feedback numa issue para quem faz o Infinitary, que pode rever antes de ser publicada.",
   "settingsRunbookFeedbackName": "Feedback",
