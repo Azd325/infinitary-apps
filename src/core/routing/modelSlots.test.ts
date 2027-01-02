@@ -1332,7 +1332,7 @@ describe("Mistral's listing for a route written in models.json (issue #692)", ()
         slotsOf: (model: { provider: string; id: string }) => slots.slotsOf(model),
         quotaModels: () => undefined,
         settings,
-      } as unknown as Parameters<typeof resolveModel>[0],
+      },
       undefined,
     );
     expect(picked).toEqual(own);
